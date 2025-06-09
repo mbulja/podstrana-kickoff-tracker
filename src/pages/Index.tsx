@@ -15,8 +15,7 @@ const Index = () => {
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl font-bold mb-4">Small Football Tournament</h1>
-          <h2 className="text-3xl font-semibold mb-6">Podstrana 2025</h2>
+          <h1 className="text-5xl font-bold mb-4">Podstrana 2025</h1>
           <p className="text-xl max-w-2xl mx-auto">
             Follow the most exciting local football tournament with live updates, 
             match results, and tournament brackets for all three categories
@@ -94,7 +93,7 @@ const Index = () => {
       {/* Footer */}
       <footer className="bg-gray-800 text-white py-8">
         <div className="container mx-auto px-4 text-center">
-          <h3 className="text-xl font-semibold mb-2">Small Football Tournament Podstrana 2025</h3>
+          <h3 className="text-xl font-semibold mb-2">Podstrana 2025</h3>
           <p className="text-gray-400">Bringing the community together through football</p>
         </div>
       </footer>
