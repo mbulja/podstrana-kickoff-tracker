@@ -1,3 +1,4 @@
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 // API helper functions
@@ -53,12 +54,14 @@ export const api = {
 // HTTP client with error handling
 export const apiClient = {
   get: async (url: string) => {
+    console.log('API GET:', url);
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     return response.json();
   },
   
   post: async (url: string, data: any) => {
+    console.log('API POST:', url, data);
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -69,6 +72,7 @@ export const apiClient = {
   },
   
   put: async (url: string, data: any) => {
+    console.log('API PUT:', url, data);
     const response = await fetch(url, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -79,6 +83,7 @@ export const apiClient = {
   },
   
   delete: async (url: string) => {
+    console.log('API DELETE:', url);
     const response = await fetch(url, { method: 'DELETE' });
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     return response.json();
