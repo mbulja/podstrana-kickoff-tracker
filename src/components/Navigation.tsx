@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Trophy } from 'lucide-react';
+import { Menu, X, Trophy, Shield } from 'lucide-react';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -26,7 +26,7 @@ const Navigation = () => {
           </Link>
           
           {/* Desktop Menu */}
-          <div className="hidden md:flex space-x-8">
+          <div className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => (
               <Link
                 key={item.path}
@@ -40,6 +40,13 @@ const Navigation = () => {
                 {item.name}
               </Link>
             ))}
+            <Link
+              to="/admin/login"
+              className="flex items-center space-x-1 px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            >
+              <Shield className="w-4 h-4" />
+              <span>Admin</span>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -68,6 +75,14 @@ const Navigation = () => {
                 {item.name}
               </Link>
             ))}
+            <Link
+              to="/admin/login"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center space-x-2 py-2 px-4 font-medium text-blue-600 hover:bg-blue-50"
+            >
+              <Shield className="w-4 h-4" />
+              <span>Admin</span>
+            </Link>
           </div>
         )}
       </div>

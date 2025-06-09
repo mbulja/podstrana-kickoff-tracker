@@ -1,9 +1,7 @@
 
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import Navigation from '../components/Navigation';
-import { Users, Trophy, Target, Calendar, ArrowLeft } from 'lucide-react';
-import { api, apiClient } from '@/lib/api';
+import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -17,74 +15,40 @@ const Teams = () => {
     { id: '3', name: 'War Veterans', icon: Calendar }
   ];
 
-  const { data: teams, isLoading: teamsLoading } = useQuery({
-    queryKey: ['teams', activeCategory],
-    queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory)))
-  });
+  // Mock data for teams
+  const mockTeams = {
+    '1': [
+      { team_id: 1, team_name: 'FC Podstrana', category_id: 1, year: 2025, team_photo: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop" },
+      { team_id: 2, team_name: 'Split United', category_id: 1, year: 2025, team_photo: "https://images.unsplash.com/photo-1560272564-c83b66b1ad12?w=400&h=300&fit=crop" },
+      { team_id: 3, team_name: 'Dalmatia FC', category_id: 1, year: 2025, team_photo: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop" },
+      { team_id: 4, team_name: 'Adriatic Stars', category_id: 1, year: 2025, team_photo: "https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=300&fit=crop" }
+    ],
+    '2': [
+      { team_id: 5, team_name: 'Veterans Podstrana', category_id: 2, year: 2025, team_photo: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop" },
+      { team_id: 6, team_name: 'Old Guard Split', category_id: 2, year: 2025, team_photo: "https://images.unsplash.com/photo-1560272564-c83b66b1ad12?w=400&h=300&fit=crop" },
+      { team_id: 7, team_name: 'Legends United', category_id: 2, year: 2025, team_photo: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop" }
+    ],
+    '3': [
+      { team_id: 8, team_name: 'War Veterans FC', category_id: 3, year: 2025, team_photo: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop" },
+      { team_id: 9, team_name: 'Heroes United', category_id: 3, year: 2025, team_photo: "https://images.unsplash.com/photo-1560272564-c83b66b1ad12?w=400&h=300&fit=crop" }
+    ]
+  };
 
-  const { data: teamStats, isLoading: statsLoading } = useQuery({
-    queryKey: ['teamStats', selectedTeam?.team_id],
-    queryFn: () => selectedTeam ? apiClient.get(api.public.getTeamStatistics(selectedTeam.team_id)) : null,
-    enabled: !!selectedTeam
-  });
+  // Mock data for team stats and players
+  const mockTeamStats = {
+    average_age: Math.floor(Math.random() * 10) + 25,
+    goals_scored: Math.floor(Math.random() * 20) + 5,
+    goals_conceded: Math.floor(Math.random() * 15) + 2
+  };
 
-  const { data: teamPlayers, isLoading: playersLoading } = useQuery({
-    queryKey: ['teamPlayers', selectedTeam?.team_id],
-    queryFn: () => selectedTeam ? apiClient.get(api.public.getPlayersByTeam(selectedTeam.team_id)) : null,
-    enabled: !!selectedTeam
-  });
+  const mockPlayers = [
+    { player_id: 1, first_name: 'Marko', last_name: 'Petrović', birth_date: '1995-03-15' },
+    { player_id: 2, first_name: 'Ivan', last_name: 'Kovač', birth_date: '1992-07-22' },
+    { player_id: 3, first_name: 'Ante', last_name: 'Jurić', birth_date: '1994-11-08' },
+    { player_id: 4, first_name: 'Tomislav', last_name: 'Matić', birth_date: '1993-05-30' }
+  ];
 
-  const { data: playedMatches } = useQuery({
-    queryKey: ['playedMatches', selectedTeam?.team_id],
-    queryFn: () => selectedTeam ? apiClient.get(api.public.getPlayedMatchesForTeam(selectedTeam.team_id)) : null,
-    enabled: !!selectedTeam
-  });
-
-  const { data: nextMatch } = useQuery({
-    queryKey: ['nextMatch', selectedTeam?.team_id],
-    queryFn: () => selectedTeam ? apiClient.get(api.public.getNextMatchForTeam(selectedTeam.team_id)) : null,
-    enabled: !!selectedTeam
-  });
-
-  const TeamCard = ({ team }) => (
-    <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden group cursor-pointer transform hover:scale-105">
-      <div className="relative">
-        <img
-          src={team.team_photo || "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=200&h=200&fit=crop"}
-          alt={team.team_name}
-          className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-      </div>
-      
-      <div className="p-6">
-        <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-blue-600 transition-colors duration-200">
-          {team.team_name}
-        </h3>
-        
-        <div className="flex justify-between items-center text-sm text-gray-600 mb-4">
-          <div className="flex items-center gap-1">
-            <Users className="w-4 h-4" />
-            <span>Team {team.category_id}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Target className="w-4 h-4" />
-            <span>{team.year}</span>
-          </div>
-        </div>
-        
-        <div className="flex items-center justify-between">
-          <div className="text-2xl font-bold text-blue-600">#{team.team_id}</div>
-          <Button 
-            onClick={() => setSelectedTeam(team)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm font-medium"
-          >
-            View Details
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
+  const teams = mockTeams[activeCategory] || [];
 
   const TeamDetails = () => (
     <div className="space-y-6">
@@ -100,38 +64,60 @@ const Teams = () => {
         <h2 className="text-3xl font-bold text-gray-800">{selectedTeam.team_name}</h2>
       </div>
 
+      {/* Team Photo and Basic Info */}
+      <Card>
+        <CardContent className="p-6">
+          <div className="grid md:grid-cols-2 gap-6">
+            <img
+              src={selectedTeam.team_photo}
+              alt={selectedTeam.team_name}
+              className="w-full h-64 object-cover rounded-lg"
+            />
+            <div className="space-y-4">
+              <h3 className="text-2xl font-bold">{selectedTeam.team_name}</h3>
+              <div className="flex items-center gap-2 text-gray-600">
+                <MapPin className="w-4 h-4" />
+                <span>Podstrana, Croatia</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-600">
+                <Calendar className="w-4 h-4" />
+                <span>Founded: {selectedTeam.year}</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-600">
+                <Trophy className="w-4 h-4" />
+                <span>Category: {categories.find(c => c.id === activeCategory)?.name}</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Team Statistics */}
       <Card>
         <CardHeader>
           <CardTitle>Team Statistics</CardTitle>
         </CardHeader>
         <CardContent>
-          {statsLoading ? (
-            <div>Loading statistics...</div>
-          ) : teamStats ? (
-            <div className="grid md:grid-cols-3 gap-6 text-center">
-              <div>
-                <div className="text-3xl font-bold text-blue-600 mb-2">
-                  {teamStats.average_age ? Math.round(teamStats.average_age) : 'N/A'}
-                </div>
-                <div className="text-gray-600">Average Age</div>
+          <div className="grid md:grid-cols-3 gap-6 text-center">
+            <div>
+              <div className="text-3xl font-bold text-blue-600 mb-2">
+                {mockTeamStats.average_age}
               </div>
-              <div>
-                <div className="text-3xl font-bold text-green-600 mb-2">
-                  {teamStats.goals_scored || 0}
-                </div>
-                <div className="text-gray-600">Goals Scored</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-red-600 mb-2">
-                  {teamStats.goals_conceded || 0}
-                </div>
-                <div className="text-gray-600">Goals Conceded</div>
-              </div>
+              <div className="text-gray-600">Average Age</div>
             </div>
-          ) : (
-            <div>No statistics available</div>
-          )}
+            <div>
+              <div className="text-3xl font-bold text-green-600 mb-2">
+                {mockTeamStats.goals_scored}
+              </div>
+              <div className="text-gray-600">Goals Scored</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold text-red-600 mb-2">
+                {mockTeamStats.goals_conceded}
+              </div>
+              <div className="text-gray-600">Goals Conceded</div>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -141,76 +127,16 @@ const Teams = () => {
           <CardTitle>Team Players</CardTitle>
         </CardHeader>
         <CardContent>
-          {playersLoading ? (
-            <div>Loading players...</div>
-          ) : teamPlayers && teamPlayers.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {teamPlayers.map((player) => (
-                <div key={player.player_id} className="p-4 border rounded-lg">
-                  <div className="font-medium">{player.first_name} {player.last_name}</div>
-                  <div className="text-sm text-gray-600">
-                    Born: {new Date(player.birth_date).toLocaleDateString()}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-gray-500">No players found for this team</div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Next Match */}
-      {nextMatch && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Next Match</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex justify-between items-center">
-              <div>
-                <div className="font-medium">{nextMatch.teams?.join(' vs ') || 'TBD'}</div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {mockPlayers.map((player) => (
+              <div key={player.player_id} className="p-4 border rounded-lg hover:shadow-md transition-shadow">
+                <div className="font-medium">{player.first_name} {player.last_name}</div>
                 <div className="text-sm text-gray-600">
-                  {new Date(nextMatch.match_date).toLocaleDateString()} at {nextMatch.match_time}
+                  Born: {new Date(player.birth_date).toLocaleDateString()}
                 </div>
-                <div className="text-sm text-gray-600">{nextMatch.round_name}</div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Recent Matches */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Matches</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {playedMatches && playedMatches.length > 0 ? (
-            <div className="space-y-2">
-              {playedMatches.slice(0, 5).map((match) => (
-                <div key={match.match_id} className="flex justify-between items-center p-3 border rounded">
-                  <div>
-                    <div className="font-medium">{match.round_name}</div>
-                    <div className="text-sm text-gray-600">
-                      {new Date(match.match_date).toLocaleDateString()}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-bold">{match.score || 0}</div>
-                    <div className={`text-sm ${
-                      match.result_status === 'win' ? 'text-green-600' : 
-                      match.result_status === 'loss' ? 'text-red-600' : 'text-gray-600'
-                    }`}>
-                      {match.result_status}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-gray-500">No played matches found</div>
-          )}
+            ))}
+          </div>
         </CardContent>
       </Card>
     </div>
@@ -263,39 +189,50 @@ const Teams = () => {
           </div>
         </div>
 
-        {/* Teams Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {teamsLoading ? (
-            <div className="col-span-full text-center">Loading teams...</div>
-          ) : teams && teams.length > 0 ? (
-            teams.map((team) => (
-              <TeamCard key={team.team_id} team={team} />
-            ))
-          ) : (
-            <div className="col-span-full text-center text-gray-500">
-              No teams found for this category
-            </div>
-          )}
+        {/* Teams List */}
+        <div className="space-y-4">
+          {teams.map((team) => (
+            <Card key={team.team_id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedTeam(team)}>
+              <CardContent className="p-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-800 mb-2">{team.team_name}</h3>
+                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Trophy className="w-4 h-4" />
+                        <span>Team #{team.team_id}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        <span>{team.year}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <Button variant="outline">
+                    View Details
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
         {/* Category Stats */}
-        {teams && teams.length > 0 && (
-          <div className="mt-12 bg-white rounded-xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-              {categories.find(c => c.id === activeCategory)?.name} Statistics
-            </h2>
-            <div className="grid md:grid-cols-2 gap-6 text-center">
-              <div>
-                <div className="text-3xl font-bold text-blue-600 mb-2">{teams.length}</div>
-                <div className="text-gray-600">Teams</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-green-600 mb-2">{teams.length * 16}</div>
-                <div className="text-gray-600">Estimated Players</div>
-              </div>
+        <div className="mt-12 bg-white rounded-xl shadow-lg p-8">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
+            {categories.find(c => c.id === activeCategory)?.name} Statistics
+          </h2>
+          <div className="grid md:grid-cols-2 gap-6 text-center">
+            <div>
+              <div className="text-3xl font-bold text-blue-600 mb-2">{teams.length}</div>
+              <div className="text-gray-600">Teams</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold text-green-600 mb-2">{teams.length * 16}</div>
+              <div className="text-gray-600">Estimated Players</div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
