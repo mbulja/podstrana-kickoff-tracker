@@ -1,0 +1,212 @@
+
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import AdminNavigation from '@/components/admin/AdminNavigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Plus, Users } from 'lucide-react';
+import { api, apiClient } from '@/lib/api';
+import { useToast } from '@/hooks/use-toast';
+
+const AdminTeams = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  const [selectedCategory, setSelectedCategory] = useState('1');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newTeam, setNewTeam] = useState({
+    team_name: '',
+    category_id: '1',
+    year: new Date().getFullYear(),
+    team_photo: ''
+  });
+
+  useEffect(() => {
+    if (!localStorage.getItem('adminAuth')) {
+      navigate('/admin/login');
+    }
+  }, [navigate]);
+
+  const { data: teams, isLoading } = useQuery({
+    queryKey: ['teams', selectedCategory],
+    queryFn: () => apiClient.get(api.public.getTeams(parseInt(selectedCategory)))
+  });
+
+  const addTeamMutation = useMutation({
+    mutationFn: (data: any) => apiClient.post(api.admin.addTeam(), data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['teams'] });
+      toast({
+        title: "Success",
+        description: "Team added successfully"
+      });
+      setShowAddForm(false);
+      setNewTeam({
+        team_name: '',
+        category_id: '1',
+        year: new Date().getFullYear(),
+        team_photo: ''
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to add team",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleAddTeam = (e: React.FormEvent) => {
+    e.preventDefault();
+    addTeamMutation.mutate({
+      ...newTeam,
+      category_id: parseInt(newTeam.category_id)
+    });
+  };
+
+  const categories = [
+    { id: '1', name: 'Seniors' },
+    { id: '2', name: 'Veterans' },
+    { id: '3', name: 'War Veterans' }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <AdminNavigation />
+      
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Team Management</h1>
+            <p className="text-gray-600 mt-2">Manage teams and their information</p>
+          </div>
+          <Button onClick={() => setShowAddForm(!showAddForm)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Team
+          </Button>
+        </div>
+
+        {/* Category Filter */}
+        <div className="mb-6">
+          <Label htmlFor="category">Filter by Category</Label>
+          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map(cat => (
+                <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Add Team Form */}
+        {showAddForm && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Add New Team</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleAddTeam} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="team_name">Team Name</Label>
+                  <Input
+                    id="team_name"
+                    value={newTeam.team_name}
+                    onChange={(e) => setNewTeam(prev => ({ ...prev, team_name: e.target.value }))}
+                    required
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="new_category">Category</Label>
+                  <Select 
+                    value={newTeam.category_id} 
+                    onValueChange={(value) => setNewTeam(prev => ({ ...prev, category_id: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map(cat => (
+                        <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="team_photo">Team Photo URL (optional)</Label>
+                  <Input
+                    id="team_photo"
+                    type="url"
+                    value={newTeam.team_photo}
+                    onChange={(e) => setNewTeam(prev => ({ ...prev, team_photo: e.target.value }))}
+                  />
+                </div>
+                
+                <div className="flex items-end gap-2">
+                  <Button type="submit" disabled={addTeamMutation.isPending}>
+                    {addTeamMutation.isPending ? 'Adding...' : 'Add Team'}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setShowAddForm(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Teams List */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {isLoading ? (
+            <div className="col-span-full text-center">Loading teams...</div>
+          ) : (
+            teams?.map((team: any) => (
+              <Card key={team.team_id}>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="w-5 h-5" />
+                    {team.team_name}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <p className="text-sm text-gray-600">
+                      Category: {categories.find(c => c.id === team.category_id?.toString())?.name}
+                    </p>
+                    <p className="text-sm text-gray-600">Year: {team.year}</p>
+                    {team.team_photo && (
+                      <img 
+                        src={team.team_photo} 
+                        alt={team.team_name}
+                        className="w-full h-32 object-cover rounded mt-2"
+                      />
+                    )}
+                    <Button 
+                      className="w-full mt-4"
+                      variant="outline"
+                      onClick={() => navigate('/admin/players', { state: { teamId: team.team_id } })}
+                    >
+                      Manage Players
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminTeams;

@@ -8,6 +8,12 @@ import Index from "./pages/Index";
 import TopScorers from "./pages/TopScorers";
 import Teams from "./pages/Teams";
 import NotFound from "./pages/NotFound";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminMatches from "./pages/admin/AdminMatches";
+import AdminTeams from "./pages/admin/AdminTeams";
+import AdminPlayers from "./pages/admin/AdminPlayers";
+import AdminLiveMatch from "./pages/admin/AdminLiveMatch";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +27,12 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/top-scorers" element={<TopScorers />} />
           <Route path="/teams" element={<Teams />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/matches" element={<AdminMatches />} />
+          <Route path="/admin/teams" element={<AdminTeams />} />
+          <Route path="/admin/players" element={<AdminPlayers />} />
+          <Route path="/admin/match/:id/live" element={<AdminLiveMatch />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

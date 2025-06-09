@@ -1,0 +1,69 @@
+
+import React from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { 
+  LayoutDashboard, 
+  Users, 
+  Calendar, 
+  Trophy, 
+  LogOut,
+  Shield
+} from 'lucide-react';
+
+const AdminNavigation = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminAuth');
+    navigate('/admin/login');
+  };
+
+  const navItems = [
+    { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+    { name: 'Matches', path: '/admin/matches', icon: Calendar },
+    { name: 'Teams', path: '/admin/teams', icon: Users },
+    { name: 'Players', path: '/admin/players', icon: Trophy }
+  ];
+
+  return (
+    <nav className="bg-white shadow-lg border-b">
+      <div className="container mx-auto px-4">
+        <div className="flex justify-between items-center py-4">
+          <Link to="/admin" className="flex items-center space-x-2">
+            <Shield className="w-8 h-8 text-blue-600" />
+            <span className="text-xl font-bold text-gray-800">Admin Panel</span>
+          </Link>
+          
+          <div className="hidden md:flex space-x-8">
+            {navItems.map((item) => {
+              const IconComponent = item.icon;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`flex items-center space-x-2 font-medium transition-colors duration-200 ${
+                    location.pathname === item.path
+                      ? 'text-blue-600 border-b-2 border-blue-600'
+                      : 'text-gray-700 hover:text-blue-600'
+                  }`}
+                >
+                  <IconComponent className="w-4 h-4" />
+                  <span>{item.name}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <Button onClick={handleLogout} variant="outline">
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
+          </Button>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+export default AdminNavigation;
