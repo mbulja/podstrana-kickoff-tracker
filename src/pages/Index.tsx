@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import NewsCarousel from '../components/NewsCarousel';
 import MatchesList from '../components/MatchesList';
-import TournamentBracket from '../components/TournamentBracket';
 import { Calendar, Trophy, Users, Target } from 'lucide-react';
 
 const Index = () => {
@@ -45,19 +44,11 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Today's and Yesterday's Matches */}
+      {/* Matches */}
       <section className="py-12 bg-gray-50">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Recent Matches</h2>
+          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Tournament Matches</h2>
           <MatchesList />
-        </div>
-      </section>
-
-      {/* Tournament Bracket */}
-      <section className="py-12">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Tournament Brackets</h2>
-          <TournamentBracket />
         </div>
       </section>
 

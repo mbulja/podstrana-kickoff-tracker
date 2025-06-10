@@ -5,11 +5,17 @@ import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 
 const MatchesList = () => {
-  const [activeTab, setActiveTab] = useState('today');
+  const [activeTab, setActiveTab] = useState('all');
 
   // Get today's date in YYYY-MM-DD format
   const today = new Date().toISOString().split('T')[0];
   const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+  // Fetch all matches
+  const { data: allMatches = [], isLoading: allLoading, error: allError } = useQuery({
+    queryKey: ['matches', 'all'],
+    queryFn: () => apiClient.get(api.public.getMatches()),
+  });
 
   // Fetch today's matches
   const { data: todayMatches = [], isLoading: todayLoading, error: todayError } = useQuery({
@@ -94,9 +100,29 @@ const MatchesList = () => {
   );
 
   const renderMatches = () => {
-    const matches = activeTab === 'today' ? todayMatches : yesterdayMatches;
-    const isLoading = activeTab === 'today' ? todayLoading : yesterdayLoading;
-    const error = activeTab === 'today' ? todayError : yesterdayError;
+    let matches, isLoading, error;
+    
+    switch (activeTab) {
+      case 'all':
+        matches = allMatches;
+        isLoading = allLoading;
+        error = allError;
+        break;
+      case 'today':
+        matches = todayMatches;
+        isLoading = todayLoading;
+        error = todayError;
+        break;
+      case 'yesterday':
+        matches = yesterdayMatches;
+        isLoading = yesterdayLoading;
+        error = yesterdayError;
+        break;
+      default:
+        matches = allMatches;
+        isLoading = allLoading;
+        error = allError;
+    }
 
     if (isLoading) {
       return (
@@ -107,9 +133,11 @@ const MatchesList = () => {
     }
 
     if (error) {
+      console.error('Matches error:', error);
       return (
         <div className="text-center py-12 text-red-500">
           <div className="text-lg">Error loading matches. Please check if your backend is running.</div>
+          <div className="text-sm mt-2">Error: {error.message}</div>
         </div>
       );
     }
@@ -118,7 +146,7 @@ const MatchesList = () => {
       return (
         <div className="text-center py-12 text-gray-500">
           <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="text-lg">No matches scheduled for {activeTab}</p>
+          <p className="text-lg">No matches found for {activeTab === 'all' ? 'the tournament' : activeTab}</p>
         </div>
       );
     }
@@ -137,6 +165,16 @@ const MatchesList = () => {
       {/* Tabs */}
       <div className="flex justify-center mb-8">
         <div className="bg-gray-100 p-1 rounded-lg">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-6 py-2 rounded-md font-medium transition-all duration-200 ${
+              activeTab === 'all'
+                ? 'bg-white text-blue-600 shadow-md'
+                : 'text-gray-600 hover:text-gray-800'
+            }`}
+          >
+            All Matches
+          </button>
           <button
             onClick={() => setActiveTab('today')}
             className={`px-6 py-2 rounded-md font-medium transition-all duration-200 ${

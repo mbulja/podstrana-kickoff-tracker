@@ -19,25 +19,25 @@ const AdminLogin = () => {
     setIsLoading(true);
 
     try {
-      // For now, using simple admin check - you can integrate with your JWT auth
-      if (credentials.username === 'admin' && credentials.password === 'admin123') {
-        localStorage.setItem('adminAuth', 'true');
-        toast({
-          title: "Login successful",
-          description: "Welcome to the admin dashboard"
-        });
-        navigate('/admin');
-      } else {
-        toast({
-          title: "Login failed", 
-          description: "Invalid credentials",
-          variant: "destructive"
-        });
-      }
+      console.log('Attempting admin login with:', credentials.username);
+      
+      // TODO: Replace with actual backend authentication
+      // For now, you need to implement proper authentication in your backend
+      // This is just a temporary solution
+      
+      toast({
+        title: "Authentication needed",
+        description: "Please implement proper admin authentication in your backend. Check console for details.",
+        variant: "destructive"
+      });
+      
+      console.error('Admin authentication not implemented in backend. Please add admin login endpoint.');
+      
     } catch (error) {
+      console.error('Login error:', error);
       toast({
         title: "Error",
-        description: "Login failed. Please try again.",
+        description: "Login failed. Please check your backend authentication setup.",
         variant: "destructive"
       });
     } finally {
@@ -81,6 +81,13 @@ const AdminLogin = () => {
               {isLoading ? 'Logging in...' : 'Login'}
             </Button>
           </form>
+          
+          <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
+            <p className="text-sm text-yellow-800">
+              <strong>Note:</strong> Admin authentication needs to be implemented in your backend. 
+              Please add an admin login endpoint that validates credentials and returns a JWT token.
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>
