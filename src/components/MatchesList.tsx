@@ -1,93 +1,52 @@
 
 import React, { useState } from 'react';
 import { Calendar, Clock, Users, Trophy } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { api, apiClient } from '../lib/api';
 
 const MatchesList = () => {
   const [activeTab, setActiveTab] = useState('today');
 
-  const matches = {
-    today: [
-      {
-        id: 1,
-        homeTeam: "Podstrana United",
-        awayTeam: "Coastal Warriors",
-        time: "16:00",
-        category: "Seniors",
-        status: "live",
-        homeScore: 2,
-        awayScore: 1,
-        minute: "67'"
-      },
-      {
-        id: 2,
-        homeTeam: "Veterans FC",
-        awayTeam: "Old School",
-        time: "18:00",
-        category: "Veterans",
-        status: "upcoming",
-        homeScore: 0,
-        awayScore: 0
-      },
-      {
-        id: 3,
-        homeTeam: "Heroes United",
-        awayTeam: "Legacy Team",
-        time: "20:00",
-        category: "War Veterans",
-        status: "upcoming",
-        homeScore: 0,
-        awayScore: 0
-      }
-    ],
-    yesterday: [
-      {
-        id: 4,
-        homeTeam: "Sea Eagles",
-        awayTeam: "Mountain Lions",
-        time: "16:00",
-        category: "Seniors",
-        status: "finished",
-        homeScore: 3,
-        awayScore: 2
-      },
-      {
-        id: 5,
-        homeTeam: "Golden Age",
-        awayTeam: "Experience FC",
-        time: "18:00",
-        category: "Veterans",
-        status: "finished",
-        homeScore: 1,
-        awayScore: 4
-      },
-      {
-        id: 6,
-        homeTeam: "Honor Guard",
-        awayTeam: "Brave Hearts",
-        time: "20:00",
-        category: "War Veterans",
-        status: "finished",
-        homeScore: 0,
-        awayScore: 2
-      }
-    ]
-  };
+  // Get today's date in YYYY-MM-DD format
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+  // Fetch today's matches
+  const { data: todayMatches = [], isLoading: todayLoading, error: todayError } = useQuery({
+    queryKey: ['matches', 'today'],
+    queryFn: () => apiClient.get(api.public.getMatches(today)),
+  });
+
+  // Fetch yesterday's matches
+  const { data: yesterdayMatches = [], isLoading: yesterdayLoading, error: yesterdayError } = useQuery({
+    queryKey: ['matches', 'yesterday'],
+    queryFn: () => apiClient.get(api.public.getMatches(yesterday)),
+  });
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'live': return 'bg-red-500 text-white animate-pulse';
       case 'finished': return 'bg-green-500 text-white';
-      case 'upcoming': return 'bg-gray-500 text-white';
+      case 'scheduled': return 'bg-gray-500 text-white';
       default: return 'bg-gray-500 text-white';
     }
   };
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'Seniors': return 'bg-blue-100 text-blue-800';
-      case 'Veterans': return 'bg-green-100 text-green-800';
-      case 'War Veterans': return 'bg-red-100 text-red-800';
+  const getCategoryColor = (categoryId: number) => {
+    switch (categoryId) {
+      case 1: return 'bg-blue-100 text-blue-800';
+      case 2: return 'bg-green-100 text-green-800';
+      case 3: return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getCategoryName = (categoryId: number) => {
+    switch (categoryId) {
+      case 1: return 'Seniors';
+      case 2: return 'Veterans';
+      case 3: return 'War Veterans';
+      default: return 'Unknown';
     }
   };
 
@@ -95,24 +54,28 @@ const MatchesList = () => {
     <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105">
       <div className="flex justify-between items-start mb-4">
         <div className="flex gap-2">
-          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category)}`}>
-            {match.category}
+          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
+            {getCategoryName(match.category_id)}
           </span>
           <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
-            {match.status === 'live' && match.minute ? `LIVE ${match.minute}` : match.status.toUpperCase()}
+            {match.status === 'live' ? 'LIVE' : match.status.toUpperCase()}
           </span>
         </div>
         <div className="flex items-center text-gray-500 text-sm">
           <Clock className="w-4 h-4 mr-1" />
-          {match.time}
+          {new Date(match.match_date).toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: false 
+          })}
         </div>
       </div>
 
       <div className="flex items-center justify-between">
         <div className="flex-1 text-center">
-          <h3 className="font-semibold text-gray-800 mb-2">{match.homeTeam}</h3>
+          <h3 className="font-semibold text-gray-800 mb-2">{match.home_team_name}</h3>
           <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
-            {match.homeScore}
+            {match.home_score || 0}
           </div>
         </div>
 
@@ -121,14 +84,53 @@ const MatchesList = () => {
         </div>
 
         <div className="flex-1 text-center">
-          <h3 className="font-semibold text-gray-800 mb-2">{match.awayTeam}</h3>
+          <h3 className="font-semibold text-gray-800 mb-2">{match.away_team_name}</h3>
           <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
-            {match.awayScore}
+            {match.away_score || 0}
           </div>
         </div>
       </div>
     </div>
   );
+
+  const renderMatches = () => {
+    const matches = activeTab === 'today' ? todayMatches : yesterdayMatches;
+    const isLoading = activeTab === 'today' ? todayLoading : yesterdayLoading;
+    const error = activeTab === 'today' ? todayError : yesterdayError;
+
+    if (isLoading) {
+      return (
+        <div className="text-center py-12 text-gray-500">
+          <div className="text-lg">Loading matches...</div>
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className="text-center py-12 text-red-500">
+          <div className="text-lg">Error loading matches. Please check if your backend is running.</div>
+        </div>
+      );
+    }
+
+    if (matches.length === 0) {
+      return (
+        <div className="text-center py-12 text-gray-500">
+          <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          <p className="text-lg">No matches scheduled for {activeTab}</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {matches.map((match) => (
+          <MatchCard key={match.match_id} match={match} />
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -159,18 +161,7 @@ const MatchesList = () => {
       </div>
 
       {/* Matches Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {matches[activeTab as keyof typeof matches].map((match) => (
-          <MatchCard key={match.id} match={match} />
-        ))}
-      </div>
-
-      {matches[activeTab as keyof typeof matches].length === 0 && (
-        <div className="text-center py-12 text-gray-500">
-          <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="text-lg">No matches scheduled for {activeTab}</p>
-        </div>
-      )}
+      {renderMatches()}
     </div>
   );
 };
