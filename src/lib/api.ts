@@ -4,30 +4,30 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 export const api = {
   // Public endpoints - Updated to match backend routes
   public: {
-    getTeams: (categoryId: number) => `${API_BASE_URL}/api/teams?category_id=${categoryId}`,
-    getPlayersByTeam: (teamId: number) => `${API_BASE_URL}/api/players/${teamId}`,
+    getTeams: (categoryId: number) => `${API_BASE_URL}/api/public/teams?category_id=${categoryId}`,
+    getPlayersByTeam: (teamId: number) => `${API_BASE_URL}/api/public/players/${teamId}`,
     getMatches: (date?: string, status?: string) => {
-      let url = `${API_BASE_URL}/api/matches`;
+      let url = `${API_BASE_URL}/api/public/matches`;
       const params = new URLSearchParams();
       if (date) params.append('date', date);
       if (status) params.append('status', status);
       return params.toString() ? `${url}?${params}` : url;
     },
-    getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/match/${matchId}`,
-    getGoalsByMatch: (matchId: number) => `${API_BASE_URL}/api/goals?match_id=${matchId}`,
-    getCardsByMatch: (matchId: number) => `${API_BASE_URL}/api/cards?match_id=${matchId}`,
-    getTopScorers: () => `${API_BASE_URL}/api/top-scorers`,
-    getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/top-scorers/${categoryId}`,
-    searchPlayers: (teamId: number, query: string) => `${API_BASE_URL}/api/searchPlayers?team_id=${teamId}&query=${query}`,
-    getMatchDetailsWithStats: (matchId: number) => `${API_BASE_URL}/api/match/${matchId}/details`,
+    getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}`,
+    getGoalsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/goals?match_id=${matchId}`,
+    getCardsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/cards?match_id=${matchId}`,
+    getTopScorers: () => `${API_BASE_URL}/api/public/top-scorers`,
+    getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers/${categoryId}`,
+    searchPlayers: (teamId: number, query: string) => `${API_BASE_URL}/api/public/searchPlayers?team_id=${teamId}&query=${query}`,
+    getMatchDetailsWithStats: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/details`,
     getMatchesByTournament: (year: number, categoryId?: number) => {
-      let url = `${API_BASE_URL}/api/matches/tournament?year=${year}`;
+      let url = `${API_BASE_URL}/api/public/matches/tournament?year=${year}`;
       if (categoryId) url += `&category_id=${categoryId}`;
       return url;
     },
-    getTeamStatistics: (teamId: number) => `${API_BASE_URL}/api/teams/${teamId}/statistics`,
-    getPlayedMatchesForTeam: (teamId: number) => `${API_BASE_URL}/api/teams/${teamId}/matches`,
-    getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/teams/${teamId}/next-match`
+    getTeamStatistics: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/statistics`,
+    getPlayedMatchesForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/matches`,
+    getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`
   },
   
   // Admin endpoints - Keep as is since they already use /api/admin
