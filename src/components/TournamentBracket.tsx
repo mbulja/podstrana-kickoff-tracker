@@ -1,86 +1,93 @@
 
 import React, { useState } from 'react';
-import { Trophy, Users, Calendar } from 'lucide-react';
+import { Trophy, Users, Calendar, Clock, Target } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { api, apiClient } from '../lib/api';
+import MatchDetails from './MatchDetails';
 
 const TournamentBracket = () => {
-  const [activeCategory, setActiveCategory] = useState('seniors');
+  const [activeCategory, setActiveCategory] = useState(1);
+  const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
+  const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
 
   const categories = [
-    { id: 'seniors', name: 'Seniors', icon: Trophy, color: 'blue' },
-    { id: 'veterans', name: 'Veterans', icon: Users, color: 'green' },
-    { id: 'war-veterans', name: 'War Veterans', icon: Calendar, color: 'red' }
+    { id: 1, name: 'Seniors', icon: Trophy, color: 'blue' },
+    { id: 2, name: 'Veterans', icon: Users, color: 'green' },
+    { id: 3, name: 'War Veterans', icon: Calendar, color: 'red' }
   ];
 
-  const bracketData = {
-    seniors: {
-      quarterFinals: [
-        { home: 'Podstrana United', away: 'Sea Eagles', homeScore: 3, awayScore: 1, winner: 'Podstrana United' },
-        { home: 'Coastal Warriors', away: 'Mountain Lions', homeScore: 2, awayScore: 0, winner: 'Coastal Warriors' },
-        { home: 'Storm FC', away: 'Lightning', homeScore: 1, awayScore: 2, winner: 'Lightning' },
-        { home: 'Thunder United', away: 'Waves FC', homeScore: 4, awayScore: 1, winner: 'Thunder United' }
-      ],
-      semiFinals: [
-        { home: 'Podstrana United', away: 'Coastal Warriors', homeScore: null, awayScore: null, winner: null },
-        { home: 'Lightning', away: 'Thunder United', homeScore: null, awayScore: null, winner: null }
-      ],
-      final: [
-        { home: 'TBD', away: 'TBD', homeScore: null, awayScore: null, winner: null }
-      ]
-    },
-    veterans: {
-      quarterFinals: [
-        { home: 'Veterans FC', away: 'Golden Age', homeScore: 2, awayScore: 1, winner: 'Veterans FC' },
-        { home: 'Old School', away: 'Experience FC', homeScore: 0, awayScore: 3, winner: 'Experience FC' },
-        { home: 'Wisdom United', away: 'Senior Stars', homeScore: 1, awayScore: 1, winner: 'Senior Stars' },
-        { home: 'Elite Veterans', away: 'Masters FC', homeScore: 2, awayScore: 0, winner: 'Elite Veterans' }
-      ],
-      semiFinals: [
-        { home: 'Veterans FC', away: 'Experience FC', homeScore: null, awayScore: null, winner: null },
-        { home: 'Senior Stars', away: 'Elite Veterans', homeScore: null, awayScore: null, winner: null }
-      ],
-      final: [
-        { home: 'TBD', away: 'TBD', homeScore: null, awayScore: null, winner: null }
-      ]
-    },
-    'war-veterans': {
-      quarterFinals: [
-        { home: 'Heroes United', away: 'Honor Guard', homeScore: 1, awayScore: 0, winner: 'Heroes United' },
-        { home: 'Legacy Team', away: 'Brave Hearts', homeScore: 2, awayScore: 2, winner: 'Brave Hearts' },
-        { home: 'Courage FC', away: 'Valor United', homeScore: 3, awayScore: 1, winner: 'Courage FC' },
-        { home: 'Freedom FC', away: 'Pride United', homeScore: 0, awayScore: 1, winner: 'Pride United' }
-      ],
-      semiFinals: [
-        { home: 'Heroes United', away: 'Brave Hearts', homeScore: null, awayScore: null, winner: null },
-        { home: 'Courage FC', away: 'Pride United', homeScore: null, awayScore: null, winner: null }
-      ],
-      final: [
-        { home: 'TBD', away: 'TBD', homeScore: null, awayScore: null, winner: null }
-      ]
+  // Fetch matches for the selected category
+  const { data: matches = [], isLoading } = useQuery({
+    queryKey: ['tournament-matches', activeCategory],
+    queryFn: () => apiClient.get(api.public.getMatchesByTournament(2025, activeCategory)),
+  });
+
+  const handleMatchClick = (matchId: number) => {
+    setSelectedMatchId(matchId);
+    setIsMatchDetailsOpen(true);
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'live': 
+      case 'uživo': 
+        return 'bg-red-500 text-white animate-pulse';
+      case 'finished': 
+      case 'odigrano': 
+        return 'bg-green-500 text-white';
+      case 'scheduled': 
+      case 'zakazana': 
+        return 'bg-gray-500 text-white';
+      default: return 'bg-gray-500 text-white';
     }
   };
 
-  const MatchBracket = ({ match, stage }: { match: any, stage: string }) => (
-    <div className={`bg-white rounded-lg shadow-md p-4 min-w-48 ${match.winner ? 'border-l-4 border-green-500' : ''}`}>
-      <div className="text-xs text-gray-500 mb-2 uppercase font-medium">{stage}</div>
+  const MatchBox = ({ match }: { match: any }) => (
+    <div 
+      className="bg-white rounded-lg shadow-md p-4 min-w-48 cursor-pointer hover:shadow-lg transition-all duration-200 transform hover:scale-105"
+      onClick={() => handleMatchClick(match.match_id)}
+    >
+      <div className="text-xs text-gray-500 mb-2 uppercase font-medium">{match.round_name}</div>
       <div className="space-y-2">
-        <div className={`flex justify-between items-center p-2 rounded ${match.winner === match.home ? 'bg-green-50 font-semibold' : 'bg-gray-50'}`}>
-          <span className="text-sm">{match.home}</span>
-          <span className="text-sm font-bold">{match.homeScore !== null ? match.homeScore : '-'}</span>
+        <div className="flex justify-between items-center p-2 bg-blue-50 rounded">
+          <span className="text-sm font-medium">{match.home_team_name || match.teams?.[0] || 'Team A'}</span>
+          <span className="text-sm font-bold">{match.home_score || 0}</span>
         </div>
-        <div className={`flex justify-between items-center p-2 rounded ${match.winner === match.away ? 'bg-green-50 font-semibold' : 'bg-gray-50'}`}>
-          <span className="text-sm">{match.away}</span>
-          <span className="text-sm font-bold">{match.awayScore !== null ? match.awayScore : '-'}</span>
+        <div className="flex justify-between items-center p-2 bg-red-50 rounded">
+          <span className="text-sm font-medium">{match.away_team_name || match.teams?.[1] || 'Team B'}</span>
+          <span className="text-sm font-bold">{match.away_score || 0}</span>
         </div>
       </div>
-      {match.winner && (
-        <div className="mt-2 text-xs text-green-600 font-semibold">
-          Winner: {match.winner}
+      
+      <div className="mt-3 flex justify-between items-center">
+        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
+          {match.status === 'uživo' ? 'LIVE' : match.status === 'odigrano' ? 'FINISHED' : 'SCHEDULED'}
+        </span>
+        <div className="flex items-center gap-1 text-xs text-gray-500">
+          <Clock className="w-3 h-3" />
+          {match.match_time || '00:00'}
         </div>
-      )}
+      </div>
+      
+      <div className="mt-2 text-xs text-gray-600">
+        {new Date(match.match_date).toLocaleDateString()}
+      </div>
     </div>
   );
 
-  const currentBracket = bracketData[activeCategory as keyof typeof bracketData];
+  // Organize matches by rounds for bracket display
+  const organizeMatchesByRounds = (matches: any[]) => {
+    const rounds: { [key: string]: any[] } = {};
+    matches.forEach(match => {
+      const roundName = match.round_name || 'Group Stage';
+      if (!rounds[roundName]) rounds[roundName] = [];
+      rounds[roundName].push(match);
+    });
+    return rounds;
+  };
+
+  const rounds = organizeMatchesByRounds(matches);
+  const roundNames = Object.keys(rounds);
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -107,68 +114,59 @@ const TournamentBracket = () => {
         </div>
       </div>
 
-      {/* Bracket Display */}
-      <div className="overflow-x-auto pb-6">
-        <div className="flex justify-center items-center space-x-8 min-w-max">
-          {/* Quarter Finals */}
-          <div className="flex flex-col space-y-4">
-            <h3 className="text-lg font-semibold text-center mb-4">Quarter Finals</h3>
-            {currentBracket.quarterFinals.map((match, index) => (
-              <MatchBracket key={index} match={match} stage="Quarter Final" />
-            ))}
-          </div>
-
-          {/* Connecting Lines */}
-          <div className="flex flex-col items-center space-y-8">
-            {[...Array(4)].map((_, index) => (
-              <div key={index} className="w-8 h-px bg-gray-300"></div>
-            ))}
-          </div>
-
-          {/* Semi Finals */}
-          <div className="flex flex-col space-y-8">
-            <h3 className="text-lg font-semibold text-center mb-4">Semi Finals</h3>
-            {currentBracket.semiFinals.map((match, index) => (
-              <MatchBracket key={index} match={match} stage="Semi Final" />
-            ))}
-          </div>
-
-          {/* Connecting Lines */}
-          <div className="flex flex-col items-center justify-center">
-            <div className="w-8 h-px bg-gray-300"></div>
-          </div>
-
-          {/* Final */}
-          <div className="flex flex-col justify-center">
-            <h3 className="text-lg font-semibold text-center mb-4">Final</h3>
-            <MatchBracket match={currentBracket.final[0]} stage="Final" />
-            
-            {/* Trophy for Winner */}
-            <div className="mt-4 text-center">
-              <Trophy className="w-8 h-8 mx-auto text-yellow-500" />
-              <div className="text-sm font-semibold text-gray-600 mt-1">
-                {currentBracket.final[0].winner || 'TBD'}
+      {/* Tournament Bracket */}
+      {isLoading ? (
+        <div className="text-center py-12">
+          <div className="text-lg text-gray-600">Loading tournament bracket...</div>
+        </div>
+      ) : matches.length === 0 ? (
+        <div className="text-center py-12">
+          <Trophy className="w-16 h-16 mx-auto mb-4 opacity-50 text-gray-400" />
+          <p className="text-lg text-gray-600">No matches found for this category</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto pb-6">
+          <div className="flex justify-center items-start space-x-8 min-w-max">
+            {roundNames.map((roundName, index) => (
+              <div key={roundName} className="flex flex-col space-y-4">
+                <h3 className="text-lg font-semibold text-center mb-4">{roundName}</h3>
+                {rounds[roundName].map((match) => (
+                  <MatchBox key={match.match_id} match={match} />
+                ))}
+                
+                {/* Connecting lines between rounds */}
+                {index < roundNames.length - 1 && (
+                  <div className="flex flex-col items-center justify-center h-full">
+                    {rounds[roundName].map((_, matchIndex) => (
+                      <div key={matchIndex} className="w-8 h-px bg-gray-300 my-8"></div>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
+            ))}
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Legend */}
-      <div className="mt-8 flex justify-center">
-        <div className="bg-gray-50 rounded-lg p-4">
-          <div className="flex items-center gap-6 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-green-50 border-l-4 border-green-500 rounded"></div>
-              <span>Winner</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-gray-50 rounded"></div>
-              <span>Upcoming Match</span>
-            </div>
+      {/* Final Trophy */}
+      {matches.length > 0 && (
+        <div className="mt-8 text-center">
+          <Trophy className="w-12 h-12 mx-auto text-yellow-500 mb-2" />
+          <div className="text-lg font-semibold text-gray-600">
+            {categories.find(c => c.id === activeCategory)?.name} Champion
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Match Details Modal */}
+      <MatchDetails 
+        matchId={selectedMatchId}
+        isOpen={isMatchDetailsOpen}
+        onClose={() => {
+          setIsMatchDetailsOpen(false);
+          setSelectedMatchId(null);
+        }}
+      />
     </div>
   );
 };

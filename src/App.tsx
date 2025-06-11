@@ -10,6 +10,7 @@ import Teams from "./pages/Teams";
 import Sponsors from "./pages/Sponsors";
 import AboutUs from "./pages/AboutUs";
 import PastWinners from "./pages/PastWinners";
+import Bracket from "./pages/Bracket";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -30,6 +31,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/top-scorers" element={<TopScorers />} />
           <Route path="/teams" element={<Teams />} />
+          <Route path="/bracket" element={<Bracket />} />
           <Route path="/sponsors" element={<Sponsors />} />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/winners" element={<PastWinners />} />

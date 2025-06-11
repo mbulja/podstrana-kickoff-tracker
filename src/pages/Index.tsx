@@ -3,7 +3,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import NewsCarousel from '../components/NewsCarousel';
-import MatchesList from '../components/MatchesList';
 import { Calendar, Trophy, Users, Target } from 'lucide-react';
 
 const Index = () => {
@@ -41,14 +40,6 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Latest Tournament News</h2>
           <NewsCarousel />
-        </div>
-      </section>
-
-      {/* Matches */}
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Tournament Matches</h2>
-          <MatchesList />
         </div>
       </section>
 

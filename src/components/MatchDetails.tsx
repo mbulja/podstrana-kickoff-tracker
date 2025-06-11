@@ -13,8 +13,8 @@ interface MatchDetailsProps {
 
 const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose }) => {
   const { data: matchDetails, isLoading, error } = useQuery({
-    queryKey: ['matchDetails', matchId],
-    queryFn: () => matchId ? apiClient.get(api.public.getMatchDetailsWithStats(matchId)) : null,
+    queryKey: ['matchFullDetails', matchId],
+    queryFn: () => matchId ? apiClient.get(api.public.getMatchFullDetails(matchId)) : null,
     enabled: !!matchId && isOpen,
   });
 

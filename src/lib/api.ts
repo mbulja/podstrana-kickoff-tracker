@@ -1,3 +1,4 @@
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -17,9 +18,10 @@ export const api = {
     getGoalsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/goals?match_id=${matchId}`,
     getCardsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/cards?match_id=${matchId}`,
     getTopScorers: () => `${API_BASE_URL}/api/public/top-scorers`,
-    getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers?category_id=${categoryId}`,
+    getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers/${categoryId}`,
     searchPlayers: (teamId: number, query: string) => `${API_BASE_URL}/api/public/searchPlayers?team_id=${teamId}&query=${query}`,
     getMatchDetailsWithStats: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/details`,
+    getMatchFullDetails: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/full-details`,
     getMatchesByTournament: (year: number, categoryId?: number) => {
       let url = `${API_BASE_URL}/api/public/matches/tournament?year=${year}`;
       if (categoryId) url += `&category_id=${categoryId}`;
@@ -32,12 +34,17 @@ export const api = {
   
   // Admin endpoints - Keep as is since they already use /api/admin
   admin: {
+    login: () => `${API_BASE_URL}/api/admin/login`,
     getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
     addMatch: () => `${API_BASE_URL}/api/admin/matches`,
     updateMatchStatus: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}/status`,
     endMatch: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}/end`,
     addTeam: () => `${API_BASE_URL}/api/admin/teams`,
+    updateTeam: (teamId: number) => `${API_BASE_URL}/api/admin/teams/${teamId}`,
+    deleteTeam: (teamId: number) => `${API_BASE_URL}/api/admin/teams/${teamId}`,
     addPlayer: () => `${API_BASE_URL}/api/admin/players`,
+    updatePlayer: (playerId: number) => `${API_BASE_URL}/api/admin/players/${playerId}`,
+    deletePlayer: (playerId: number) => `${API_BASE_URL}/api/admin/players/${playerId}`,
     addGoal: () => `${API_BASE_URL}/api/admin/goals`,
     updateGoal: (goalId: number) => `${API_BASE_URL}/api/admin/goals/${goalId}`,
     deleteGoal: (goalId: number) => `${API_BASE_URL}/api/admin/goals/${goalId}`,
@@ -46,24 +53,36 @@ export const api = {
     deleteCard: (cardId: number) => `${API_BASE_URL}/api/admin/cards/${cardId}`,
     addPlayerToMatch: () => `${API_BASE_URL}/api/admin/match-players`,
     removePlayerFromMatch: (matchPlayerId: number) => `${API_BASE_URL}/api/admin/match-players/${matchPlayerId}`,
-    getPlayersByMatch: (matchId: number) => `${API_BASE_URL}/api/admin/match-players/${matchId}`
+    getPlayersByMatch: (matchId: number) => `${API_BASE_URL}/api/admin/match-players/${matchId}`,
+    addSponsor: () => `${API_BASE_URL}/api/admin/sponsors`,
+    updateSponsor: (sponsorId: number) => `${API_BASE_URL}/api/admin/sponsors/${sponsorId}`,
+    deleteSponsor: (sponsorId: number) => `${API_BASE_URL}/api/admin/sponsors/${sponsorId}`,
+    getSponsors: () => `${API_BASE_URL}/api/admin/sponsors`
   }
 };
 
-// HTTP client with error handling
+// HTTP client with error handling and auth
 export const apiClient = {
   get: async (url: string) => {
     console.log('API GET:', url);
-    const response = await fetch(url);
+    const headers: any = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('adminToken');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    
+    const response = await fetch(url, { headers });
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     return response.json();
   },
   
   post: async (url: string, data: any) => {
     console.log('API POST:', url, data);
+    const headers: any = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('adminToken');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
@@ -72,9 +91,13 @@ export const apiClient = {
   
   put: async (url: string, data: any) => {
     console.log('API PUT:', url, data);
+    const headers: any = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('adminToken');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    
     const response = await fetch(url, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
@@ -83,7 +106,14 @@ export const apiClient = {
   
   delete: async (url: string) => {
     console.log('API DELETE:', url);
-    const response = await fetch(url, { method: 'DELETE' });
+    const headers: any = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('adminToken');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    
+    const response = await fetch(url, { 
+      method: 'DELETE',
+      headers 
+    });
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     return response.json();
   }

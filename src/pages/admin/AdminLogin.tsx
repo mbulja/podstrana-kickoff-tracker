@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { api, apiClient } from '@/lib/api';
 
 const AdminLogin = () => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
@@ -21,23 +22,27 @@ const AdminLogin = () => {
     try {
       console.log('Attempting admin login with:', credentials.username);
       
-      // TODO: Replace with actual backend authentication
-      // For now, you need to implement proper authentication in your backend
-      // This is just a temporary solution
+      const response = await apiClient.post(api.admin.login(), credentials);
       
-      toast({
-        title: "Authentication needed",
-        description: "Please implement proper admin authentication in your backend. Check console for details.",
-        variant: "destructive"
-      });
-      
-      console.error('Admin authentication not implemented in backend. Please add admin login endpoint.');
+      if (response.token) {
+        localStorage.setItem('adminToken', response.token);
+        localStorage.setItem('adminAuth', 'true');
+        
+        toast({
+          title: "Success",
+          description: "Successfully logged in as admin"
+        });
+        
+        navigate('/admin');
+      } else {
+        throw new Error('No token received');
+      }
       
     } catch (error) {
       console.error('Login error:', error);
       toast({
         title: "Error",
-        description: "Login failed. Please check your backend authentication setup.",
+        description: "Invalid username or password",
         variant: "destructive"
       });
     } finally {
@@ -81,13 +86,6 @@ const AdminLogin = () => {
               {isLoading ? 'Logging in...' : 'Login'}
             </Button>
           </form>
-          
-          <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
-            <p className="text-sm text-yellow-800">
-              <strong>Note:</strong> Admin authentication needs to be implemented in your backend. 
-              Please add an admin login endpoint that validates credentials and returns a JWT token.
-            </p>
-          </div>
         </CardContent>
       </Card>
     </div>
