@@ -17,7 +17,7 @@ export const api = {
     getGoalsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/goals?match_id=${matchId}`,
     getCardsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/cards?match_id=${matchId}`,
     getTopScorers: () => `${API_BASE_URL}/api/public/top-scorers`,
-    getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers/${categoryId}`,
+    getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers?category_id=${categoryId}`,
     searchPlayers: (teamId: number, query: string) => `${API_BASE_URL}/api/public/searchPlayers?team_id=${teamId}&query=${query}`,
     getMatchDetailsWithStats: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/details`,
     getMatchesByTournament: (year: number, categoryId?: number) => {

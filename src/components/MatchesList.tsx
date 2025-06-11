@@ -1,11 +1,13 @@
-
 import React, { useState } from 'react';
 import { Calendar, Clock, Users, Trophy } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
+import MatchDetails from './MatchDetails';
 
 const MatchesList = () => {
   const [activeTab, setActiveTab] = useState('all');
+  const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
+  const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
 
   // Get today's date in YYYY-MM-DD format
   const today = new Date().toISOString().split('T')[0];
@@ -72,7 +74,13 @@ const MatchesList = () => {
   };
 
   const MatchCard = ({ match }: { match: any }) => (
-    <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105">
+    <div 
+      className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105"
+      onClick={() => {
+        setSelectedMatchId(match.match_id);
+        setIsMatchDetailsOpen(true);
+      }}
+    >
       <div className="flex justify-between items-start mb-4">
         <div className="flex gap-2">
           <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
@@ -228,6 +236,16 @@ const MatchesList = () => {
 
       {/* Matches Grid */}
       {renderMatches()}
+
+      {/* Match Details Modal */}
+      <MatchDetails 
+        matchId={selectedMatchId}
+        isOpen={isMatchDetailsOpen}
+        onClose={() => {
+          setIsMatchDetailsOpen(false);
+          setSelectedMatchId(null);
+        }}
+      />
     </div>
   );
 };
