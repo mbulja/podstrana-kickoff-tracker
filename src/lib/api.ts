@@ -1,4 +1,3 @@
-
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -18,7 +17,7 @@ export const api = {
     getGoalsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/goals?match_id=${matchId}`,
     getCardsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/cards?match_id=${matchId}`,
     getTopScorers: () => `${API_BASE_URL}/api/public/top-scorers`,
-    getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers/${categoryId}`,
+    getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers/category/${categoryId}`,
     searchPlayers: (teamId: number, query: string) => `${API_BASE_URL}/api/public/searchPlayers?team_id=${teamId}&query=${query}`,
     getMatchDetailsWithStats: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/details`,
     getMatchFullDetails: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/full-details`,
@@ -57,7 +56,11 @@ export const api = {
     addSponsor: () => `${API_BASE_URL}/api/admin/sponsors`,
     updateSponsor: (sponsorId: number) => `${API_BASE_URL}/api/admin/sponsors/${sponsorId}`,
     deleteSponsor: (sponsorId: number) => `${API_BASE_URL}/api/admin/sponsors/${sponsorId}`,
-    getSponsors: () => `${API_BASE_URL}/api/admin/sponsors`
+    getSponsors: () => `${API_BASE_URL}/api/admin/sponsors`,
+    addTournament: () => `${API_BASE_URL}/api/admin/tournaments`,
+    updateTournament: (tournamentId: number) => `${API_BASE_URL}/api/admin/tournaments/${tournamentId}`,
+    deleteTournament: (tournamentId: number) => `${API_BASE_URL}/api/admin/tournaments/${tournamentId}`,
+    getTournaments: () => `${API_BASE_URL}/api/admin/tournaments`
   }
 };
 

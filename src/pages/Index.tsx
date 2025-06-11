@@ -3,6 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import NewsCarousel from '../components/NewsCarousel';
+import TodayMatches from '../components/TodayMatches';
 import { Calendar, Trophy, Users, Target } from 'lucide-react';
 
 const Index = () => {
@@ -43,11 +44,24 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Today's and Yesterday's Matches */}
+      <section className="py-12 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Recent Matches</h2>
+          <TodayMatches />
+        </div>
+      </section>
+
       {/* Quick Links */}
       <section className="py-12 bg-blue-600 text-white">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-8">Explore Tournament</h2>
           <div className="grid md:grid-cols-4 gap-6">
+            <Link to="/bracket" className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 text-center hover:bg-opacity-20 transition-all duration-300 transform hover:scale-105">
+              <Trophy className="w-12 h-12 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Tournament Bracket</h3>
+              <p>View complete tournament structure</p>
+            </Link>
             <Link to="/top-scorers" className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 text-center hover:bg-opacity-20 transition-all duration-300 transform hover:scale-105">
               <Target className="w-12 h-12 mx-auto mb-4" />
               <h3 className="text-xl font-semibold mb-2">Top Scorers</h3>
@@ -59,14 +73,9 @@ const Index = () => {
               <p>Browse all registered teams</p>
             </Link>
             <Link to="/sponsors" className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 text-center hover:bg-opacity-20 transition-all duration-300 transform hover:scale-105">
-              <Trophy className="w-12 h-12 mx-auto mb-4" />
+              <Calendar className="w-12 h-12 mx-auto mb-4" />
               <h3 className="text-xl font-semibold mb-2">Sponsors</h3>
               <p>Meet our tournament supporters</p>
-            </Link>
-            <Link to="/winners" className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 text-center hover:bg-opacity-20 transition-all duration-300 transform hover:scale-105">
-              <Calendar className="w-12 h-12 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Past Winners</h3>
-              <p>Tournament history and champions</p>
             </Link>
           </div>
         </div>

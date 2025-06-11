@@ -1,0 +1,194 @@
+
+import React, { useState } from 'react';
+import { Calendar, Clock, Users } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { api, apiClient } from '../lib/api';
+import MatchDetails from './MatchDetails';
+
+const TodayMatches = () => {
+  const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
+  const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
+
+  // Get today's date in YYYY-MM-DD format
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+  // Fetch today's matches
+  const { data: todayMatches = [], isLoading: todayLoading } = useQuery({
+    queryKey: ['matches', 'today'],
+    queryFn: () => apiClient.get(api.public.getMatches(today)),
+  });
+
+  // Fetch yesterday's matches
+  const { data: yesterdayMatches = [], isLoading: yesterdayLoading } = useQuery({
+    queryKey: ['matches', 'yesterday'],
+    queryFn: () => apiClient.get(api.public.getMatches(yesterday)),
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'live': 
+      case 'uživo': 
+        return 'bg-red-500 text-white animate-pulse';
+      case 'finished': 
+      case 'odigrano': 
+        return 'bg-green-500 text-white';
+      case 'scheduled': 
+      case 'zakazana': 
+        return 'bg-gray-500 text-white';
+      default: return 'bg-gray-500 text-white';
+    }
+  };
+
+  const getCategoryColor = (categoryId: number) => {
+    switch (categoryId) {
+      case 1: return 'bg-blue-100 text-blue-800';
+      case 2: return 'bg-green-100 text-green-800';
+      case 3: return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getCategoryName = (categoryId: number) => {
+    switch (categoryId) {
+      case 1: return 'Seniors';
+      case 2: return 'Veterans';
+      case 3: return 'War Veterans';
+      default: return 'Unknown';
+    }
+  };
+
+  const getStatusDisplay = (status: string) => {
+    switch (status) {
+      case 'uživo': return 'LIVE';
+      case 'odigrano': return 'FINISHED';
+      case 'zakazana': return 'SCHEDULED';
+      default: return status?.toUpperCase() || 'UNKNOWN';
+    }
+  };
+
+  const MatchCard = ({ match }: { match: any }) => (
+    <div 
+      className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105"
+      onClick={() => {
+        setSelectedMatchId(match.match_id);
+        setIsMatchDetailsOpen(true);
+      }}
+    >
+      <div className="flex justify-between items-start mb-4">
+        <div className="flex gap-2">
+          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
+            {getCategoryName(match.category_id)}
+          </span>
+          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
+            {getStatusDisplay(match.status)}
+          </span>
+        </div>
+        <div className="flex items-center text-gray-500 text-sm">
+          <Clock className="w-4 h-4 mr-1" />
+          {match.match_time || new Date(match.match_date).toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: false 
+          })}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div className="flex-1 text-center">
+          <h3 className="font-semibold text-gray-800 mb-2">{match.home_team_name || 'Team A'}</h3>
+          <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
+            {match.home_score || 0}
+          </div>
+        </div>
+
+        <div className="mx-6 text-gray-400 text-2xl font-light">
+          VS
+        </div>
+
+        <div className="flex-1 text-center">
+          <h3 className="font-semibold text-gray-800 mb-2">{match.away_team_name || 'Team B'}</h3>
+          <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
+            {match.away_score || 0}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 pt-4 border-t border-gray-200">
+        <div className="flex justify-between items-center text-sm text-gray-600">
+          <div className="flex items-center gap-1">
+            <Calendar className="w-4 h-4" />
+            <span>{new Date(match.match_date).toLocaleDateString()}</span>
+          </div>
+          <div className="font-medium">
+            {match.round_name || 'Round TBD'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const isLoading = todayLoading || yesterdayLoading;
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-12 text-gray-500">
+        <div className="text-lg">Loading matches...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      {/* Today's Matches */}
+      {todayMatches.length > 0 && (
+        <div className="mb-8">
+          <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+            <Calendar className="w-6 h-6 text-blue-600" />
+            Today's Matches
+          </h3>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {todayMatches.map((match) => (
+              <MatchCard key={match.match_id} match={match} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Yesterday's Results */}
+      {yesterdayMatches.length > 0 && (
+        <div className="mb-8">
+          <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+            <Users className="w-6 h-6 text-green-600" />
+            Yesterday's Results
+          </h3>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {yesterdayMatches.map((match) => (
+              <MatchCard key={match.match_id} match={match} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* No matches message */}
+      {todayMatches.length === 0 && yesterdayMatches.length === 0 && (
+        <div className="text-center py-12 text-gray-500">
+          <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          <p className="text-lg">No matches scheduled for today or yesterday</p>
+        </div>
+      )}
+
+      {/* Match Details Modal */}
+      <MatchDetails 
+        matchId={selectedMatchId}
+        isOpen={isMatchDetailsOpen}
+        onClose={() => {
+          setIsMatchDetailsOpen(false);
+          setSelectedMatchId(null);
+        }}
+      />
+    </div>
+  );
+};
+
+export default TodayMatches;

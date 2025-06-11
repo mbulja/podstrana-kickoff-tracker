@@ -11,6 +11,7 @@ const Navigation = () => {
     { name: 'Home', path: '/' },
     { name: 'Top Scorers', path: '/top-scorers' },
     { name: 'Teams', path: '/teams' },
+    { name: 'Bracket', path: '/bracket' },
     { name: 'Sponsors', path: '/sponsors' },
     { name: 'About Us', path: '/about' },
     { name: 'Past Winners', path: '/winners' },
