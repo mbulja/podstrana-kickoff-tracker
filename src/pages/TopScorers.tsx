@@ -6,22 +6,15 @@ import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 
 const TopScorers = () => {
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState('1');
 
   // Fetch top scorers data
   const { data: topScorers = [], isLoading, error } = useQuery({
     queryKey: ['topScorers', activeCategory],
-    queryFn: () => {
-      if (activeCategory === 'all') {
-        return apiClient.get(api.public.getTopScorers());
-      } else {
-        return apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory)));
-      }
-    },
+    queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
   });
 
   const categories = [
-    { id: 'all', name: 'All Categories' },
     { id: '1', name: 'Seniors' },
     { id: '2', name: 'Veterans' },
     { id: '3', name: 'War Veterans' }
@@ -98,6 +91,7 @@ const TopScorers = () => {
           ) : error ? (
             <div className="text-center py-12">
               <div className="text-lg text-red-600">Error loading top scorers. Please check if your backend is running.</div>
+              <div className="text-sm text-gray-500 mt-2">Error: {error?.message}</div>
             </div>
           ) : scorersWithRank.length === 0 ? (
             <div className="text-center py-12">
@@ -162,7 +156,7 @@ const TopScorers = () => {
                             <div className="font-medium text-gray-900">{scorer.first_name} {scorer.last_name}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-gray-900 hover:text-blue-600 cursor-pointer">{scorer.team_name}</div>
+                            <div className="text-gray-900 hover:text-blue-600 cursor-pointer">{scorer.team_name || 'Unknown Team'}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(scorer.category_id)}`}>
@@ -170,7 +164,7 @@ const TopScorers = () => {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center">
-                            <div className="text-2xl font-bold text-blue-600">{scorer.total_goals}</div>
+                            <div className="text-2xl font-bold text-blue-600">{scorer.total_goals || 0}</div>
                           </td>
                         </tr>
                       ))}

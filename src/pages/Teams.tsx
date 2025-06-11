@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -65,10 +64,6 @@ const Teams = () => {
               <div className="flex items-center gap-2 text-gray-600">
                 <MapPin className="w-4 h-4" />
                 <span>Podstrana, Croatia</span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600">
-                <Calendar className="w-4 h-4" />
-                <span>Founded: {selectedTeam.year}</span>
               </div>
               <div className="flex items-center gap-2 text-gray-600">
                 <Trophy className="w-4 h-4" />
@@ -207,10 +202,6 @@ const Teams = () => {
                         <div className="flex items-center gap-1">
                           <Trophy className="w-4 h-4" />
                           <span>Team #{team.team_id}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          <span>{team.year}</span>
                         </div>
                       </div>
                     </div>
