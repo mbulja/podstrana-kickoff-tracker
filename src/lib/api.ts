@@ -20,7 +20,7 @@ export const api = {
     getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers/category/${categoryId}`,
     searchPlayers: (teamId: number, query: string) => `${API_BASE_URL}/api/public/searchPlayers?team_id=${teamId}&query=${query}`,
     getMatchDetailsWithStats: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/details`,
-    getMatchFullDetails: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/full-details`,
+    getMatchFullDetails: (matchId: number) => `${API_BASE_URL}/api/public/matches/${matchId}/full-details`,
     getMatchesByTournament: (year: number, categoryId?: number) => {
       let url = `${API_BASE_URL}/api/public/matches/tournament?year=${year}`;
       if (categoryId) url += `&category_id=${categoryId}`;

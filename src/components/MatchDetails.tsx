@@ -18,6 +18,18 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     enabled: !!matchId && isOpen,
   });
 
+  // Helper function to get card color based on type
+  const getCardColor = (cardType: string) => {
+    const lowerType = cardType.toLowerCase();
+    if (lowerType === 'žuti' || lowerType === 'yellow') {
+      return 'bg-yellow-50 text-yellow-500';
+    }
+    if (lowerType === 'crveni' || lowerType === 'red') {
+      return 'bg-red-50 text-red-500';
+    }
+    return 'bg-gray-50 text-gray-500';
+  };
+
   if (!matchId) return null;
 
   return (
@@ -91,17 +103,14 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 </h4>
                 <div className="space-y-2">
                   {matchDetails.cards.map((card: any) => (
-                    <div key={card.card_id} className={`flex items-center justify-between p-3 rounded-lg ${
-                      card.card_type === 'yellow' ? 'bg-yellow-50' : 'bg-red-50'
-                    }`}>
+                    <div key={card.card_id} className={`flex items-center justify-between p-3 rounded-lg ${getCardColor(card.card_type)}`}>
                       <div>
                         <span className="font-medium">{card.player_name}</span>
                         <span className="text-sm text-gray-600 ml-2">({card.team_name})</span>
+                        <span className="text-sm text-gray-600 ml-2">- {card.card_type}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Square className={`w-4 h-4 ${
-                          card.card_type === 'yellow' ? 'text-yellow-500' : 'text-red-500'
-                        }`} />
+                        <Square className={`w-4 h-4 ${getCardColor(card.card_type).split(' ')[1]}`} />
                         <span className="font-medium">{card.minute}'</span>
                       </div>
                     </div>
