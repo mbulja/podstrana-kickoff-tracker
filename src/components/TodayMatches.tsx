@@ -67,66 +67,96 @@ const TodayMatches = () => {
     }
   };
 
-  const MatchCard = ({ match }: { match: any }) => (
-    <div 
-      className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105"
-      onClick={() => {
-        setSelectedMatchId(match.match_id);
-        setIsMatchDetailsOpen(true);
-      }}
-    >
-      <div className="flex justify-between items-start mb-4">
-        <div className="flex gap-2">
-          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
-            {getCategoryName(match.category_id)}
-          </span>
-          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
-            {getStatusDisplay(match.status)}
-          </span>
+  // Helper function to get team names from the API response
+  const getTeamNames = (match: any) => {
+    // If teams array exists, use it
+    if (match.teams && Array.isArray(match.teams) && match.teams.length >= 2) {
+      return {
+        homeTeam: match.teams[0],
+        awayTeam: match.teams[1]
+      };
+    }
+    
+    // Fallback to individual team name fields
+    if (match.home_team_name && match.away_team_name) {
+      return {
+        homeTeam: match.home_team_name,
+        awayTeam: match.away_team_name
+      };
+    }
+
+    // Final fallback
+    return {
+      homeTeam: 'Team A',
+      awayTeam: 'Team B'
+    };
+  };
+
+  const MatchCard = ({ match }: { match: any }) => {
+    console.log('Match data:', match); // Debug log
+    const { homeTeam, awayTeam } = getTeamNames(match);
+    
+    return (
+      <div 
+        className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105"
+        onClick={() => {
+          setSelectedMatchId(match.match_id);
+          setIsMatchDetailsOpen(true);
+        }}
+      >
+        <div className="flex justify-between items-start mb-4">
+          <div className="flex gap-2">
+            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
+              {getCategoryName(match.category_id)}
+            </span>
+            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
+              {getStatusDisplay(match.status)}
+            </span>
+          </div>
+          <div className="flex items-center text-gray-500 text-sm">
+            <Clock className="w-4 h-4 mr-1" />
+            {match.match_time || new Date(match.match_date).toLocaleTimeString('en-US', { 
+              hour: '2-digit', 
+              minute: '2-digit',
+              hour12: false 
+            })}
+          </div>
         </div>
-        <div className="flex items-center text-gray-500 text-sm">
-          <Clock className="w-4 h-4 mr-1" />
-          {match.match_time || new Date(match.match_date).toLocaleTimeString('en-US', { 
-            hour: '2-digit', 
-            minute: '2-digit',
-            hour12: false 
-          })}
+
+        <div className="flex items-center justify-between">
+          <div className="flex-1 text-center">
+            <h3 className="font-semibold text-gray-800 mb-2">{homeTeam}</h3>
+            <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
+              {match.home_score ?? '-'}
+            </div>
+          </div>
+
+          <div className="mx-6 text-gray-400 text-2xl font-light">
+            VS
+          </div>
+
+          <div className="flex-1 text-center">
+            <h3 className="font-semibold text-gray-800 mb-2">{awayTeam}</h3>
+            <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
+              {match.away_score ?? '-'}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-gray-200">
+          <div className="flex justify-between items-center text-sm text-gray-600">
+            <div className="flex items-center gap-1">
+              <Calendar className="w-4 h-4" />
+              <span>{new Date(match.match_date).toLocaleDateString()}</span>
+            </div>
+            <div className="font-medium">
+              {match.round_name || 'Round TBD'}
+            </div>
+          </div>
         </div>
       </div>
-
-      <div className="flex items-center justify-between">
-        <div className="flex-1 text-center">
-          <h3 className="font-semibold text-gray-800 mb-2">{match.home_team_name || 'Team A'}</h3>
-          <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
-            {match.home_score || 0}
-          </div>
-        </div>
-
-        <div className="mx-6 text-gray-400 text-2xl font-light">
-          VS
-        </div>
-
-        <div className="flex-1 text-center">
-          <h3 className="font-semibold text-gray-800 mb-2">{match.away_team_name || 'Team B'}</h3>
-          <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
-            {match.away_score || 0}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 pt-4 border-t border-gray-200">
-        <div className="flex justify-between items-center text-sm text-gray-600">
-          <div className="flex items-center gap-1">
-            <Calendar className="w-4 h-4" />
-            <span>{new Date(match.match_date).toLocaleDateString()}</span>
-          </div>
-          <div className="font-medium">
-            {match.round_name || 'Round TBD'}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+    );
+  };
 
   const isLoading = todayLoading || yesterdayLoading;
 
@@ -137,6 +167,9 @@ const TodayMatches = () => {
       </div>
     );
   }
+
+  console.log('Today matches:', todayMatches); // Debug log
+  console.log('Yesterday matches:', yesterdayMatches); // Debug log
 
   return (
     <div className="max-w-6xl mx-auto">
