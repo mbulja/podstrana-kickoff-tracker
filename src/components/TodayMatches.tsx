@@ -91,8 +91,29 @@ const TodayMatches = () => {
     };
   };
 
-  // Helper function to get scores with proper handling of null/undefined
+  // Updated helper function to get scores from the scores array
   const getScores = (match: any) => {
+    // Check if scores array exists and has values
+    if (match.scores && Array.isArray(match.scores) && match.scores.length >= 2) {
+      const homeScore = match.scores[0];
+      const awayScore = match.scores[1];
+      
+      // For finished matches, show actual scores (including 0)
+      if (match.status === 'odigrano' || match.status === 'finished') {
+        return {
+          home: homeScore !== null && homeScore !== undefined ? homeScore : 0,
+          away: awayScore !== null && awayScore !== undefined ? awayScore : 0
+        };
+      }
+      
+      // For scheduled/live matches without scores, show dash
+      return {
+        home: homeScore !== null && homeScore !== undefined ? homeScore : '-',
+        away: awayScore !== null && awayScore !== undefined ? awayScore : '-'
+      };
+    }
+    
+    // Fallback to legacy home_score/away_score fields if scores array doesn't exist
     const homeScore = match.home_score;
     const awayScore = match.away_score;
     
