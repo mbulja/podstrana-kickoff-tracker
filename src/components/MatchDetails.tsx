@@ -71,8 +71,13 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
       });
     });
     
-    // Sort by minute
-    return events.sort((a, b) => a.minute - b.minute);
+    // Sort by minute, then by type (goals before cards for same minute)
+    return events.sort((a, b) => {
+      if (a.minute === b.minute) {
+        return a.type === 'goal' ? -1 : 1;
+      }
+      return a.minute - b.minute;
+    });
   };
 
   // Filter players by team
@@ -81,14 +86,19 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     return matchDetails.players?.filter((player: any) => player.team_id === teamId) || [];
   };
 
-  // Get team events
-  const getTeamEvents = (teamName: string) => {
+  // Get player events (goals and cards)
+  const getPlayerEvents = (playerName: string) => {
     if (!matchDetails) return { goals: [], cards: [] };
     
-    const goals = matchDetails.goals?.filter((goal: any) => goal.team_name === teamName) || [];
-    const cards = matchDetails.cards?.filter((card: any) => card.team_name === teamName) || [];
+    const goals = matchDetails.goals?.filter((goal: any) => goal.player_name === playerName) || [];
+    const cards = matchDetails.cards?.filter((card: any) => card.player_name === playerName) || [];
     
     return { goals, cards };
+  };
+
+  // Calculate position on timeline (0-100%)
+  const getTimelinePosition = (minute: number) => {
+    return Math.min((minute / 40) * 100, 100);
   };
 
   if (!matchId) return null;
@@ -97,7 +107,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Target className="w-5 h-5" />
@@ -135,42 +145,70 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               </div>
             </div>
 
-            {/* Horizontal Layout: Home Team | Timeline | Away Team */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-h-[400px]">
-              {/* Home Team Column */}
+            {/* Horizontal Timeline */}
+            <div className="bg-white rounded-lg border p-6">
+              <h3 className="text-lg font-bold text-center mb-6 flex items-center justify-center gap-2">
+                <Clock className="w-5 h-5" />
+                Match Timeline (40 minutes)
+              </h3>
+              
+              <div className="relative">
+                {/* Timeline base */}
+                <div className="w-full h-2 bg-gray-200 rounded-full relative">
+                  {/* Halftime marker */}
+                  <div className="absolute top-0 left-1/2 transform -translate-x-1/2">
+                    <div className="w-1 h-2 bg-gray-400"></div>
+                    <div className="text-xs text-gray-600 mt-1 transform -translate-x-1/2 absolute left-1/2">
+                      20'
+                    </div>
+                  </div>
+                  
+                  {/* Start and end markers */}
+                  <div className="absolute -left-2 -top-1 text-xs text-gray-600">0'</div>
+                  <div className="absolute -right-2 -top-1 text-xs text-gray-600">40'</div>
+                  
+                  {/* Events on timeline */}
+                  {timeline.map((event: any) => (
+                    <div
+                      key={`${event.type}-${event.id}`}
+                      className="absolute transform -translate-x-1/2"
+                      style={{ left: `${getTimelinePosition(event.minute)}%`, top: '-12px' }}
+                    >
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-lg ${
+                        event.type === 'goal' 
+                          ? 'bg-green-500' 
+                          : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                            ? 'bg-yellow-500'
+                            : 'bg-red-500'
+                      }`}>
+                        {event.type === 'goal' ? (
+                          <Target className="w-3 h-3 text-white" />
+                        ) : (
+                          <Square className="w-2 h-2 text-white" />
+                        )}
+                      </div>
+                      <div className="text-xs text-center mt-1 font-medium">
+                        {event.minute}'
+                      </div>
+                      <div className="text-xs text-center text-gray-600 max-w-20 overflow-hidden text-ellipsis whitespace-nowrap">
+                        {event.player_name}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Team Sections */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Home Team Section */}
               <div className="space-y-4">
                 <div className="text-center p-4 bg-blue-50 rounded-lg border-2 border-blue-200">
                   <h3 className="text-xl font-bold text-blue-700">{matchDetails.home_team_name}</h3>
                   <div className="text-3xl font-bold text-blue-800 mt-2">{matchDetails.home_score || 0}</div>
                 </div>
 
-                {/* Home Team Events */}
-                {(() => {
-                  const homeEvents = getTeamEvents(matchDetails.home_team_name);
-                  return (homeEvents.goals.length > 0 || homeEvents.cards.length > 0) && (
-                    <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                      <h4 className="font-semibold mb-3 text-blue-700">Match Events</h4>
-                      <div className="space-y-2">
-                        {homeEvents.goals.map((goal: any) => (
-                          <div key={goal.goal_id} className="flex items-center gap-2 text-sm p-2 bg-green-100 rounded border border-green-300">
-                            <Target className="w-4 h-4 text-green-600" />
-                            <span className="flex-1">{goal.player_name}</span>
-                            <span className="text-xs font-bold text-gray-600">{goal.minute}'</span>
-                          </div>
-                        ))}
-                        {homeEvents.cards.map((card: any) => (
-                          <div key={card.card_id} className={`flex items-center gap-2 text-sm p-2 rounded border ${getCardColor(card.card_type)}`}>
-                            <Square className={`w-3 h-3 ${getCardIconColor(card.card_type)}`} />
-                            <span className="flex-1">{card.player_name}</span>
-                            <span className="text-xs font-bold text-gray-600">{card.minute}'</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {/* Home Team Players */}
+                {/* Home Team Players with Events */}
                 {(() => {
                   const homePlayers = getTeamPlayers(matchDetails.home_team_id);
                   return homePlayers.length > 0 && (
@@ -179,113 +217,45 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                         <Users className="w-4 h-4" />
                         Squad ({homePlayers.length})
                       </h4>
-                      <div className="space-y-2 max-h-40 overflow-y-auto">
-                        {homePlayers.map((player: any) => (
-                          <div key={player.player_id} className="text-sm p-2 bg-blue-100 rounded border border-blue-300">
-                            {player.first_name} {player.last_name}
-                          </div>
-                        ))}
+                      <div className="space-y-2 max-h-60 overflow-y-auto">
+                        {homePlayers.map((player: any) => {
+                          const playerEvents = getPlayerEvents(`${player.first_name} ${player.last_name}`);
+                          return (
+                            <div key={player.player_id} className="flex items-center justify-between p-2 bg-blue-100 rounded border border-blue-300">
+                              <span className="text-sm font-medium">
+                                {player.first_name} {player.last_name}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                {playerEvents.goals.map((goal: any) => (
+                                  <div key={goal.goal_id} className="flex items-center gap-1">
+                                    <Target className="w-3 h-3 text-green-600" />
+                                    <span className="text-xs text-green-600 font-bold">{goal.minute}'</span>
+                                  </div>
+                                ))}
+                                {playerEvents.cards.map((card: any) => (
+                                  <div key={card.card_id} className="flex items-center gap-1">
+                                    <Square className={`w-2 h-2 ${getCardIconColor(card.card_type)}`} />
+                                    <span className={`text-xs font-bold ${getCardIconColor(card.card_type)}`}>{card.minute}'</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   );
                 })()}
               </div>
 
-              {/* Timeline Column */}
-              <div className="space-y-4">
-                <div className="text-center p-4 bg-gradient-to-r from-blue-100 to-red-100 rounded-lg border">
-                  <h3 className="text-lg font-bold text-gray-800 flex items-center justify-center gap-2">
-                    <Clock className="w-5 h-5" />
-                    Match Timeline
-                  </h3>
-                </div>
-
-                {timeline.length > 0 ? (
-                  <div className="bg-gray-50 rounded-lg p-4 border">
-                    <div className="space-y-3 max-h-80 overflow-y-auto">
-                      {timeline.map((event: any, index: number) => (
-                        <div key={`${event.type}-${event.id}`} className="relative">
-                          {/* Timeline connector */}
-                          {index < timeline.length - 1 && (
-                            <div className="absolute left-4 top-10 w-0.5 h-6 bg-gray-300"></div>
-                          )}
-                          
-                          <div className={`flex items-center gap-3 p-3 rounded-lg border ${
-                            event.type === 'goal' 
-                              ? 'bg-green-50 border-green-200' 
-                              : getCardColor(event.card_type)
-                          }`}>
-                            {/* Event icon */}
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                              event.type === 'goal' 
-                                ? 'bg-green-500' 
-                                : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                                  ? 'bg-yellow-500'
-                                  : 'bg-red-500'
-                            }`}>
-                              {event.type === 'goal' ? (
-                                <Target className="w-4 h-4 text-white" />
-                              ) : (
-                                <Square className="w-3 h-3 text-white" />
-                              )}
-                            </div>
-                            
-                            {/* Event details */}
-                            <div className="flex-1">
-                              <div className="flex items-center justify-between">
-                                <span className="font-medium text-sm">{event.player_name}</span>
-                                <span className="text-xs font-bold text-gray-600">{event.minute}'</span>
-                              </div>
-                              <div className="text-xs text-gray-600 mt-1">
-                                {event.team_name} • {event.type === 'goal' ? 'Goal' : `${event.card_type} Card`}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="bg-gray-50 rounded-lg p-6 text-center text-gray-500 border">
-                    No events recorded for this match
-                  </div>
-                )}
-              </div>
-
-              {/* Away Team Column */}
+              {/* Away Team Section */}
               <div className="space-y-4">
                 <div className="text-center p-4 bg-red-50 rounded-lg border-2 border-red-200">
                   <h3 className="text-xl font-bold text-red-700">{matchDetails.away_team_name}</h3>
                   <div className="text-3xl font-bold text-red-800 mt-2">{matchDetails.away_score || 0}</div>
                 </div>
 
-                {/* Away Team Events */}
-                {(() => {
-                  const awayEvents = getTeamEvents(matchDetails.away_team_name);
-                  return (awayEvents.goals.length > 0 || awayEvents.cards.length > 0) && (
-                    <div className="bg-red-50 rounded-lg p-4 border border-red-200">
-                      <h4 className="font-semibold mb-3 text-red-700">Match Events</h4>
-                      <div className="space-y-2">
-                        {awayEvents.goals.map((goal: any) => (
-                          <div key={goal.goal_id} className="flex items-center gap-2 text-sm p-2 bg-green-100 rounded border border-green-300">
-                            <Target className="w-4 h-4 text-green-600" />
-                            <span className="flex-1">{goal.player_name}</span>
-                            <span className="text-xs font-bold text-gray-600">{goal.minute}'</span>
-                          </div>
-                        ))}
-                        {awayEvents.cards.map((card: any) => (
-                          <div key={card.card_id} className={`flex items-center gap-2 text-sm p-2 rounded border ${getCardColor(card.card_type)}`}>
-                            <Square className={`w-3 h-3 ${getCardIconColor(card.card_type)}`} />
-                            <span className="flex-1">{card.player_name}</span>
-                            <span className="text-xs font-bold text-gray-600">{card.minute}'</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {/* Away Team Players */}
+                {/* Away Team Players with Events */}
                 {(() => {
                   const awayPlayers = getTeamPlayers(matchDetails.away_team_id);
                   return awayPlayers.length > 0 && (
@@ -294,12 +264,31 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                         <Users className="w-4 h-4" />
                         Squad ({awayPlayers.length})
                       </h4>
-                      <div className="space-y-2 max-h-40 overflow-y-auto">
-                        {awayPlayers.map((player: any) => (
-                          <div key={player.player_id} className="text-sm p-2 bg-red-100 rounded border border-red-300">
-                            {player.first_name} {player.last_name}
-                          </div>
-                        ))}
+                      <div className="space-y-2 max-h-60 overflow-y-auto">
+                        {awayPlayers.map((player: any) => {
+                          const playerEvents = getPlayerEvents(`${player.first_name} ${player.last_name}`);
+                          return (
+                            <div key={player.player_id} className="flex items-center justify-between p-2 bg-red-100 rounded border border-red-300">
+                              <span className="text-sm font-medium">
+                                {player.first_name} {player.last_name}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                {playerEvents.goals.map((goal: any) => (
+                                  <div key={goal.goal_id} className="flex items-center gap-1">
+                                    <Target className="w-3 h-3 text-green-600" />
+                                    <span className="text-xs text-green-600 font-bold">{goal.minute}'</span>
+                                  </div>
+                                ))}
+                                {playerEvents.cards.map((card: any) => (
+                                  <div key={card.card_id} className="flex items-center gap-1">
+                                    <Square className={`w-2 h-2 ${getCardIconColor(card.card_type)}`} />
+                                    <span className={`text-xs font-bold ${getCardIconColor(card.card_type)}`}>{card.minute}'</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   );
