@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -92,9 +91,30 @@ const TodayMatches = () => {
     };
   };
 
+  // Helper function to get scores with proper handling of null/undefined
+  const getScores = (match: any) => {
+    const homeScore = match.home_score;
+    const awayScore = match.away_score;
+    
+    // For finished matches, show actual scores (including 0)
+    if (match.status === 'odigrano' || match.status === 'finished') {
+      return {
+        home: homeScore !== null && homeScore !== undefined ? homeScore : 0,
+        away: awayScore !== null && awayScore !== undefined ? awayScore : 0
+      };
+    }
+    
+    // For scheduled/live matches without scores, show dash
+    return {
+      home: homeScore !== null && homeScore !== undefined ? homeScore : '-',
+      away: awayScore !== null && awayScore !== undefined ? awayScore : '-'
+    };
+  };
+
   const MatchCard = ({ match }: { match: any }) => {
     console.log('Match data:', match); // Debug log
     const { homeTeam, awayTeam } = getTeamNames(match);
+    const { home: homeScore, away: awayScore } = getScores(match);
     
     return (
       <div 
@@ -127,7 +147,7 @@ const TodayMatches = () => {
           <div className="flex-1 text-center">
             <h3 className="font-semibold text-gray-800 mb-2">{homeTeam}</h3>
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
-              {match.home_score ?? '-'}
+              {homeScore}
             </div>
           </div>
 
@@ -138,7 +158,7 @@ const TodayMatches = () => {
           <div className="flex-1 text-center">
             <h3 className="font-semibold text-gray-800 mb-2">{awayTeam}</h3>
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
-              {match.away_score ?? '-'}
+              {awayScore}
             </div>
           </div>
         </div>
