@@ -18,6 +18,8 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     enabled: !!matchId && isOpen,
   });
 
+  console.log('Match details data:', matchDetails);
+
   // Helper function to get card color based on type
   const getCardColor = (cardType: string) => {
     const lowerType = cardType.toLowerCase();
@@ -125,23 +127,36 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
           <div className="space-y-6">
             {/* Match Header */}
             <div className="bg-gradient-to-r from-blue-50 via-gray-50 to-red-50 rounded-lg p-6">
-              <div className="flex justify-between items-center">
-                <h3 className="text-2xl font-bold text-center flex-1">
-                  {matchDetails.home_team_name} vs {matchDetails.away_team_name}
-                </h3>
+              <div className="flex justify-between items-center mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">
+                    {matchDetails.category_name || 'Unknown Category'}
+                  </span>
+                  <span className="capitalize px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">
+                    {matchDetails.status}
+                  </span>
+                </div>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    {matchDetails.match_time}
+                  </span>
+                  <span>{new Date(matchDetails.match_date).toLocaleDateString()}</span>
+                </div>
               </div>
-              <div className="flex justify-center items-center gap-8 mt-4">
-                <div className="text-4xl font-bold text-blue-600">{matchDetails.home_score || 0}</div>
+              
+              <h3 className="text-2xl font-bold text-center mb-4">
+                {matchDetails.home_team_name} vs {matchDetails.away_team_name}
+              </h3>
+              
+              <div className="flex justify-center items-center gap-8">
+                <div className="text-4xl font-bold text-blue-600">
+                  {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : 0}
+                </div>
                 <div className="text-2xl font-bold text-gray-400">-</div>
-                <div className="text-4xl font-bold text-red-600">{matchDetails.away_score || 0}</div>
-              </div>
-              <div className="flex items-center justify-center gap-4 mt-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Clock className="w-4 h-4" />
-                  {matchDetails.match_time}
-                </span>
-                <span>{new Date(matchDetails.match_date).toLocaleDateString()}</span>
-                <span className="capitalize px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">{matchDetails.status}</span>
+                <div className="text-4xl font-bold text-red-600">
+                  {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : 0}
+                </div>
               </div>
             </div>
 
@@ -205,7 +220,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               <div className="space-y-4">
                 <div className="text-center p-4 bg-blue-50 rounded-lg border-2 border-blue-200">
                   <h3 className="text-xl font-bold text-blue-700">{matchDetails.home_team_name}</h3>
-                  <div className="text-3xl font-bold text-blue-800 mt-2">{matchDetails.home_score || 0}</div>
+                  <div className="text-3xl font-bold text-blue-800 mt-2">
+                    {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : 0}
+                  </div>
                 </div>
 
                 {/* Home Team Players with Events */}
@@ -252,7 +269,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               <div className="space-y-4">
                 <div className="text-center p-4 bg-red-50 rounded-lg border-2 border-red-200">
                   <h3 className="text-xl font-bold text-red-700">{matchDetails.away_team_name}</h3>
-                  <div className="text-3xl font-bold text-red-800 mt-2">{matchDetails.away_score || 0}</div>
+                  <div className="text-3xl font-bold text-red-800 mt-2">
+                    {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : 0}
+                  </div>
                 </div>
 
                 {/* Away Team Players with Events */}
