@@ -13,28 +13,39 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     return Math.min((minute / duration) * 100, 100);
   };
 
-  // Detect overlapping events and adjust their vertical positions
+  // Improved overlap detection and layout
   const getEventLayout = (events: any[]) => {
     const sortedEvents = [...events].sort((a, b) => a.minute - b.minute);
     const layout = sortedEvents.map((event, index) => {
       const position = getTimelinePosition(event.minute);
-      let verticalOffset = 0;
+      let verticalLevel = 0;
       
-      // Check for overlaps with previous events
+      // Check for overlaps with all previous events
       for (let i = 0; i < index; i++) {
         const prevEvent = sortedEvents[i];
         const prevPosition = getTimelinePosition(prevEvent.minute);
         
-        // If events are close (within 8% of timeline), offset vertically
-        if (Math.abs(position - prevPosition) < 8) {
-          verticalOffset = (verticalOffset === 0) ? 1 : 0; // Alternate between top and bottom
+        // If events are close (within 12% of timeline), we need to offset
+        if (Math.abs(position - prevPosition) < 12) {
+          // Find the next available vertical level
+          const existingLevels = sortedEvents
+            .slice(0, index)
+            .filter(e => Math.abs(getTimelinePosition(e.minute) - position) < 12)
+            .map((_, idx) => idx % 3); // We'll use 3 levels: 0 (center), 1 (top), 2 (bottom)
+          
+          // Find first available level
+          verticalLevel = 0;
+          while (existingLevels.includes(verticalLevel) && verticalLevel < 3) {
+            verticalLevel++;
+          }
+          if (verticalLevel >= 3) verticalLevel = index % 3; // Fallback
         }
       }
       
       return {
         ...event,
         position,
-        verticalOffset
+        verticalLevel
       };
     });
     
@@ -53,7 +64,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
         <span className="text-sm sm:text-base">Match Timeline ({duration} minutes)</span>
       </h3>
       
-      <div className="relative px-2 sm:px-4" style={{ paddingTop: '40px', paddingBottom: '40px' }}>
+      <div className="relative px-2 sm:px-4" style={{ paddingTop: '80px', paddingBottom: '80px' }}>
         {/* Timeline base */}
         <div className="w-full h-1.5 sm:h-2 bg-gray-200 rounded-full relative">
           {/* Halftime marker */}
@@ -69,49 +80,63 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
           <div className="absolute -right-2 -top-1 text-xs text-gray-600">{duration}'</div>
           
           {/* Events on timeline */}
-          {eventLayout.map((event: any) => (
-            <div
-              key={`${event.type}-${event.id}`}
-              className="absolute transform -translate-x-1/2"
-              style={{ 
-                left: `${event.position}%`, 
-                top: event.verticalOffset === 1 ? '-50px' : '-8px'
-              }}
-            >
-              {/* Connection line for offset events */}
-              {event.verticalOffset === 1 && (
-                <div 
-                  className="absolute w-0.5 bg-gray-300" 
-                  style={{ 
-                    height: '42px', 
-                    left: '50%', 
-                    top: '24px',
-                    transform: 'translateX(-50%)'
-                  }}
-                />
-              )}
-              
-              <div className={`w-4 h-4 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border-1 sm:border-2 border-white shadow-lg ${
-                event.type === 'goal' 
-                  ? 'bg-green-500' 
-                  : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                    ? 'bg-yellow-500'
-                    : 'bg-red-500'
-              }`}>
-                {event.type === 'goal' ? (
-                  <Target className="w-2 h-2 sm:w-3 sm:h-3 text-white" />
-                ) : (
-                  <Square className="w-1.5 h-1.5 sm:w-2 sm:h-2 text-white" />
+          {eventLayout.map((event: any) => {
+            // Calculate vertical position based on level
+            let topPosition = '-8px';
+            let connectionHeight = '0px';
+            
+            if (event.verticalLevel === 1) {
+              topPosition = '-70px';
+              connectionHeight = '62px';
+            } else if (event.verticalLevel === 2) {
+              topPosition = '35px';
+              connectionHeight = '27px';
+            }
+            
+            return (
+              <div
+                key={`${event.type}-${event.id}`}
+                className="absolute transform -translate-x-1/2"
+                style={{ 
+                  left: `${event.position}%`, 
+                  top: topPosition
+                }}
+              >
+                {/* Connection line for offset events */}
+                {event.verticalLevel !== 0 && (
+                  <div 
+                    className="absolute w-0.5 bg-gray-300" 
+                    style={{ 
+                      height: connectionHeight,
+                      left: '50%', 
+                      top: event.verticalLevel === 1 ? '32px' : '-27px',
+                      transform: 'translateX(-50%)'
+                    }}
+                  />
                 )}
+                
+                <div className={`w-4 h-4 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border-1 sm:border-2 border-white shadow-lg ${
+                  event.type === 'goal' 
+                    ? 'bg-green-500' 
+                    : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                      ? 'bg-yellow-500'
+                      : 'bg-red-500'
+                }`}>
+                  {event.type === 'goal' ? (
+                    <Target className="w-2 h-2 sm:w-3 sm:h-3 text-white" />
+                  ) : (
+                    <Square className="w-1.5 h-1.5 sm:w-2 sm:h-2 text-white" />
+                  )}
+                </div>
+                <div className="text-xs text-center mt-1 font-medium">
+                  {event.minute}'
+                </div>
+                <div className="text-xs text-center text-gray-600 max-w-20 sm:max-w-28 overflow-hidden text-ellipsis whitespace-nowrap">
+                  {event.player_name}
+                </div>
               </div>
-              <div className="text-xs text-center mt-1 font-medium">
-                {event.minute}'
-              </div>
-              <div className="text-xs text-center text-gray-600 max-w-16 sm:max-w-24 overflow-hidden text-ellipsis whitespace-nowrap">
-                {event.player_name}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
