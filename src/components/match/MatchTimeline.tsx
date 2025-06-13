@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Clock, Target, Square } from 'lucide-react';
+import { Clock, Target, Square, ArrowDown } from 'lucide-react';
 
 interface MatchTimelineProps {
   timeline: any[];
@@ -15,23 +15,16 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
   // Sort events by minute
   const sortedTimeline = [...timeline].sort((a, b) => a.minute - b.minute);
 
-  // Get team information from match details (assuming it's available in the timeline data)
+  // Get team information from match details
   const getTeamPosition = (teamName: string) => {
-    // We need to determine which team is home and which is away
-    // This should ideally come from match details, but we'll infer from the first goal
     const firstGoal = sortedTimeline.find(event => event.type === 'goal');
-    if (!firstGoal) return 'home'; // fallback
-    
-    // If this is the first goal's team, we need to check if it should be home or away
-    // For now, we'll assume the team that appears first in our data structure
-    // In a real app, this should come from match.home_team_name vs match.away_team_name
+    if (!firstGoal) return 'home';
     return teamName === firstGoal.team_name ? 'away' : 'home';
   };
 
   // Calculate running score for each goal with correct team positioning
   const timelineWithScores = sortedTimeline.map((event, index) => {
     if (event.type === 'goal') {
-      // Count goals up to this point for each team
       let homeScore = 0;
       let awayScore = 0;
       
@@ -54,7 +47,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     return event;
   });
 
-  // Group events by minute to handle overlapping
+  // Group events by minute
   const eventsByMinute = timelineWithScores.reduce((acc, event) => {
     const minute = event.minute;
     if (!acc[minute]) acc[minute] = [];
@@ -64,71 +57,68 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
 
   return (
     <div className="bg-white rounded-lg border p-4 sm:p-6">
-      <h3 className="text-base sm:text-lg font-bold text-center mb-4 sm:mb-6 flex items-center justify-center gap-2">
+      <h3 className="text-base sm:text-lg font-bold text-center mb-6 flex items-center justify-center gap-2">
         <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
         <span className="text-sm sm:text-base">Match Timeline ({duration} minutes)</span>
       </h3>
       
       {/* Visual Timeline Bar */}
-      <div className="relative px-2 sm:px-4 mb-16">
-        <div className="w-full h-3 bg-gray-200 rounded-full relative mb-12">
+      <div className="relative px-4 mb-8">
+        <div className="w-full h-4 bg-gradient-to-r from-blue-100 via-green-100 to-blue-100 rounded-full relative shadow-inner">
           {/* Halftime marker */}
           <div className="absolute top-0 left-1/2 transform -translate-x-1/2">
-            <div className="w-1 h-3 bg-gray-400"></div>
+            <div className="w-1 h-4 bg-gray-600 rounded"></div>
           </div>
           
-          {/* Event markers on timeline - grouped by minute */}
+          {/* Event markers on timeline */}
           {Object.entries(eventsByMinute).map(([minute, events]) => {
             const position = Math.min((parseInt(minute) / duration) * 100, 100);
             const eventsArray = events as any[];
+            const hasMultipleEvents = eventsArray.length > 1;
+            
             return (
               <div
                 key={`minute-${minute}`}
                 className="absolute transform -translate-x-1/2"
-                style={{ left: `${position}%`, top: '-8px' }}
+                style={{ left: `${position}%`, top: '-4px' }}
               >
-                {/* Stack multiple events vertically with better spacing */}
-                <div className="flex flex-col-reverse items-center gap-2">
-                  {eventsArray.map((event: any, index: number) => (
+                <div className="flex flex-col items-center">
+                  {/* Single marker for the minute with event count if multiple */}
+                  <div className="relative">
                     <div
-                      key={`marker-${event.type}-${event.id}-${index}`}
-                      className={`w-5 h-5 rounded-full border-2 border-white shadow-lg ${
-                        event.type === 'goal' 
+                      className={`w-6 h-6 rounded-full border-3 border-white shadow-lg ${
+                        eventsArray.some(e => e.type === 'goal') 
                           ? 'bg-green-500' 
-                          : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                          : eventsArray.some(e => e.card_type?.toLowerCase() === 'žuti' || e.card_type?.toLowerCase() === 'yellow')
                             ? 'bg-yellow-500'
                             : 'bg-red-500'
                       }`}
-                      title={`${event.minute}' - ${event.player_name} (${event.type === 'goal' ? 'Goal' : event.card_type})`}
-                    >
-                      {/* Add a small indicator for multiple events */}
-                      {eventsArray.length > 1 && (
-                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-600 text-white text-xs rounded-full flex items-center justify-center font-bold">
-                          {eventsArray.length}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                      title={`${minute}' - ${eventsArray.length} event${eventsArray.length > 1 ? 's' : ''}`}
+                    />
+                    {hasMultipleEvents && (
+                      <div className="absolute -top-2 -right-2 w-5 h-5 bg-blue-600 text-white text-xs rounded-full flex items-center justify-center font-bold border-2 border-white">
+                        {eventsArray.length}
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Arrow pointing down to events */}
+                  <ArrowDown className="w-4 h-4 text-gray-400 mt-1" />
                 </div>
               </div>
             );
           })}
         </div>
 
-        {/* Timeline minute markers - further below the timeline */}
-        <div className="relative w-full">
-          {/* Start marker */}
-          <div className="absolute left-0 transform -translate-x-1/2 text-sm text-gray-700 font-medium text-center">
+        {/* Timeline minute markers */}
+        <div className="relative w-full mt-6">
+          <div className="absolute left-0 transform -translate-x-1/2 text-sm text-gray-700 font-medium">
             0'
           </div>
-          
-          {/* Halftime marker */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 text-sm text-gray-700 font-medium text-center">
+          <div className="absolute left-1/2 transform -translate-x-1/2 text-sm text-gray-700 font-medium">
             {halfTime}'
           </div>
-          
-          {/* End marker */}
-          <div className="absolute right-0 transform translate-x-1/2 text-sm text-gray-700 font-medium text-center">
+          <div className="absolute right-0 transform translate-x-1/2 text-sm text-gray-700 font-medium">
             {duration}'
           </div>
           
@@ -152,139 +142,74 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
         </div>
       </div>
 
-      {/* Separator line */}
-      <div className="border-t-2 border-gray-300 mb-6"></div>
-
-      {/* Events List */}
-      <div className="space-y-4">
+      {/* Events List - Clean design */}
+      <div className="space-y-3">
         {Object.entries(eventsByMinute).map(([minute, events]) => {
           const eventsArray = events as any[];
           
-          if (eventsArray.length === 1) {
-            // Single event - use existing design
-            const event = eventsArray[0];
-            return (
-              <div
-                key={`event-${event.type}-${event.id}`}
-                className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  event.type === 'goal' 
-                    ? 'bg-green-500' 
-                    : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                      ? 'bg-yellow-500'
-                      : 'bg-red-500'
-                }`}>
-                  {event.type === 'goal' ? (
-                    <Target className="w-4 h-4 text-white" />
-                  ) : (
-                    <Square className="w-3 h-3 text-white" />
-                  )}
-                </div>
-
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-lg text-gray-800">
-                      {event.minute}'
-                    </span>
-                    <span className="font-semibold text-gray-900">
-                      {event.player_name}
-                    </span>
-                    {event.type === 'goal' && event.scoreAfter && (
-                      <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-sm font-bold">
-                        {event.scoreAfter}
-                      </span>
-                    )}
-                    {event.type === 'card' && (
-                      <span className={`px-2 py-1 rounded text-xs font-medium ${
-                        event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        {event.card_type}
-                      </span>
+          return (
+            <div key={`events-${minute}`} className="space-y-2">
+              {eventsArray.map((event: any, index: number) => (
+                <div
+                  key={`event-${event.type}-${event.id}-${index}`}
+                  className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200 border-l-4 border-l-blue-500"
+                >
+                  {/* Event Icon */}
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md ${
+                    event.type === 'goal' 
+                      ? 'bg-green-500' 
+                      : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                        ? 'bg-yellow-500'
+                        : 'bg-red-500'
+                  }`}>
+                    {event.type === 'goal' ? (
+                      <Target className="w-5 h-5 text-white" />
+                    ) : (
+                      <Square className="w-4 h-4 text-white" />
                     )}
                   </div>
-                  <div className="text-sm text-gray-600 mt-1">
-                    {event.team_name}
-                  </div>
-                </div>
 
-                <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  event.type === 'goal' 
-                    ? 'bg-green-100 text-green-800' 
-                    : 'bg-orange-100 text-orange-800'
-                }`}>
-                  {event.type === 'goal' ? 'GOAL' : 'CARD'}
-                </div>
-              </div>
-            );
-          } else {
-            // Multiple events at same minute - grouped display
-            return (
-              <div
-                key={`events-${minute}`}
-                className="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4"
-              >
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="font-bold text-xl text-blue-800">{minute}'</span>
-                  <span className="text-sm text-blue-600 bg-blue-200 px-2 py-1 rounded">
-                    Multiple Events
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  {eventsArray.map((event: any, index: number) => (
-                    <div key={`grouped-event-${event.type}-${event.id}-${index}`} className="flex items-center gap-3 bg-white p-2 rounded">
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                        event.type === 'goal' 
-                          ? 'bg-green-500' 
-                          : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                            ? 'bg-yellow-500'
-                            : 'bg-red-500'
-                      }`}>
-                        {event.type === 'goal' ? (
-                          <Target className="w-3 h-3 text-white" />
-                        ) : (
-                          <Square className="w-2 h-2 text-white" />
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-gray-900">
-                            {event.player_name}
-                          </span>
-                          {event.type === 'goal' && event.scoreAfter && (
-                            <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-bold">
-                              {event.scoreAfter}
-                            </span>
-                          )}
-                          {event.type === 'card' && (
-                            <span className={`px-2 py-1 rounded text-xs font-medium ${
-                              event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-red-100 text-red-800'
-                            }`}>
-                              {event.card_type}
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs text-gray-600">
-                          {event.team_name}
-                        </div>
-                      </div>
-                      <div className={`px-2 py-1 rounded text-xs font-medium ${
-                        event.type === 'goal' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-orange-100 text-orange-800'
-                      }`}>
-                        {event.type === 'goal' ? 'GOAL' : 'CARD'}
-                      </div>
+                  {/* Event Details */}
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span className="font-bold text-xl text-blue-700">
+                        {event.minute}'
+                      </span>
+                      <span className="font-semibold text-gray-900 text-lg">
+                        {event.player_name}
+                      </span>
+                      {event.type === 'goal' && event.scoreAfter && (
+                        <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-bold border border-green-300">
+                          {event.scoreAfter}
+                        </span>
+                      )}
+                      {event.type === 'card' && (
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                          event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                            ? 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                            : 'bg-red-100 text-red-800 border border-red-300'
+                        }`}>
+                          {event.card_type}
+                        </span>
+                      )}
                     </div>
-                  ))}
+                    <div className="text-sm text-gray-600 mt-1 font-medium">
+                      {event.team_name}
+                    </div>
+                  </div>
+
+                  {/* Event Type Badge */}
+                  <div className={`px-3 py-2 rounded-full text-sm font-bold ${
+                    event.type === 'goal' 
+                      ? 'bg-green-500 text-white' 
+                      : 'bg-orange-500 text-white'
+                  }`}>
+                    {event.type === 'goal' ? 'GOAL' : 'CARD'}
+                  </div>
                 </div>
-              </div>
-            );
-          }
+              ))}
+            </div>
+          );
         })}
       </div>
     </div>
