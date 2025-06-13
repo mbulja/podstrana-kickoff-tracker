@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -127,7 +128,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     return matchDetails.players?.filter((player: any) => player.team_id === teamId) || [];
   };
 
-  // Get player events (goals and cards)
+  // Get player events (goals and cards) - Enhanced version
   const getPlayerEvents = (playerName: string) => {
     if (!matchDetails) return { goals: [], cards: [] };
     
@@ -317,7 +318,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 </div>
               )}
 
-              {/* Team Squads */}
+              {/* Team Squads with Events */}
               {matchDetails.players && matchDetails.players.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Home Team Players */}
@@ -328,13 +329,38 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                     </h4>
                     <div className="space-y-2">
                       {homeTeamPlayers.length > 0 ? (
-                        homeTeamPlayers.map((player: any) => (
-                          <div key={player.player_id} className="flex justify-between items-center p-2 bg-blue-100 rounded border border-blue-300">
-                            <span className="text-sm font-medium">
-                              {player.first_name} {player.last_name}
-                            </span>
-                          </div>
-                        ))
+                        homeTeamPlayers.map((player: any) => {
+                          const playerName = `${player.first_name} ${player.last_name}`;
+                          const events = getPlayerEvents(playerName);
+                          
+                          return (
+                            <div key={player.player_id} className="flex justify-between items-center p-3 bg-blue-100 rounded border border-blue-300">
+                              <span className="text-sm font-medium">
+                                {playerName}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                {/* Goals */}
+                                {events.goals.map((goal: any) => (
+                                  <div key={goal.goal_id} className="flex items-center gap-1 bg-green-500 text-white px-2 py-1 rounded-full text-xs">
+                                    <Target className="w-3 h-3" />
+                                    <span>{goal.minute}'</span>
+                                  </div>
+                                ))}
+                                {/* Cards */}
+                                {events.cards.map((card: any) => (
+                                  <div key={card.card_id} className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs ${
+                                    card.card_type?.toLowerCase() === 'žuti' || card.card_type?.toLowerCase() === 'yellow'
+                                      ? 'bg-yellow-500 text-white'
+                                      : 'bg-red-500 text-white'
+                                  }`}>
+                                    <Square className="w-2 h-2" />
+                                    <span>{card.minute}'</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })
                       ) : (
                         <div className="text-sm text-gray-500">No players listed</div>
                       )}
@@ -349,13 +375,38 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                     </h4>
                     <div className="space-y-2">
                       {awayTeamPlayers.length > 0 ? (
-                        awayTeamPlayers.map((player: any) => (
-                          <div key={player.player_id} className="flex justify-between items-center p-2 bg-red-100 rounded border border-red-300">
-                            <span className="text-sm font-medium">
-                              {player.first_name} {player.last_name}
-                            </span>
-                          </div>
-                        ))
+                        awayTeamPlayers.map((player: any) => {
+                          const playerName = `${player.first_name} ${player.last_name}`;
+                          const events = getPlayerEvents(playerName);
+                          
+                          return (
+                            <div key={player.player_id} className="flex justify-between items-center p-3 bg-red-100 rounded border border-red-300">
+                              <span className="text-sm font-medium">
+                                {playerName}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                {/* Goals */}
+                                {events.goals.map((goal: any) => (
+                                  <div key={goal.goal_id} className="flex items-center gap-1 bg-green-500 text-white px-2 py-1 rounded-full text-xs">
+                                    <Target className="w-3 h-3" />
+                                    <span>{goal.minute}'</span>
+                                  </div>
+                                ))}
+                                {/* Cards */}
+                                {events.cards.map((card: any) => (
+                                  <div key={card.card_id} className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs ${
+                                    card.card_type?.toLowerCase() === 'žuti' || card.card_type?.toLowerCase() === 'yellow'
+                                      ? 'bg-yellow-500 text-white'
+                                      : 'bg-red-500 text-white'
+                                  }`}>
+                                    <Square className="w-2 h-2" />
+                                    <span>{card.minute}'</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })
                       ) : (
                         <div className="text-sm text-gray-500">No players listed</div>
                       )}
