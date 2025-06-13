@@ -16,19 +16,24 @@ interface AddMatchDialogProps {
 }
 
 interface MatchFormData {
-  team1: string;
-  team2: string;
-  date: string;
-  time: string;
+  team1_id: number;
+  team2_id: number;
+  match_date: string;
+  match_time: string;
   category_id: number;
-  round_name: string;
+  round_id: number;
+  year: number;
 }
 
 const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const { register, handleSubmit, reset, setValue, watch } = useForm<MatchFormData>();
+  const { register, handleSubmit, reset, setValue, watch } = useForm<MatchFormData>({
+    defaultValues: {
+      year: new Date().getFullYear()
+    }
+  });
   const selectedCategoryId = watch('category_id');
 
   // Fetch teams for the selected category
@@ -41,12 +46,13 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   const createMatchMutation = useMutation({
     mutationFn: (data: MatchFormData) =>
       apiClient.post(api.admin.createMatch(), {
-        team1_name: data.team1,
-        team2_name: data.team2,
-        match_date: data.date,
-        match_time: data.time,
-        category_id: data.category_id, // Now including category_id
-        round_name: data.round_name
+        match_date: data.match_date,
+        match_time: data.match_time,
+        round_id: data.round_id,
+        year: data.year,
+        team1_id: data.team1_id,
+        team2_id: data.team2_id,
+        category_id: data.category_id
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
@@ -57,9 +63,10 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
       reset();
       onClose();
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('Create match error:', error);
       toast({
-        title: "Error",
+        title: "Error", 
         description: "Failed to create match",
         variant: "destructive"
       });
@@ -67,6 +74,7 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   });
 
   const onSubmit = (data: MatchFormData) => {
+    console.log('Submitting match data:', data);
     createMatchMutation.mutate(data);
   };
 
@@ -93,14 +101,14 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
           </div>
 
           <div>
-            <Label htmlFor="team1">Team 1</Label>
-            <Select onValueChange={(value) => setValue('team1', value)}>
+            <Label htmlFor="team1_id">Team 1</Label>
+            <Select onValueChange={(value) => setValue('team1_id', parseInt(value))}>
               <SelectTrigger>
                 <SelectValue placeholder="Select first team" />
               </SelectTrigger>
               <SelectContent>
                 {teams.map((team: any) => (
-                  <SelectItem key={team.team_id} value={team.name}>
+                  <SelectItem key={team.team_id} value={team.team_id.toString()}>
                     {team.name}
                   </SelectItem>
                 ))}
@@ -109,14 +117,14 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
           </div>
 
           <div>
-            <Label htmlFor="team2">Team 2</Label>
-            <Select onValueChange={(value) => setValue('team2', value)}>
+            <Label htmlFor="team2_id">Team 2</Label>
+            <Select onValueChange={(value) => setValue('team2_id', parseInt(value))}>
               <SelectTrigger>
                 <SelectValue placeholder="Select second team" />
               </SelectTrigger>
               <SelectContent>
                 {teams.map((team: any) => (
-                  <SelectItem key={team.team_id} value={team.name}>
+                  <SelectItem key={team.team_id} value={team.team_id.toString()}>
                     {team.name}
                   </SelectItem>
                 ))}
@@ -125,29 +133,39 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
           </div>
 
           <div>
-            <Label htmlFor="date">Date</Label>
+            <Label htmlFor="match_date">Date</Label>
             <Input
-              id="date"
+              id="match_date"
               type="date"
-              {...register('date', { required: true })}
+              {...register('match_date', { required: true })}
             />
           </div>
 
           <div>
-            <Label htmlFor="time">Time</Label>
+            <Label htmlFor="match_time">Time</Label>
             <Input
-              id="time"
+              id="match_time"
               type="time"
-              {...register('time', { required: true })}
+              {...register('match_time', { required: true })}
             />
           </div>
 
           <div>
-            <Label htmlFor="round_name">Round Name</Label>
+            <Label htmlFor="round_id">Round ID</Label>
             <Input
-              id="round_name"
-              placeholder="e.g., Grupna faza, Četvrtfinale"
-              {...register('round_name', { required: true })}
+              id="round_id"
+              type="number"
+              placeholder="e.g., 1"
+              {...register('round_id', { required: true, valueAsNumber: true })}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="year">Year</Label>
+            <Input
+              id="year"
+              type="number"
+              {...register('year', { required: true, valueAsNumber: true })}
             />
           </div>
 
