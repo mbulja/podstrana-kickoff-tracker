@@ -193,9 +193,9 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
         </div>
       </div>
 
-      {/* Event Popup - shows on hover or click */}
+      {/* Event Popup - shows on hover or click - positioned lower */}
       {selectedEvent && (
-        <div className="absolute top-16 left-1/2 transform -translate-x-1/2 bg-white rounded-lg shadow-xl border p-4 z-10 min-w-64">
+        <div className="absolute top-32 left-1/2 transform -translate-x-1/2 bg-white rounded-lg shadow-xl border p-4 z-10 min-w-64">
           <div className="flex justify-between items-start mb-3">
             <h4 className="text-sm font-bold text-gray-900">Event Details</h4>
             <button
