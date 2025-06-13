@@ -1,131 +1,86 @@
 
-import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { api, apiClient } from '@/lib/api';
 
 interface AddMatchDialogProps {
   open: boolean;
   onClose: () => void;
 }
 
+interface MatchFormData {
+  team1: string;
+  team2: string;
+  date: string;
+  time: string;
+  category_id: number;
+  round_name: string;
+}
+
 const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const [formData, setFormData] = useState({
-    match_date: '',
-    match_time: '',
-    round_id: '',
-    year: new Date().getFullYear(),
-    team1_id: '',
-    team2_id: '',
-    category_id: ''
+  const { register, handleSubmit, reset, setValue, watch } = useForm<MatchFormData>();
+  const selectedCategoryId = watch('category_id');
+
+  // Fetch teams for the selected category
+  const { data: teams = [] } = useQuery({
+    queryKey: ['teams', selectedCategoryId],
+    queryFn: () => selectedCategoryId ? apiClient.get(api.admin.getTeamsByCategory(selectedCategoryId)) : Promise.resolve([]),
+    enabled: !!selectedCategoryId
   });
 
-  // Get teams for selected category
-  const { data: teams } = useQuery({
-    queryKey: ['teams', formData.category_id],
-    queryFn: () => formData.category_id ? apiClient.get(api.public.getTeams(parseInt(formData.category_id))) : Promise.resolve([]),
-    enabled: !!formData.category_id
-  });
-
-  const addMatchMutation = useMutation({
-    mutationFn: (data: any) => apiClient.post(api.admin.addMatch(), data),
+  const createMatchMutation = useMutation({
+    mutationFn: (data: MatchFormData) =>
+      apiClient.post(api.admin.createMatch(), {
+        team1_name: data.team1,
+        team2_name: data.team2,
+        match_date: data.date,
+        match_time: data.time,
+        category_id: data.category_id, // Now including category_id
+        round_name: data.round_name
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
       toast({
         title: "Success",
-        description: "Match added successfully"
+        description: "Match created successfully"
       });
+      reset();
       onClose();
-      setFormData({
-        match_date: '',
-        match_time: '',
-        round_id: '',
-        year: new Date().getFullYear(),
-        team1_id: '',
-        team2_id: '',
-        category_id: ''
-      });
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to add match",
+        description: "Failed to create match",
         variant: "destructive"
       });
     }
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.team1_id || !formData.team2_id || formData.team1_id === formData.team2_id) {
-      toast({
-        title: "Error",
-        description: "Please select two different teams",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    addMatchMutation.mutate({
-      match_date: formData.match_date,
-      match_time: formData.match_time,
-      round_id: parseInt(formData.round_id) || 1, // Default round
-      year: formData.year,
-      team1_id: parseInt(formData.team1_id),
-      team2_id: parseInt(formData.team2_id)
-    });
+  const onSubmit = (data: MatchFormData) => {
+    createMatchMutation.mutate(data);
   };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Add New Match</DialogTitle>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="match_date">Match Date</Label>
-            <Input
-              id="match_date"
-              type="date"
-              value={formData.match_date}
-              onChange={(e) => setFormData(prev => ({ ...prev, match_date: e.target.value }))}
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="match_time">Match Time</Label>
-            <Input
-              id="match_time"
-              type="time"
-              value={formData.match_time}
-              onChange={(e) => setFormData(prev => ({ ...prev, match_time: e.target.value }))}
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="category">Category</Label>
-            <Select 
-              value={formData.category_id} 
-              onValueChange={(value) => setFormData(prev => ({ ...prev, category_id: value, team1_id: '', team2_id: '' }))}
-            >
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div>
+            <Label htmlFor="category_id">Category</Label>
+            <Select onValueChange={(value) => setValue('category_id', parseInt(value))}>
               <SelectTrigger>
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
@@ -137,59 +92,71 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
             </Select>
           </div>
 
-          {formData.category_id && (
-            <>
-              <div className="space-y-2">
-                <Label htmlFor="team1">Team 1</Label>
-                <Select 
-                  value={formData.team1_id} 
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, team1_id: value }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select first team" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {teams?.map((team: any) => (
-                      <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                        {team.team_name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+          <div>
+            <Label htmlFor="team1">Team 1</Label>
+            <Select onValueChange={(value) => setValue('team1', value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select first team" />
+              </SelectTrigger>
+              <SelectContent>
+                {teams.map((team: any) => (
+                  <SelectItem key={team.team_id} value={team.name}>
+                    {team.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="team2">Team 2</Label>
-                <Select 
-                  value={formData.team2_id} 
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, team2_id: value }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select second team" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {teams?.filter((team: any) => team.team_id.toString() !== formData.team1_id)
-                      .map((team: any) => (
-                        <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                          {team.team_name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </>
-          )}
+          <div>
+            <Label htmlFor="team2">Team 2</Label>
+            <Select onValueChange={(value) => setValue('team2', value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select second team" />
+              </SelectTrigger>
+              <SelectContent>
+                {teams.map((team: any) => (
+                  <SelectItem key={team.team_id} value={team.name}>
+                    {team.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-          <div className="flex gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+          <div>
+            <Label htmlFor="date">Date</Label>
+            <Input
+              id="date"
+              type="date"
+              {...register('date', { required: true })}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="time">Time</Label>
+            <Input
+              id="time"
+              type="time"
+              {...register('time', { required: true })}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="round_name">Round Name</Label>
+            <Input
+              id="round_name"
+              placeholder="e.g., Grupna faza, Četvrtfinale"
+              {...register('round_name', { required: true })}
+            />
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button 
-              type="submit" 
-              className="flex-1"
-              disabled={addMatchMutation.isPending || !formData.team1_id || !formData.team2_id}
-            >
-              {addMatchMutation.isPending ? 'Adding...' : 'Add Match'}
+            <Button type="submit" disabled={createMatchMutation.isPending}>
+              {createMatchMutation.isPending ? 'Creating...' : 'Create Match'}
             </Button>
           </div>
         </form>
