@@ -15,6 +15,14 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
   // Sort events by minute
   const sortedTimeline = [...timeline].sort((a, b) => a.minute - b.minute);
 
+  // Group events by minute to handle overlapping
+  const eventsByMinute = sortedTimeline.reduce((acc, event) => {
+    const minute = event.minute;
+    if (!acc[minute]) acc[minute] = [];
+    acc[minute].push(event);
+    return acc;
+  }, {} as { [key: number]: any[] });
+
   return (
     <div className="bg-white rounded-lg border p-4 sm:p-6">
       <h3 className="text-base sm:text-lg font-bold text-center mb-4 sm:mb-6 flex items-center justify-center gap-2">
@@ -23,7 +31,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
       </h3>
       
       {/* Visual Timeline Bar */}
-      <div className="relative px-2 sm:px-4 mb-6">
+      <div className="relative px-2 sm:px-4 mb-8">
         <div className="w-full h-2 bg-gray-200 rounded-full relative">
           {/* Halftime marker */}
           <div className="absolute top-0 left-1/2 transform -translate-x-1/2">
@@ -37,22 +45,35 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
           <div className="absolute -left-2 -top-1 text-xs text-gray-600">0'</div>
           <div className="absolute -right-2 -top-1 text-xs text-gray-600">{duration}'</div>
           
-          {/* Event markers on timeline */}
-          {sortedTimeline.map((event: any, index: number) => {
-            const position = Math.min((event.minute / duration) * 100, 100);
+          {/* Event markers on timeline - grouped by minute */}
+          {Object.entries(eventsByMinute).map(([minute, events]) => {
+            const position = Math.min((parseInt(minute) / duration) * 100, 100);
             return (
               <div
-                key={`marker-${event.type}-${event.id}-${index}`}
-                className="absolute top-0 transform -translate-x-1/2"
-                style={{ left: `${position}%` }}
+                key={`minute-${minute}`}
+                className="absolute transform -translate-x-1/2"
+                style={{ left: `${position}%`, top: '-4px' }}
               >
-                <div className={`w-3 h-3 rounded-full border-2 border-white shadow-md ${
-                  event.type === 'goal' 
-                    ? 'bg-green-500' 
-                    : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                      ? 'bg-yellow-500'
-                      : 'bg-red-500'
-                }`} />
+                {/* Stack multiple events vertically */}
+                <div className="flex flex-col-reverse items-center gap-1">
+                  {events.map((event: any, index: number) => (
+                    <div
+                      key={`marker-${event.type}-${event.id}-${index}`}
+                      className={`w-3 h-3 rounded-full border-2 border-white shadow-md ${
+                        event.type === 'goal' 
+                          ? 'bg-green-500' 
+                          : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                            ? 'bg-yellow-500'
+                            : 'bg-red-500'
+                      }`}
+                      title={`${event.minute}' - ${event.player_name} (${event.type === 'goal' ? 'Goal' : event.card_type})`}
+                    />
+                  ))}
+                  {/* Minute label below the stacked events */}
+                  <div className="text-xs text-gray-600 mt-1 whitespace-nowrap">
+                    {minute}'
+                  </div>
+                </div>
               </div>
             );
           })}
