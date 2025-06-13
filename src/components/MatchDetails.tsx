@@ -109,10 +109,10 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 cards={matchDetails.cards || []} 
               />
 
-              {/* Team Squads with Events */}
+              {/* Team Squads with Events - Side by Side Layout */}
               {matchDetails.players && matchDetails.players.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Home Team Players */}
+                  {/* Home Team Players - Left Side */}
                   <TeamSquad
                     teamName={matchDetails.home_team_name}
                     players={homeTeamPlayers}
@@ -120,7 +120,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                     getPlayerEvents={getPlayerEventsForMatch}
                   />
 
-                  {/* Away Team Players */}
+                  {/* Away Team Players - Right Side */}
                   <TeamSquad
                     teamName={matchDetails.away_team_name}
                     players={awayTeamPlayers}
