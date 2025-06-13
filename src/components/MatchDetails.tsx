@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -153,6 +152,8 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   if (!matchId) return null;
 
   const timeline = createTimeline();
+  const homeTeamPlayers = getTeamPlayers(matchDetails?.home_team_id);
+  const awayTeamPlayers = getTeamPlayers(matchDetails?.away_team_id);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -313,6 +314,53 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                       </div>
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* Team Squads */}
+              {matchDetails.players && matchDetails.players.length > 0 && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Home Team Players */}
+                  <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2 text-blue-700">
+                      <Users className="w-4 h-4" />
+                      {matchDetails.home_team_name} ({homeTeamPlayers.length})
+                    </h4>
+                    <div className="space-y-2">
+                      {homeTeamPlayers.length > 0 ? (
+                        homeTeamPlayers.map((player: any) => (
+                          <div key={player.player_id} className="flex justify-between items-center p-2 bg-blue-100 rounded border border-blue-300">
+                            <span className="text-sm font-medium">
+                              {player.first_name} {player.last_name}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="text-sm text-gray-500">No players listed</div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Away Team Players */}
+                  <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2 text-red-700">
+                      <Users className="w-4 h-4" />
+                      {matchDetails.away_team_name} ({awayTeamPlayers.length})
+                    </h4>
+                    <div className="space-y-2">
+                      {awayTeamPlayers.length > 0 ? (
+                        awayTeamPlayers.map((player: any) => (
+                          <div key={player.player_id} className="flex justify-between items-center p-2 bg-red-100 rounded border border-red-300">
+                            <span className="text-sm font-medium">
+                              {player.first_name} {player.last_name}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="text-sm text-gray-500">No players listed</div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 
