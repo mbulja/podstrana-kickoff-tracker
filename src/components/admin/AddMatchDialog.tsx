@@ -47,7 +47,7 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
 
   const createMatchMutation = useMutation({
     mutationFn: (data: MatchFormData) =>
-      apiClient.post(api.admin.createMatch(), {
+      apiClient.post(api.admin.addMatch(), {
         match_date: data.match_date,
         match_time: data.match_time,
         round_id: data.round_id,
