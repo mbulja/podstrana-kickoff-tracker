@@ -1,0 +1,73 @@
+
+import React from 'react';
+import { Clock, Target, Square } from 'lucide-react';
+
+interface MatchTimelineProps {
+  timeline: any[];
+}
+
+const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline }) => {
+  // Calculate position on timeline (0-100%)
+  const getTimelinePosition = (minute: number) => {
+    return Math.min((minute / 40) * 100, 100);
+  };
+
+  if (timeline.length === 0) return null;
+
+  return (
+    <div className="bg-white rounded-lg border p-6">
+      <h3 className="text-lg font-bold text-center mb-6 flex items-center justify-center gap-2">
+        <Clock className="w-5 h-5" />
+        Match Timeline (40 minutes)
+      </h3>
+      
+      <div className="relative">
+        {/* Timeline base */}
+        <div className="w-full h-2 bg-gray-200 rounded-full relative">
+          {/* Halftime marker */}
+          <div className="absolute top-0 left-1/2 transform -translate-x-1/2">
+            <div className="w-1 h-2 bg-gray-400"></div>
+            <div className="text-xs text-gray-600 mt-1 transform -translate-x-1/2 absolute left-1/2">
+              20'
+            </div>
+          </div>
+          
+          {/* Start and end markers */}
+          <div className="absolute -left-2 -top-1 text-xs text-gray-600">0'</div>
+          <div className="absolute -right-2 -top-1 text-xs text-gray-600">40'</div>
+          
+          {/* Events on timeline */}
+          {timeline.map((event: any) => (
+            <div
+              key={`${event.type}-${event.id}`}
+              className="absolute transform -translate-x-1/2"
+              style={{ left: `${getTimelinePosition(event.minute)}%`, top: '-12px' }}
+            >
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-lg ${
+                event.type === 'goal' 
+                  ? 'bg-green-500' 
+                  : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                    ? 'bg-yellow-500'
+                    : 'bg-red-500'
+              }`}>
+                {event.type === 'goal' ? (
+                  <Target className="w-3 h-3 text-white" />
+                ) : (
+                  <Square className="w-2 h-2 text-white" />
+                )}
+              </div>
+              <div className="text-xs text-center mt-1 font-medium">
+                {event.minute}'
+              </div>
+              <div className="text-xs text-center text-gray-600 max-w-20 overflow-hidden text-ellipsis whitespace-nowrap">
+                {event.player_name}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MatchTimeline;

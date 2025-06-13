@@ -1,0 +1,60 @@
+
+// Utility functions for match details
+
+export const createTimeline = (matchDetails: any) => {
+  if (!matchDetails) return [];
+  
+  const events = [];
+  
+  // Add goals to timeline
+  matchDetails.goals?.forEach((goal: any) => {
+    events.push({
+      type: 'goal',
+      minute: goal.minute || goal.goal_minute,
+      player_name: goal.player_name || `${goal.first_name} ${goal.last_name}`,
+      team_name: goal.team_name,
+      id: goal.goal_id
+    });
+  });
+  
+  // Add cards to timeline
+  matchDetails.cards?.forEach((card: any) => {
+    events.push({
+      type: 'card',
+      minute: card.minute,
+      player_name: card.player_name || `${card.first_name} ${card.last_name}`,
+      team_name: card.team_name,
+      card_type: card.card_type,
+      id: card.card_id
+    });
+  });
+  
+  // Sort by minute, then by type (goals before cards for same minute)
+  return events.sort((a, b) => {
+    if (a.minute === b.minute) {
+      return a.type === 'goal' ? -1 : 1;
+    }
+    return a.minute - b.minute;
+  });
+};
+
+export const getPlayerEvents = (matchDetails: any, playerName: string) => {
+  if (!matchDetails) return { goals: [], cards: [] };
+  
+  const goals = matchDetails.goals?.filter((goal: any) => {
+    const goalPlayerName = goal.player_name || `${goal.first_name} ${goal.last_name}`;
+    return goalPlayerName === playerName;
+  }) || [];
+  
+  const cards = matchDetails.cards?.filter((card: any) => {
+    const cardPlayerName = card.player_name || `${card.first_name} ${card.last_name}`;
+    return cardPlayerName === playerName;
+  }) || [];
+  
+  return { goals, cards };
+};
+
+export const getTeamPlayers = (matchDetails: any, teamId: number) => {
+  if (!matchDetails) return [];
+  return matchDetails.players?.filter((player: any) => player.team_id === teamId) || [];
+};

@@ -1,0 +1,47 @@
+
+import React from 'react';
+import { Clock } from 'lucide-react';
+
+interface MatchHeaderProps {
+  matchDetails: any;
+}
+
+const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
+  return (
+    <div className="bg-gradient-to-r from-blue-50 via-gray-50 to-red-50 rounded-lg p-6">
+      <div className="flex justify-between items-center mb-2">
+        <div className="flex items-center gap-2">
+          <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">
+            {matchDetails.category_name || 'General Category'}
+          </span>
+          <span className="capitalize px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">
+            {matchDetails.status}
+          </span>
+        </div>
+        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Clock className="w-4 h-4" />
+            {matchDetails.match_time}
+          </span>
+          <span>{new Date(matchDetails.match_date).toLocaleDateString()}</span>
+        </div>
+      </div>
+      
+      <h3 className="text-2xl font-bold text-center mb-4">
+        {matchDetails.home_team_name || matchDetails.teams?.[0] || 'Team A'} vs {matchDetails.away_team_name || matchDetails.teams?.[1] || 'Team B'}
+      </h3>
+      
+      <div className="flex justify-center items-center gap-8">
+        <div className="text-4xl font-bold text-blue-600">
+          {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
+        </div>
+        <div className="text-2xl font-bold text-gray-400">-</div>
+        <div className="text-4xl font-bold text-red-600">
+          {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MatchHeader;
