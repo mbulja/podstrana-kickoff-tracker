@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -52,10 +53,10 @@ const AdminLiveMatch = () => {
     );
   }
 
-  // Fetch match details with stats
+  // Fetch match details using the working endpoint
   const { data: matchDetails, isLoading } = useQuery({
-    queryKey: ['match-details', matchId],
-    queryFn: () => apiClient.get(api.public.getMatchDetailsWithStats(matchId)),
+    queryKey: ['match-full-details', matchId],
+    queryFn: () => apiClient.get(api.public.getMatchFullDetails(matchId)),
     refetchInterval: 5000, // Auto refresh every 5 seconds
     enabled: !!matchId && !isNaN(matchId) // Only run query if matchId is valid
   });
@@ -71,7 +72,7 @@ const AdminLiveMatch = () => {
   const addGoalMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addGoal(), data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-details'] });
+      queryClient.invalidateQueries({ queryKey: ['match-full-details'] });
       toast({ title: "Goal added successfully" });
       setGoalForm({ player_id: '', goal_minute: '' });
     }
@@ -81,7 +82,7 @@ const AdminLiveMatch = () => {
   const addCardMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addCard(), data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-details'] });
+      queryClient.invalidateQueries({ queryKey: ['match-full-details'] });
       toast({ title: "Card added successfully" });
       setCardForm({ player_id: '', card_type_id: '1', minute: '' });
     }
@@ -91,7 +92,7 @@ const AdminLiveMatch = () => {
   const deleteGoalMutation = useMutation({
     mutationFn: (goalId: number) => apiClient.delete(api.admin.deleteGoal(goalId)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-details'] });
+      queryClient.invalidateQueries({ queryKey: ['match-full-details'] });
       toast({ title: "Goal deleted successfully" });
     }
   });
@@ -100,7 +101,7 @@ const AdminLiveMatch = () => {
   const deleteCardMutation = useMutation({
     mutationFn: (cardId: number) => apiClient.delete(api.admin.deleteCard(cardId)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-details'] });
+      queryClient.invalidateQueries({ queryKey: ['match-full-details'] });
       toast({ title: "Card deleted successfully" });
     }
   });
@@ -137,7 +138,8 @@ const AdminLiveMatch = () => {
     );
   }
 
-  const match = matchDetails?.match;
+  // Use the correct data structure from the working endpoint
+  const match = matchDetails;
   const goals = matchDetails?.goals || [];
   const cards = matchDetails?.cards || [];
 
@@ -149,7 +151,7 @@ const AdminLiveMatch = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Live Match Control</h1>
           <div className="flex items-center gap-4 mt-2">
-            <span className="text-xl">{match?.teams?.join(' vs ')}</span>
+            <span className="text-xl">{match?.home_team_name} vs {match?.away_team_name}</span>
             <Badge className={match?.status === 'uživo' ? 'bg-red-500' : 'bg-green-500'}>
               {match?.status}
             </Badge>
@@ -306,10 +308,10 @@ const AdminLiveMatch = () => {
                   goals.map((goal: any) => (
                     <div key={goal.goal_id} className="flex justify-between items-center p-3 bg-green-50 rounded">
                       <div>
-                        <div className="font-medium">{goal.first_name} {goal.last_name}</div>
+                        <div className="font-medium">{goal.player_name}</div>
                         <div className="text-sm text-gray-600 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {goal.goal_minute}'
+                          {goal.minute}'
                         </div>
                       </div>
                       <Button
@@ -342,11 +344,11 @@ const AdminLiveMatch = () => {
                   cards.map((card: any) => (
                     <div key={card.card_id} className="flex justify-between items-center p-3 bg-yellow-50 rounded">
                       <div>
-                        <div className="font-medium">{card.first_name} {card.last_name}</div>
+                        <div className="font-medium">{card.player_name}</div>
                         <div className="text-sm text-gray-600 flex items-center gap-2">
                           <Clock className="w-3 h-3" />
                           {card.minute}'
-                          <Badge className={card.card_type === 'Yellow Card' ? 'bg-yellow-500' : 'bg-red-500'}>
+                          <Badge className={card.card_type === 'Žuti' ? 'bg-yellow-500' : 'bg-red-500'}>
                             {card.card_type}
                           </Badge>
                         </div>
