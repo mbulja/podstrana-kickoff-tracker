@@ -9,6 +9,7 @@ interface TimelineEvent {
   player_name: string;
   team_name: string;
   card_type?: string;
+  scoreAfter?: string;
 }
 
 interface MatchTimelineProps {
@@ -171,7 +172,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                   <span className="font-semibold text-gray-900">
                     {event.player_name}
                   </span>
-                  {event.type === 'goal' && 'scoreAfter' in event && (
+                  {event.type === 'goal' && event.scoreAfter && (
                     <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-bold">
                       {event.scoreAfter}
                     </span>
@@ -204,7 +205,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
 
       {/* Event Popup - shows on hover or click - positioned lower */}
       {selectedEvent && (
-        <div className="absolute top-32 left-1/2 transform -translate-x-1/2 bg-white rounded-lg shadow-xl border p-4 z-10 min-w-64">
+        <div className="absolute top-40 left-1/2 transform -translate-x-1/2 bg-white rounded-lg shadow-xl border p-4 z-10 min-w-64">
           <div className="flex justify-between items-start mb-3">
             <h4 className="text-sm font-bold text-gray-900">Event Details</h4>
             <button
@@ -248,7 +249,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                 {selectedEvent.team_name}
               </div>
               
-              {selectedEvent.type === 'goal' && 'scoreAfter' in selectedEvent && (
+              {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
                 <div className="inline-block px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
                   Score: {selectedEvent.scoreAfter}
                 </div>
