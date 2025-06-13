@@ -38,10 +38,10 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   });
   const selectedCategoryId = watch('category_id');
 
-  // Fetch teams for the selected category
+  // Use public API endpoint instead of admin endpoint which is not working
   const { data: teams = [] } = useQuery({
     queryKey: ['teams', selectedCategoryId],
-    queryFn: () => selectedCategoryId ? apiClient.get(api.admin.getTeamsByCategory(selectedCategoryId)) : Promise.resolve([]),
+    queryFn: () => selectedCategoryId ? apiClient.get(api.public.getTeams(selectedCategoryId)) : Promise.resolve([]),
     enabled: !!selectedCategoryId
   });
 
@@ -112,7 +112,7 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
               <SelectContent>
                 {teams.map((team: any) => (
                   <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                    {team.name}
+                    {team.team_name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -128,7 +128,7 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
               <SelectContent>
                 {teams.map((team: any) => (
                   <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                    {team.name}
+                    {team.team_name}
                   </SelectItem>
                 ))}
               </SelectContent>
