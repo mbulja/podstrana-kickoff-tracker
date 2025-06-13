@@ -48,6 +48,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
           {/* Event markers on timeline - grouped by minute */}
           {Object.entries(eventsByMinute).map(([minute, events]) => {
             const position = Math.min((parseInt(minute) / duration) * 100, 100);
+            const eventsArray = events as any[]; // Type assertion to fix the error
             return (
               <div
                 key={`minute-${minute}`}
@@ -56,7 +57,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               >
                 {/* Stack multiple events vertically */}
                 <div className="flex flex-col-reverse items-center gap-1">
-                  {events.map((event: any, index: number) => (
+                  {eventsArray.map((event: any, index: number) => (
                     <div
                       key={`marker-${event.type}-${event.id}-${index}`}
                       className={`w-3 h-3 rounded-full border-2 border-white shadow-md ${
