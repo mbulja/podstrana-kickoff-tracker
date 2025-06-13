@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -38,7 +37,7 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   });
   const selectedCategoryId = watch('category_id');
 
-  // Use public API endpoint instead of admin endpoint which is not working
+  // Use public API endpoint for teams
   const { data: teams = [] } = useQuery({
     queryKey: ['teams', selectedCategoryId],
     queryFn: () => selectedCategoryId ? apiClient.get(api.public.getTeams(selectedCategoryId)) : Promise.resolve([]),
@@ -46,8 +45,10 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   });
 
   const createMatchMutation = useMutation({
-    mutationFn: (data: MatchFormData) =>
-      apiClient.post(api.admin.addMatch(), {
+    mutationFn: (data: MatchFormData) => {
+      console.log('Attempting to create match with endpoint:', `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/match`);
+      // Try using /api/admin/match instead of /api/admin/matches
+      return apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/match`, {
         match_date: data.match_date,
         match_time: data.match_time,
         round_id: data.round_id,
@@ -56,7 +57,8 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
         team2_id: data.team2_id,
         category_id: data.category_id,
         duration: data.duration
-      }),
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
       toast({
@@ -70,7 +72,7 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
       console.error('Create match error:', error);
       toast({
         title: "Error", 
-        description: "Failed to create match",
+        description: "Failed to create match. Please check if the backend endpoint is configured correctly.",
         variant: "destructive"
       });
     }
