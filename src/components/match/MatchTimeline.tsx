@@ -100,7 +100,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
             <div
               key={`minute-${minuteGroup.minute}`}
               className="absolute transform -translate-x-1/2"
-              style={{ left: `${minuteGroup.position}%`, top: '-8px' }}
+              style={{ left: `${minuteGroup.position}%`, top: '-12px' }}
             >
               <div className="flex items-center gap-1">
                 {minuteGroup.events.map((event, eventIndex) => (
@@ -114,6 +114,8 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                           : 'bg-red-500 hover:bg-red-600'
                     }`}
                     onClick={() => handleEventClick(event)}
+                    onMouseEnter={() => setSelectedEvent(event)}
+                    onMouseLeave={() => setSelectedEvent(null)}
                     title={`${event.minute}' - ${event.player_name}`}
                   />
                 ))}
@@ -191,69 +193,67 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
         </div>
       </div>
 
-      {/* Event Popup */}
+      {/* Event Popup - shows on hover or click */}
       {selectedEvent && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full shadow-xl">
-            <div className="flex justify-between items-start mb-4">
-              <h4 className="text-lg font-bold text-gray-900">Event Details</h4>
-              <button
-                onClick={closePopup}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        <div className="absolute top-16 left-1/2 transform -translate-x-1/2 bg-white rounded-lg shadow-xl border p-4 z-10 min-w-64">
+          <div className="flex justify-between items-start mb-3">
+            <h4 className="text-sm font-bold text-gray-900">Event Details</h4>
+            <button
+              onClick={closePopup}
+              className="text-gray-400 hover:text-gray-600 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                selectedEvent.type === 'goal' 
+                  ? 'bg-green-500' 
+                  : selectedEvent.card_type?.toLowerCase() === 'žuti' || selectedEvent.card_type?.toLowerCase() === 'yellow'
+                    ? 'bg-yellow-500'
+                    : 'bg-red-500'
+              }`}>
+                {selectedEvent.type === 'goal' ? (
+                  <Target className="w-3 h-3 text-white" />
+                ) : (
+                  <Square className="w-2 h-2 text-white" />
+                )}
+              </div>
+              <div>
+                <div className="font-medium text-gray-900 text-sm">
+                  {selectedEvent.type === 'goal' ? 'Goal' : 'Card'}
+                </div>
+                <div className="text-xs text-gray-600">
+                  {selectedEvent.minute}' minute
+                </div>
+              </div>
             </div>
             
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  selectedEvent.type === 'goal' 
-                    ? 'bg-green-500' 
-                    : selectedEvent.card_type?.toLowerCase() === 'žuti' || selectedEvent.card_type?.toLowerCase() === 'yellow'
-                      ? 'bg-yellow-500'
-                      : 'bg-red-500'
-                }`}>
-                  {selectedEvent.type === 'goal' ? (
-                    <Target className="w-4 h-4 text-white" />
-                  ) : (
-                    <Square className="w-3 h-3 text-white" />
-                  )}
-                </div>
-                <div>
-                  <div className="font-semibold text-gray-900">
-                    {selectedEvent.type === 'goal' ? 'Goal' : 'Card'}
-                  </div>
-                  <div className="text-sm text-gray-600">
-                    {selectedEvent.minute}' minute
-                  </div>
-                </div>
+            <div className="border-t pt-2">
+              <div className="font-medium text-gray-900 text-sm mb-1">
+                {selectedEvent.player_name}
+              </div>
+              <div className="text-xs text-gray-600 mb-2">
+                {selectedEvent.team_name}
               </div>
               
-              <div className="border-t pt-3">
-                <div className="font-medium text-gray-900 mb-1">
-                  {selectedEvent.player_name}
+              {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
+                <div className="inline-block px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
+                  Score: {selectedEvent.scoreAfter}
                 </div>
-                <div className="text-sm text-gray-600 mb-2">
-                  {selectedEvent.team_name}
+              )}
+              
+              {selectedEvent.type === 'card' && (
+                <div className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
+                  selectedEvent.card_type?.toLowerCase() === 'žuti' || selectedEvent.card_type?.toLowerCase() === 'yellow'
+                    ? 'bg-yellow-100 text-yellow-800'
+                    : 'bg-red-100 text-red-800'
+                }`}>
+                  {selectedEvent.card_type} Card
                 </div>
-                
-                {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
-                  <div className="inline-block px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-bold">
-                    Score: {selectedEvent.scoreAfter}
-                  </div>
-                )}
-                
-                {selectedEvent.type === 'card' && (
-                  <div className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                    selectedEvent.card_type?.toLowerCase() === 'žuti' || selectedEvent.card_type?.toLowerCase() === 'yellow'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : 'bg-red-100 text-red-800'
-                  }`}>
-                    {selectedEvent.card_type} Card
-                  </div>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>
