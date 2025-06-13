@@ -36,6 +36,8 @@ export const api = {
     login: () => `${API_BASE_URL}/api/admin/login`,
     getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
     addMatch: () => `${API_BASE_URL}/api/admin/matches`,
+    createMatch: () => `${API_BASE_URL}/api/admin/matches`,
+    getTeamsByCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
     updateMatchStatus: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}/status`,
     endMatch: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}/end`,
     addTeam: () => `${API_BASE_URL}/api/admin/teams`,
