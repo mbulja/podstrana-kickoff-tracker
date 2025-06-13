@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +40,8 @@ const TodayMatches = () => {
     }
   };
 
-  const getCategoryColor = (categoryId: number) => {
+  const getCategoryColor = (categoryId: number | null) => {
+    if (!categoryId) return 'bg-gray-100 text-gray-800';
     switch (categoryId) {
       case 1: return 'bg-blue-100 text-blue-800';
       case 2: return 'bg-green-100 text-green-800';
@@ -48,12 +50,17 @@ const TodayMatches = () => {
     }
   };
 
-  const getCategoryName = (categoryId: number) => {
+  const getCategoryName = (categoryId: number | null, categoryName: string | null) => {
+    // First try to use the category name from API if available
+    if (categoryName) return categoryName;
+    
+    // Fallback to mapping based on category_id
+    if (!categoryId) return 'Category TBD';
     switch (categoryId) {
       case 1: return 'Seniors';
       case 2: return 'Veterans';
       case 3: return 'War Veterans';
-      default: return 'Unknown';
+      default: return 'Category TBD';
     }
   };
 
@@ -148,7 +155,7 @@ const TodayMatches = () => {
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-2">
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
-              {getCategoryName(match.category_id)}
+              {getCategoryName(match.category_id, match.category_name)}
             </span>
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
               {getStatusDisplay(match.status)}
