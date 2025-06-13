@@ -35,19 +35,36 @@ const AdminLiveMatch = () => {
     }
   }, [navigate]);
 
-  const matchId = parseInt(id!);
+  // Validate and parse match ID
+  const matchId = id ? parseInt(id) : null;
+  
+  // Don't render anything if matchId is invalid
+  if (!matchId || isNaN(matchId)) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <AdminNavigation />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center text-red-600">
+            Invalid match ID. Please check the URL and try again.
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Fetch match details with stats
   const { data: matchDetails, isLoading } = useQuery({
     queryKey: ['match-details', matchId],
     queryFn: () => apiClient.get(api.public.getMatchDetailsWithStats(matchId)),
-    refetchInterval: 5000 // Auto refresh every 5 seconds
+    refetchInterval: 5000, // Auto refresh every 5 seconds
+    enabled: !!matchId && !isNaN(matchId) // Only run query if matchId is valid
   });
 
   // Fetch players for this match
   const { data: matchPlayers } = useQuery({
     queryKey: ['match-players', matchId],
-    queryFn: () => apiClient.get(api.admin.getPlayersByMatch(matchId))
+    queryFn: () => apiClient.get(api.admin.getPlayersByMatch(matchId)),
+    enabled: !!matchId && !isNaN(matchId) // Only run query if matchId is valid
   });
 
   // Add goal mutation
@@ -90,6 +107,7 @@ const AdminLiveMatch = () => {
 
   const handleAddGoal = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!matchId) return;
     addGoalMutation.mutate({
       match_id: matchId,
       player_id: parseInt(goalForm.player_id),
@@ -99,6 +117,7 @@ const AdminLiveMatch = () => {
 
   const handleAddCard = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!matchId) return;
     addCardMutation.mutate({
       match_id: matchId,
       player_id: parseInt(cardForm.player_id),
