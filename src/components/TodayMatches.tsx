@@ -154,13 +154,19 @@ const TodayMatches = () => {
         }}
       >
         <div className="flex justify-between items-start mb-4">
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
               {getCategoryName(match.category_id, match.category_name)}
             </span>
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
               {getStatusDisplay(match.status)}
             </span>
+            {match.status === 'uživo' && match.current_minute !== undefined && match.current_minute !== null && (
+              <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold animate-pulse">
+                <Clock className="w-3 h-3 inline mr-1" />
+                {match.current_minute}'
+              </span>
+            )}
           </div>
           <div className="flex items-center text-gray-500 text-sm">
             <Clock className="w-4 h-4 mr-1" />
