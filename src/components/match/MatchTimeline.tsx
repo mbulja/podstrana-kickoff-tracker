@@ -13,9 +13,38 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     return Math.min((minute / duration) * 100, 100);
   };
 
+  // Detect overlapping events and adjust their vertical positions
+  const getEventLayout = (events: any[]) => {
+    const sortedEvents = [...events].sort((a, b) => a.minute - b.minute);
+    const layout = sortedEvents.map((event, index) => {
+      const position = getTimelinePosition(event.minute);
+      let verticalOffset = 0;
+      
+      // Check for overlaps with previous events
+      for (let i = 0; i < index; i++) {
+        const prevEvent = sortedEvents[i];
+        const prevPosition = getTimelinePosition(prevEvent.minute);
+        
+        // If events are close (within 8% of timeline), offset vertically
+        if (Math.abs(position - prevPosition) < 8) {
+          verticalOffset = (verticalOffset === 0) ? 1 : 0; // Alternate between top and bottom
+        }
+      }
+      
+      return {
+        ...event,
+        position,
+        verticalOffset
+      };
+    });
+    
+    return layout;
+  };
+
   if (timeline.length === 0) return null;
 
   const halfTime = Math.floor(duration / 2);
+  const eventLayout = getEventLayout(timeline);
 
   return (
     <div className="bg-white rounded-lg border p-4 sm:p-6">
@@ -24,7 +53,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
         <span className="text-sm sm:text-base">Match Timeline ({duration} minutes)</span>
       </h3>
       
-      <div className="relative px-2 sm:px-4">
+      <div className="relative px-2 sm:px-4" style={{ paddingTop: '40px', paddingBottom: '40px' }}>
         {/* Timeline base */}
         <div className="w-full h-1.5 sm:h-2 bg-gray-200 rounded-full relative">
           {/* Halftime marker */}
@@ -40,12 +69,28 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
           <div className="absolute -right-2 -top-1 text-xs text-gray-600">{duration}'</div>
           
           {/* Events on timeline */}
-          {timeline.map((event: any) => (
+          {eventLayout.map((event: any) => (
             <div
               key={`${event.type}-${event.id}`}
               className="absolute transform -translate-x-1/2"
-              style={{ left: `${getTimelinePosition(event.minute)}%`, top: '-8px sm:-12px' }}
+              style={{ 
+                left: `${event.position}%`, 
+                top: event.verticalOffset === 1 ? '-50px' : '-8px'
+              }}
             >
+              {/* Connection line for offset events */}
+              {event.verticalOffset === 1 && (
+                <div 
+                  className="absolute w-0.5 bg-gray-300" 
+                  style={{ 
+                    height: '42px', 
+                    left: '50%', 
+                    top: '24px',
+                    transform: 'translateX(-50%)'
+                  }}
+                />
+              )}
+              
               <div className={`w-4 h-4 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border-1 sm:border-2 border-white shadow-lg ${
                 event.type === 'goal' 
                   ? 'bg-green-500' 
@@ -62,7 +107,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               <div className="text-xs text-center mt-1 font-medium">
                 {event.minute}'
               </div>
-              <div className="text-xs text-center text-gray-600 max-w-12 sm:max-w-20 overflow-hidden text-ellipsis whitespace-nowrap">
+              <div className="text-xs text-center text-gray-600 max-w-16 sm:max-w-24 overflow-hidden text-ellipsis whitespace-nowrap">
                 {event.player_name}
               </div>
             </div>
