@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { api, apiClient } from '@/lib/api';
+import { apiClient } from '@/lib/api';
 import { MatchFormData } from '@/types/match';
 
 interface MatchFormFieldsProps {
@@ -19,9 +19,12 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
 
   const { data: teams = [] } = useQuery({
     queryKey: ['teams', selectedCategoryId],
-    queryFn: () => selectedCategoryId ? apiClient.get(api.public.getTeams(selectedCategoryId)) : Promise.resolve([]),
+    queryFn: () => selectedCategoryId ? apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/teams?category_id=${selectedCategoryId}`) : Promise.resolve([]),
     enabled: !!selectedCategoryId
   });
+
+  console.log('Teams data:', teams);
+  console.log('Selected category ID:', selectedCategoryId);
 
   return (
     <div className="space-y-4">
