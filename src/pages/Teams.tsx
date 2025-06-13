@@ -21,7 +21,7 @@ const Teams = () => {
     queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
     staleTime: 5 * 60 * 1000, // 5 minutes - teams don't change often
-    cacheTime: 10 * 60 * 1000, // 10 minutes cache
+    gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
   // Fetch team statistics when a team is selected with optimized caching
@@ -30,7 +30,7 @@ const Teams = () => {
     queryFn: () => apiClient.get(api.public.getTeamStatistics(selectedTeam.team_id)),
     enabled: !!selectedTeam,
     staleTime: 3 * 60 * 1000, // 3 minutes
-    cacheTime: 5 * 60 * 1000, // 5 minutes cache
+    gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
 
   // Fetch players for selected team with optimized caching
@@ -39,7 +39,7 @@ const Teams = () => {
     queryFn: () => apiClient.get(api.public.getPlayersByTeam(selectedTeam.team_id)),
     enabled: !!selectedTeam,
     staleTime: 5 * 60 * 1000, // 5 minutes - players don't change often
-    cacheTime: 10 * 60 * 1000, // 10 minutes cache
+    gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
   const TeamDetails = () => (

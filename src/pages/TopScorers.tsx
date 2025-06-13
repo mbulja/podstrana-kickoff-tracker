@@ -12,7 +12,7 @@ const TopScorers = () => {
     queryKey: ['topScorers', activeCategory],
     queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
     staleTime: 2 * 60 * 1000, // 2 minutes - scores don't change often
-    cacheTime: 5 * 60 * 1000, // 5 minutes cache
+    gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
 
   const categories = [

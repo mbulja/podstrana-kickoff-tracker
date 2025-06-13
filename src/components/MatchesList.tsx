@@ -18,7 +18,7 @@ const MatchesList = () => {
     queryKey: ['matches', 'all'],
     queryFn: () => apiClient.get(api.public.getMatches()),
     staleTime: 2 * 60 * 1000, // 2 minutes
-    cacheTime: 5 * 60 * 1000, // 5 minutes cache
+    gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
 
   // Fetch today's matches with shorter cache (dynamic data)
@@ -26,7 +26,7 @@ const MatchesList = () => {
     queryKey: ['matches', 'today'],
     queryFn: () => apiClient.get(api.public.getMatches(today)),
     staleTime: 30 * 1000, // 30 seconds
-    cacheTime: 2 * 60 * 1000, // 2 minutes cache
+    gcTime: 2 * 60 * 1000, // 2 minutes cache
     refetchInterval: 60 * 1000, // Refetch every minute for live updates
   });
 
@@ -35,7 +35,7 @@ const MatchesList = () => {
     queryKey: ['matches', 'yesterday'],
     queryFn: () => apiClient.get(api.public.getMatches(yesterday)),
     staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes cache
+    gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
   const getStatusColor = (status: string) => {
