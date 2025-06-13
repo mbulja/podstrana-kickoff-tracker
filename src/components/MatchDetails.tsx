@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -101,7 +100,10 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               <MatchHeader matchDetails={matchDetails} />
 
               {/* Timeline */}
-              <MatchTimeline timeline={timeline} />
+              <MatchTimeline 
+                timeline={timeline} 
+                duration={matchDetails.duration || 40}
+              />
 
               {/* Goals and Cards Summary */}
               <MatchEvents 

@@ -23,6 +23,7 @@ interface MatchFormData {
   category_id: number;
   round_id: number;
   year: number;
+  duration: number;
 }
 
 const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
@@ -31,7 +32,8 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   
   const { register, handleSubmit, reset, setValue, watch } = useForm<MatchFormData>({
     defaultValues: {
-      year: new Date().getFullYear()
+      year: new Date().getFullYear(),
+      duration: 40
     }
   });
   const selectedCategoryId = watch('category_id');
@@ -52,7 +54,8 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
         year: data.year,
         team1_id: data.team1_id,
         team2_id: data.team2_id,
-        category_id: data.category_id
+        category_id: data.category_id,
+        duration: data.duration
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
@@ -147,6 +150,18 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
               id="match_time"
               type="time"
               {...register('match_time', { required: true })}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="duration">Match Duration (minutes)</Label>
+            <Input
+              id="duration"
+              type="number"
+              min="20"
+              max="120"
+              placeholder="e.g., 40"
+              {...register('duration', { required: true, valueAsNumber: true })}
             />
           </div>
 

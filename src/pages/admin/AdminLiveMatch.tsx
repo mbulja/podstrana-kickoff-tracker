@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
+import CurrentMinuteControl from '@/components/admin/CurrentMinuteControl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -134,13 +134,28 @@ const AdminLiveMatch = () => {
             <Badge className={match?.status === 'uživo' ? 'bg-red-500' : 'bg-green-500'}>
               {match?.status}
             </Badge>
+            {match?.status === 'uživo' && match?.current_minute !== undefined && (
+              <Badge className="bg-blue-500">
+                <Clock className="w-3 h-3 mr-1" />
+                {match.current_minute}'
+              </Badge>
+            )}
             <span className="text-gray-600">
               {new Date(match?.match_date).toLocaleDateString()} • {match?.match_time}
             </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          {/* Current Minute Control */}
+          {match?.status === 'uživo' && (
+            <CurrentMinuteControl
+              matchId={matchId}
+              currentMinute={match?.current_minute || 0}
+              duration={match?.duration || 40}
+            />
+          )}
+
           {/* Add Goal Form */}
           <Card>
             <CardHeader>
@@ -257,7 +272,7 @@ const AdminLiveMatch = () => {
         </div>
 
         {/* Match Events */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Goals */}
           <Card>
             <CardHeader>
