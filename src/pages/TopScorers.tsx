@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import Navigation from '../components/Navigation';
 import { Target, Trophy, TrendingUp } from 'lucide-react';
@@ -8,10 +7,12 @@ import { api, apiClient } from '../lib/api';
 const TopScorers = () => {
   const [activeCategory, setActiveCategory] = useState('1');
 
-  // Fetch top scorers data for the selected category
+  // Fetch top scorers data for the selected category with optimized caching
   const { data: topScorers = [], isLoading, error } = useQuery({
     queryKey: ['topScorers', activeCategory],
     queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
+    staleTime: 2 * 60 * 1000, // 2 minutes - scores don't change often
+    cacheTime: 5 * 60 * 1000, // 5 minutes cache
   });
 
   const categories = [

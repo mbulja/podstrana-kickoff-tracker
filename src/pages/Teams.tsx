@@ -16,24 +16,30 @@ const Teams = () => {
     { id: '3', name: 'War Veterans', icon: Calendar }
   ];
 
-  // Fetch teams for the active category
+  // Fetch teams for the active category with optimized caching
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
     queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
+    staleTime: 5 * 60 * 1000, // 5 minutes - teams don't change often
+    cacheTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
-  // Fetch team statistics when a team is selected
+  // Fetch team statistics when a team is selected with optimized caching
   const { data: teamStats, isLoading: statsLoading } = useQuery({
     queryKey: ['teamStats', selectedTeam?.team_id],
     queryFn: () => apiClient.get(api.public.getTeamStatistics(selectedTeam.team_id)),
     enabled: !!selectedTeam,
+    staleTime: 3 * 60 * 1000, // 3 minutes
+    cacheTime: 5 * 60 * 1000, // 5 minutes cache
   });
 
-  // Fetch players for selected team
+  // Fetch players for selected team with optimized caching
   const { data: players = [], isLoading: playersLoading } = useQuery({
     queryKey: ['players', selectedTeam?.team_id],
     queryFn: () => apiClient.get(api.public.getPlayersByTeam(selectedTeam.team_id)),
     enabled: !!selectedTeam,
+    staleTime: 5 * 60 * 1000, // 5 minutes - players don't change often
+    cacheTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
   const TeamDetails = () => (
