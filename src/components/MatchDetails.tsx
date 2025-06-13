@@ -76,15 +76,15 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] p-0">
-        <DialogHeader className="p-6 pb-0">
-          <DialogTitle className="flex items-center gap-2">
-            <Target className="w-5 h-5" />
+      <DialogContent className="max-w-7xl max-h-[95vh] h-[95vh] p-0 m-2 sm:m-4">
+        <DialogHeader className="p-4 sm:p-6 pb-0 shrink-0">
+          <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
+            <Target className="w-4 h-4 sm:w-5 sm:h-5" />
             Match Details
           </DialogTitle>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[80vh] px-6 pb-6">
+        <ScrollArea className="flex-1 px-4 sm:px-6 pb-4 sm:pb-6">
           {isLoading ? (
             <div className="text-center py-8">Loading match details...</div>
           ) : error ? (
@@ -96,7 +96,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               </div>
             </div>
           ) : matchDetails ? (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               {/* Match Header */}
               <MatchHeader matchDetails={matchDetails} />
 
@@ -109,10 +109,10 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 cards={matchDetails.cards || []} 
               />
 
-              {/* Team Squads with Events - Side by Side Layout */}
+              {/* Team Squads with Events - Responsive Layout */}
               {matchDetails.players && matchDetails.players.length > 0 && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Home Team Players - Left Side */}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
+                  {/* Home Team Players - Left Side on Desktop, Top on Mobile */}
                   <TeamSquad
                     teamName={matchDetails.home_team_name}
                     players={homeTeamPlayers}
@@ -120,7 +120,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                     getPlayerEvents={getPlayerEventsForMatch}
                   />
 
-                  {/* Away Team Players - Right Side */}
+                  {/* Away Team Players - Right Side on Desktop, Bottom on Mobile */}
                   <TeamSquad
                     teamName={matchDetails.away_team_name}
                     players={awayTeamPlayers}
@@ -133,7 +133,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               {/* No events message */}
               {timeline.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
-                  <p>No goals or cards recorded for this match yet.</p>
+                  <p className="text-sm sm:text-base">No goals or cards recorded for this match yet.</p>
                 </div>
               )}
             </div>

@@ -15,18 +15,18 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline }) => {
   if (timeline.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-lg border p-6">
-      <h3 className="text-lg font-bold text-center mb-6 flex items-center justify-center gap-2">
-        <Clock className="w-5 h-5" />
-        Match Timeline (40 minutes)
+    <div className="bg-white rounded-lg border p-4 sm:p-6">
+      <h3 className="text-base sm:text-lg font-bold text-center mb-4 sm:mb-6 flex items-center justify-center gap-2">
+        <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
+        <span className="text-sm sm:text-base">Match Timeline (40 minutes)</span>
       </h3>
       
-      <div className="relative">
+      <div className="relative px-2 sm:px-4">
         {/* Timeline base */}
-        <div className="w-full h-2 bg-gray-200 rounded-full relative">
+        <div className="w-full h-1.5 sm:h-2 bg-gray-200 rounded-full relative">
           {/* Halftime marker */}
           <div className="absolute top-0 left-1/2 transform -translate-x-1/2">
-            <div className="w-1 h-2 bg-gray-400"></div>
+            <div className="w-0.5 sm:w-1 h-1.5 sm:h-2 bg-gray-400"></div>
             <div className="text-xs text-gray-600 mt-1 transform -translate-x-1/2 absolute left-1/2">
               20'
             </div>
@@ -41,9 +41,9 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline }) => {
             <div
               key={`${event.type}-${event.id}`}
               className="absolute transform -translate-x-1/2"
-              style={{ left: `${getTimelinePosition(event.minute)}%`, top: '-12px' }}
+              style={{ left: `${getTimelinePosition(event.minute)}%`, top: '-8px sm:-12px' }}
             >
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-lg ${
+              <div className={`w-4 h-4 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border-1 sm:border-2 border-white shadow-lg ${
                 event.type === 'goal' 
                   ? 'bg-green-500' 
                   : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
@@ -51,15 +51,15 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline }) => {
                     : 'bg-red-500'
               }`}>
                 {event.type === 'goal' ? (
-                  <Target className="w-3 h-3 text-white" />
+                  <Target className="w-2 h-2 sm:w-3 sm:h-3 text-white" />
                 ) : (
-                  <Square className="w-2 h-2 text-white" />
+                  <Square className="w-1.5 h-1.5 sm:w-2 sm:h-2 text-white" />
                 )}
               </div>
               <div className="text-xs text-center mt-1 font-medium">
                 {event.minute}'
               </div>
-              <div className="text-xs text-center text-gray-600 max-w-20 overflow-hidden text-ellipsis whitespace-nowrap">
+              <div className="text-xs text-center text-gray-600 max-w-12 sm:max-w-20 overflow-hidden text-ellipsis whitespace-nowrap">
                 {event.player_name}
               </div>
             </div>
