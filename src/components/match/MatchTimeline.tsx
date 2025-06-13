@@ -8,54 +8,12 @@ interface MatchTimelineProps {
 }
 
 const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }) => {
-  // Calculate position on timeline (0-100%)
-  const getTimelinePosition = (minute: number) => {
-    return Math.min((minute / duration) * 100, 100);
-  };
-
-  // Improved overlap detection and layout
-  const getEventLayout = (events: any[]) => {
-    const sortedEvents = [...events].sort((a, b) => a.minute - b.minute);
-    const layout = sortedEvents.map((event, index) => {
-      const position = getTimelinePosition(event.minute);
-      let verticalLevel = 0;
-      
-      // Check for overlaps with all previous events
-      for (let i = 0; i < index; i++) {
-        const prevEvent = sortedEvents[i];
-        const prevPosition = getTimelinePosition(prevEvent.minute);
-        
-        // If events are close (within 12% of timeline), we need to offset
-        if (Math.abs(position - prevPosition) < 12) {
-          // Find the next available vertical level
-          const existingLevels = sortedEvents
-            .slice(0, index)
-            .filter(e => Math.abs(getTimelinePosition(e.minute) - position) < 12)
-            .map((_, idx) => idx % 3); // We'll use 3 levels: 0 (center), 1 (top), 2 (bottom)
-          
-          // Find first available level
-          verticalLevel = 0;
-          while (existingLevels.includes(verticalLevel) && verticalLevel < 3) {
-            verticalLevel++;
-          }
-          if (verticalLevel >= 3) verticalLevel = index % 3; // Fallback
-        }
-      }
-      
-      return {
-        ...event,
-        position,
-        verticalLevel
-      };
-    });
-    
-    return layout;
-  };
-
   if (timeline.length === 0) return null;
 
   const halfTime = Math.floor(duration / 2);
-  const eventLayout = getEventLayout(timeline);
+  
+  // Sort events by minute
+  const sortedTimeline = [...timeline].sort((a, b) => a.minute - b.minute);
 
   return (
     <div className="bg-white rounded-lg border p-4 sm:p-6">
@@ -64,12 +22,12 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
         <span className="text-sm sm:text-base">Match Timeline ({duration} minutes)</span>
       </h3>
       
-      <div className="relative px-2 sm:px-4" style={{ paddingTop: '80px', paddingBottom: '80px' }}>
-        {/* Timeline base */}
-        <div className="w-full h-1.5 sm:h-2 bg-gray-200 rounded-full relative">
+      {/* Visual Timeline Bar */}
+      <div className="relative px-2 sm:px-4 mb-6">
+        <div className="w-full h-2 bg-gray-200 rounded-full relative">
           {/* Halftime marker */}
           <div className="absolute top-0 left-1/2 transform -translate-x-1/2">
-            <div className="w-0.5 sm:w-1 h-1.5 sm:h-2 bg-gray-400"></div>
+            <div className="w-1 h-2 bg-gray-400"></div>
             <div className="text-xs text-gray-600 mt-1 transform -translate-x-1/2 absolute left-1/2">
               {halfTime}'
             </div>
@@ -79,65 +37,84 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
           <div className="absolute -left-2 -top-1 text-xs text-gray-600">0'</div>
           <div className="absolute -right-2 -top-1 text-xs text-gray-600">{duration}'</div>
           
-          {/* Events on timeline */}
-          {eventLayout.map((event: any) => {
-            // Calculate vertical position based on level
-            let topPosition = '-8px';
-            let connectionHeight = '0px';
-            
-            if (event.verticalLevel === 1) {
-              topPosition = '-70px';
-              connectionHeight = '62px';
-            } else if (event.verticalLevel === 2) {
-              topPosition = '35px';
-              connectionHeight = '27px';
-            }
-            
+          {/* Event markers on timeline */}
+          {sortedTimeline.map((event: any, index: number) => {
+            const position = Math.min((event.minute / duration) * 100, 100);
             return (
               <div
-                key={`${event.type}-${event.id}`}
-                className="absolute transform -translate-x-1/2"
-                style={{ 
-                  left: `${event.position}%`, 
-                  top: topPosition
-                }}
+                key={`marker-${event.type}-${event.id}-${index}`}
+                className="absolute top-0 transform -translate-x-1/2"
+                style={{ left: `${position}%` }}
               >
-                {/* Connection line for offset events */}
-                {event.verticalLevel !== 0 && (
-                  <div 
-                    className="absolute w-0.5 bg-gray-300" 
-                    style={{ 
-                      height: connectionHeight,
-                      left: '50%', 
-                      top: event.verticalLevel === 1 ? '32px' : '-27px',
-                      transform: 'translateX(-50%)'
-                    }}
-                  />
-                )}
-                
-                <div className={`w-4 h-4 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border-1 sm:border-2 border-white shadow-lg ${
+                <div className={`w-3 h-3 rounded-full border-2 border-white shadow-md ${
                   event.type === 'goal' 
                     ? 'bg-green-500' 
                     : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
                       ? 'bg-yellow-500'
                       : 'bg-red-500'
-                }`}>
-                  {event.type === 'goal' ? (
-                    <Target className="w-2 h-2 sm:w-3 sm:h-3 text-white" />
-                  ) : (
-                    <Square className="w-1.5 h-1.5 sm:w-2 sm:h-2 text-white" />
-                  )}
-                </div>
-                <div className="text-xs text-center mt-1 font-medium">
-                  {event.minute}'
-                </div>
-                <div className="text-xs text-center text-gray-600 max-w-20 sm:max-w-28 overflow-hidden text-ellipsis whitespace-nowrap">
-                  {event.player_name}
-                </div>
+                }`} />
               </div>
             );
           })}
         </div>
+      </div>
+
+      {/* Events List */}
+      <div className="space-y-3">
+        {sortedTimeline.map((event: any, index: number) => (
+          <div
+            key={`event-${event.type}-${event.id}-${index}`}
+            className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+          >
+            {/* Event Icon */}
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+              event.type === 'goal' 
+                ? 'bg-green-500' 
+                : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                  ? 'bg-yellow-500'
+                  : 'bg-red-500'
+            }`}>
+              {event.type === 'goal' ? (
+                <Target className="w-4 h-4 text-white" />
+              ) : (
+                <Square className="w-3 h-3 text-white" />
+              )}
+            </div>
+
+            {/* Event Details */}
+            <div className="flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-lg text-gray-800">
+                  {event.minute}'
+                </span>
+                <span className="font-semibold text-gray-900">
+                  {event.player_name}
+                </span>
+                {event.type === 'card' && (
+                  <span className={`px-2 py-1 rounded text-xs font-medium ${
+                    event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : 'bg-red-100 text-red-800'
+                  }`}>
+                    {event.card_type}
+                  </span>
+                )}
+              </div>
+              <div className="text-sm text-gray-600 mt-1">
+                {event.team_name}
+              </div>
+            </div>
+
+            {/* Event Type Label */}
+            <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+              event.type === 'goal' 
+                ? 'bg-green-100 text-green-800' 
+                : 'bg-orange-100 text-orange-800'
+            }`}>
+              {event.type === 'goal' ? 'GOAL' : 'CARD'}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
