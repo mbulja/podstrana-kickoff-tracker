@@ -55,12 +55,12 @@ const TodayMatches = () => {
     if (categoryName) return categoryName;
     
     // Fallback to mapping based on category_id
-    if (!categoryId) return 'Category TBD';
+    if (!categoryId) return 'General';
     switch (categoryId) {
       case 1: return 'Seniors';
       case 2: return 'Veterans';
       case 3: return 'War Veterans';
-      default: return 'Category TBD';
+      default: return 'General';
     }
   };
 
@@ -148,6 +148,7 @@ const TodayMatches = () => {
       <div 
         className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105"
         onClick={() => {
+          console.log('Opening match details for match ID:', match.match_id);
           setSelectedMatchId(match.match_id);
           setIsMatchDetailsOpen(true);
         }}

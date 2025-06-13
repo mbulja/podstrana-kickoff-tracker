@@ -19,12 +19,17 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     queryFn: async () => {
       if (!matchId) return null;
       
+      console.log('Fetching match details for ID:', matchId);
+      
       try {
         // Try the full details endpoint first
+        console.log('Trying full details endpoint...');
         const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
+        console.log('Full details response:', fullDetails);
         return fullDetails;
       } catch (error) {
-        console.log('Full details endpoint failed, trying fallback approach');
+        console.log('Full details endpoint failed:', error);
+        console.log('Trying fallback approach...');
         
         // Fallback: get basic match details and additional data separately
         try {
@@ -34,6 +39,10 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
             apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => [])
           ]);
           
+          console.log('Fallback match data:', matchData);
+          console.log('Fallback goals:', goals);
+          console.log('Fallback cards:', cards);
+          
           return {
             ...matchData,
             goals: goals || [],
@@ -41,6 +50,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
             players: [] // Will be empty but prevents errors
           };
         } catch (fallbackError) {
+          console.error('Fallback also failed:', fallbackError);
           throw new Error('Could not fetch match details');
         }
       }
@@ -159,7 +169,11 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
             <div className="text-center py-8">Loading match details...</div>
           ) : error ? (
             <div className="text-center py-8 text-red-600">
-              Error loading match details. This might be because the match details endpoint is not available on the backend.
+              <div className="mb-2">Error loading match details:</div>
+              <div className="text-sm bg-red-50 p-4 rounded">{error.message}</div>
+              <div className="text-xs mt-2 text-gray-500">
+                This might be because the match details endpoint returned "Utakmica nije pronađena" or another backend error.
+              </div>
             </div>
           ) : matchDetails ? (
             <div className="space-y-6">
@@ -168,7 +182,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-2">
                     <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">
-                      {matchDetails.category_name || 'Category TBD'}
+                      {matchDetails.category_name || 'General Category'}
                     </span>
                     <span className="capitalize px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">
                       {matchDetails.status}
