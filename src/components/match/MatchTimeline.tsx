@@ -2,15 +2,24 @@
 import React, { useState } from 'react';
 import { Clock, Target, Square, X } from 'lucide-react';
 
+interface TimelineEvent {
+  id: string | number;
+  minute: number;
+  type: 'goal' | 'card';
+  player_name: string;
+  team_name: string;
+  card_type?: string;
+}
+
 interface MatchTimelineProps {
-  timeline: any[];
+  timeline: TimelineEvent[];
   duration?: number;
 }
 
 const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }) => {
-  const [selectedEvent, setSelectedEvent] = useState<any>(null);
+  const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
 
-  if (timeline.length === 0) return null;
+  if (!timeline || timeline.length === 0) return null;
 
   const halfTime = Math.floor(duration / 2);
   
@@ -56,7 +65,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     }
     acc[event.minute].push(event);
     return acc;
-  }, {} as Record<number, any[]>);
+  }, {} as Record<number, TimelineEvent[]>);
 
   // Create positioned events for timeline markers
   const positionedEvents = Object.entries(eventsByMinute).map(([minute, events]) => {
@@ -68,7 +77,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     };
   });
 
-  const handleEventClick = (event: any) => {
+  const handleEventClick = (event: TimelineEvent) => {
     setSelectedEvent(event);
   };
 
@@ -162,7 +171,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                   <span className="font-semibold text-gray-900">
                     {event.player_name}
                   </span>
-                  {event.type === 'goal' && event.scoreAfter && (
+                  {event.type === 'goal' && 'scoreAfter' in event && (
                     <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-bold">
                       {event.scoreAfter}
                     </span>
@@ -239,7 +248,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                 {selectedEvent.team_name}
               </div>
               
-              {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
+              {selectedEvent.type === 'goal' && 'scoreAfter' in selectedEvent && (
                 <div className="inline-block px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
                   Score: {selectedEvent.scoreAfter}
                 </div>
