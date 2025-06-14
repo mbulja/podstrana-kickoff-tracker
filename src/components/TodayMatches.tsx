@@ -15,6 +15,11 @@ const TodayMatches = () => {
     staleTime: 0
   });
 
+  console.log('=== TODAY MATCHES DEBUG ===');
+  console.log('All matches from API:', matches);
+  console.log('Today date:', today);
+  console.log('Yesterday date:', yesterday);
+
   if (isLoading) {
     return (
       <div className="text-center py-8">
@@ -26,43 +31,64 @@ const TodayMatches = () => {
   if (!matches || matches.length === 0) {
     return (
       <div className="text-center py-8">
-        <div className="text-gray-600">No recent matches found</div>
+        <div className="text-gray-600">No matches found in API response</div>
       </div>
     );
   }
 
-  // Filter matches for today and yesterday
+  // Filter matches for today and yesterday - fixed filtering logic
   const todayMatches = matches.filter((match: any) => {
     const matchDate = new Date(match.match_date).toISOString().split('T')[0];
+    console.log('Checking match:', match.match_id, 'Match date:', matchDate, 'Today:', today, 'Equals:', matchDate === today);
     return matchDate === today;
   });
   
   const yesterdayMatches = matches.filter((match: any) => {
     const matchDate = new Date(match.match_date).toISOString().split('T')[0];
+    console.log('Checking match:', match.match_id, 'Match date:', matchDate, 'Yesterday:', yesterday, 'Equals:', matchDate === yesterday);
     return matchDate === yesterday;
   });
 
-  const allRecentMatches = [...todayMatches, ...yesterdayMatches];
+  // Also include any live matches regardless of date
+  const liveMatches = matches.filter((match: any) => 
+    match.status === 'uživo' || match.status === 'live'
+  );
+
+  console.log('Today matches:', todayMatches.length);
+  console.log('Yesterday matches:', yesterdayMatches.length);
+  console.log('Live matches:', liveMatches.length);
+
+  // Combine all relevant matches
+  const allRecentMatches = [...todayMatches, ...yesterdayMatches, ...liveMatches].filter((match, index, self) => 
+    self.findIndex(m => m.match_id === match.match_id) === index // Remove duplicates
+  );
+
+  console.log('All recent matches after filtering:', allRecentMatches.length);
 
   if (allRecentMatches.length === 0) {
     return (
       <div className="text-center py-8">
         <div className="text-gray-600">No recent matches found</div>
+        <div className="text-xs text-gray-400 mt-2">
+          Checked {matches.length} total matches for today ({today}) and yesterday ({yesterday})
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Today's Matches */}
-      {todayMatches.length > 0 && (
+      {/* Today's Matches + Live Matches */}
+      {(todayMatches.length > 0 || liveMatches.length > 0) && (
         <div>
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Calendar className="w-5 h-5" />
-            Today's Matches
+            Today's Matches {liveMatches.length > 0 && <span className="text-red-500">• {liveMatches.length} Live</span>}
           </h3>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {todayMatches.map((match: any) => (
+            {[...todayMatches, ...liveMatches].filter((match, index, self) => 
+              self.findIndex(m => m.match_id === match.match_id) === index // Remove duplicates
+            ).map((match: any) => (
               <MatchCard key={match.match_id} match={match} />
             ))}
           </div>
