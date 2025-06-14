@@ -18,6 +18,7 @@ import AdminMatches from "./pages/admin/AdminMatches";
 import AdminTeams from "./pages/admin/AdminTeams";
 import AdminPlayers from "./pages/admin/AdminPlayers";
 import AdminLiveMatch from "./pages/admin/AdminLiveMatch";
+import AdminEditMatch from "./pages/admin/AdminEditMatch";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
           <Route path="/admin/teams" element={<AdminTeams />} />
           <Route path="/admin/players" element={<AdminPlayers />} />
           <Route path="/admin/match/:id/live" element={<AdminLiveMatch />} />
+          <Route path="/admin/match/:id/edit" element={<AdminEditMatch />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

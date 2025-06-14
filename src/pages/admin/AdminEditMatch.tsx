@@ -1,0 +1,239 @@
+
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import AdminNavigation from '@/components/admin/AdminNavigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Users, Save } from 'lucide-react';
+import { api, apiClient } from '@/lib/api';
+import { useToast } from '@/hooks/use-toast';
+
+const AdminEditMatch = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedPlayers, setSelectedPlayers] = useState<number[]>([]);
+
+  useEffect(() => {
+    if (!localStorage.getItem('adminAuth')) {
+      navigate('/admin/login');
+    }
+  }, [navigate]);
+
+  // Fetch match details
+  const { data: match, isLoading: matchLoading } = useQuery({
+    queryKey: ['admin-match', id],
+    queryFn: () => apiClient.get(api.admin.getMatchDetails(Number(id))),
+    enabled: !!id
+  });
+
+  // Fetch players already in the match
+  const { data: matchPlayers, isLoading: matchPlayersLoading } = useQuery({
+    queryKey: ['match-players', id],
+    queryFn: () => apiClient.get(api.admin.getPlayersByMatch(Number(id))),
+    enabled: !!id
+  });
+
+  // Fetch players for team 1
+  const { data: team1Players } = useQuery({
+    queryKey: ['team-players', match?.team1_id],
+    queryFn: () => apiClient.get(api.public.getPlayersByTeam(match.team1_id)),
+    enabled: !!match?.team1_id
+  });
+
+  // Fetch players for team 2
+  const { data: team2Players } = useQuery({
+    queryKey: ['team-players', match?.team2_id],
+    queryFn: () => apiClient.get(api.public.getPlayersByTeam(match.team2_id)),
+    enabled: !!match?.team2_id
+  });
+
+  // Update selected players when match players data loads
+  useEffect(() => {
+    if (matchPlayers) {
+      const playerIds = matchPlayers.map((mp: any) => mp.player_id);
+      setSelectedPlayers(playerIds);
+    }
+  }, [matchPlayers]);
+
+  const addPlayerMutation = useMutation({
+    mutationFn: ({ matchId, playerId }: { matchId: number, playerId: number }) =>
+      apiClient.post(api.admin.addPlayerToMatch(), { match_id: matchId, player_id: playerId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['match-players', id] });
+    }
+  });
+
+  const removePlayerMutation = useMutation({
+    mutationFn: (matchPlayerId: number) =>
+      apiClient.delete(api.admin.removePlayerFromMatch(matchPlayerId)),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['match-players', id] });
+    }
+  });
+
+  const handlePlayerToggle = (playerId: number, checked: boolean) => {
+    if (checked) {
+      // Add player to match
+      addPlayerMutation.mutate({ matchId: Number(id), playerId });
+      setSelectedPlayers(prev => [...prev, playerId]);
+    } else {
+      // Remove player from match
+      const matchPlayer = matchPlayers?.find((mp: any) => mp.player_id === playerId);
+      if (matchPlayer) {
+        removePlayerMutation.mutate(matchPlayer.match_player_id);
+        setSelectedPlayers(prev => prev.filter(pid => pid !== playerId));
+      }
+    }
+  };
+
+  const handleSaveAndClose = () => {
+    toast({
+      title: "Success",
+      description: "Match players updated successfully"
+    });
+    navigate('/admin/matches');
+  };
+
+  if (matchLoading || matchPlayersLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <AdminNavigation />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center">Loading match details...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!match) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <AdminNavigation />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center">Match not found</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <AdminNavigation />
+      
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center mb-8">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/admin/matches')}
+            className="mr-4"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Matches
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Edit Match Players</h1>
+            <p className="text-gray-600 mt-2">
+              {match.team1_name} vs {match.team2_name} • {new Date(match.match_date).toLocaleDateString()} • {match.match_time}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Team 1 Players */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Users className="w-5 h-5 mr-2" />
+                {match.team1_name} Players
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {team1Players?.map((player: any) => (
+                  <div key={player.player_id} className="flex items-center space-x-3">
+                    <Checkbox
+                      checked={selectedPlayers.includes(player.player_id)}
+                      onCheckedChange={(checked) => 
+                        handlePlayerToggle(player.player_id, checked as boolean)
+                      }
+                      disabled={addPlayerMutation.isPending || removePlayerMutation.isPending}
+                    />
+                    <div className="flex-1">
+                      <p className="font-medium">{player.full_name}</p>
+                      <p className="text-sm text-gray-500">#{player.jersey_number} • {player.position}</p>
+                    </div>
+                  </div>
+                ))}
+                {!team1Players?.length && (
+                  <p className="text-gray-500 text-center py-4">No players found for this team</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Team 2 Players */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Users className="w-5 h-5 mr-2" />
+                {match.team2_name} Players
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {team2Players?.map((player: any) => (
+                  <div key={player.player_id} className="flex items-center space-x-3">
+                    <Checkbox
+                      checked={selectedPlayers.includes(player.player_id)}
+                      onCheckedChange={(checked) => 
+                        handlePlayerToggle(player.player_id, checked as boolean)
+                      }
+                      disabled={addPlayerMutation.isPending || removePlayerMutation.isPending}
+                    />
+                    <div className="flex-1">
+                      <p className="font-medium">{player.full_name}</p>
+                      <p className="text-sm text-gray-500">#{player.jersey_number} • {player.position}</p>
+                    </div>
+                  </div>
+                ))}
+                {!team2Players?.length && (
+                  <p className="text-gray-500 text-center py-4">No players found for this team</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Summary */}
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle>Selected Players Summary</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <Badge variant="outline" className="mr-2">
+                  {selectedPlayers.length} players selected
+                </Badge>
+                <span className="text-sm text-gray-600">
+                  Players selected to participate in this match
+                </span>
+              </div>
+              <Button onClick={handleSaveAndClose}>
+                <Save className="w-4 h-4 mr-2" />
+                Save & Close
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default AdminEditMatch;

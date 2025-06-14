@@ -11,7 +11,8 @@ import {
   Pause, 
   CheckCircle, 
   Clock,
-  Plus
+  Plus,
+  Edit
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -123,6 +124,15 @@ const AdminMatches = () => {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => navigate(`/admin/match/${match.match_id}/edit`)}
+                  >
+                    <Edit className="w-4 h-4 mr-2" />
+                    Edit Players
+                  </Button>
+                  
                   {match.status === 'zakazana' && (
                     <Button
                       size="sm"
