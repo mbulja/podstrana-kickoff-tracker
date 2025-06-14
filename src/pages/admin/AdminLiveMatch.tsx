@@ -53,39 +53,42 @@ const AdminLiveMatch = () => {
     );
   }
 
-  // Fetch match details from admin endpoint - try basic match details first
+  // Fetch match details - using the original working approach
   const { data: matchDetails, isLoading, error } = useQuery({
     queryKey: ['admin-match-details', matchId],
     queryFn: async () => {
-      console.log('Fetching match details from admin endpoint for match ID:', matchId);
+      console.log('Fetching match details for match ID:', matchId);
       try {
-        // Try to get match from admin matches endpoint
+        // Get match from admin matches endpoint
         const allMatches = await apiClient.get(api.admin.getAllMatches());
         const match = allMatches.find((m: any) => m.match_id === matchId);
         
         if (!match) {
-          throw new Error('Match not found in admin matches');
+          throw new Error('Match not found');
         }
         
         console.log('Found match:', match);
-        
-        // Get additional data
-        const [goals, cards] = await Promise.allSettled([
-          apiClient.get(api.public.getGoalsByMatch(matchId)).catch(() => []),
-          apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => [])
-        ]);
-        
-        return {
-          ...match,
-          goals: goals.status === 'fulfilled' ? goals.value : [],
-          cards: cards.status === 'fulfilled' ? cards.value : []
-        };
+        return match;
       } catch (error) {
         console.error('Error fetching match details:', error);
-        throw new Error('Could not fetch match details');
+        throw error;
       }
     },
     refetchInterval: 5000, // Auto refresh every 5 seconds
+    enabled: !!matchId && !isNaN(matchId)
+  });
+
+  // Fetch goals for this match
+  const { data: goals = [] } = useQuery({
+    queryKey: ['match-goals', matchId],
+    queryFn: () => apiClient.get(api.public.getGoalsByMatch(matchId)),
+    enabled: !!matchId && !isNaN(matchId)
+  });
+
+  // Fetch cards for this match
+  const { data: cards = [] } = useQuery({
+    queryKey: ['match-cards', matchId],
+    queryFn: () => apiClient.get(api.public.getCardsByMatch(matchId)),
     enabled: !!matchId && !isNaN(matchId)
   });
 
@@ -100,6 +103,7 @@ const AdminLiveMatch = () => {
   const addGoalMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addGoal(), data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['match-goals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal added successfully" });
       setGoalForm({ player_id: '', goal_minute: '' });
@@ -110,6 +114,7 @@ const AdminLiveMatch = () => {
   const addCardMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addCard(), data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['match-cards'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card added successfully" });
       setCardForm({ player_id: '', card_type_id: '1', minute: '' });
@@ -120,6 +125,7 @@ const AdminLiveMatch = () => {
   const deleteGoalMutation = useMutation({
     mutationFn: (goalId: number) => apiClient.delete(api.admin.deleteGoal(goalId)),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['match-goals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal deleted successfully" });
     }
@@ -129,6 +135,7 @@ const AdminLiveMatch = () => {
   const deleteCardMutation = useMutation({
     mutationFn: (cardId: number) => apiClient.delete(api.admin.deleteCard(cardId)),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['match-cards'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card deleted successfully" });
     }
@@ -189,8 +196,6 @@ const AdminLiveMatch = () => {
   }
 
   const match = matchDetails;
-  const goals = matchDetails?.goals || [];
-  const cards = matchDetails?.cards || [];
 
   return (
     <div className="min-h-screen bg-gray-50">
