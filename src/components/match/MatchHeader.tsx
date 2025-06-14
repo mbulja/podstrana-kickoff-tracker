@@ -7,6 +7,9 @@ interface MatchHeaderProps {
 }
 
 const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
+  const isLive = matchDetails.status === 'uživo' || matchDetails.status === 'live';
+  const currentMinute = matchDetails.current_minute;
+
   return (
     <div className="bg-gradient-to-r from-blue-50 via-gray-50 to-red-50 rounded-lg p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 sm:mb-2 gap-2 sm:gap-0">
@@ -14,13 +17,15 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
           <span className="px-2 sm:px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs sm:text-sm">
             {matchDetails.category_name || 'General Category'}
           </span>
-          <span className="capitalize px-2 sm:px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">
-            {matchDetails.status}
+          <span className={`capitalize px-2 sm:px-3 py-1 rounded-full text-xs ${
+            isLive ? 'bg-red-500 text-white animate-pulse' : 'bg-green-100 text-green-700'
+          }`}>
+            {isLive ? 'LIVE' : matchDetails.status}
           </span>
-          {matchDetails.status === 'uživo' && matchDetails.current_minute !== undefined && matchDetails.current_minute !== null && (
-            <span className="px-2 sm:px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs sm:text-sm font-bold animate-pulse">
-              <Clock className="w-3 h-3 inline mr-1" />
-              {matchDetails.current_minute}'
+          {isLive && currentMinute !== undefined && currentMinute !== null && (
+            <span className="px-2 sm:px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs sm:text-sm font-bold animate-pulse flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {currentMinute}'
             </span>
           )}
         </div>
