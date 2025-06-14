@@ -78,11 +78,18 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match
-  const { data: goals = [] } = useQuery({
+  // Fetch goals for this match with more aggressive refetching
+  const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
-    queryFn: () => apiClient.get(api.public.getGoalsByMatch(matchId)),
-    enabled: !!matchId && !isNaN(matchId)
+    queryFn: async () => {
+      console.log('Fetching goals for match ID:', matchId);
+      const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
+      console.log('Goals fetched:', result);
+      return result;
+    },
+    enabled: !!matchId && !isNaN(matchId),
+    refetchInterval: 3000, // Refetch every 3 seconds
+    refetchIntervalInBackground: true
   });
 
   // Fetch cards for this match
@@ -99,12 +106,15 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Add goal mutation
+  // Add goal mutation with immediate refetch
   const addGoalMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addGoal(), data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-goals'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
+    onSuccess: async () => {
+      // Immediately refetch goals
+      await refetchGoals();
+      // Also invalidate queries to ensure fresh data
+      queryClient.invalidateQueries({ queryKey: ['match-goals', matchId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details', matchId] });
       toast({ title: "Goal added successfully" });
       setGoalForm({ player_id: '', goal_minute: '' });
     }
@@ -121,12 +131,14 @@ const AdminLiveMatch = () => {
     }
   });
 
-  // Delete goal mutation
+  // Delete goal mutation with immediate refetch
   const deleteGoalMutation = useMutation({
     mutationFn: (goalId: number) => apiClient.delete(api.admin.deleteGoal(goalId)),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-goals'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
+    onSuccess: async () => {
+      // Immediately refetch goals
+      await refetchGoals();
+      queryClient.invalidateQueries({ queryKey: ['match-goals', matchId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details', matchId] });
       toast({ title: "Goal deleted successfully" });
     }
   });
@@ -354,6 +366,14 @@ const AdminLiveMatch = () => {
               <CardTitle className="flex items-center gap-2">
                 <Target className="w-5 h-5" />
                 Goals ({goals.length})
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => refetchGoals()}
+                  className="ml-auto"
+                >
+                  Refresh
+                </Button>
               </CardTitle>
             </CardHeader>
             <CardContent>
