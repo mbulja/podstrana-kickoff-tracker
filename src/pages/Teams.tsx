@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -5,16 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
+import { useCategories } from '@/hooks/useCategories';
 
 const Teams = () => {
   const [activeCategory, setActiveCategory] = useState('1');
   const [selectedTeam, setSelectedTeam] = useState(null);
 
-  const categories = [
-    { id: '1', name: 'Seniors', icon: Trophy },
-    { id: '2', name: 'Veterans', icon: Users },
-    { id: '3', name: 'War Veterans', icon: Calendar }
-  ];
+  // Fetch categories dynamically
+  const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   // Fetch teams for the active category with optimized caching
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
@@ -73,7 +72,7 @@ const Teams = () => {
               </div>
               <div className="flex items-center gap-2 text-gray-600">
                 <Trophy className="w-4 h-4" />
-                <span>Category: {categories.find(c => c.id === activeCategory)?.name}</span>
+                <span>Category: {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}</span>
               </div>
             </div>
           </div>
@@ -140,6 +139,17 @@ const Teams = () => {
     </div>
   );
 
+  if (categoriesLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+        <Navigation />
+        <div className="container mx-auto px-4 py-12">
+          <div className="text-center">Loading categories...</div>
+        </div>
+      </div>
+    );
+  }
+
   if (selectedTeam) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
@@ -167,23 +177,20 @@ const Teams = () => {
         {/* Category Tabs */}
         <div className="flex justify-center mb-12">
           <div className="bg-gray-100 p-1 rounded-lg">
-            {categories.map((category) => {
-              const IconComponent = category.icon;
-              return (
-                <button
-                  key={category.id}
-                  onClick={() => setActiveCategory(category.id)}
-                  className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition-all duration-200 ${
-                    activeCategory === category.id
-                      ? 'bg-white text-blue-600 shadow-md'
-                      : 'text-gray-600 hover:text-gray-800'
-                  }`}
-                >
-                  <IconComponent className="w-4 h-4" />
-                  {category.name}
-                </button>
-              );
-            })}
+            {categories.map((category: any) => (
+              <button
+                key={category.category_id}
+                onClick={() => setActiveCategory(category.category_id.toString())}
+                className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition-all duration-200 ${
+                  activeCategory === category.category_id.toString()
+                    ? 'bg-white text-blue-600 shadow-md'
+                    : 'text-gray-600 hover:text-gray-800'
+                }`}
+              >
+                <Trophy className="w-4 h-4" />
+                {category.name}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -228,7 +235,7 @@ const Teams = () => {
         {/* Category Stats */}
         <div className="mt-12 bg-white rounded-xl shadow-lg p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-            {categories.find(c => c.id === activeCategory)?.name} Statistics
+            {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name} Statistics
           </h2>
           <div className="grid md:grid-cols-2 gap-6 text-center">
             <div>

@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Trophy, Users, Calendar, Clock, Target } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
+import { useCategories } from '@/hooks/useCategories';
 import MatchDetails from './MatchDetails';
 
 const TournamentBracket = () => {
@@ -10,11 +11,8 @@ const TournamentBracket = () => {
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
   const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
 
-  const categories = [
-    { id: 1, name: 'Seniors', icon: Trophy, color: 'blue' },
-    { id: 2, name: 'Veterans', icon: Users, color: 'green' },
-    { id: 3, name: 'War Veterans', icon: Calendar, color: 'red' }
-  ];
+  // Fetch categories dynamically
+  const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   // Fetch matches for the selected category
   const { data: matches = [], isLoading } = useQuery({
@@ -89,28 +87,33 @@ const TournamentBracket = () => {
   const rounds = organizeMatchesByRounds(matches);
   const roundNames = Object.keys(rounds);
 
+  if (categoriesLoading) {
+    return (
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center py-12">Loading categories...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto">
       {/* Category Tabs */}
       <div className="flex justify-center mb-8">
         <div className="bg-gray-100 p-1 rounded-lg">
-          {categories.map((category) => {
-            const IconComponent = category.icon;
-            return (
-              <button
-                key={category.id}
-                onClick={() => setActiveCategory(category.id)}
-                className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition-all duration-200 ${
-                  activeCategory === category.id
-                    ? 'bg-white text-blue-600 shadow-md'
-                    : 'text-gray-600 hover:text-gray-800'
-                }`}
-              >
-                <IconComponent className="w-4 h-4" />
-                {category.name}
-              </button>
-            );
-          })}
+          {categories.map((category: any) => (
+            <button
+              key={category.category_id}
+              onClick={() => setActiveCategory(category.category_id)}
+              className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition-all duration-200 ${
+                activeCategory === category.category_id
+                  ? 'bg-white text-blue-600 shadow-md'
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
+            >
+              <Trophy className="w-4 h-4" />
+              {category.name}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -153,7 +156,7 @@ const TournamentBracket = () => {
         <div className="mt-8 text-center">
           <Trophy className="w-12 h-12 mx-auto text-yellow-500 mb-2" />
           <div className="text-lg font-semibold text-gray-600">
-            {categories.find(c => c.id === activeCategory)?.name} Champion
+            {categories.find((c: any) => c.category_id === activeCategory)?.name} Champion
           </div>
         </div>
       )}

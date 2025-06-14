@@ -1,11 +1,16 @@
+
 import React, { useState } from 'react';
 import Navigation from '../components/Navigation';
 import { Target, Trophy, TrendingUp } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
+import { useCategories } from '@/hooks/useCategories';
 
 const TopScorers = () => {
   const [activeCategory, setActiveCategory] = useState('1');
+
+  // Fetch categories dynamically
+  const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   // Fetch top scorers data for the selected category with optimized caching
   const { data: topScorers = [], isLoading, error } = useQuery({
@@ -14,12 +19,6 @@ const TopScorers = () => {
     staleTime: 2 * 60 * 1000, // 2 minutes - scores don't change often
     gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
-
-  const categories = [
-    { id: '1', name: 'Seniors' },
-    { id: '2', name: 'Veterans' },
-    { id: '3', name: 'War Veterans' }
-  ];
 
   const getRankColor = (rank: number) => {
     if (rank === 1) return 'bg-yellow-500 text-white';
@@ -37,15 +36,6 @@ const TopScorers = () => {
     }
   };
 
-  const getCategoryName = (categoryId: number) => {
-    switch (categoryId) {
-      case 1: return 'Seniors';
-      case 2: return 'Veterans';
-      case 3: return 'War Veterans';
-      default: return 'Unknown';
-    }
-  };
-
   // Add rank to scorers data and handle the goals_scored field
   const scorersWithRank = topScorers.map((scorer, index) => ({
     ...scorer,
@@ -55,6 +45,17 @@ const TopScorers = () => {
 
   console.log('Top scorers data:', topScorers);
   console.log('Processed scorers with rank:', scorersWithRank);
+
+  if (categoriesLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+        <Navigation />
+        <div className="container mx-auto px-4 py-12">
+          <div className="text-center">Loading categories...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
@@ -72,12 +73,12 @@ const TopScorers = () => {
         {/* Category Filter */}
         <div className="flex justify-center mb-12">
           <div className="bg-gray-100 p-1 rounded-lg">
-            {categories.map((category) => (
+            {categories.map((category: any) => (
               <button
-                key={category.id}
-                onClick={() => setActiveCategory(category.id)}
+                key={category.category_id}
+                onClick={() => setActiveCategory(category.category_id.toString())}
                 className={`px-6 py-3 rounded-md font-medium transition-all duration-200 ${
-                  activeCategory === category.id
+                  activeCategory === category.category_id.toString()
                     ? 'bg-white text-blue-600 shadow-md'
                     : 'text-gray-600 hover:text-gray-800'
                 }`}
@@ -100,7 +101,7 @@ const TopScorers = () => {
             </div>
           ) : scorersWithRank.length === 0 ? (
             <div className="text-center py-12">
-              <div className="text-lg text-gray-600">No scorers found for {categories.find(c => c.id === activeCategory)?.name}</div>
+              <div className="text-lg text-gray-600">No scorers found for {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}</div>
             </div>
           ) : (
             <>
@@ -108,7 +109,7 @@ const TopScorers = () => {
               {scorersWithRank.length >= 3 && (
                 <div className="mb-12">
                   <h2 className="text-2xl font-bold text-center mb-8 text-gray-800">
-                    Top 3 - {categories.find(c => c.id === activeCategory)?.name}
+                    Top 3 - {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
                   </h2>
                   <div className="grid md:grid-cols-3 gap-6">
                     {scorersWithRank.slice(0, 3).map((scorer, index) => (
@@ -122,7 +123,7 @@ const TopScorers = () => {
                             <h3 className="text-xl font-bold text-gray-800 mb-2">{scorer.first_name} {scorer.last_name}</h3>
                             <p className="text-gray-600 mb-2">{scorer.team_name || 'Team TBD'}</p>
                             <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium mb-3 ${getCategoryColor(parseInt(activeCategory))}`}>
-                              {categories.find(c => c.id === activeCategory)?.name}
+                              {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
                             </span>
                             <div className="text-3xl font-bold text-blue-600">{scorer.total_goals}</div>
                             <div className="text-sm text-gray-500">goals</div>
@@ -139,7 +140,7 @@ const TopScorers = () => {
                 <div className="bg-blue-600 text-white p-6">
                   <h2 className="text-2xl font-bold flex items-center gap-2">
                     <TrendingUp className="w-6 h-6" />
-                    {categories.find(c => c.id === activeCategory)?.name} Leaderboard
+                    {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name} Leaderboard
                   </h2>
                 </div>
                 
