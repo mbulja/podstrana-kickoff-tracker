@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -77,14 +78,46 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match using the same approach as cards (public endpoint)
+  // Fetch goals for this match with extensive debugging
   const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
     queryFn: async () => {
+      console.log('=== GOALS DEBUG START ===');
       console.log('Fetching goals for match ID:', matchId);
-      const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
-      console.log('Goals fetched:', result);
-      return result || [];
+      console.log('API URL:', api.public.getGoalsByMatch(matchId));
+      
+      try {
+        const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
+        
+        console.log('=== RAW API RESPONSE ===');
+        console.log('Type of result:', typeof result);
+        console.log('Is array:', Array.isArray(result));
+        console.log('Result:', result);
+        console.log('Result stringified:', JSON.stringify(result, null, 2));
+        
+        if (result && typeof result === 'object') {
+          console.log('Object keys:', Object.keys(result));
+          console.log('Object values:', Object.values(result));
+        }
+        
+        if (Array.isArray(result)) {
+          console.log('Array length:', result.length);
+          if (result.length > 0) {
+            console.log('First item:', result[0]);
+            console.log('First item keys:', Object.keys(result[0] || {}));
+          }
+        }
+        
+        console.log('=== GOALS DEBUG END ===');
+        
+        return result || [];
+      } catch (error) {
+        console.error('=== GOALS API ERROR ===');
+        console.error('Error details:', error);
+        console.error('Error message:', error.message);
+        console.error('Error stack:', error.stack);
+        return [];
+      }
     },
     enabled: !!matchId && !isNaN(matchId),
     refetchInterval: 2000,
@@ -230,8 +263,12 @@ const AdminLiveMatch = () => {
 
   const match = matchDetails;
 
+  console.log('=== RENDER DEBUG ===');
   console.log('Current goals data:', goals);
-  console.log('Goals length:', goals.length);
+  console.log('Goals type:', typeof goals);
+  console.log('Goals is array:', Array.isArray(goals));
+  console.log('Goals length:', goals?.length);
+  console.log('Goals stringified:', JSON.stringify(goals));
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -389,7 +426,7 @@ const AdminLiveMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Target className="w-5 h-5" />
-                Goals ({goals.length})
+                Goals ({Array.isArray(goals) ? goals.length : 'not array'})
                 <Button
                   size="sm"
                   variant="outline"
@@ -402,29 +439,44 @@ const AdminLiveMatch = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {goals && goals.length > 0 ? (
-                  goals.map((goal: any) => (
-                    <div key={goal.goal_id} className="flex justify-between items-center p-3 bg-green-50 rounded">
+                <div className="text-xs bg-gray-100 p-2 rounded">
+                  <strong>Debug Info:</strong><br/>
+                  Type: {typeof goals}<br/>
+                  Is Array: {Array.isArray(goals) ? 'Yes' : 'No'}<br/>
+                  Length: {goals?.length || 'N/A'}<br/>
+                  Raw: {JSON.stringify(goals)}
+                </div>
+                
+                {goals && Array.isArray(goals) && goals.length > 0 ? (
+                  goals.map((goal: any, index: number) => (
+                    <div key={goal.goal_id || index} className="flex justify-between items-center p-3 bg-green-50 rounded">
                       <div>
-                        <div className="font-medium">{goal.player_name || `${goal.first_name} ${goal.last_name}`}</div>
+                        <div className="font-medium">{goal.player_name || `${goal.first_name} ${goal.last_name}` || 'Unknown Player'}</div>
                         <div className="text-sm text-gray-600 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {goal.minute || goal.goal_minute}'
+                          {goal.minute || goal.goal_minute || 'N/A'}'
+                        </div>
+                        <div className="text-xs text-gray-400">
+                          Goal ID: {goal.goal_id || 'N/A'}
                         </div>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => deleteGoalMutation.mutate(goal.goal_id)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      {goal.goal_id && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => deleteGoalMutation.mutate(goal.goal_id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
                     </div>
                   ))
                 ) : (
                   <div className="text-center p-4">
-                    <p className="text-gray-500">No goals scored yet</p>
-                    <p className="text-xs text-gray-400 mt-2">Debug: goals array = {JSON.stringify(goals)}</p>
+                    <p className="text-gray-500">No goals found</p>
+                    <p className="text-xs text-gray-400 mt-2">
+                      Data type: {typeof goals}, Array: {Array.isArray(goals) ? 'Yes' : 'No'}
+                    </p>
                   </div>
                 )}
               </div>
