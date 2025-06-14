@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Users } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { useCategories } from '@/hooks/useCategories';
 
 const AdminTeams = () => {
   const navigate = useNavigate();
@@ -31,6 +32,8 @@ const AdminTeams = () => {
       navigate('/admin/login');
     }
   }, [navigate]);
+
+  const { data: categories = [] } = useCategories();
 
   const { data: teams, isLoading } = useQuery({
     queryKey: ['teams', selectedCategory],
@@ -70,12 +73,6 @@ const AdminTeams = () => {
     });
   };
 
-  const categories = [
-    { id: '1', name: 'Seniors' },
-    { id: '2', name: 'Veterans' },
-    { id: '3', name: 'War Veterans' }
-  ];
-
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavigation />
@@ -100,8 +97,10 @@ const AdminTeams = () => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {categories.map(cat => (
-                <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+              {categories.map((cat: any) => (
+                <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                  {cat.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -135,8 +134,10 @@ const AdminTeams = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {categories.map(cat => (
-                        <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                      {categories.map((cat: any) => (
+                        <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                          {cat.name}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -181,7 +182,7 @@ const AdminTeams = () => {
                 <CardContent>
                   <div className="space-y-2">
                     <p className="text-sm text-gray-600">
-                      Category: {categories.find(c => c.id === team.category_id?.toString())?.name}
+                      Category: {categories.find((c: any) => c.category_id === team.category_id)?.name}
                     </p>
                     <p className="text-sm text-gray-600">Year: {team.year}</p>
                     {team.team_photo && (

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { apiClient } from '@/lib/api';
 import { MatchFormData } from '@/types/match';
+import { useCategories } from '@/hooks/useCategories';
 
 interface MatchFormFieldsProps {
   register: UseFormRegister<MatchFormData>;
@@ -16,6 +17,8 @@ interface MatchFormFieldsProps {
 
 const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) => {
   const selectedCategoryId = watch('category_id');
+
+  const { data: categories = [] } = useCategories();
 
   const { data: teams = [] } = useQuery({
     queryKey: ['teams', selectedCategoryId],
@@ -50,9 +53,11 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
             <SelectValue placeholder="Select category" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="1">Seniors</SelectItem>
-            <SelectItem value="2">Veterans</SelectItem>
-            <SelectItem value="3">War Veterans</SelectItem>
+            {categories.map((category: any) => (
+              <SelectItem key={category.category_id} value={category.category_id.toString()}>
+                {category.name}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
