@@ -10,6 +10,17 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { 
   Plus, 
   Trash2, 
   Clock, 
@@ -17,7 +28,8 @@ import {
   AlertTriangle,
   CheckCircle,
   Play,
-  Pause
+  Pause,
+  Square
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -195,6 +207,32 @@ const AdminLiveMatch = () => {
     }
   });
 
+  // End match mutation
+  const endMatchMutation = useMutation({
+    mutationFn: async () => {
+      return apiClient.put(api.admin.endMatch(matchId), {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
+      toast({
+        title: "Match Ended",
+        description: "The match has been successfully ended"
+      });
+      setIsTimerRunning(false);
+      // Optionally redirect back to matches page
+      // navigate('/admin/matches');
+    },
+    onError: (error) => {
+      console.error('Error ending match:', error);
+      toast({
+        title: "Error",
+        description: `Failed to end match: ${error.message}`,
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleAddGoal = (e: React.FormEvent) => {
     e.preventDefault();
     if (!matchId) return;
@@ -335,6 +373,35 @@ const AdminLiveMatch = () => {
                     </>
                   )}
                 </Button>
+                
+                {/* End Match Button */}
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive" className="w-full">
+                      <Square className="w-4 h-4 mr-2" />
+                      End Match
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>End Match</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Are you sure you want to end this match? This action cannot be undone.
+                        The match status will be changed to "finished".
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => endMatchMutation.mutate()}
+                        disabled={endMatchMutation.isPending}
+                      >
+                        {endMatchMutation.isPending ? 'Ending...' : 'End Match'}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+                
                 <div className="text-xs text-center text-gray-500">
                   {isTimerRunning ? 'Timer is running - auto-incrementing every minute' : 'Timer is paused'}
                 </div>
