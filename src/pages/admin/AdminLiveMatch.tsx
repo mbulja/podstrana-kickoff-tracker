@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -77,30 +78,18 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match - EXACTLY like cards with error handling
-  const { data: goalsData = [], refetch: refetchGoals } = useQuery({
+  // Fetch goals for this match - EXACTLY like cards
+  const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
-    queryFn: async () => {
+    queryFn: () => {
       console.log('Fetching goals for match ID:', matchId);
       console.log('Goals API URL:', api.public.getGoalsByMatch(matchId));
-      try {
-        const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
-        console.log('Goals API Response:', result);
-        console.log('Goals Response Type:', typeof result);
-        console.log('Goals Response Array Check:', Array.isArray(result));
-        return result;
-      } catch (error) {
-        console.error('Goals API Error:', error);
-        return [];
-      }
+      return apiClient.get(api.public.getGoalsByMatch(matchId));
     },
     enabled: !!matchId && !isNaN(matchId),
     refetchInterval: 2000,
     staleTime: 0
   });
-
-  // Ensure goals is always an array
-  const goals = Array.isArray(goalsData) ? goalsData : [];
 
   // Fetch cards for this match
   const { data: cards = [] } = useQuery({
@@ -246,10 +235,7 @@ const AdminLiveMatch = () => {
   const match = matchDetails;
 
   console.log('=== RENDER DEBUG ===');
-  console.log('Current goalsData:', goalsData);
-  console.log('GoalsData type:', typeof goalsData);
-  console.log('GoalsData is array:', Array.isArray(goalsData));
-  console.log('Processed goals:', goals);
+  console.log('Current goals data:', goals);
   console.log('Goals type:', typeof goals);
   console.log('Goals is array:', Array.isArray(goals));
   console.log('Goals length:', goals?.length);
@@ -414,7 +400,7 @@ const AdminLiveMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Target className="w-5 h-5" />
-                Goals ({goals.length})
+                Goals ({Array.isArray(goals) ? goals.length : 'not array'})
                 <Button
                   size="sm"
                   variant="outline"
@@ -429,16 +415,13 @@ const AdminLiveMatch = () => {
               <div className="space-y-3">
                 <div className="text-xs bg-gray-100 p-2 rounded">
                   <strong>Debug Info:</strong><br/>
-                  Raw Data Type: {typeof goalsData}<br/>
-                  Raw Is Array: {Array.isArray(goalsData) ? 'Yes' : 'No'}<br/>
-                  Processed Type: {typeof goals}<br/>
-                  Processed Is Array: {Array.isArray(goals) ? 'Yes' : 'No'}<br/>
+                  Type: {typeof goals}<br/>
+                  Is Array: {Array.isArray(goals) ? 'Yes' : 'No'}<br/>
                   Length: {goals?.length || 'N/A'}<br/>
-                  Raw Data: {JSON.stringify(goalsData)}<br/>
-                  Processed: {JSON.stringify(goals)}
+                  Raw: {JSON.stringify(goals)}
                 </div>
                 
-                {goals && goals.length > 0 ? (
+                {goals && Array.isArray(goals) && goals.length > 0 ? (
                   goals.map((goal: any, index: number) => (
                     <div key={goal.goal_id || index} className="flex justify-between items-center p-3 bg-green-50 rounded">
                       <div>
@@ -466,7 +449,7 @@ const AdminLiveMatch = () => {
                   <div className="text-center p-4">
                     <p className="text-gray-500">No goals found</p>
                     <p className="text-xs text-gray-400 mt-2">
-                      Raw: {typeof goalsData}, Processed: {typeof goals}, Array: {Array.isArray(goals) ? 'Yes' : 'No'}
+                      Data type: {typeof goals}, Array: {Array.isArray(goals) ? 'Yes' : 'No'}
                     </p>
                   </div>
                 )}
