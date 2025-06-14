@@ -90,6 +90,8 @@ const AdminLiveMatch = () => {
       const currentMinute = matchDetails.current_minute || 0;
       const newMinute = currentMinute + 1;
       
+      console.log(`Timer tick: incrementing from ${currentMinute}' to ${newMinute}'`);
+      
       // Auto-update current minute
       updateMinuteMutation.mutate(newMinute);
     }, 60000); // 60 seconds = 1 minute
@@ -100,10 +102,19 @@ const AdminLiveMatch = () => {
   // Update minute mutation
   const updateMinuteMutation = useMutation({
     mutationFn: async (minute: number) => {
+      console.log(`Updating current minute to: ${minute}`);
       return apiClient.put(api.admin.updateCurrentMinute(matchId), { current_minute: minute });
     },
-    onSuccess: () => {
+    onSuccess: (data, minute) => {
+      console.log(`Successfully updated minute to: ${minute}`);
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
+      // Also invalidate public matches to update home page
+      queryClient.invalidateQueries({ queryKey: ['matches'] });
+      queryClient.invalidateQueries({ queryKey: ['today-matches'] });
+    },
+    onError: (error) => {
+      console.error('Error updating minute:', error);
+      toast({ title: "Error updating minute", variant: "destructive" });
     }
   });
 
@@ -228,11 +239,27 @@ const AdminLiveMatch = () => {
     await refetchGoals();
   };
 
-  const toggleTimer = () => {
-    setIsTimerRunning(!isTimerRunning);
+  const startMatch = async () => {
+    console.log('Starting match timer...');
+    // If current minute is 0 or null, start at minute 1
+    const currentMinute = matchDetails?.current_minute || 0;
+    if (currentMinute === 0) {
+      console.log('Starting match at minute 1');
+      await updateMinuteMutation.mutateAsync(1);
+    }
+    setIsTimerRunning(true);
     toast({
-      title: isTimerRunning ? "Timer Paused" : "Timer Started",
-      description: isTimerRunning ? "Match timer has been paused" : "Match timer is now running"
+      title: "Match Timer Started",
+      description: "Timer is now running and will auto-increment every minute"
+    });
+  };
+
+  const pauseMatch = () => {
+    console.log('Pausing match timer...');
+    setIsTimerRunning(false);
+    toast({
+      title: "Match Timer Paused", 
+      description: "Timer has been paused"
     });
   };
 
@@ -319,25 +346,32 @@ const AdminLiveMatch = () => {
                     / {match?.duration || 40} minutes
                   </div>
                 </div>
-                <Button
-                  onClick={toggleTimer}
-                  className={`w-full ${isTimerRunning ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'}`}
-                >
-                  {isTimerRunning ? (
-                    <>
-                      <Pause className="w-4 h-4 mr-2" />
-                      Pause Timer
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 mr-2" />
-                      Start Timer
-                    </>
-                  )}
-                </Button>
+                {!isTimerRunning ? (
+                  <Button
+                    onClick={startMatch}
+                    className="w-full bg-green-500 hover:bg-green-600"
+                    disabled={updateMinuteMutation.isPending}
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    Start Timer
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={pauseMatch}
+                    className="w-full bg-red-500 hover:bg-red-600"
+                  >
+                    <Pause className="w-4 h-4 mr-2" />
+                    Pause Timer
+                  </Button>
+                )}
                 <div className="text-xs text-center text-gray-500">
                   {isTimerRunning ? 'Timer is running - auto-incrementing every minute' : 'Timer is paused'}
                 </div>
+                {isTimerRunning && (
+                  <div className="text-xs text-center text-blue-600">
+                    Next increment in ~{60 - new Date().getSeconds()} seconds
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
