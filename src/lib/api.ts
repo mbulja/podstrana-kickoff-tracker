@@ -47,6 +47,7 @@ export const api = {
     addPlayer: () => `${API_BASE_URL}/api/admin/players`,
     updatePlayer: (playerId: number) => `${API_BASE_URL}/api/admin/players/${playerId}`,
     deletePlayer: (playerId: number) => `${API_BASE_URL}/api/admin/players/${playerId}`,
+    getGoals: (matchId: number) => `${API_BASE_URL}/api/admin/goals?match_id=${matchId}`,
     addGoal: () => `${API_BASE_URL}/api/admin/goals`,
     updateGoal: (goalId: number) => `${API_BASE_URL}/api/admin/goals/${goalId}`,
     deleteGoal: (goalId: number) => `${API_BASE_URL}/api/admin/goals/${goalId}`,

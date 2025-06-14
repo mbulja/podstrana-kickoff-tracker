@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -78,19 +77,28 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match with aggressive refetching and no cache
+  // Fetch goals for this match using admin endpoint instead of public
   const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
     queryFn: async () => {
       console.log('Fetching goals for match ID:', matchId);
       try {
-        const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
-        console.log('Goals fetched from API:', result);
+        // Try admin endpoint first since we're in admin context
+        const result = await apiClient.get(`${api.admin.getGoals(matchId)}`);
+        console.log('Goals fetched from admin API:', result);
         console.log('Number of goals:', result?.length || 0);
         return result || [];
       } catch (error) {
-        console.error('Error fetching goals:', error);
-        return [];
+        console.error('Error fetching goals from admin endpoint, trying public:', error);
+        try {
+          // Fallback to public endpoint
+          const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
+          console.log('Goals fetched from public API (fallback):', result);
+          return result || [];
+        } catch (fallbackError) {
+          console.error('Error fetching goals from both endpoints:', fallbackError);
+          return [];
+        }
       }
     },
     enabled: !!matchId && !isNaN(matchId),
