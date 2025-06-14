@@ -78,18 +78,26 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match with more aggressive refetching
+  // Fetch goals for this match with aggressive refetching and no cache
   const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
     queryFn: async () => {
       console.log('Fetching goals for match ID:', matchId);
-      const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
-      console.log('Goals fetched:', result);
-      return result;
+      try {
+        const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
+        console.log('Goals fetched from API:', result);
+        console.log('Number of goals:', result?.length || 0);
+        return result || [];
+      } catch (error) {
+        console.error('Error fetching goals:', error);
+        return [];
+      }
     },
     enabled: !!matchId && !isNaN(matchId),
-    refetchInterval: 3000, // Refetch every 3 seconds
-    refetchIntervalInBackground: true
+    refetchInterval: 2000, // Refetch every 2 seconds
+    refetchIntervalInBackground: true,
+    staleTime: 0, // Always treat data as stale
+    gcTime: 0 // Don't cache data
   });
 
   // Fetch cards for this match
@@ -106,17 +114,24 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Add goal mutation with immediate refetch
+  // Add goal mutation with immediate refetch and cache invalidation
   const addGoalMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addGoal(), data),
     onSuccess: async () => {
+      console.log('Goal added successfully, refetching...');
+      // Force remove from cache
+      queryClient.removeQueries({ queryKey: ['match-goals', matchId] });
       // Immediately refetch goals
       await refetchGoals();
-      // Also invalidate queries to ensure fresh data
-      queryClient.invalidateQueries({ queryKey: ['match-goals', matchId] });
-      queryClient.invalidateQueries({ queryKey: ['admin-match-details', matchId] });
+      // Also invalidate all related queries
+      queryClient.invalidateQueries({ queryKey: ['match-goals'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal added successfully" });
       setGoalForm({ player_id: '', goal_minute: '' });
+    },
+    onError: (error) => {
+      console.error('Error adding goal:', error);
+      toast({ title: "Error adding goal", variant: "destructive" });
     }
   });
 
@@ -135,10 +150,13 @@ const AdminLiveMatch = () => {
   const deleteGoalMutation = useMutation({
     mutationFn: (goalId: number) => apiClient.delete(api.admin.deleteGoal(goalId)),
     onSuccess: async () => {
+      console.log('Goal deleted successfully, refetching...');
+      // Force remove from cache
+      queryClient.removeQueries({ queryKey: ['match-goals', matchId] });
       // Immediately refetch goals
       await refetchGoals();
-      queryClient.invalidateQueries({ queryKey: ['match-goals', matchId] });
-      queryClient.invalidateQueries({ queryKey: ['admin-match-details', matchId] });
+      queryClient.invalidateQueries({ queryKey: ['match-goals'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal deleted successfully" });
     }
   });
@@ -156,6 +174,11 @@ const AdminLiveMatch = () => {
   const handleAddGoal = (e: React.FormEvent) => {
     e.preventDefault();
     if (!matchId) return;
+    console.log('Adding goal with data:', {
+      match_id: matchId,
+      player_id: parseInt(goalForm.player_id),
+      goal_minute: parseInt(goalForm.goal_minute)
+    });
     addGoalMutation.mutate({
       match_id: matchId,
       player_id: parseInt(goalForm.player_id),
@@ -172,6 +195,13 @@ const AdminLiveMatch = () => {
       card_type_id: parseInt(cardForm.card_type_id),
       minute: parseInt(cardForm.minute)
     });
+  };
+
+  // Force refresh goals function
+  const forceRefreshGoals = async () => {
+    console.log('Force refreshing goals...');
+    queryClient.removeQueries({ queryKey: ['match-goals', matchId] });
+    await refetchGoals();
   };
 
   if (isLoading) {
@@ -208,6 +238,9 @@ const AdminLiveMatch = () => {
   }
 
   const match = matchDetails;
+
+  console.log('Current goals data:', goals);
+  console.log('Goals length:', goals.length);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -369,16 +402,16 @@ const AdminLiveMatch = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => refetchGoals()}
+                  onClick={forceRefreshGoals}
                   className="ml-auto"
                 >
-                  Refresh
+                  Force Refresh
                 </Button>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {goals.length > 0 ? (
+                {goals && goals.length > 0 ? (
                   goals.map((goal: any) => (
                     <div key={goal.goal_id} className="flex justify-between items-center p-3 bg-green-50 rounded">
                       <div>
@@ -398,7 +431,10 @@ const AdminLiveMatch = () => {
                     </div>
                   ))
                 ) : (
-                  <p className="text-gray-500 text-center">No goals scored yet</p>
+                  <div className="text-center p-4">
+                    <p className="text-gray-500">No goals scored yet</p>
+                    <p className="text-xs text-gray-400 mt-2">Debug: goals array = {JSON.stringify(goals)}</p>
+                  </div>
                 )}
               </div>
             </CardContent>
