@@ -19,7 +19,17 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
 
   const { data: teams = [] } = useQuery({
     queryKey: ['teams', selectedCategoryId],
-    queryFn: () => selectedCategoryId ? apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/teams?category_id=${selectedCategoryId}`) : Promise.resolve([]),
+    queryFn: async () => {
+      if (!selectedCategoryId) return [];
+      try {
+        const response = await apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/teams?category_id=${selectedCategoryId}`);
+        console.log('Teams response:', response);
+        return response;
+      } catch (error) {
+        console.error('Error fetching teams:', error);
+        return [];
+      }
+    },
     enabled: !!selectedCategoryId
   });
 
@@ -30,7 +40,12 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
     <div className="space-y-4">
       <div>
         <Label htmlFor="category_id">Category</Label>
-        <Select onValueChange={(value) => setValue('category_id', parseInt(value))}>
+        <Select onValueChange={(value) => {
+          setValue('category_id', parseInt(value));
+          // Clear team selections when category changes
+          setValue('team1_id', undefined);
+          setValue('team2_id', undefined);
+        }}>
           <SelectTrigger>
             <SelectValue placeholder="Select category" />
           </SelectTrigger>
@@ -44,9 +59,18 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
 
       <div>
         <Label htmlFor="team1_id">Team 1</Label>
-        <Select onValueChange={(value) => setValue('team1_id', parseInt(value))}>
+        <Select 
+          onValueChange={(value) => setValue('team1_id', parseInt(value))}
+          disabled={!selectedCategoryId || teams.length === 0}
+        >
           <SelectTrigger>
-            <SelectValue placeholder="Select first team" />
+            <SelectValue placeholder={
+              !selectedCategoryId 
+                ? "Select category first" 
+                : teams.length === 0 
+                  ? "No teams available" 
+                  : "Select first team"
+            } />
           </SelectTrigger>
           <SelectContent>
             {teams.map((team: any) => (
@@ -60,9 +84,18 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
 
       <div>
         <Label htmlFor="team2_id">Team 2</Label>
-        <Select onValueChange={(value) => setValue('team2_id', parseInt(value))}>
+        <Select 
+          onValueChange={(value) => setValue('team2_id', parseInt(value))}
+          disabled={!selectedCategoryId || teams.length === 0}
+        >
           <SelectTrigger>
-            <SelectValue placeholder="Select second team" />
+            <SelectValue placeholder={
+              !selectedCategoryId 
+                ? "Select category first" 
+                : teams.length === 0 
+                  ? "No teams available" 
+                  : "Select second team"
+            } />
           </SelectTrigger>
           <SelectContent>
             {teams.map((team: any) => (
