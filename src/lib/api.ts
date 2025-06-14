@@ -1,5 +1,3 @@
-
-
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -37,12 +35,12 @@ export const api = {
   admin: {
     login: () => `${API_BASE_URL}/api/admin/login`,
     getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
-    addMatch: () => `${API_BASE_URL}/api/admin/match`, // Fixed: should be /match not /matches
-    createMatch: () => `${API_BASE_URL}/api/admin/match`, // Fixed: should be /match not /matches
+    addMatch: () => `${API_BASE_URL}/api/admin/match`,
+    createMatch: () => `${API_BASE_URL}/api/admin/match`,
     getTeamsByCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
     updateMatchStatus: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/status`,
     updateCurrentMinute: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/current-minute`,
-    endMatch: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/end`, // Fixed: should be /match not /matches
+    endMatch: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/end`,
     addTeam: () => `${API_BASE_URL}/api/admin/teams`,
     updateTeam: (teamId: number) => `${API_BASE_URL}/api/admin/teams/${teamId}`,
     deleteTeam: (teamId: number) => `${API_BASE_URL}/api/admin/teams/${teamId}`,
@@ -56,7 +54,7 @@ export const api = {
     addCard: () => `${API_BASE_URL}/api/admin/cards`,
     updateCard: (cardId: number) => `${API_BASE_URL}/api/admin/cards/${cardId}`,
     deleteCard: (cardId: number) => `${API_BASE_URL}/api/admin/cards/${cardId}`,
-    addPlayerToMatch: () => `${API_BASE_URL}/api/admin/match-players`, // This matches your backend
+    addPlayerToMatch: () => `${API_BASE_URL}/api/admin/match-players`,
     removePlayerFromMatch: (matchPlayerId: number) => `${API_BASE_URL}/api/admin/match-players/${matchPlayerId}`,
     getPlayersByMatch: (matchId: number) => `${API_BASE_URL}/api/admin/match-players/${matchId}`,
     addSponsor: () => `${API_BASE_URL}/api/admin/sponsors`,
@@ -66,7 +64,12 @@ export const api = {
     addTournament: () => `${API_BASE_URL}/api/admin/tournaments`,
     updateTournament: (tournamentId: number) => `${API_BASE_URL}/api/admin/tournaments/${tournamentId}`,
     deleteTournament: (tournamentId: number) => `${API_BASE_URL}/api/admin/tournaments/${tournamentId}`,
-    getTournaments: () => `${API_BASE_URL}/api/admin/tournaments`
+    getTournaments: () => `${API_BASE_URL}/api/admin/tournaments`,
+    // Categories endpoints
+    getCategories: () => `${API_BASE_URL}/api/admin/categories`,
+    addCategory: () => `${API_BASE_URL}/api/admin/categories`,
+    updateCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/categories/${categoryId}`,
+    deleteCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/categories/${categoryId}`
   }
 };
 
@@ -127,4 +130,3 @@ export const apiClient = {
     return response.json();
   }
 };
-
