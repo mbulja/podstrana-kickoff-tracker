@@ -123,6 +123,14 @@ const AdminMatches = () => {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => navigate(`/admin/match/${match.match_id}/edit`)}
+                  >
+                    Edit Match
+                  </Button>
+                  
                   {match.status === 'zakazana' && (
                     <Button
                       size="sm"
