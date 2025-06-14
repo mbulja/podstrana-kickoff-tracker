@@ -8,7 +8,8 @@ import {
   Calendar, 
   Trophy, 
   LogOut,
-  Shield
+  Shield,
+  Tags
 } from 'lucide-react';
 
 const AdminNavigation = () => {
@@ -24,7 +25,8 @@ const AdminNavigation = () => {
     { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
     { name: 'Matches', path: '/admin/matches', icon: Calendar },
     { name: 'Teams', path: '/admin/teams', icon: Users },
-    { name: 'Players', path: '/admin/players', icon: Trophy }
+    { name: 'Players', path: '/admin/players', icon: Trophy },
+    { name: 'Categories', path: '/admin/categories', icon: Tags }
   ];
 
   return (

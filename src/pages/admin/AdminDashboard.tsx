@@ -10,7 +10,8 @@ import {
   Users, 
   Trophy, 
   Play,
-  BarChart3
+  BarChart3,
+  Tags
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 
@@ -93,7 +94,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -173,6 +174,22 @@ const AdminDashboard = () => {
               <Button className="w-full" variant="outline" onClick={() => navigate('/admin/players')}>
                 <Trophy className="w-4 h-4 mr-2" />
                 Manage Players
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Tags className="w-5 h-5" />
+                Categories
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-gray-600">Manage tournament categories and classifications</p>
+              <Button className="w-full" onClick={() => navigate('/admin/categories')}>
+                <Tags className="w-4 h-4 mr-2" />
+                Manage Categories
               </Button>
             </CardContent>
           </Card>
