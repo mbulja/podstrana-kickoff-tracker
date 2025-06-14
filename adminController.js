@@ -451,14 +451,15 @@ exports.getCategories = async (req, res) => {
 };
 
 exports.addCategory = async (req, res) => {
-  const { name } = req.body;
+  const { name, category_name } = req.body;
+  const categoryName = name || category_name;
 
-  if (!name) {
+  if (!categoryName) {
     return res.status(400).json({ error: 'Naziv kategorije je obavezan.' });
   }
 
   try {
-    const newCategory = await Categories.insertCategory(name);
+    const newCategory = await Categories.insertCategory(categoryName);
     res.status(201).json({ message: 'Kategorija uspješno dodana.', category: newCategory });
   } catch (err) {
     console.error(err);
@@ -468,14 +469,15 @@ exports.addCategory = async (req, res) => {
 
 exports.updateCategory = async (req, res) => {
   const categoryId = req.params.id;
-  const { name } = req.body;
+  const { name, category_name } = req.body;
+  const categoryName = name || category_name;
 
-  if (!name) {
+  if (!categoryName) {
     return res.status(400).json({ error: 'Naziv kategorije je obavezan.' });
   }
 
   try {
-    const updatedCategory = await Categories.updateCategory(categoryId, name);
+    const updatedCategory = await Categories.updateCategory(categoryId, categoryName);
     if (!updatedCategory) {
       return res.status(404).json({ error: 'Kategorija nije pronađena.' });
     }
