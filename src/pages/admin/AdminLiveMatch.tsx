@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -77,7 +78,7 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match with enhanced debugging and proper data extraction
+  // Fetch goals for this match - simplified to match cards logic
   const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
     queryFn: async () => {
@@ -88,52 +89,20 @@ const AdminLiveMatch = () => {
       try {
         const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
         
-        console.log('=== RAW API RESPONSE ANALYSIS ===');
-        console.log('Type of result:', typeof result);
-        console.log('Is array:', Array.isArray(result));
-        console.log('Result:', result);
-        console.log('Result stringified:', JSON.stringify(result, null, 2));
+        console.log('=== SIMPLIFIED GOALS DEBUG ===');
+        console.log('Raw result:', result);
+        console.log('Type:', typeof result);
+        console.log('Is Array:', Array.isArray(result));
+        console.log('Stringified:', JSON.stringify(result));
         
-        // Check if result is an object with potential array properties
-        if (result && typeof result === 'object' && !Array.isArray(result)) {
-          console.log('Result is object, checking properties...');
-          console.log('Object keys:', Object.keys(result));
-          
-          // Common API response patterns
-          if (result.data && Array.isArray(result.data)) {
-            console.log('Found goals in result.data:', result.data);
-            return result.data;
-          }
-          
-          if (result.goals && Array.isArray(result.goals)) {
-            console.log('Found goals in result.goals:', result.goals);
-            return result.goals;
-          }
-          
-          if (result.results && Array.isArray(result.results)) {
-            console.log('Found goals in result.results:', result.results);
-            return result.results;
-          }
-          
-          // Check for any array property
-          for (const [key, value] of Object.entries(result)) {
-            if (Array.isArray(value)) {
-              console.log(`Found array in result.${key}:`, value);
-              return value;
-            }
-          }
-          
-          console.log('No array found in object properties, returning empty array');
-          return [];
-        }
-        
+        // Directly return the result - if it's an array, great. If not, return empty array.
         if (Array.isArray(result)) {
-          console.log('Result is already an array:', result);
+          console.log('Goals found:', result.length);
           return result;
         }
         
+        console.log('Result is not an array, returning empty array');
         console.log('=== GOALS DEBUG END ===');
-        console.log('Falling back to empty array');
         return [];
       } catch (error) {
         console.error('=== GOALS API ERROR ===');
