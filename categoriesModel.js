@@ -8,23 +8,23 @@ exports.getAllCategories = async () => {
   return result.rows;
 };
 
-exports.insertCategory = async (categoryName, description) => {
+exports.insertCategory = async (categoryName) => {
   const result = await pool.query(
-    `INSERT INTO categories (name, description)
-     VALUES ($1, $2)
+    `INSERT INTO categories (name)
+     VALUES ($1)
      RETURNING *`,
-    [categoryName, description]
+    [categoryName]
   );
   return result.rows[0];
 };
 
-exports.updateCategory = async (categoryId, categoryName, description) => {
+exports.updateCategory = async (categoryId, categoryName) => {
   const result = await pool.query(
     `UPDATE categories 
-     SET name = $1, description = $2
-     WHERE category_id = $3
+     SET name = $1
+     WHERE category_id = $2
      RETURNING *`,
-    [categoryName, description, categoryId]
+    [categoryName, categoryId]
   );
   return result.rows[0];
 };
