@@ -1,4 +1,5 @@
 
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -78,39 +79,13 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match - simplified to match cards logic
+  // Fetch goals for this match - EXACTLY like cards
   const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
-    queryFn: async () => {
-      console.log('=== GOALS DEBUG START ===');
+    queryFn: () => {
       console.log('Fetching goals for match ID:', matchId);
-      console.log('API URL:', api.public.getGoalsByMatch(matchId));
-      
-      try {
-        const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
-        
-        console.log('=== SIMPLIFIED GOALS DEBUG ===');
-        console.log('Raw result:', result);
-        console.log('Type:', typeof result);
-        console.log('Is Array:', Array.isArray(result));
-        console.log('Stringified:', JSON.stringify(result));
-        
-        // Directly return the result - if it's an array, great. If not, return empty array.
-        if (Array.isArray(result)) {
-          console.log('Goals found:', result.length);
-          return result;
-        }
-        
-        console.log('Result is not an array, returning empty array');
-        console.log('=== GOALS DEBUG END ===');
-        return [];
-      } catch (error) {
-        console.error('=== GOALS API ERROR ===');
-        console.error('Error details:', error);
-        console.error('Error message:', error.message);
-        console.error('Error stack:', error.stack);
-        return [];
-      }
+      console.log('Goals API URL:', api.public.getGoalsByMatch(matchId));
+      return apiClient.get(api.public.getGoalsByMatch(matchId));
     },
     enabled: !!matchId && !isNaN(matchId),
     refetchInterval: 2000,
@@ -120,7 +95,11 @@ const AdminLiveMatch = () => {
   // Fetch cards for this match
   const { data: cards = [] } = useQuery({
     queryKey: ['match-cards', matchId],
-    queryFn: () => apiClient.get(api.public.getCardsByMatch(matchId)),
+    queryFn: () => {
+      console.log('Fetching cards for match ID:', matchId);
+      console.log('Cards API URL:', api.public.getCardsByMatch(matchId));
+      return apiClient.get(api.public.getCardsByMatch(matchId));
+    },
     enabled: !!matchId && !isNaN(matchId)
   });
 
@@ -261,7 +240,10 @@ const AdminLiveMatch = () => {
   console.log('Goals type:', typeof goals);
   console.log('Goals is array:', Array.isArray(goals));
   console.log('Goals length:', goals?.length);
-  console.log('Goals stringified:', JSON.stringify(goals));
+  console.log('Current cards data:', cards);
+  console.log('Cards type:', typeof cards);
+  console.log('Cards is array:', Array.isArray(cards));
+  console.log('Cards length:', cards?.length);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -521,3 +503,4 @@ const AdminLiveMatch = () => {
 };
 
 export default AdminLiveMatch;
+
