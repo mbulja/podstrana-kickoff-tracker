@@ -23,14 +23,24 @@ const TodayMatches = () => {
     );
   }
 
+  if (!matches || matches.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <div className="text-gray-600">No recent matches found</div>
+      </div>
+    );
+  }
+
   // Filter matches for today and yesterday
-  const todayMatches = matches?.filter((match: any) => 
-    match.match_date?.startsWith(today)
-  ) || [];
+  const todayMatches = matches.filter((match: any) => {
+    const matchDate = new Date(match.match_date).toISOString().split('T')[0];
+    return matchDate === today;
+  });
   
-  const yesterdayMatches = matches?.filter((match: any) => 
-    match.match_date?.startsWith(yesterday)
-  ) || [];
+  const yesterdayMatches = matches.filter((match: any) => {
+    const matchDate = new Date(match.match_date).toISOString().split('T')[0];
+    return matchDate === yesterday;
+  });
 
   const allRecentMatches = [...todayMatches, ...yesterdayMatches];
 
@@ -41,20 +51,6 @@ const TodayMatches = () => {
       </div>
     );
   }
-
-  const formatMatchDate = (dateString: string) => {
-    const matchDate = new Date(dateString);
-    const today = new Date();
-    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
-    
-    if (matchDate.toDateString() === today.toDateString()) {
-      return 'Today';
-    } else if (matchDate.toDateString() === yesterday.toDateString()) {
-      return 'Yesterday';
-    } else {
-      return matchDate.toLocaleDateString();
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -103,17 +99,17 @@ const MatchCard = ({ match }: { match: any }) => {
         </span>
         <div className="flex items-center gap-2">
           {isLive ? (
-            <>
+            <div className="flex items-center gap-2">
               <span className="px-2 py-1 bg-red-500 text-white rounded-full text-xs animate-pulse">
                 LIVE
               </span>
-              {currentMinute && currentMinute > 0 && (
+              {currentMinute !== undefined && currentMinute !== null && currentMinute > 0 && (
                 <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold animate-pulse flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   {currentMinute}'
                 </span>
               )}
-            </>
+            </div>
           ) : (
             <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs capitalize">
               {match.status}
