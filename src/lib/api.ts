@@ -1,4 +1,3 @@
-
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -36,6 +35,7 @@ export const api = {
   admin: {
     login: () => `${API_BASE_URL}/api/admin/login`,
     getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
+    getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}`,
     addMatch: () => `${API_BASE_URL}/api/admin/matches`,
     createMatch: () => `${API_BASE_URL}/api/admin/matches`,
     getTeamsByCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,

@@ -27,9 +27,10 @@ const AdminEditMatch = () => {
     }
   }, [navigate]);
 
+  // Use admin endpoint to get match details
   const { data: match, isLoading: matchLoading } = useQuery({
-    queryKey: ['match', matchId],
-    queryFn: () => apiClient.get(api.public.getMatchDetails(parseInt(matchId!))),
+    queryKey: ['admin-match', matchId],
+    queryFn: () => apiClient.get(api.admin.getMatchDetails(parseInt(matchId!))),
     enabled: !!matchId
   });
 
