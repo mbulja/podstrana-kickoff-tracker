@@ -24,15 +24,17 @@ const AdminEditMatch = () => {
     }
   }, [navigate]);
 
-  // Fetch match details using public endpoint since admin endpoint doesn't exist
-  const { data: match, isLoading: matchLoading, error: matchError } = useQuery({
-    queryKey: ['admin-match-details', id],
+  // Fetch all matches and find the specific match
+  const { data: allMatches, isLoading: matchesLoading } = useQuery({
+    queryKey: ['admin-matches'],
     queryFn: () => {
-      console.log('Fetching match details for ID:', id);
-      return apiClient.get(api.admin.getMatchDetails(Number(id)));
-    },
-    enabled: !!id
+      console.log('Fetching all admin matches');
+      return apiClient.get(api.admin.getAllMatches());
+    }
   });
+
+  // Find the specific match from the list
+  const match = allMatches?.find((m: any) => m.match_id === Number(id));
 
   // Fetch players already in the match
   const { data: matchPlayers, isLoading: matchPlayersLoading } = useQuery({
@@ -44,25 +46,57 @@ const AdminEditMatch = () => {
     enabled: !!id
   });
 
-  // Fetch players for team 1 (home team)
+  // We need to get team IDs from somewhere - let's extract from team names
+  // This is a workaround since the admin matches endpoint doesn't return team IDs
+  const [team1Id, setTeam1Id] = useState<number | null>(null);
+  const [team2Id, setTeam2Id] = useState<number | null>(null);
+
+  // Fetch players for team 1 - we'll need to handle this differently
   const { data: team1Players } = useQuery({
-    queryKey: ['team-players', match?.home_team_id],
+    queryKey: ['team-players', team1Id],
     queryFn: () => {
-      console.log('Fetching team 1 players for team ID:', match.home_team_id);
-      return apiClient.get(api.public.getPlayersByTeam(match.home_team_id));
+      console.log('Fetching team 1 players for team ID:', team1Id);
+      return apiClient.get(api.public.getPlayersByTeam(team1Id!));
     },
-    enabled: !!match?.home_team_id
+    enabled: !!team1Id
   });
 
-  // Fetch players for team 2 (away team)
+  // Fetch players for team 2
   const { data: team2Players } = useQuery({
-    queryKey: ['team-players', match?.away_team_id],
+    queryKey: ['team-players', team2Id],
     queryFn: () => {
-      console.log('Fetching team 2 players for team ID:', match.away_team_id);
-      return apiClient.get(api.public.getPlayersByTeam(match.away_team_id));
+      console.log('Fetching team 2 players for team ID:', team2Id);
+      return apiClient.get(api.public.getPlayersByTeam(team2Id!));
     },
-    enabled: !!match?.away_team_id
+    enabled: !!team2Id
   });
+
+  // Since we don't have team IDs from the match data, let's fetch all teams and match by name
+  const { data: allTeams } = useQuery({
+    queryKey: ['all-teams'],
+    queryFn: () => apiClient.get(api.public.getTeams(1)), // Assuming category 1 for now
+    enabled: !!match
+  });
+
+  // Update team IDs when we have match and teams data
+  useEffect(() => {
+    if (match && allTeams && match.teams) {
+      console.log('Match teams:', match.teams);
+      console.log('All teams:', allTeams);
+      
+      const team1 = allTeams.find((t: any) => t.team_name === match.teams[0]);
+      const team2 = allTeams.find((t: any) => t.team_name === match.teams[1]);
+      
+      if (team1) {
+        console.log('Found team 1:', team1);
+        setTeam1Id(team1.team_id);
+      }
+      if (team2) {
+        console.log('Found team 2:', team2);
+        setTeam2Id(team2.team_id);
+      }
+    }
+  }, [match, allTeams]);
 
   // Update selected players when match players data loads
   useEffect(() => {
@@ -140,32 +174,12 @@ const AdminEditMatch = () => {
     navigate('/admin/matches');
   };
 
-  if (matchLoading || matchPlayersLoading) {
+  if (matchesLoading || matchPlayersLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
         <AdminNavigation />
         <div className="container mx-auto px-4 py-8">
           <div className="text-center">Loading match details...</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (matchError) {
-    console.error('Match fetch error:', matchError);
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <AdminNavigation />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center">
-            <p className="text-red-600">Error loading match: {matchError.message}</p>
-            <Button 
-              onClick={() => navigate('/admin/matches')} 
-              className="mt-4"
-            >
-              Back to Matches
-            </Button>
-          </div>
         </div>
       </div>
     );
@@ -194,6 +208,7 @@ const AdminEditMatch = () => {
   console.log('Team 1 players:', team1Players);
   console.log('Team 2 players:', team2Players);
   console.log('Match players:', matchPlayers);
+  console.log('Team IDs:', { team1Id, team2Id });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -212,7 +227,7 @@ const AdminEditMatch = () => {
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Edit Match Players</h1>
             <p className="text-gray-600 mt-2">
-              {match.home_team_name} vs {match.away_team_name} • {new Date(match.match_date).toLocaleDateString()} • {match.match_time}
+              {match.teams?.join(' vs ') || 'Teams TBD'} • {new Date(match.match_date).toLocaleDateString()} • {match.match_time}
             </p>
           </div>
         </div>
@@ -223,7 +238,7 @@ const AdminEditMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Users className="w-5 h-5 mr-2" />
-                {match.home_team_name} Players
+                {match.teams?.[0] || 'Team 1'} Players
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -238,8 +253,8 @@ const AdminEditMatch = () => {
                       disabled={addPlayerMutation.isPending || removePlayerMutation.isPending}
                     />
                     <div className="flex-1">
-                      <p className="font-medium">{player.full_name}</p>
-                      <p className="text-sm text-gray-500">#{player.jersey_number} • {player.position}</p>
+                      <p className="font-medium">{player.full_name || `${player.first_name} ${player.last_name}`}</p>
+                      <p className="text-sm text-gray-500">#{player.jersey_number || 'N/A'} • {player.position || 'N/A'}</p>
                     </div>
                   </div>
                 ))}
@@ -255,7 +270,7 @@ const AdminEditMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Users className="w-5 h-5 mr-2" />
-                {match.away_team_name} Players
+                {match.teams?.[1] || 'Team 2'} Players
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -270,8 +285,8 @@ const AdminEditMatch = () => {
                       disabled={addPlayerMutation.isPending || removePlayerMutation.isPending}
                     />
                     <div className="flex-1">
-                      <p className="font-medium">{player.full_name}</p>
-                      <p className="text-sm text-gray-500">#{player.jersey_number} • {player.position}</p>
+                      <p className="font-medium">{player.full_name || `${player.first_name} ${player.last_name}`}</p>
+                      <p className="text-sm text-gray-500">#{player.jersey_number || 'N/A'} • {player.position || 'N/A'}</p>
                     </div>
                   </div>
                 ))}

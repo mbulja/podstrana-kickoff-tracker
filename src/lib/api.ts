@@ -1,4 +1,5 @@
 
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -32,17 +33,16 @@ export const api = {
     getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`
   },
   
-  // Admin endpoints - Use public endpoint for match details since admin endpoint doesn't exist
+  // Admin endpoints - Fixed to match your actual backend routes
   admin: {
     login: () => `${API_BASE_URL}/api/admin/login`,
     getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
-    getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/public/matches/${matchId}/full-details`, // Use public endpoint
-    addMatch: () => `${API_BASE_URL}/api/admin/matches`,
-    createMatch: () => `${API_BASE_URL}/api/admin/matches`,
+    addMatch: () => `${API_BASE_URL}/api/admin/match`, // Fixed: should be /match not /matches
+    createMatch: () => `${API_BASE_URL}/api/admin/match`, // Fixed: should be /match not /matches
     getTeamsByCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
     updateMatchStatus: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/status`,
     updateCurrentMinute: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/current-minute`,
-    endMatch: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}/end`,
+    endMatch: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/end`, // Fixed: should be /match not /matches
     addTeam: () => `${API_BASE_URL}/api/admin/teams`,
     updateTeam: (teamId: number) => `${API_BASE_URL}/api/admin/teams/${teamId}`,
     deleteTeam: (teamId: number) => `${API_BASE_URL}/api/admin/teams/${teamId}`,
@@ -56,7 +56,7 @@ export const api = {
     addCard: () => `${API_BASE_URL}/api/admin/cards`,
     updateCard: (cardId: number) => `${API_BASE_URL}/api/admin/cards/${cardId}`,
     deleteCard: (cardId: number) => `${API_BASE_URL}/api/admin/cards/${cardId}`,
-    addPlayerToMatch: () => `${API_BASE_URL}/api/admin/match-players`,
+    addPlayerToMatch: () => `${API_BASE_URL}/api/admin/match-players`, // This matches your backend
     removePlayerFromMatch: (matchPlayerId: number) => `${API_BASE_URL}/api/admin/match-players/${matchPlayerId}`,
     getPlayersByMatch: (matchId: number) => `${API_BASE_URL}/api/admin/match-players/${matchId}`,
     addSponsor: () => `${API_BASE_URL}/api/admin/sponsors`,
@@ -127,3 +127,4 @@ export const apiClient = {
     return response.json();
   }
 };
+
