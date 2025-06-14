@@ -28,7 +28,7 @@ const CurrentMinuteControl: React.FC<CurrentMinuteControlProps> = ({
     mutationFn: (minute: number) =>
       apiClient.put(api.admin.updateCurrentMinute(matchId), { current_minute: minute }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-details'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({
         title: "Success",
         description: "Current minute updated"

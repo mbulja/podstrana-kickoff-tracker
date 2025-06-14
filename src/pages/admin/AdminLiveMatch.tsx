@@ -53,26 +53,54 @@ const AdminLiveMatch = () => {
     );
   }
 
-  // Fetch match details using the working endpoint
-  const { data: matchDetails, isLoading } = useQuery({
-    queryKey: ['match-full-details', matchId],
-    queryFn: () => apiClient.get(api.public.getMatchFullDetails(matchId)),
+  // Fetch match details from admin endpoint - try basic match details first
+  const { data: matchDetails, isLoading, error } = useQuery({
+    queryKey: ['admin-match-details', matchId],
+    queryFn: async () => {
+      console.log('Fetching match details from admin endpoint for match ID:', matchId);
+      try {
+        // Try to get match from admin matches endpoint
+        const allMatches = await apiClient.get(api.admin.getAllMatches());
+        const match = allMatches.find((m: any) => m.match_id === matchId);
+        
+        if (!match) {
+          throw new Error('Match not found in admin matches');
+        }
+        
+        console.log('Found match:', match);
+        
+        // Get additional data
+        const [goals, cards] = await Promise.allSettled([
+          apiClient.get(api.public.getGoalsByMatch(matchId)).catch(() => []),
+          apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => [])
+        ]);
+        
+        return {
+          ...match,
+          goals: goals.status === 'fulfilled' ? goals.value : [],
+          cards: cards.status === 'fulfilled' ? cards.value : []
+        };
+      } catch (error) {
+        console.error('Error fetching match details:', error);
+        throw new Error('Could not fetch match details');
+      }
+    },
     refetchInterval: 5000, // Auto refresh every 5 seconds
-    enabled: !!matchId && !isNaN(matchId) // Only run query if matchId is valid
+    enabled: !!matchId && !isNaN(matchId)
   });
 
   // Fetch players for this match
   const { data: matchPlayers } = useQuery({
     queryKey: ['match-players', matchId],
     queryFn: () => apiClient.get(api.admin.getPlayersByMatch(matchId)),
-    enabled: !!matchId && !isNaN(matchId) // Only run query if matchId is valid
+    enabled: !!matchId && !isNaN(matchId)
   });
 
   // Add goal mutation
   const addGoalMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addGoal(), data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-full-details'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal added successfully" });
       setGoalForm({ player_id: '', goal_minute: '' });
     }
@@ -82,7 +110,7 @@ const AdminLiveMatch = () => {
   const addCardMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addCard(), data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-full-details'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card added successfully" });
       setCardForm({ player_id: '', card_type_id: '1', minute: '' });
     }
@@ -92,7 +120,7 @@ const AdminLiveMatch = () => {
   const deleteGoalMutation = useMutation({
     mutationFn: (goalId: number) => apiClient.delete(api.admin.deleteGoal(goalId)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-full-details'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal deleted successfully" });
     }
   });
@@ -101,7 +129,7 @@ const AdminLiveMatch = () => {
   const deleteCardMutation = useMutation({
     mutationFn: (cardId: number) => apiClient.delete(api.admin.deleteCard(cardId)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['match-full-details'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card deleted successfully" });
     }
   });
@@ -138,7 +166,28 @@ const AdminLiveMatch = () => {
     );
   }
 
-  // Use the correct data structure from the working endpoint
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <AdminNavigation />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center text-red-600">
+            <div className="mb-4">Error loading match details</div>
+            <div className="text-sm bg-red-50 p-4 rounded max-w-md mx-auto">
+              {error.message}
+            </div>
+            <Button 
+              className="mt-4" 
+              onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-match-details'] })}
+            >
+              Retry
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const match = matchDetails;
   const goals = matchDetails?.goals || [];
   const cards = matchDetails?.cards || [];
@@ -308,10 +357,10 @@ const AdminLiveMatch = () => {
                   goals.map((goal: any) => (
                     <div key={goal.goal_id} className="flex justify-between items-center p-3 bg-green-50 rounded">
                       <div>
-                        <div className="font-medium">{goal.player_name}</div>
+                        <div className="font-medium">{goal.player_name || `${goal.first_name} ${goal.last_name}`}</div>
                         <div className="text-sm text-gray-600 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {goal.minute}'
+                          {goal.minute || goal.goal_minute}'
                         </div>
                       </div>
                       <Button
@@ -344,7 +393,7 @@ const AdminLiveMatch = () => {
                   cards.map((card: any) => (
                     <div key={card.card_id} className="flex justify-between items-center p-3 bg-yellow-50 rounded">
                       <div>
-                        <div className="font-medium">{card.player_name}</div>
+                        <div className="font-medium">{card.player_name || `${card.first_name} ${card.last_name}`}</div>
                         <div className="text-sm text-gray-600 flex items-center gap-2">
                           <Clock className="w-3 h-3" />
                           {card.minute}'
