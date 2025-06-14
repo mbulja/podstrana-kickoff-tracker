@@ -25,19 +25,36 @@ const CurrentMinuteControl: React.FC<CurrentMinuteControlProps> = ({
   const [inputMinute, setInputMinute] = useState(currentMinute.toString());
 
   const updateMinuteMutation = useMutation({
-    mutationFn: (minute: number) =>
-      apiClient.put(api.admin.updateCurrentMinute(matchId), { current_minute: minute }),
-    onSuccess: () => {
+    mutationFn: async (minute: number) => {
+      console.log('=== UPDATE MINUTE DEBUG ===');
+      console.log('Match ID:', matchId);
+      console.log('New minute:', minute);
+      console.log('API URL:', api.admin.updateCurrentMinute(matchId));
+      console.log('Request data:', { current_minute: minute });
+      
+      try {
+        const result = await apiClient.put(api.admin.updateCurrentMinute(matchId), { current_minute: minute });
+        console.log('API response:', result);
+        return result;
+      } catch (error) {
+        console.error('API error details:', error);
+        console.error('Error message:', error.message);
+        throw error;
+      }
+    },
+    onSuccess: (data) => {
+      console.log('Update minute success:', data);
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({
         title: "Success",
         description: "Current minute updated"
       });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('Update minute mutation error:', error);
       toast({
         title: "Error",
-        description: "Failed to update current minute",
+        description: `Failed to update current minute: ${error.message}`,
         variant: "destructive"
       });
     }
@@ -45,6 +62,7 @@ const CurrentMinuteControl: React.FC<CurrentMinuteControlProps> = ({
 
   const handleMinuteChange = (newMinute: number) => {
     const clampedMinute = Math.max(0, Math.min(duration + 10, newMinute)); // Allow up to 10 extra minutes
+    console.log('Attempting to update minute from', currentMinute, 'to', clampedMinute);
     updateMinuteMutation.mutate(clampedMinute);
   };
 
