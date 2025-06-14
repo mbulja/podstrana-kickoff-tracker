@@ -24,31 +24,43 @@ const AdminEditMatch = () => {
     }
   }, [navigate]);
 
-  // Fetch match details
-  const { data: match, isLoading: matchLoading } = useQuery({
-    queryKey: ['admin-match', id],
-    queryFn: () => apiClient.get(api.admin.getMatchDetails(Number(id))),
+  // Fetch match details using admin endpoint
+  const { data: match, isLoading: matchLoading, error: matchError } = useQuery({
+    queryKey: ['admin-match-details', id],
+    queryFn: () => {
+      console.log('Fetching match details for ID:', id);
+      return apiClient.get(api.admin.getMatchDetails(Number(id)));
+    },
     enabled: !!id
   });
 
   // Fetch players already in the match
   const { data: matchPlayers, isLoading: matchPlayersLoading } = useQuery({
     queryKey: ['match-players', id],
-    queryFn: () => apiClient.get(api.admin.getPlayersByMatch(Number(id))),
+    queryFn: () => {
+      console.log('Fetching match players for match ID:', id);
+      return apiClient.get(api.admin.getPlayersByMatch(Number(id)));
+    },
     enabled: !!id
   });
 
   // Fetch players for team 1
   const { data: team1Players } = useQuery({
     queryKey: ['team-players', match?.team1_id],
-    queryFn: () => apiClient.get(api.public.getPlayersByTeam(match.team1_id)),
+    queryFn: () => {
+      console.log('Fetching team 1 players for team ID:', match.team1_id);
+      return apiClient.get(api.public.getPlayersByTeam(match.team1_id));
+    },
     enabled: !!match?.team1_id
   });
 
   // Fetch players for team 2
   const { data: team2Players } = useQuery({
     queryKey: ['team-players', match?.team2_id],
-    queryFn: () => apiClient.get(api.public.getPlayersByTeam(match.team2_id)),
+    queryFn: () => {
+      console.log('Fetching team 2 players for team ID:', match.team2_id);
+      return apiClient.get(api.public.getPlayersByTeam(match.team2_id));
+    },
     enabled: !!match?.team2_id
   });
 
@@ -56,23 +68,52 @@ const AdminEditMatch = () => {
   useEffect(() => {
     if (matchPlayers) {
       const playerIds = matchPlayers.map((mp: any) => mp.player_id);
+      console.log('Setting selected players:', playerIds);
       setSelectedPlayers(playerIds);
     }
   }, [matchPlayers]);
 
   const addPlayerMutation = useMutation({
-    mutationFn: ({ matchId, playerId }: { matchId: number, playerId: number }) =>
-      apiClient.post(api.admin.addPlayerToMatch(), { match_id: matchId, player_id: playerId }),
+    mutationFn: ({ matchId, playerId }: { matchId: number, playerId: number }) => {
+      console.log('Adding player to match:', { matchId, playerId });
+      return apiClient.post(api.admin.addPlayerToMatch(), { match_id: matchId, player_id: playerId });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['match-players', id] });
+      toast({
+        title: "Success",
+        description: "Player added to match"
+      });
+    },
+    onError: (error) => {
+      console.error('Error adding player:', error);
+      toast({
+        title: "Error",
+        description: "Failed to add player to match",
+        variant: "destructive"
+      });
     }
   });
 
   const removePlayerMutation = useMutation({
-    mutationFn: (matchPlayerId: number) =>
-      apiClient.delete(api.admin.removePlayerFromMatch(matchPlayerId)),
+    mutationFn: (matchPlayerId: number) => {
+      console.log('Removing player from match:', matchPlayerId);
+      return apiClient.delete(api.admin.removePlayerFromMatch(matchPlayerId));
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['match-players', id] });
+      toast({
+        title: "Success",
+        description: "Player removed from match"
+      });
+    },
+    onError: (error) => {
+      console.error('Error removing player:', error);
+      toast({
+        title: "Error",
+        description: "Failed to remove player from match",
+        variant: "destructive"
+      });
     }
   });
 
@@ -110,12 +151,40 @@ const AdminEditMatch = () => {
     );
   }
 
+  if (matchError) {
+    console.error('Match fetch error:', matchError);
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <AdminNavigation />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center">
+            <p className="text-red-600">Error loading match: {matchError.message}</p>
+            <Button 
+              onClick={() => navigate('/admin/matches')} 
+              className="mt-4"
+            >
+              Back to Matches
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!match) {
     return (
       <div className="min-h-screen bg-gray-50">
         <AdminNavigation />
         <div className="container mx-auto px-4 py-8">
-          <div className="text-center">Match not found</div>
+          <div className="text-center">
+            <p>Match not found</p>
+            <Button 
+              onClick={() => navigate('/admin/matches')} 
+              className="mt-4"
+            >
+              Back to Matches
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -230,7 +299,7 @@ const AdminEditMatch = () => {
               </Button>
             </div>
           </CardContent>
-        </Card>
+        </div>
       </div>
     </div>
   );
