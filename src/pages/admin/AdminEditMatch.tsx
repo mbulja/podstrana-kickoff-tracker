@@ -24,7 +24,7 @@ const AdminEditMatch = () => {
     }
   }, [navigate]);
 
-  // Fetch match details using admin endpoint
+  // Fetch match details using public endpoint since admin endpoint doesn't exist
   const { data: match, isLoading: matchLoading, error: matchError } = useQuery({
     queryKey: ['admin-match-details', id],
     queryFn: () => {
@@ -44,24 +44,24 @@ const AdminEditMatch = () => {
     enabled: !!id
   });
 
-  // Fetch players for team 1
+  // Fetch players for team 1 (home team)
   const { data: team1Players } = useQuery({
-    queryKey: ['team-players', match?.team1_id],
+    queryKey: ['team-players', match?.home_team_id],
     queryFn: () => {
-      console.log('Fetching team 1 players for team ID:', match.team1_id);
-      return apiClient.get(api.public.getPlayersByTeam(match.team1_id));
+      console.log('Fetching team 1 players for team ID:', match.home_team_id);
+      return apiClient.get(api.public.getPlayersByTeam(match.home_team_id));
     },
-    enabled: !!match?.team1_id
+    enabled: !!match?.home_team_id
   });
 
-  // Fetch players for team 2
+  // Fetch players for team 2 (away team)
   const { data: team2Players } = useQuery({
-    queryKey: ['team-players', match?.team2_id],
+    queryKey: ['team-players', match?.away_team_id],
     queryFn: () => {
-      console.log('Fetching team 2 players for team ID:', match.team2_id);
-      return apiClient.get(api.public.getPlayersByTeam(match.team2_id));
+      console.log('Fetching team 2 players for team ID:', match.away_team_id);
+      return apiClient.get(api.public.getPlayersByTeam(match.away_team_id));
     },
-    enabled: !!match?.team2_id
+    enabled: !!match?.away_team_id
   });
 
   // Update selected players when match players data loads
@@ -190,6 +190,11 @@ const AdminEditMatch = () => {
     );
   }
 
+  console.log('Match data:', match);
+  console.log('Team 1 players:', team1Players);
+  console.log('Team 2 players:', team2Players);
+  console.log('Match players:', matchPlayers);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavigation />
@@ -207,7 +212,7 @@ const AdminEditMatch = () => {
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Edit Match Players</h1>
             <p className="text-gray-600 mt-2">
-              {match.team1_name} vs {match.team2_name} • {new Date(match.match_date).toLocaleDateString()} • {match.match_time}
+              {match.home_team_name} vs {match.away_team_name} • {new Date(match.match_date).toLocaleDateString()} • {match.match_time}
             </p>
           </div>
         </div>
@@ -218,7 +223,7 @@ const AdminEditMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Users className="w-5 h-5 mr-2" />
-                {match.team1_name} Players
+                {match.home_team_name} Players
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -250,7 +255,7 @@ const AdminEditMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Users className="w-5 h-5 mr-2" />
-                {match.team2_name} Players
+                {match.away_team_name} Players
               </CardTitle>
             </CardHeader>
             <CardContent>

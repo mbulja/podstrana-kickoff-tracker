@@ -1,3 +1,4 @@
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -31,11 +32,11 @@ export const api = {
     getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`
   },
   
-  // Admin endpoints - Fixed the updateMatchStatus path to match backend route
+  // Admin endpoints - Use public endpoint for match details since admin endpoint doesn't exist
   admin: {
     login: () => `${API_BASE_URL}/api/admin/login`,
     getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
-    getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}`,
+    getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/public/matches/${matchId}/full-details`, // Use public endpoint
     addMatch: () => `${API_BASE_URL}/api/admin/matches`,
     createMatch: () => `${API_BASE_URL}/api/admin/matches`,
     getTeamsByCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
