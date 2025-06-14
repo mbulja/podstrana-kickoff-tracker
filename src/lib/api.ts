@@ -32,14 +32,14 @@ export const api = {
     getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`
   },
   
-  // Admin endpoints - Fixed the updateCurrentMinute path to match backend route
+  // Admin endpoints - Fixed the updateMatchStatus path to match backend route
   admin: {
     login: () => `${API_BASE_URL}/api/admin/login`,
     getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
     addMatch: () => `${API_BASE_URL}/api/admin/matches`,
     createMatch: () => `${API_BASE_URL}/api/admin/matches`,
     getTeamsByCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
-    updateMatchStatus: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}/status`,
+    updateMatchStatus: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/status`,
     updateCurrentMinute: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/current-minute`,
     endMatch: (matchId: number) => `${API_BASE_URL}/api/admin/matches/${matchId}/end`,
     addTeam: () => `${API_BASE_URL}/api/admin/teams`,
