@@ -1,8 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
-import CurrentMinuteControl from '@/components/admin/CurrentMinuteControl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,8 +27,6 @@ import {
   Target,
   AlertTriangle,
   CheckCircle,
-  Play,
-  Pause,
   Square
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
@@ -42,7 +40,6 @@ const AdminLiveMatch = () => {
   
   const [goalForm, setGoalForm] = useState({ player_id: '', goal_minute: '' });
   const [cardForm, setCardForm] = useState({ player_id: '', card_type_id: '1', minute: '' });
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -67,13 +64,13 @@ const AdminLiveMatch = () => {
     );
   }
 
-  // Fetch match details from public endpoint to get current_minute
+  // Fetch match details from public endpoint
   const { data: matchDetails, isLoading, error } = useQuery({
     queryKey: ['admin-match-details', matchId],
     queryFn: async () => {
       console.log('Fetching match details for match ID:', matchId);
       try {
-        // Get match from public matches endpoint which includes current_minute
+        // Get match from public matches endpoint
         const allMatches = await apiClient.get(api.public.getMatches());
         const match = allMatches.find((m: any) => m.match_id === matchId);
         
@@ -81,45 +78,18 @@ const AdminLiveMatch = () => {
           throw new Error('Match not found');
         }
         
-        console.log('Found match with current_minute:', match);
+        console.log('Found match:', match);
         return match;
       } catch (error) {
         console.error('Error fetching match details:', error);
         throw error;
       }
     },
-    refetchInterval: 2000, // Refresh every 2 seconds to get current minute updates
+    refetchInterval: 2000, // Refresh every 2 seconds
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Timer logic - increment current minute every minute when running
-  useEffect(() => {
-    if (!isTimerRunning || !matchDetails || matchDetails.status !== 'uživo') {
-      return;
-    }
-
-    const interval = setInterval(() => {
-      const currentMinute = matchDetails.current_minute || 0;
-      const newMinute = currentMinute + 1;
-      
-      // Auto-update current minute
-      updateMinuteMutation.mutate(newMinute);
-    }, 60000); // 60 seconds = 1 minute
-
-    return () => clearInterval(interval);
-  }, [isTimerRunning, matchDetails?.current_minute]);
-
-  // Update minute mutation
-  const updateMinuteMutation = useMutation({
-    mutationFn: async (minute: number) => {
-      return apiClient.put(api.admin.updateCurrentMinute(matchId), { current_minute: minute });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
-    }
-  });
-
-  // Fetch goals for this match - EXACTLY like cards
+  // Fetch goals for this match
   const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
     queryFn: () => {
@@ -219,7 +189,6 @@ const AdminLiveMatch = () => {
         title: "Match Ended",
         description: "The match has been successfully ended"
       });
-      setIsTimerRunning(false);
       // Optionally redirect back to matches page
       // navigate('/admin/matches');
     },
@@ -266,14 +235,6 @@ const AdminLiveMatch = () => {
     await refetchGoals();
   };
 
-  const toggleTimer = () => {
-    setIsTimerRunning(!isTimerRunning);
-    toast({
-      title: isTimerRunning ? "Timer Paused" : "Timer Started",
-      description: isTimerRunning ? "Match timer has been paused" : "Match timer is now running"
-    });
-  };
-
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -311,8 +272,6 @@ const AdminLiveMatch = () => {
 
   console.log('=== RENDER DEBUG ===');
   console.log('Current match details:', match);
-  console.log('Current minute from match:', match?.current_minute);
-  console.log('Timer running:', isTimerRunning);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -323,58 +282,23 @@ const AdminLiveMatch = () => {
           <h1 className="text-3xl font-bold text-gray-900">Live Match Control</h1>
           <div className="flex items-center gap-4 mt-2">
             <span className="text-xl">{match?.home_team_name || match?.teams?.[0]} vs {match?.away_team_name || match?.teams?.[1]}</span>
-            <Badge className={match?.status === 'uživo' ? 'bg-red-500' : 'bg-green-500'}>
-              {match?.status}
+            <Badge className={match?.status === 'uživo' ? 'bg-red-500 animate-pulse' : 'bg-green-500'}>
+              {match?.status === 'uživo' ? 'LIVE' : match?.status}
             </Badge>
-            {match?.status === 'uživo' && match?.current_minute !== undefined && match?.current_minute !== null && (
-              <Badge className="bg-blue-500">
-                <Clock className="w-3 h-3 mr-1" />
-                {match.current_minute}'
-              </Badge>
-            )}
             <span className="text-gray-600">
               {new Date(match?.match_date).toLocaleDateString()} • {match?.match_time}
             </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-          {/* Timer Control */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          {/* End Match Button - Only show for live matches */}
           {match?.status === 'uživo' && (
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Clock className="w-5 h-5" />
-                  Timer Control
-                </CardTitle>
+                <CardTitle>Match Control</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold">
-                    {match?.current_minute || 0}'
-                  </div>
-                  <div className="text-sm text-gray-600">
-                    / {match?.duration || 40} minutes
-                  </div>
-                </div>
-                <Button
-                  onClick={toggleTimer}
-                  className={`w-full ${isTimerRunning ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'}`}
-                >
-                  {isTimerRunning ? (
-                    <>
-                      <Pause className="w-4 h-4 mr-2" />
-                      Pause Timer
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 mr-2" />
-                      Start Timer
-                    </>
-                  )}
-                </Button>
-                
-                {/* End Match Button */}
+              <CardContent>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button variant="destructive" className="w-full">
@@ -401,21 +325,8 @@ const AdminLiveMatch = () => {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-                
-                <div className="text-xs text-center text-gray-500">
-                  {isTimerRunning ? 'Timer is running - auto-incrementing every minute' : 'Timer is paused'}
-                </div>
               </CardContent>
             </Card>
-          )}
-
-          {/* Current Minute Control */}
-          {match?.status === 'uživo' && (
-            <CurrentMinuteControl
-              matchId={matchId}
-              currentMinute={match?.current_minute || 0}
-              duration={match?.duration || 40}
-            />
           )}
 
           {/* Add Goal Form */}
