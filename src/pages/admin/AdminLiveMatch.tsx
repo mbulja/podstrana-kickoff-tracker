@@ -77,35 +77,18 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match using admin endpoint instead of public
+  // Fetch goals for this match using the same approach as cards (public endpoint)
   const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['match-goals', matchId],
     queryFn: async () => {
       console.log('Fetching goals for match ID:', matchId);
-      try {
-        // Try admin endpoint first since we're in admin context
-        const result = await apiClient.get(`${api.admin.getGoals(matchId)}`);
-        console.log('Goals fetched from admin API:', result);
-        console.log('Number of goals:', result?.length || 0);
-        return result || [];
-      } catch (error) {
-        console.error('Error fetching goals from admin endpoint, trying public:', error);
-        try {
-          // Fallback to public endpoint
-          const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
-          console.log('Goals fetched from public API (fallback):', result);
-          return result || [];
-        } catch (fallbackError) {
-          console.error('Error fetching goals from both endpoints:', fallbackError);
-          return [];
-        }
-      }
+      const result = await apiClient.get(api.public.getGoalsByMatch(matchId));
+      console.log('Goals fetched:', result);
+      return result || [];
     },
     enabled: !!matchId && !isNaN(matchId),
-    refetchInterval: 2000, // Refetch every 2 seconds
-    refetchIntervalInBackground: true,
-    staleTime: 0, // Always treat data as stale
-    gcTime: 0 // Don't cache data
+    refetchInterval: 2000,
+    staleTime: 0
   });
 
   // Fetch cards for this match
