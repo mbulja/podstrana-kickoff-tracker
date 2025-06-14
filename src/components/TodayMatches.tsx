@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -147,6 +148,8 @@ const TodayMatches = () => {
     console.log('Match data:', match); // Debug log
     const { homeTeam, awayTeam } = getTeamNames(match);
     const { home: homeScore, away: awayScore } = getScores(match);
+    const isLive = match.status === 'uživo' || match.status === 'live';
+    const currentMinute = match.current_minute;
     
     return (
       <div 
@@ -165,10 +168,10 @@ const TodayMatches = () => {
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
               {getStatusDisplay(match.status)}
             </span>
-            {match.status === 'uživo' && match.current_minute !== undefined && match.current_minute !== null && (
-              <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold animate-pulse">
-                <Clock className="w-3 h-3 inline mr-1" />
-                {match.current_minute}'
+            {isLive && currentMinute !== undefined && currentMinute !== null && (
+              <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold animate-pulse flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                {currentMinute}'
               </span>
             )}
           </div>
