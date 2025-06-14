@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -400,7 +399,7 @@ const AdminLiveMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Target className="w-5 h-5" />
-                Goals ({Array.isArray(goals) ? goals.length : 'not array'})
+                Goals ({Array.isArray(goals) ? goals.length : 0})
                 <Button
                   size="sm"
                   variant="outline"
@@ -413,14 +412,6 @@ const AdminLiveMatch = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <div className="text-xs bg-gray-100 p-2 rounded">
-                  <strong>Debug Info:</strong><br/>
-                  Type: {typeof goals}<br/>
-                  Is Array: {Array.isArray(goals) ? 'Yes' : 'No'}<br/>
-                  Length: {goals?.length || 'N/A'}<br/>
-                  Raw: {JSON.stringify(goals)}
-                </div>
-                
                 {goals && Array.isArray(goals) && goals.length > 0 ? (
                   goals.map((goal: any, index: number) => (
                     <div key={goal.goal_id || index} className="flex justify-between items-center p-3 bg-green-50 rounded">
@@ -448,9 +439,6 @@ const AdminLiveMatch = () => {
                 ) : (
                   <div className="text-center p-4">
                     <p className="text-gray-500">No goals found</p>
-                    <p className="text-xs text-gray-400 mt-2">
-                      Data type: {typeof goals}, Array: {Array.isArray(goals) ? 'Yes' : 'No'}
-                    </p>
                   </div>
                 )}
               </div>
