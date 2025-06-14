@@ -23,34 +23,16 @@ const TodayMatches = () => {
     );
   }
 
-  if (!matches || matches.length === 0) {
-    return (
-      <div className="text-center py-8">
-        <div className="text-gray-600">No matches found</div>
-      </div>
-    );
-  }
-
   // Filter matches for today and yesterday
-  const todayMatches = matches.filter((match: any) => {
-    const matchDate = new Date(match.match_date).toISOString().split('T')[0];
-    return matchDate === today;
-  });
+  const todayMatches = matches?.filter((match: any) => 
+    match.match_date?.startsWith(today)
+  ) || [];
   
-  const yesterdayMatches = matches.filter((match: any) => {
-    const matchDate = new Date(match.match_date).toISOString().split('T')[0];
-    return matchDate === yesterday;
-  });
+  const yesterdayMatches = matches?.filter((match: any) => 
+    match.match_date?.startsWith(yesterday)
+  ) || [];
 
-  // Also include any live matches regardless of date
-  const liveMatches = matches.filter((match: any) => 
-    match.status === 'uživo' || match.status === 'live'
-  );
-
-  // Combine all relevant matches and remove duplicates
-  const allRecentMatches = [...todayMatches, ...yesterdayMatches, ...liveMatches].filter((match, index, self) => 
-    self.findIndex(m => m.match_id === match.match_id) === index
-  );
+  const allRecentMatches = [...todayMatches, ...yesterdayMatches];
 
   if (allRecentMatches.length === 0) {
     return (
@@ -60,19 +42,31 @@ const TodayMatches = () => {
     );
   }
 
+  const formatMatchDate = (dateString: string) => {
+    const matchDate = new Date(dateString);
+    const today = new Date();
+    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
+    
+    if (matchDate.toDateString() === today.toDateString()) {
+      return 'Today';
+    } else if (matchDate.toDateString() === yesterday.toDateString()) {
+      return 'Yesterday';
+    } else {
+      return matchDate.toLocaleDateString();
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* Today's Matches + Live Matches */}
-      {(todayMatches.length > 0 || liveMatches.length > 0) && (
+      {/* Today's Matches */}
+      {todayMatches.length > 0 && (
         <div>
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Calendar className="w-5 h-5" />
-            Today's Matches {liveMatches.length > 0 && <span className="text-red-500">• {liveMatches.length} Live</span>}
+            Today's Matches
           </h3>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {[...todayMatches, ...liveMatches].filter((match, index, self) => 
-              self.findIndex(m => m.match_id === match.match_id) === index
-            ).map((match: any) => (
+            {todayMatches.map((match: any) => (
               <MatchCard key={match.match_id} match={match} />
             ))}
           </div>
@@ -109,17 +103,17 @@ const MatchCard = ({ match }: { match: any }) => {
         </span>
         <div className="flex items-center gap-2">
           {isLive ? (
-            <div className="flex items-center gap-2">
+            <>
               <span className="px-2 py-1 bg-red-500 text-white rounded-full text-xs animate-pulse">
                 LIVE
               </span>
-              {currentMinute !== undefined && currentMinute !== null && currentMinute > 0 && (
+              {currentMinute && currentMinute > 0 && (
                 <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold animate-pulse flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   {currentMinute}'
                 </span>
               )}
-            </div>
+            </>
           ) : (
             <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs capitalize">
               {match.status}

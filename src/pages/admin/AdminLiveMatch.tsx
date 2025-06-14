@@ -22,13 +22,6 @@ import {
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 
-// Global timer state - persists across page navigation
-const timerState = {
-  isRunning: false,
-  matchId: null as number | null,
-  intervalId: null as NodeJS.Timeout | null
-};
-
 const AdminLiveMatch = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -87,12 +80,24 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Initialize timer state on component mount
+  // Timer logic - increment current minute every minute when running
   useEffect(() => {
-    if (matchId && timerState.matchId === matchId) {
-      setIsTimerRunning(timerState.isRunning);
+    if (!isTimerRunning || !matchDetails || matchDetails.status !== 'uživo') {
+      return;
     }
-  }, [matchId]);
+
+    const interval = setInterval(() => {
+      const currentMinute = matchDetails.current_minute || 0;
+      const newMinute = currentMinute + 1;
+      
+      console.log(`Timer tick: incrementing from ${currentMinute}' to ${newMinute}'`);
+      
+      // Auto-update current minute
+      updateMinuteMutation.mutate(newMinute);
+    }, 60000); // 60 seconds = 1 minute
+
+    return () => clearInterval(interval);
+  }, [isTimerRunning, matchDetails?.current_minute]);
 
   // Update minute mutation
   const updateMinuteMutation = useMutation({
@@ -112,65 +117,6 @@ const AdminLiveMatch = () => {
       toast({ title: "Error updating minute", variant: "destructive" });
     }
   });
-
-  // Global timer function that runs independently
-  const startGlobalTimer = () => {
-    // Clear any existing timer first
-    if (timerState.intervalId) {
-      clearInterval(timerState.intervalId);
-    }
-
-    timerState.isRunning = true;
-    timerState.matchId = matchId;
-    
-    timerState.intervalId = setInterval(async () => {
-      try {
-        console.log('Global timer tick - fetching current minute...');
-        
-        // Fetch current minute from API
-        const allMatches = await apiClient.get(api.public.getMatches());
-        const match = allMatches.find((m: any) => m.match_id === matchId);
-        
-        if (match && match.status === 'uživo') {
-          const currentMinute = match.current_minute || 0;
-          const newMinute = currentMinute + 1;
-          
-          console.log(`Global timer: incrementing from ${currentMinute}' to ${newMinute}'`);
-          
-          // Update minute via API
-          await apiClient.put(api.admin.updateCurrentMinute(matchId), { current_minute: newMinute });
-          
-          // Invalidate queries to refresh UI
-          queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
-          queryClient.invalidateQueries({ queryKey: ['today-matches'] });
-        } else {
-          console.log('Match not live anymore, stopping timer');
-          stopGlobalTimer();
-        }
-      } catch (error) {
-        console.error('Global timer error:', error);
-      }
-    }, 60000); // 60 seconds = 1 minute
-
-    setIsTimerRunning(true);
-  };
-
-  const stopGlobalTimer = () => {
-    if (timerState.intervalId) {
-      clearInterval(timerState.intervalId);
-      timerState.intervalId = null;
-    }
-    timerState.isRunning = false;
-    timerState.matchId = null;
-    setIsTimerRunning(false);
-  };
-
-  // Clean up timer on component unmount
-  useEffect(() => {
-    return () => {
-      // Don't clear the timer on unmount - let it run globally
-    };
-  }, []);
 
   // Fetch goals for this match - EXACTLY like cards
   const { data: goals = [], refetch: refetchGoals } = useQuery({
@@ -301,16 +247,16 @@ const AdminLiveMatch = () => {
       console.log('Starting match at minute 1');
       await updateMinuteMutation.mutateAsync(1);
     }
-    startGlobalTimer();
+    setIsTimerRunning(true);
     toast({
       title: "Match Timer Started",
-      description: "Timer is now running globally and will auto-increment every minute"
+      description: "Timer is now running and will auto-increment every minute"
     });
   };
 
   const pauseMatch = () => {
     console.log('Pausing match timer...');
-    stopGlobalTimer();
+    setIsTimerRunning(false);
     toast({
       title: "Match Timer Paused", 
       description: "Timer has been paused"
@@ -356,7 +302,6 @@ const AdminLiveMatch = () => {
   console.log('Current match details:', match);
   console.log('Current minute from match:', match?.current_minute);
   console.log('Timer running:', isTimerRunning);
-  console.log('Global timer state:', timerState);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -420,11 +365,11 @@ const AdminLiveMatch = () => {
                   </Button>
                 )}
                 <div className="text-xs text-center text-gray-500">
-                  {isTimerRunning ? 'Timer is running globally - persists across page navigation' : 'Timer is paused'}
+                  {isTimerRunning ? 'Timer is running - auto-incrementing every minute' : 'Timer is paused'}
                 </div>
                 {isTimerRunning && (
                   <div className="text-xs text-center text-blue-600">
-                    Auto-incrementing every 60 seconds
+                    Next increment in ~{60 - new Date().getSeconds()} seconds
                   </div>
                 )}
               </CardContent>
