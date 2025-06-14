@@ -299,7 +299,7 @@ const AdminEditMatch = () => {
               </Button>
             </div>
           </CardContent>
-        </div>
+        </Card>
       </div>
     </div>
   );
