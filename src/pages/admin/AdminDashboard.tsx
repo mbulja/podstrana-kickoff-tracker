@@ -11,7 +11,8 @@ import {
   Trophy, 
   Play,
   BarChart3,
-  Tags
+  Tags,
+  Circle
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 
@@ -182,14 +183,18 @@ const AdminDashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Tags className="w-5 h-5" />
-                Categories
+                Tournament Structure
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-gray-600">Manage tournament categories and classifications</p>
+              <p className="text-sm text-gray-600">Manage tournament organization</p>
               <Button className="w-full" onClick={() => navigate('/admin/categories')}>
                 <Tags className="w-4 h-4 mr-2" />
                 Manage Categories
+              </Button>
+              <Button className="w-full" variant="outline" onClick={() => navigate('/admin/rounds')}>
+                <Circle className="w-4 h-4 mr-2" />
+                Manage Rounds
               </Button>
             </CardContent>
           </Card>
