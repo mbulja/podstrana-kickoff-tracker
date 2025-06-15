@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -41,6 +40,23 @@ const Teams = () => {
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
+  // Helper function to get the correct image URL
+  const getImageUrl = (teamPhoto: string) => {
+    if (!teamPhoto) return "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop";
+    
+    // If it's already a full URL, use it as is
+    if (teamPhoto.startsWith('http')) return teamPhoto;
+    
+    // If it starts with /public, we need to construct the backend URL
+    if (teamPhoto.startsWith('/public')) {
+      // You'll need to replace this with your actual backend URL
+      const backendUrl = 'http://localhost:3001'; // Change this to your backend URL
+      return `${backendUrl}${teamPhoto}`;
+    }
+    
+    return teamPhoto;
+  };
+
   const TeamDetails = () => (
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
@@ -59,11 +75,25 @@ const Teams = () => {
       <Card>
         <CardContent className="p-6">
           <div className="grid md:grid-cols-2 gap-6">
-            <img
-              src={selectedTeam.team_photo || "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop"}
-              alt={selectedTeam.team_name}
-              className="w-full h-64 object-cover rounded-lg"
-            />
+            <div>
+              <img
+                src={getImageUrl(selectedTeam.team_photo)}
+                alt={selectedTeam.team_name}
+                className="w-full h-64 object-cover rounded-lg"
+                onError={(e) => {
+                  console.log('Image failed to load:', selectedTeam.team_photo);
+                  e.target.src = "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop";
+                }}
+                onLoad={() => {
+                  console.log('Image loaded successfully:', selectedTeam.team_photo);
+                }}
+              />
+              {selectedTeam.team_photo && (
+                <p className="text-xs text-gray-500 mt-2">
+                  Image path: {selectedTeam.team_photo}
+                </p>
+              )}
+            </div>
             <div className="space-y-4">
               <h3 className="text-2xl font-bold">{selectedTeam.team_name}</h3>
               <div className="flex items-center gap-2 text-gray-600">
@@ -209,18 +239,36 @@ const Teams = () => {
               <Card key={team.team_id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedTeam(team)}>
                 <CardContent className="p-6">
                   <div className="flex justify-between items-center">
-                    <div>
+                    <div className="flex-1">
                       <h3 className="text-xl font-bold text-gray-800 mb-2">{team.team_name}</h3>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
                         <div className="flex items-center gap-1">
                           <Trophy className="w-4 h-4" />
                           <span>Team #{team.team_id}</span>
                         </div>
+                        {team.team_photo && (
+                          <div className="text-xs">
+                            Photo: {team.team_photo}
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <Button variant="outline">
-                      View Details
-                    </Button>
+                    <div className="flex items-center gap-4">
+                      {team.team_photo && (
+                        <img 
+                          src={getImageUrl(team.team_photo)} 
+                          alt={team.team_name}
+                          className="w-16 h-16 object-cover rounded"
+                          onError={(e) => {
+                            console.log('Team card image failed to load:', team.team_photo);
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      )}
+                      <Button variant="outline">
+                        View Details
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
