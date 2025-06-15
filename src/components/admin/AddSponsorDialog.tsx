@@ -5,18 +5,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/lib/api';
 
 interface SponsorFormData {
   name: string;
-  description: string;
   logo_url: string;
-  website_url: string;
-  tier: 'gold' | 'silver' | 'bronze';
 }
 
 interface AddSponsorDialogProps {
@@ -25,15 +20,24 @@ interface AddSponsorDialogProps {
 }
 
 const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
-  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<SponsorFormData>();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<SponsorFormData>();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const createSponsorMutation = useMutation({
-    mutationFn: (data: SponsorFormData) =>
-      apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors`, data),
+    mutationFn: (data: SponsorFormData) => {
+      // Add default values for the fields not in the form
+      const fullData = {
+        ...data,
+        description: '',
+        website_url: '',
+        tier: 'bronze' // Default tier
+      };
+      return apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors`, fullData);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
+      queryClient.invalidateQueries({ queryKey: ['sponsors'] });
       toast({
         title: "Success",
         description: "Sponsor created successfully"
@@ -75,45 +79,15 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
           </div>
 
           <div>
-            <Label htmlFor="tier">Sponsor Tier</Label>
-            <Select onValueChange={(value) => setValue('tier', value as 'gold' | 'silver' | 'bronze')}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select tier" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="gold">Gold</SelectItem>
-                <SelectItem value="silver">Silver</SelectItem>
-                <SelectItem value="bronze">Bronze</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
             <Label htmlFor="logo_url">Logo URL</Label>
             <Input
               id="logo_url"
-              {...register('logo_url')}
+              {...register('logo_url', { required: 'Logo URL is required' })}
               placeholder="https://example.com/logo.png"
             />
-          </div>
-
-          <div>
-            <Label htmlFor="website_url">Website URL</Label>
-            <Input
-              id="website_url"
-              {...register('website_url')}
-              placeholder="https://example.com"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              {...register('description')}
-              placeholder="Brief description of the sponsor..."
-              rows={3}
-            />
+            {errors.logo_url && (
+              <p className="text-red-500 text-sm mt-1">{errors.logo_url.message}</p>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
