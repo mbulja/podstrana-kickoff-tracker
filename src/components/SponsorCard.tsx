@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -69,17 +68,17 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   };
 
   const getTierSize = (tier?: string) => {
-    if (!tier) return 'h-64 text-sm';
+    if (!tier) return 'h-80 text-sm';
     
     switch (tier.toLowerCase()) {
       case 'gold':
-        return 'h-80 text-xl';
+        return 'h-96 text-xl';
       case 'silver':
-        return 'h-72 text-lg';
+        return 'h-88 text-lg';
       case 'bronze':
-        return 'h-68 text-base';
+        return 'h-84 text-base';
       default:
-        return 'h-64 text-sm';
+        return 'h-80 text-sm';
     }
   };
 
