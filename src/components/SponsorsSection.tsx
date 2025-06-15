@@ -49,7 +49,7 @@ const SponsorsSection = () => {
 
   return (
     <section className="py-16 bg-gray-50">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-4 max-w-6xl">
         <div className="text-center mb-12">
           <div className="flex items-center justify-center gap-3 mb-4">
             <Building className="w-8 h-8 text-blue-600" />
@@ -60,7 +60,7 @@ const SponsorsSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
           {sortedSponsors.map((sponsor: any) => (
             <SponsorCard key={sponsor.sponsor_id} sponsor={sponsor} />
           ))}

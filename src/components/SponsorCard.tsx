@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -68,17 +69,17 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   };
 
   const getTierSize = (tier?: string) => {
-    if (!tier) return 'h-20 text-sm';
+    if (!tier) return 'h-32 text-sm';
     
     switch (tier.toLowerCase()) {
       case 'gold':
-        return 'h-32 text-xl';
+        return 'h-48 text-xl';
       case 'silver':
-        return 'h-28 text-lg';
+        return 'h-40 text-lg';
       case 'bronze':
-        return 'h-24 text-base';
+        return 'h-36 text-base';
       default:
-        return 'h-20 text-sm';
+        return 'h-32 text-sm';
     }
   };
 
@@ -99,7 +100,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
             <img 
               src={getImageUrl(sponsor.logo_url)} 
               alt={sponsor.name}
-              className="max-w-full max-h-full object-contain"
+              className="max-w-full max-h-full object-contain p-4"
               onError={handleImageError}
               onLoad={() => {
                 console.log('Sponsor image loaded successfully:', sponsor.logo_url);
