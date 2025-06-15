@@ -90,7 +90,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     <div className="bg-white rounded-lg border p-6 relative">
       <h3 className="text-lg font-bold text-center mb-8 flex items-center justify-center gap-2">
         <Clock className="w-5 h-5" />
-        Match Timeline ({duration} minutes)
+        Match Timeline
       </h3>
       
       <div className="space-y-6">
