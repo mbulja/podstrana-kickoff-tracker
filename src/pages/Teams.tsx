@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -11,6 +10,7 @@ import { useCategories } from '@/hooks/useCategories';
 const Teams = () => {
   const [activeCategory, setActiveCategory] = useState('1');
   const [selectedTeam, setSelectedTeam] = useState(null);
+  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
@@ -43,7 +43,7 @@ const Teams = () => {
 
   // Helper function to get the correct image URL
   const getImageUrl = (teamPhoto: string) => {
-    if (!teamPhoto) return "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop";
+    if (!teamPhoto) return null; // Return null instead of fallback
     
     console.log('Processing image path:', teamPhoto);
     
@@ -52,14 +52,20 @@ const Teams = () => {
     
     // If it starts with /public, we need to construct the backend URL
     if (teamPhoto.startsWith('/public')) {
-      // Change this to match your backend URL - check what port your backend is running on
-      const backendUrl = 'http://localhost:5000'; // Most common backend ports: 3000, 3001, 5000, 8000
+      // Try multiple common backend ports
+      const backendUrl = 'http://localhost:5000'; // You may need to change this to 3000, 3001, 8000, etc.
       const fullUrl = `${backendUrl}${teamPhoto}`;
       console.log('Constructed URL:', fullUrl);
       return fullUrl;
     }
     
     return teamPhoto;
+  };
+
+  const handleImageError = (teamId: string, originalPath: string) => {
+    console.log('Image failed to load:', originalPath);
+    console.log('Attempted URL:', getImageUrl(originalPath));
+    setImageErrors(prev => ({ ...prev, [teamId]: true }));
   };
 
   const TeamDetails = () => (
@@ -81,24 +87,35 @@ const Teams = () => {
         <CardContent className="p-6">
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <img
-                src={getImageUrl(selectedTeam.team_photo)}
-                alt={selectedTeam.team_name}
-                className="w-full h-64 object-cover rounded-lg"
-                onError={(e) => {
-                  console.log('Image failed to load:', selectedTeam.team_photo);
-                  console.log('Attempted URL:', getImageUrl(selectedTeam.team_photo));
-                  (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop";
-                }}
-                onLoad={() => {
-                  console.log('Image loaded successfully:', selectedTeam.team_photo);
-                  console.log('Final URL used:', getImageUrl(selectedTeam.team_photo));
-                }}
-              />
-              {selectedTeam.team_photo && (
-                <div className="mt-2 text-xs text-gray-500 space-y-1">
-                  <p>Original path: {selectedTeam.team_photo}</p>
-                  <p>Final URL: {getImageUrl(selectedTeam.team_photo)}</p>
+              {selectedTeam.team_photo && !imageErrors[selectedTeam.team_id] ? (
+                <div>
+                  <img
+                    src={getImageUrl(selectedTeam.team_photo)}
+                    alt={selectedTeam.team_name}
+                    className="w-full h-64 object-cover rounded-lg"
+                    onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
+                    onLoad={() => {
+                      console.log('Image loaded successfully:', selectedTeam.team_photo);
+                      console.log('Final URL used:', getImageUrl(selectedTeam.team_photo));
+                    }}
+                  />
+                  <div className="mt-2 text-xs text-gray-500 space-y-1">
+                    <p>Original path: {selectedTeam.team_photo}</p>
+                    <p>Final URL: {getImageUrl(selectedTeam.team_photo)}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center">
+                  <div className="text-center text-gray-500">
+                    <Users className="w-12 h-12 mx-auto mb-2" />
+                    <p>No team photo available</p>
+                    {selectedTeam.team_photo && (
+                      <div className="mt-2 text-xs">
+                        <p>Failed to load: {selectedTeam.team_photo}</p>
+                        <p>Attempted URL: {getImageUrl(selectedTeam.team_photo)}</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -256,22 +273,23 @@ const Teams = () => {
                         </div>
                         {team.team_photo && (
                           <div className="text-xs">
-                            Photo: {team.team_photo}
+                            Photo path: {team.team_photo}
                           </div>
                         )}
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
-                      {team.team_photo && (
+                      {team.team_photo && !imageErrors[team.team_id] ? (
                         <img 
                           src={getImageUrl(team.team_photo)} 
                           alt={team.team_name}
                           className="w-16 h-16 object-cover rounded"
-                          onError={(e) => {
-                            console.log('Team card image failed to load:', team.team_photo);
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
+                          onError={() => handleImageError(team.team_id, team.team_photo)}
                         />
+                      ) : (
+                        <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center">
+                          <Users className="w-8 h-8 text-gray-400" />
+                        </div>
                       )}
                       <Button variant="outline">
                         View Details
