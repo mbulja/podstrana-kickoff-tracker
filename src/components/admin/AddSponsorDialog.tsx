@@ -79,12 +79,15 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
           </div>
 
           <div>
-            <Label htmlFor="logo_url">Logo URL</Label>
+            <Label htmlFor="logo_url">Logo URL or Path</Label>
             <Input
               id="logo_url"
               {...register('logo_url', { required: 'Logo URL is required' })}
-              placeholder="https://example.com/logo.png"
+              placeholder="https://example.com/logo.png or /public/sponsor-logos/company.png"
             />
+            <p className="text-xs text-gray-500 mt-1">
+              Use full URL or local path like: /public/sponsor-logos/company-name.png
+            </p>
             {errors.logo_url && (
               <p className="text-red-500 text-sm mt-1">{errors.logo_url.message}</p>
             )}

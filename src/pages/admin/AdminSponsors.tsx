@@ -6,7 +6,7 @@ import AdminNavigation from '@/components/admin/AdminNavigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Edit, Trash2, ExternalLink } from 'lucide-react';
+import { Plus, Edit, Trash2, ExternalLink, Building } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddSponsorDialog from '@/components/admin/AddSponsorDialog';
@@ -16,6 +16,7 @@ const AdminSponsors = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddSponsor, setShowAddSponsor] = useState(false);
+  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -27,6 +28,40 @@ const AdminSponsors = () => {
     queryKey: ['admin-sponsors'],
     queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
   });
+
+  // Helper function to get the correct image URL - same logic as Teams and SponsorCard
+  const getImageUrl = (logoUrl: string) => {
+    if (!logoUrl) return null;
+    
+    console.log('Processing sponsor image path:', logoUrl);
+    
+    // If it's already a full URL, use it as is
+    if (logoUrl.startsWith('http')) return logoUrl;
+    
+    // If it starts with /public, we need to construct the backend URL
+    if (logoUrl.startsWith('/public')) {
+      const backendUrl = 'http://localhost:5000';
+      const fullUrl = `${backendUrl}${logoUrl}`;
+      console.log('Constructed sponsor URL:', fullUrl);
+      return fullUrl;
+    }
+    
+    // For relative paths, assume they are in public/sponsor-logos directory
+    if (!logoUrl.startsWith('/')) {
+      const backendUrl = 'http://localhost:5000';
+      const fullUrl = `${backendUrl}/public/sponsor-logos/${logoUrl}`;
+      console.log('Constructed sponsor URL from relative path:', fullUrl);
+      return fullUrl;
+    }
+    
+    return logoUrl;
+  };
+
+  const handleImageError = (sponsorId: number, originalPath: string) => {
+    console.log('Sponsor image failed to load:', originalPath);
+    console.log('Attempted URL:', getImageUrl(originalPath));
+    setImageErrors(prev => ({ ...prev, [sponsorId]: true }));
+  };
 
   const deleteSponsorMutation = useMutation({
     mutationFn: (sponsorId: number) =>
@@ -92,13 +127,35 @@ const AdminSponsors = () => {
                 </div>
               </CardHeader>
               <CardContent>
-                {sponsor.logo_url && (
+                {sponsor.logo_url && !imageErrors[sponsor.sponsor_id] ? (
                   <div className="mb-4">
                     <img 
-                      src={sponsor.logo_url} 
+                      src={getImageUrl(sponsor.logo_url)} 
                       alt={sponsor.name}
                       className="w-full h-24 object-contain bg-gray-50 rounded"
+                      onError={() => handleImageError(sponsor.sponsor_id, sponsor.logo_url)}
+                      onLoad={() => {
+                        console.log('Sponsor image loaded successfully:', sponsor.logo_url);
+                        console.log('Final URL used:', getImageUrl(sponsor.logo_url));
+                      }}
                     />
+                    <div className="mt-2 text-xs text-gray-500 space-y-1">
+                      <p>Original path: {sponsor.logo_url}</p>
+                      <p>Final URL: {getImageUrl(sponsor.logo_url)}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-full h-24 bg-gray-200 rounded flex items-center justify-center mb-4">
+                    <div className="text-center text-gray-500">
+                      <Building className="w-8 h-8 mx-auto mb-1" />
+                      <p className="text-xs">No logo available</p>
+                      {sponsor.logo_url && imageErrors[sponsor.sponsor_id] && (
+                        <div className="mt-1 text-xs">
+                          <p>Failed to load: {sponsor.logo_url}</p>
+                          <p>Attempted URL: {getImageUrl(sponsor.logo_url)}</p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
                 

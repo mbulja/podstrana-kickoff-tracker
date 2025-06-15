@@ -1,9 +1,9 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Building } from 'lucide-react';
 
 interface SponsorCardProps {
   sponsor: {
@@ -17,6 +17,42 @@ interface SponsorCardProps {
 }
 
 const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
+  const [imageError, setImageError] = useState(false);
+
+  // Helper function to get the correct image URL - same logic as Teams
+  const getImageUrl = (logoUrl: string) => {
+    if (!logoUrl) return null;
+    
+    console.log('Processing sponsor image path:', logoUrl);
+    
+    // If it's already a full URL, use it as is
+    if (logoUrl.startsWith('http')) return logoUrl;
+    
+    // If it starts with /public, we need to construct the backend URL
+    if (logoUrl.startsWith('/public')) {
+      const backendUrl = 'http://localhost:5000';
+      const fullUrl = `${backendUrl}${logoUrl}`;
+      console.log('Constructed sponsor URL:', fullUrl);
+      return fullUrl;
+    }
+    
+    // For relative paths, assume they are in public/sponsor-logos directory
+    if (!logoUrl.startsWith('/')) {
+      const backendUrl = 'http://localhost:5000';
+      const fullUrl = `${backendUrl}/public/sponsor-logos/${logoUrl}`;
+      console.log('Constructed sponsor URL from relative path:', fullUrl);
+      return fullUrl;
+    }
+    
+    return logoUrl;
+  };
+
+  const handleImageError = () => {
+    console.log('Sponsor image failed to load:', sponsor.logo_url);
+    console.log('Attempted URL:', getImageUrl(sponsor.logo_url));
+    setImageError(true);
+  };
+
   const getTierColor = (tier?: string) => {
     if (!tier) return 'bg-gray-200 text-gray-800';
     
@@ -59,13 +95,31 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
           )}
         </div>
 
-        {sponsor.logo_url && (
+        {sponsor.logo_url && !imageError ? (
           <div className={`mb-4 flex items-center justify-center bg-gray-50 rounded-lg ${getTierSize(sponsor.tier)}`}>
             <img 
-              src={sponsor.logo_url} 
+              src={getImageUrl(sponsor.logo_url)} 
               alt={sponsor.name}
               className="max-w-full max-h-full object-contain"
+              onError={handleImageError}
+              onLoad={() => {
+                console.log('Sponsor image loaded successfully:', sponsor.logo_url);
+                console.log('Final URL used:', getImageUrl(sponsor.logo_url));
+              }}
             />
+          </div>
+        ) : (
+          <div className={`mb-4 flex items-center justify-center bg-gray-200 rounded-lg ${getTierSize(sponsor.tier)}`}>
+            <div className="text-center text-gray-500">
+              <Building className="w-12 h-12 mx-auto mb-2" />
+              <p>No logo available</p>
+              {sponsor.logo_url && imageError && (
+                <div className="mt-2 text-xs">
+                  <p>Failed to load: {sponsor.logo_url}</p>
+                  <p>Attempted URL: {getImageUrl(sponsor.logo_url)}</p>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
