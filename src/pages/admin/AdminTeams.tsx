@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Users } from 'lucide-react';
+import { Plus, Users, Edit, Save, X } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useCategories } from '@/hooks/useCategories';
@@ -20,7 +20,14 @@ const AdminTeams = () => {
   
   const [selectedCategory, setSelectedCategory] = useState('1');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [editingTeam, setEditingTeam] = useState<number | null>(null);
   const [newTeam, setNewTeam] = useState({
+    team_name: '',
+    category_id: '1',
+    year: new Date().getFullYear(),
+    team_photo: ''
+  });
+  const [editTeam, setEditTeam] = useState({
     team_name: '',
     category_id: '1',
     year: new Date().getFullYear(),
@@ -65,11 +72,64 @@ const AdminTeams = () => {
     }
   });
 
+  const updateTeamMutation = useMutation({
+    mutationFn: ({ teamId, data }: { teamId: number; data: any }) => 
+      apiClient.put(api.admin.updateTeam(teamId), data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['teams'] });
+      toast({
+        title: "Success",
+        description: "Team updated successfully"
+      });
+      setEditingTeam(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update team",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleAddTeam = (e: React.FormEvent) => {
     e.preventDefault();
     addTeamMutation.mutate({
       ...newTeam,
       category_id: parseInt(newTeam.category_id)
+    });
+  };
+
+  const handleUpdateTeam = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingTeam) {
+      updateTeamMutation.mutate({
+        teamId: editingTeam,
+        data: {
+          ...editTeam,
+          category_id: parseInt(editTeam.category_id)
+        }
+      });
+    }
+  };
+
+  const startEditing = (team: any) => {
+    setEditingTeam(team.team_id);
+    setEditTeam({
+      team_name: team.team_name,
+      category_id: team.category_id.toString(),
+      year: team.year,
+      team_photo: team.team_photo || ''
+    });
+  };
+
+  const cancelEditing = () => {
+    setEditingTeam(null);
+    setEditTeam({
+      team_name: '',
+      category_id: '1',
+      year: new Date().getFullYear(),
+      team_photo: ''
     });
   };
 
@@ -174,32 +234,98 @@ const AdminTeams = () => {
             teams?.map((team: any) => (
               <Card key={team.team_id}>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="w-5 h-5" />
-                    {team.team_name}
+                  <CardTitle className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      {team.team_name}
+                    </div>
+                    {editingTeam !== team.team_id && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => startEditing(team)}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                    )}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-2">
-                    <p className="text-sm text-gray-600">
-                      Category: {categories.find((c: any) => c.category_id === team.category_id)?.name}
-                    </p>
-                    <p className="text-sm text-gray-600">Year: {team.year}</p>
-                    {team.team_photo && (
-                      <img 
-                        src={team.team_photo} 
-                        alt={team.team_name}
-                        className="w-full h-32 object-cover rounded mt-2"
-                      />
-                    )}
-                    <Button 
-                      className="w-full mt-4"
-                      variant="outline"
-                      onClick={() => navigate('/admin/players', { state: { teamId: team.team_id } })}
-                    >
-                      Manage Players
-                    </Button>
-                  </div>
+                  {editingTeam === team.team_id ? (
+                    <form onSubmit={handleUpdateTeam} className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="edit_team_name">Team Name</Label>
+                        <Input
+                          id="edit_team_name"
+                          value={editTeam.team_name}
+                          onChange={(e) => setEditTeam(prev => ({ ...prev, team_name: e.target.value }))}
+                          required
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="edit_category">Category</Label>
+                        <Select 
+                          value={editTeam.category_id} 
+                          onValueChange={(value) => setEditTeam(prev => ({ ...prev, category_id: value }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {categories.map((cat: any) => (
+                              <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                                {cat.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="edit_team_photo">Team Photo URL</Label>
+                        <Input
+                          id="edit_team_photo"
+                          type="url"
+                          value={editTeam.team_photo}
+                          onChange={(e) => setEditTeam(prev => ({ ...prev, team_photo: e.target.value }))}
+                          placeholder="Enter image URL"
+                        />
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <Button type="submit" size="sm" disabled={updateTeamMutation.isPending}>
+                          <Save className="w-4 h-4 mr-2" />
+                          {updateTeamMutation.isPending ? 'Saving...' : 'Save'}
+                        </Button>
+                        <Button type="button" size="sm" variant="outline" onClick={cancelEditing}>
+                          <X className="w-4 h-4 mr-2" />
+                          Cancel
+                        </Button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-sm text-gray-600">
+                        Category: {categories.find((c: any) => c.category_id === team.category_id)?.name}
+                      </p>
+                      <p className="text-sm text-gray-600">Year: {team.year}</p>
+                      {team.team_photo && (
+                        <img 
+                          src={team.team_photo} 
+                          alt={team.team_name}
+                          className="w-full h-32 object-cover rounded mt-2"
+                        />
+                      )}
+                      <Button 
+                        className="w-full mt-4"
+                        variant="outline"
+                        onClick={() => navigate('/admin/players', { state: { teamId: team.team_id } })}
+                      >
+                        Manage Players
+                      </Button>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))
