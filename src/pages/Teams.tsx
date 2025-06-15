@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -44,14 +45,18 @@ const Teams = () => {
   const getImageUrl = (teamPhoto: string) => {
     if (!teamPhoto) return "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop";
     
+    console.log('Processing image path:', teamPhoto);
+    
     // If it's already a full URL, use it as is
     if (teamPhoto.startsWith('http')) return teamPhoto;
     
     // If it starts with /public, we need to construct the backend URL
     if (teamPhoto.startsWith('/public')) {
-      // You'll need to replace this with your actual backend URL
-      const backendUrl = 'http://localhost:3001'; // Change this to your backend URL
-      return `${backendUrl}${teamPhoto}`;
+      // Change this to match your backend URL - check what port your backend is running on
+      const backendUrl = 'http://localhost:5000'; // Most common backend ports: 3000, 3001, 5000, 8000
+      const fullUrl = `${backendUrl}${teamPhoto}`;
+      console.log('Constructed URL:', fullUrl);
+      return fullUrl;
     }
     
     return teamPhoto;
@@ -82,16 +87,19 @@ const Teams = () => {
                 className="w-full h-64 object-cover rounded-lg"
                 onError={(e) => {
                   console.log('Image failed to load:', selectedTeam.team_photo);
-                  e.target.src = "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop";
+                  console.log('Attempted URL:', getImageUrl(selectedTeam.team_photo));
+                  (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=300&fit=crop";
                 }}
                 onLoad={() => {
                   console.log('Image loaded successfully:', selectedTeam.team_photo);
+                  console.log('Final URL used:', getImageUrl(selectedTeam.team_photo));
                 }}
               />
               {selectedTeam.team_photo && (
-                <p className="text-xs text-gray-500 mt-2">
-                  Image path: {selectedTeam.team_photo}
-                </p>
+                <div className="mt-2 text-xs text-gray-500 space-y-1">
+                  <p>Original path: {selectedTeam.team_photo}</p>
+                  <p>Final URL: {getImageUrl(selectedTeam.team_photo)}</p>
+                </div>
               )}
             </div>
             <div className="space-y-4">
@@ -261,7 +269,7 @@ const Teams = () => {
                           className="w-16 h-16 object-cover rounded"
                           onError={(e) => {
                             console.log('Team card image failed to load:', team.team_photo);
-                            e.target.style.display = 'none';
+                            (e.target as HTMLImageElement).style.display = 'none';
                           }}
                         />
                       )}
