@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Users, Save } from 'lucide-react';
+import { ArrowLeft, Users, Save, AlertCircle } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 
@@ -17,6 +17,8 @@ const AdminEditMatch = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedPlayers, setSelectedPlayers] = useState<number[]>([]);
+  const [team1Id, setTeam1Id] = useState<number | null>(null);
+  const [team2Id, setTeam2Id] = useState<number | null>(null);
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -36,6 +38,23 @@ const AdminEditMatch = () => {
   // Find the specific match from the list
   const match = allMatches?.find((m: any) => m.match_id === Number(id));
 
+  // Fetch all teams from all categories to ensure we find the teams
+  const { data: allTeams, isLoading: teamsLoading } = useQuery({
+    queryKey: ['all-teams-for-match'],
+    queryFn: async () => {
+      console.log('Fetching teams for match editing');
+      // Try to get teams from multiple categories
+      const categoryPromises = [1, 2, 3, 4, 5].map(categoryId => 
+        apiClient.get(api.public.getTeams(categoryId)).catch(() => [])
+      );
+      const results = await Promise.all(categoryPromises);
+      const allTeams = results.flat();
+      console.log('All teams found:', allTeams);
+      return allTeams;
+    },
+    enabled: !!match
+  });
+
   // Fetch players already in the match
   const { data: matchPlayers, isLoading: matchPlayersLoading } = useQuery({
     queryKey: ['match-players', id],
@@ -46,13 +65,8 @@ const AdminEditMatch = () => {
     enabled: !!id
   });
 
-  // We need to get team IDs from somewhere - let's extract from team names
-  // This is a workaround since the admin matches endpoint doesn't return team IDs
-  const [team1Id, setTeam1Id] = useState<number | null>(null);
-  const [team2Id, setTeam2Id] = useState<number | null>(null);
-
-  // Fetch players for team 1 - we'll need to handle this differently
-  const { data: team1Players } = useQuery({
+  // Fetch players for team 1
+  const { data: team1Players, isLoading: team1PlayersLoading } = useQuery({
     queryKey: ['team-players', team1Id],
     queryFn: () => {
       console.log('Fetching team 1 players for team ID:', team1Id);
@@ -62,7 +76,7 @@ const AdminEditMatch = () => {
   });
 
   // Fetch players for team 2
-  const { data: team2Players } = useQuery({
+  const { data: team2Players, isLoading: team2PlayersLoading } = useQuery({
     queryKey: ['team-players', team2Id],
     queryFn: () => {
       console.log('Fetching team 2 players for team ID:', team2Id);
@@ -71,29 +85,55 @@ const AdminEditMatch = () => {
     enabled: !!team2Id
   });
 
-  // Since we don't have team IDs from the match data, let's fetch all teams and match by name
-  const { data: allTeams } = useQuery({
-    queryKey: ['all-teams'],
-    queryFn: () => apiClient.get(api.public.getTeams(1)), // Assuming category 1 for now
-    enabled: !!match
-  });
-
   // Update team IDs when we have match and teams data
   useEffect(() => {
     if (match && allTeams && match.teams) {
       console.log('Match teams:', match.teams);
-      console.log('All teams:', allTeams);
+      console.log('All teams available:', allTeams);
       
-      const team1 = allTeams.find((t: any) => t.team_name === match.teams[0]);
-      const team2 = allTeams.find((t: any) => t.team_name === match.teams[1]);
+      const team1Name = match.teams[0];
+      const team2Name = match.teams[1];
+      
+      // Try exact match first
+      let team1 = allTeams.find((t: any) => t.team_name === team1Name);
+      let team2 = allTeams.find((t: any) => t.team_name === team2Name);
+      
+      // If exact match fails, try case-insensitive match
+      if (!team1) {
+        team1 = allTeams.find((t: any) => 
+          t.team_name.toLowerCase() === team1Name.toLowerCase()
+        );
+      }
+      if (!team2) {
+        team2 = allTeams.find((t: any) => 
+          t.team_name.toLowerCase() === team2Name.toLowerCase()
+        );
+      }
+      
+      // If still no match, try partial match
+      if (!team1) {
+        team1 = allTeams.find((t: any) => 
+          t.team_name.includes(team1Name) || team1Name.includes(t.team_name)
+        );
+      }
+      if (!team2) {
+        team2 = allTeams.find((t: any) => 
+          t.team_name.includes(team2Name) || team2Name.includes(t.team_name)
+        );
+      }
       
       if (team1) {
         console.log('Found team 1:', team1);
         setTeam1Id(team1.team_id);
+      } else {
+        console.log('Could not find team 1:', team1Name);
       }
+      
       if (team2) {
         console.log('Found team 2:', team2);
         setTeam2Id(team2.team_id);
+      } else {
+        console.log('Could not find team 2:', team2Name);
       }
     }
   }, [match, allTeams]);
@@ -174,7 +214,7 @@ const AdminEditMatch = () => {
     navigate('/admin/matches');
   };
 
-  if (matchesLoading || matchPlayersLoading) {
+  if (matchesLoading || matchPlayersLoading || teamsLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
         <AdminNavigation />
@@ -204,11 +244,15 @@ const AdminEditMatch = () => {
     );
   }
 
-  console.log('Match data:', match);
-  console.log('Team 1 players:', team1Players);
-  console.log('Team 2 players:', team2Players);
-  console.log('Match players:', matchPlayers);
-  console.log('Team IDs:', { team1Id, team2Id });
+  console.log('Current state:', {
+    match,
+    team1Id,
+    team2Id,
+    team1Players,
+    team2Players,
+    matchPlayers,
+    selectedPlayers
+  });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -232,6 +276,29 @@ const AdminEditMatch = () => {
           </div>
         </div>
 
+        {/* Team lookup issues warning */}
+        {(!team1Id || !team2Id) && (
+          <Card className="mb-6 border-orange-200 bg-orange-50">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-orange-600" />
+                <div>
+                  <p className="font-medium text-orange-800">Team Lookup Issue</p>
+                  <p className="text-sm text-orange-700">
+                    Could not find teams in database: 
+                    {!team1Id && ` "${match.teams?.[0]}"`}
+                    {!team1Id && !team2Id && " and"}
+                    {!team2Id && ` "${match.teams?.[1]}"`}
+                  </p>
+                  <p className="text-xs text-orange-600 mt-1">
+                    Available teams: {allTeams?.map((t: any) => t.team_name).join(', ')}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Team 1 Players */}
           <Card>
@@ -239,6 +306,7 @@ const AdminEditMatch = () => {
               <CardTitle className="flex items-center">
                 <Users className="w-5 h-5 mr-2" />
                 {match.teams?.[0] || 'Team 1'} Players
+                {team1PlayersLoading && <span className="ml-2 text-sm text-gray-500">(Loading...)</span>}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -258,8 +326,10 @@ const AdminEditMatch = () => {
                     </div>
                   </div>
                 ))}
-                {!team1Players?.length && (
-                  <p className="text-gray-500 text-center py-4">No players found for this team</p>
+                {!team1Players?.length && !team1PlayersLoading && (
+                  <p className="text-gray-500 text-center py-4">
+                    {team1Id ? 'No players found for this team' : 'Team not found in database'}
+                  </p>
                 )}
               </div>
             </CardContent>
@@ -271,6 +341,7 @@ const AdminEditMatch = () => {
               <CardTitle className="flex items-center">
                 <Users className="w-5 h-5 mr-2" />
                 {match.teams?.[1] || 'Team 2'} Players
+                {team2PlayersLoading && <span className="ml-2 text-sm text-gray-500">(Loading...)</span>}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -290,8 +361,10 @@ const AdminEditMatch = () => {
                     </div>
                   </div>
                 ))}
-                {!team2Players?.length && (
-                  <p className="text-gray-500 text-center py-4">No players found for this team</p>
+                {!team2Players?.length && !team2PlayersLoading && (
+                  <p className="text-gray-500 text-center py-4">
+                    {team2Id ? 'No players found for this team' : 'Team not found in database'}
+                  </p>
                 )}
               </div>
             </CardContent>
