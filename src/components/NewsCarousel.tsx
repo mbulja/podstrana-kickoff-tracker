@@ -1,38 +1,21 @@
 
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { api, apiClient } from '@/lib/api';
 
 const NewsCarousel = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const newsItems = [
-    {
-      id: 1,
-      title: "Tournament Kicks Off This Weekend!",
-      content: "The Small Football Tournament Podstrana 2025 officially begins this Saturday with opening ceremonies and the first round of group stage matches.",
-      image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop",
-      author: "Tournament Committee",
-      date: "2025-06-07"
-    },
-    {
-      id: 2,
-      title: "Record Number of Teams Registered",
-      content: "This year's tournament features the highest number of participating teams ever, with 24 teams across all three categories ready to compete.",
-      image: "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=800&h=400&fit=crop",
-      author: "Sports Editor",
-      date: "2025-06-06"
-    },
-    {
-      id: 3,
-      title: "New Sponsors Join the Tournament",
-      content: "We're excited to welcome several new local businesses as sponsors, showing incredible community support for our annual tournament.",
-      image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800&h=400&fit=crop",
-      author: "Marketing Team",
-      date: "2025-06-05"
-    }
-  ];
+  const { data: newsItems = [] } = useQuery({
+    queryKey: ['news'],
+    queryFn: () => apiClient.get(api.public.getNews()),
+    refetchInterval: 30000 // Refetch every 30 seconds
+  });
 
   useEffect(() => {
+    if (newsItems.length === 0) return;
+    
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % newsItems.length);
     }, 5000);
@@ -48,10 +31,34 @@ const NewsCarousel = () => {
     setCurrentSlide((prev) => (prev - 1 + newsItems.length) % newsItems.length);
   };
 
+  // Helper function to get the correct image URL
+  const getImageUrl = (imagePath: string) => {
+    if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
+    
+    if (imagePath.startsWith('http')) return imagePath;
+    
+    if (imagePath.startsWith('/public')) {
+      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      return `${backendUrl}${imagePath}`;
+    }
+    
+    return imagePath;
+  };
+
+  if (newsItems.length === 0) {
+    return (
+      <div className="max-w-4xl mx-auto">
+        <div className="h-96 bg-gray-200 rounded-xl flex items-center justify-center">
+          <p className="text-gray-500">No news items available</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative max-w-4xl mx-auto">
       <div className="relative h-96 overflow-hidden rounded-xl shadow-2xl">
-        {newsItems.map((item, index) => (
+        {newsItems.map((item: any, index: number) => (
           <div
             key={item.id}
             className={`absolute inset-0 transition-transform duration-500 ease-in-out ${
@@ -61,7 +68,7 @@ const NewsCarousel = () => {
           >
             <div className="relative h-full">
               <img
-                src={item.image}
+                src={getImageUrl(item.image)}
                 alt={item.title}
                 className="w-full h-full object-cover"
               />
@@ -101,7 +108,7 @@ const NewsCarousel = () => {
 
       {/* Dots Indicator */}
       <div className="flex justify-center mt-6 space-x-2">
-        {newsItems.map((_, index) => (
+        {newsItems.map((_: any, index: number) => (
           <button
             key={index}
             onClick={() => setCurrentSlide(index)}

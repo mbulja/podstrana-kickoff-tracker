@@ -28,7 +28,8 @@ export const api = {
     },
     getTeamStatistics: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/statistics`,
     getPlayedMatchesForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/matches`,
-    getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`
+    getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`,
+    getNews: () => `${API_BASE_URL}/api/public/news`
   },
   
   // Admin endpoints - Fixed to match your actual backend routes
@@ -74,7 +75,12 @@ export const api = {
     getRounds: () => `${API_BASE_URL}/api/admin/rounds`,
     addRound: () => `${API_BASE_URL}/api/admin/rounds`,
     updateRound: (roundId: number) => `${API_BASE_URL}/api/admin/rounds/${roundId}`,
-    deleteRound: (roundId: number) => `${API_BASE_URL}/api/admin/rounds/${roundId}`
+    deleteRound: (roundId: number) => `${API_BASE_URL}/api/admin/rounds/${roundId}`,
+    // News endpoints
+    getNews: () => `${API_BASE_URL}/api/admin/news`,
+    addNews: () => `${API_BASE_URL}/api/admin/news`,
+    updateNews: (newsId: number) => `${API_BASE_URL}/api/admin/news/${newsId}`,
+    deleteNews: (newsId: number) => `${API_BASE_URL}/api/admin/news/${newsId}`
   }
 };
 
