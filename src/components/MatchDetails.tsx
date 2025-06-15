@@ -64,6 +64,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   });
 
   console.log('Match details data:', matchDetails);
+  console.log('Raw match details response from backend:', JSON.stringify(matchDetails, null, 2));
 
   if (!matchId) return null;
 
@@ -74,15 +75,18 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
 
-  // Get the actual duration from match details - check all possible field names
+  // Get the actual duration from match details - check all possible field names and add extensive debugging
+  console.log('=== DURATION DEBUGGING ===');
+  console.log('Full match details object:', matchDetails);
+  console.log('Available properties:', Object.keys(matchDetails || {}));
+  console.log('Duration field:', matchDetails?.duration);
+  console.log('Match_duration field:', matchDetails?.match_duration);
+  console.log('Game_duration field:', matchDetails?.game_duration);
+  console.log('Time_duration field:', matchDetails?.time_duration);
+  
   const matchDuration = matchDetails?.duration || matchDetails?.match_duration || matchDetails?.game_duration || matchDetails?.time_duration || 40;
-  console.log('Match duration determined:', matchDuration);
-  console.log('All duration fields from match details:', {
-    duration: matchDetails?.duration,
-    match_duration: matchDetails?.match_duration,
-    game_duration: matchDetails?.game_duration,
-    time_duration: matchDetails?.time_duration
-  });
+  console.log('Final match duration used:', matchDuration);
+  console.log('=== END DURATION DEBUGGING ===');
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
