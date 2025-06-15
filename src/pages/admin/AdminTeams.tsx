@@ -204,12 +204,13 @@ const AdminTeams = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="team_photo">Team Photo URL (optional)</Label>
+                  <Label htmlFor="team_photo">Team Photo Path (optional)</Label>
                   <Input
                     id="team_photo"
-                    type="url"
+                    type="text"
                     value={newTeam.team_photo}
                     onChange={(e) => setNewTeam(prev => ({ ...prev, team_photo: e.target.value }))}
+                    placeholder="/public/team-photos/team-name.jpg"
                   />
                 </div>
                 
@@ -283,13 +284,13 @@ const AdminTeams = () => {
                       </div>
                       
                       <div className="space-y-2">
-                        <Label htmlFor="edit_team_photo">Team Photo URL</Label>
+                        <Label htmlFor="edit_team_photo">Team Photo Path</Label>
                         <Input
                           id="edit_team_photo"
-                          type="url"
+                          type="text"
                           value={editTeam.team_photo}
                           onChange={(e) => setEditTeam(prev => ({ ...prev, team_photo: e.target.value }))}
-                          placeholder="Enter image URL"
+                          placeholder="/public/team-photos/team-name.jpg"
                         />
                       </div>
                       
