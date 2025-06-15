@@ -69,17 +69,17 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   };
 
   const getTierSize = (tier?: string) => {
-    if (!tier) return 'h-32 text-sm';
+    if (!tier) return 'h-40 text-sm';
     
     switch (tier.toLowerCase()) {
       case 'gold':
-        return 'h-48 text-xl';
+        return 'h-56 text-xl';
       case 'silver':
-        return 'h-40 text-lg';
+        return 'h-48 text-lg';
       case 'bronze':
-        return 'h-36 text-base';
+        return 'h-44 text-base';
       default:
-        return 'h-32 text-sm';
+        return 'h-40 text-sm';
     }
   };
 
