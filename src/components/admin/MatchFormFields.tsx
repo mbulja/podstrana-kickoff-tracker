@@ -17,6 +17,7 @@ interface MatchFormFieldsProps {
 
 const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) => {
   const selectedCategoryId = watch('category_id');
+  const currentDuration = watch('duration');
 
   const { data: categories = [] } = useCategories();
 
@@ -137,16 +138,23 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
           type="number"
           min="20"
           max="120"
-          placeholder="e.g., 30"
+          defaultValue="30"
+          placeholder="30"
           {...register('duration', { 
-            required: true, 
+            required: "Duration is required",
             valueAsNumber: true,
-            min: 20,
-            max: 120
+            min: {
+              value: 20,
+              message: "Duration must be at least 20 minutes"
+            },
+            max: {
+              value: 120,
+              message: "Duration cannot exceed 120 minutes"
+            }
           })}
         />
         <p className="text-sm text-gray-500 mt-1">
-          Half-time will be at {watch('duration') ? Math.floor(watch('duration') / 2) : 20} minutes
+          Half-time will be at {currentDuration && !isNaN(currentDuration) ? Math.floor(currentDuration / 2) : 15} minutes
         </p>
       </div>
 
