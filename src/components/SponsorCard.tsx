@@ -9,15 +9,17 @@ interface SponsorCardProps {
   sponsor: {
     sponsor_id: number;
     name: string;
-    description: string;
+    description?: string;
     logo_url: string;
-    website_url: string;
-    tier: string;
+    website_url?: string;
+    tier?: string;
   };
 }
 
 const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
-  const getTierColor = (tier: string) => {
+  const getTierColor = (tier?: string) => {
+    if (!tier) return 'bg-gray-200 text-gray-800';
+    
     switch (tier.toLowerCase()) {
       case 'gold':
         return 'bg-yellow-500 text-white';
@@ -30,7 +32,9 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
     }
   };
 
-  const getTierSize = (tier: string) => {
+  const getTierSize = (tier?: string) => {
+    if (!tier) return 'h-20 text-sm';
+    
     switch (tier.toLowerCase()) {
       case 'gold':
         return 'h-32 text-xl';
@@ -48,9 +52,11 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
       <CardContent className="p-6">
         <div className="flex justify-between items-start mb-4">
           <h3 className="text-xl font-bold text-gray-900">{sponsor.name}</h3>
-          <Badge className={getTierColor(sponsor.tier)}>
-            {sponsor.tier}
-          </Badge>
+          {sponsor.tier && (
+            <Badge className={getTierColor(sponsor.tier)}>
+              {sponsor.tier}
+            </Badge>
+          )}
         </div>
 
         {sponsor.logo_url && (

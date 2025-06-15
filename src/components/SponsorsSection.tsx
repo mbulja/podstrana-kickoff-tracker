@@ -22,14 +22,28 @@ const SponsorsSection = () => {
   }
 
   if (!sponsors || sponsors.length === 0) {
-    return null;
+    return (
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <Building className="w-8 h-8 text-blue-600" />
+              <h2 className="text-3xl font-bold text-gray-900">Our Sponsors</h2>
+            </div>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              No sponsors available at the moment.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
   }
 
-  // Sort sponsors by tier priority (gold, silver, bronze)
+  // Sort sponsors by tier priority (gold, silver, bronze) - handle undefined/null tiers
   const sortedSponsors = [...sponsors].sort((a, b) => {
     const tierOrder = { gold: 1, silver: 2, bronze: 3 };
-    const aTier = tierOrder[a.tier.toLowerCase() as keyof typeof tierOrder] || 4;
-    const bTier = tierOrder[b.tier.toLowerCase() as keyof typeof tierOrder] || 4;
+    const aTier = a.tier ? tierOrder[a.tier.toLowerCase() as keyof typeof tierOrder] || 4 : 4;
+    const bTier = b.tier ? tierOrder[b.tier.toLowerCase() as keyof typeof tierOrder] || 4 : 4;
     return aTier - bTier;
   });
 
