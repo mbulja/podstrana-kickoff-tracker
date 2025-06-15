@@ -13,7 +13,7 @@ interface AddMatchDialogProps {
 }
 
 const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
-  const { register, handleSubmit, reset, setValue, watch } = useForm<MatchFormData>({
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<MatchFormData>({
     defaultValues: {
       year: new Date().getFullYear(),
       duration: 40
@@ -26,8 +26,20 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
   });
 
   const onSubmit = (data: MatchFormData) => {
-    console.log('Submitting match data:', data);
-    createMatchMutation.mutate(data);
+    console.log('=== FORM SUBMISSION DEBUG ===');
+    console.log('Raw form data:', data);
+    console.log('Duration from form:', data.duration);
+    console.log('Form errors:', errors);
+    console.log('=== END FORM SUBMISSION DEBUG ===');
+    
+    // Ensure duration is a number
+    const formattedData = {
+      ...data,
+      duration: Number(data.duration)
+    };
+    
+    console.log('Formatted data being submitted:', formattedData);
+    createMatchMutation.mutate(formattedData);
   };
 
   return (
@@ -43,6 +55,10 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
             setValue={setValue}
             watch={watch}
           />
+
+          {errors.duration && (
+            <p className="text-red-500 text-sm">Duration is required and must be between 20-120 minutes</p>
+          )}
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>

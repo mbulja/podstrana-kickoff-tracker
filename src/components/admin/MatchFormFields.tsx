@@ -137,9 +137,17 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
           type="number"
           min="20"
           max="120"
-          placeholder="e.g., 40"
-          {...register('duration', { required: true, valueAsNumber: true })}
+          placeholder="e.g., 30"
+          {...register('duration', { 
+            required: true, 
+            valueAsNumber: true,
+            min: 20,
+            max: 120
+          })}
         />
+        <p className="text-sm text-gray-500 mt-1">
+          Half-time will be at {watch('duration') ? Math.floor(watch('duration') / 2) : 20} minutes
+        </p>
       </div>
 
       <div>

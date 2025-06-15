@@ -10,8 +10,12 @@ export const useMatchCreation = (onSuccess: () => void) => {
 
   const createMatchMutation = useMutation({
     mutationFn: (data: MatchFormData) => {
-      console.log('Attempting to create match with endpoint:', `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/match`);
-      return apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/match`, {
+      console.log('=== MATCH CREATION DEBUG ===');
+      console.log('Form data received:', data);
+      console.log('Duration value:', data.duration);
+      console.log('Duration type:', typeof data.duration);
+      
+      const payload = {
         match_date: data.match_date,
         match_time: data.match_time,
         round_id: data.round_id,
@@ -20,7 +24,12 @@ export const useMatchCreation = (onSuccess: () => void) => {
         team2_id: data.team2_id,
         category_id: data.category_id,
         duration: data.duration
-      });
+      };
+      
+      console.log('Final payload being sent:', payload);
+      console.log('=== END MATCH CREATION DEBUG ===');
+      
+      return apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/match`, payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
