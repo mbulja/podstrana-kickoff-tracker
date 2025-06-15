@@ -69,7 +69,12 @@ export const api = {
     getCategories: () => `${API_BASE_URL}/api/admin/categories`,
     addCategory: () => `${API_BASE_URL}/api/admin/categories`,
     updateCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/categories/${categoryId}`,
-    deleteCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/categories/${categoryId}`
+    deleteCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/categories/${categoryId}`,
+    // Rounds endpoints
+    getRounds: () => `${API_BASE_URL}/api/admin/rounds`,
+    addRound: () => `${API_BASE_URL}/api/admin/rounds`,
+    updateRound: (roundId: number) => `${API_BASE_URL}/api/admin/rounds/${roundId}`,
+    deleteRound: (roundId: number) => `${API_BASE_URL}/api/admin/rounds/${roundId}`
   }
 };
 
