@@ -61,6 +61,7 @@ const CurrentMinuteControl: React.FC<CurrentMinuteControlProps> = ({
   });
 
   const handleMinuteChange = (newMinute: number) => {
+    // Use the actual match duration instead of hardcoded 40
     const clampedMinute = Math.max(0, Math.min(duration + 10, newMinute)); // Allow up to 10 extra minutes
     console.log('Attempting to update minute from', currentMinute, 'to', clampedMinute);
     updateMinuteMutation.mutate(clampedMinute);

@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -73,6 +74,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
 
+  // Get the actual duration from match details, fallback to 40 if not available
+  const matchDuration = matchDetails?.duration || 40;
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-7xl max-h-[95vh] h-[95vh] p-0 m-2 sm:m-4">
@@ -102,7 +106,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               {/* Timeline */}
               <MatchTimeline 
                 timeline={timeline} 
-                duration={matchDetails.duration || 40}
+                duration={matchDuration}
               />
 
               {/* Goals and Cards Summary */}
