@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,7 +18,7 @@ interface SponsorCardProps {
 const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   const [imageError, setImageError] = useState(false);
 
-  // Helper function to get the correct image URL - same logic as Teams
+  // Helper function to get the correct image URL - updated for sponsors-photos directory
   const getImageUrl = (logoUrl: string) => {
     if (!logoUrl) return null;
     
@@ -36,10 +35,10 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
       return fullUrl;
     }
     
-    // For relative paths, assume they are in public/sponsor-logos directory
+    // For relative paths, assume they are in public/sponsors-photos directory
     if (!logoUrl.startsWith('/')) {
       const backendUrl = 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public/sponsor-logos/${logoUrl}`;
+      const fullUrl = `${backendUrl}/public/sponsors-photos/${logoUrl}`;
       console.log('Constructed sponsor URL from relative path:', fullUrl);
       return fullUrl;
     }

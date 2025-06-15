@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -29,7 +28,7 @@ const AdminSponsors = () => {
     queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
   });
 
-  // Helper function to get the correct image URL - same logic as Teams and SponsorCard
+  // Helper function to get the correct image URL - updated for sponsors-photos directory
   const getImageUrl = (logoUrl: string) => {
     if (!logoUrl) return null;
     
@@ -46,10 +45,10 @@ const AdminSponsors = () => {
       return fullUrl;
     }
     
-    // For relative paths, assume they are in public/sponsor-logos directory
+    // For relative paths, assume they are in public/sponsors-photos directory
     if (!logoUrl.startsWith('/')) {
       const backendUrl = 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public/sponsor-logos/${logoUrl}`;
+      const fullUrl = `${backendUrl}/public/sponsors-photos/${logoUrl}`;
       console.log('Constructed sponsor URL from relative path:', fullUrl);
       return fullUrl;
     }
