@@ -30,7 +30,7 @@ const AdminSponsors = () => {
 
   const deleteSponsorMutation = useMutation({
     mutationFn: (sponsorId: number) =>
-      apiClient.delete(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsor/${sponsorId}`),
+      apiClient.delete(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors/${sponsorId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
       toast({

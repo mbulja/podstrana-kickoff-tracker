@@ -31,7 +31,7 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
 
   const createSponsorMutation = useMutation({
     mutationFn: (data: SponsorFormData) =>
-      apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsor`, data),
+      apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
       toast({
