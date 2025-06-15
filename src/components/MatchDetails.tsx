@@ -74,9 +74,15 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
 
-  // Get the actual duration from match details - check multiple possible field names
-  const matchDuration = matchDetails?.duration || matchDetails?.match_duration || matchDetails?.game_duration || 40;
-  console.log('Match duration determined:', matchDuration, 'from match details:', matchDetails);
+  // Get the actual duration from match details - check all possible field names
+  const matchDuration = matchDetails?.duration || matchDetails?.match_duration || matchDetails?.game_duration || matchDetails?.time_duration || 40;
+  console.log('Match duration determined:', matchDuration);
+  console.log('All duration fields from match details:', {
+    duration: matchDetails?.duration,
+    match_duration: matchDetails?.match_duration,
+    game_duration: matchDetails?.game_duration,
+    time_duration: matchDetails?.time_duration
+  });
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
