@@ -106,30 +106,27 @@ const AdminNews = () => {
     addNewsMutation.mutate(newsData);
   };
 
-  // Simplified image URL function
+  // Debug image URL function
   const getImageUrl = (imagePath: string) => {
-    console.log('Admin - Raw image path from backend:', imagePath);
+    console.log('🔍 Admin - Processing image path:', imagePath);
     
     if (!imagePath) {
-      console.log('Admin - No image path, using fallback');
+      console.log('❌ Admin - No image path provided, using fallback');
       return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
     }
     
     // If it's already a full URL, use it
     if (imagePath.startsWith('http')) {
-      console.log('Admin - Using full URL:', imagePath);
+      console.log('✅ Admin - Using full URL:', imagePath);
       return imagePath;
     }
     
-    // Clean the path - remove any leading slashes, public/, news-images/ prefixes
-    let cleanName = imagePath.replace(/^\/+/, '') // Remove leading slashes
-                              .replace(/^public\//, '') // Remove public/ prefix
-                              .replace(/^news-images\//, '') // Remove news-images/ prefix
-                              .trim();
+    // Just use the filename with /news-images/ prefix
+    const cleanPath = imagePath.replace(/^.*[\\\/]/, ''); // Get just the filename
+    const finalUrl = `/news-images/${cleanPath}`;
+    console.log('🎯 Admin - Final URL:', finalUrl);
+    console.log('📁 Admin - This file should exist at: public/news-images/' + cleanPath);
     
-    // Construct the final URL
-    const finalUrl = `/news-images/${cleanName}`;
-    console.log('Admin - Final constructed URL:', finalUrl);
     return finalUrl;
   };
 
@@ -147,6 +144,9 @@ const AdminNews = () => {
   // Debug logging for news items
   console.log('=== LOADED NEWS ITEMS ===');
   console.log('News items from backend:', newsItems);
+  newsItems.forEach((item: any, index: number) => {
+    console.log(`News ${index + 1}: Image path = "${item.image}"`);
+  });
   console.log('=== END NEWS ITEMS ===');
 
   return (
@@ -254,9 +254,13 @@ const AdminNews = () => {
                   src={getImageUrl(news.image || '')}
                   alt={news.title}
                   className="w-full h-full object-cover"
+                  onLoad={() => {
+                    console.log('✅ Admin - Image loaded successfully:', news.image);
+                  }}
                   onError={(e) => {
-                    console.error('Admin - Image failed to load:', news.image);
-                    console.error('Admin - Attempted URL:', e.currentTarget.src);
+                    console.error('❌ Admin - Image failed to load:', news.image);
+                    console.error('🔗 Admin - Attempted URL:', e.currentTarget.src);
+                    console.error('📝 Admin - Please check if the file exists at: public/news-images/' + news.image);
                     e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
                   }}
                 />

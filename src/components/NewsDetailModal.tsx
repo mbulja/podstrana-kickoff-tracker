@@ -14,30 +14,27 @@ interface NewsDetailModalProps {
 const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose }) => {
   if (!news) return null;
 
-  // Simplified image URL function
+  // Debug image URL function
   const getImageUrl = (imagePath: string) => {
-    console.log('Modal - Raw image path from backend:', imagePath);
+    console.log('🔍 Modal - Processing image path:', imagePath);
     
     if (!imagePath) {
-      console.log('Modal - No image path, using fallback');
+      console.log('❌ Modal - No image path provided, using fallback');
       return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
     }
     
     // If it's already a full URL, use it
     if (imagePath.startsWith('http')) {
-      console.log('Modal - Using full URL:', imagePath);
+      console.log('✅ Modal - Using full URL:', imagePath);
       return imagePath;
     }
     
-    // Clean the path - remove any leading slashes, public/, news-images/ prefixes
-    let cleanName = imagePath.replace(/^\/+/, '') // Remove leading slashes
-                              .replace(/^public\//, '') // Remove public/ prefix
-                              .replace(/^news-images\//, '') // Remove news-images/ prefix
-                              .trim();
+    // Just use the filename with /news-images/ prefix
+    const cleanPath = imagePath.replace(/^.*[\\\/]/, ''); // Get just the filename
+    const finalUrl = `/news-images/${cleanPath}`;
+    console.log('🎯 Modal - Final URL:', finalUrl);
+    console.log('📁 Modal - This file should exist at: public/news-images/' + cleanPath);
     
-    // Construct the final URL
-    const finalUrl = `/news-images/${cleanName}`;
-    console.log('Modal - Final constructed URL:', finalUrl);
     return finalUrl;
   };
 
@@ -68,9 +65,13 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
                 src={getImageUrl(news.image)}
                 alt={news.title}
                 className="w-full h-full object-cover"
+                onLoad={() => {
+                  console.log('✅ Modal - Image loaded successfully:', news.image);
+                }}
                 onError={(e) => {
-                  console.error('Modal - Image failed to load:', news.image);
-                  console.error('Modal - Attempted URL:', e.currentTarget.src);
+                  console.error('❌ Modal - Image failed to load:', news.image);
+                  console.error('🔗 Modal - Attempted URL:', e.currentTarget.src);
+                  console.error('📝 Modal - Please check if the file exists at: public/news-images/' + news.image);
                   e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
                 }}
               />
