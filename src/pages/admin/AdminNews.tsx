@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -107,39 +106,45 @@ const AdminNews = () => {
     addNewsMutation.mutate(newsData);
   };
 
-  // Improved helper function to get the correct image URL
+  // Enhanced helper function to get the correct image URL
   const getImageUrl = (imagePath: string) => {
     if (!imagePath) {
       console.log('No image path provided, using fallback');
       return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
     }
     
-    console.log('Processing image path:', imagePath);
+    console.log('Original image path from backend:', imagePath);
     
-    // If it's already a full URL, use it
+    // If it's already a full URL (http/https), use it as is
     if (imagePath.startsWith('http')) {
-      console.log('Using full URL:', imagePath);
+      console.log('Using external URL:', imagePath);
       return imagePath;
     }
     
-    // Remove any "public/" prefix if present
-    let cleanPath = imagePath;
-    if (cleanPath.startsWith('public/')) {
-      cleanPath = cleanPath.substring(7); // Remove "public/"
-      console.log('Removed public prefix, new path:', cleanPath);
+    let cleanPath = imagePath.trim();
+    
+    // Remove "public/" prefix if it exists anywhere in the path
+    if (cleanPath.includes('public/')) {
+      cleanPath = cleanPath.replace(/^public\//, '').replace(/\/public\//, '/');
+      console.log('Cleaned public prefix, result:', cleanPath);
     }
     
-    // Ensure path starts with /news-images/
-    if (!cleanPath.startsWith('/news-images/')) {
-      if (cleanPath.startsWith('news-images/')) {
-        cleanPath = '/' + cleanPath;
-      } else {
-        cleanPath = '/news-images/' + cleanPath;
-      }
+    // Remove leading slash if present, we'll add our own
+    if (cleanPath.startsWith('/')) {
+      cleanPath = cleanPath.substring(1);
+      console.log('Removed leading slash:', cleanPath);
     }
     
-    console.log('Final image URL:', cleanPath);
-    return cleanPath;
+    // If the path doesn't start with news-images/, add it
+    if (!cleanPath.startsWith('news-images/')) {
+      cleanPath = 'news-images/' + cleanPath;
+      console.log('Added news-images prefix:', cleanPath);
+    }
+    
+    // Add leading slash for absolute path
+    const finalPath = '/' + cleanPath;
+    console.log('Final image URL:', finalPath);
+    return finalPath;
   };
 
   if (isLoading) {
@@ -239,7 +244,7 @@ const AdminNews = () => {
                     placeholder="e.g., news1.jpg (file should be in public/news-images/)"
                   />
                   <div className="text-xs text-gray-500 mt-1">
-                    Enter the filename of an image stored in public/news-images/ folder
+                    Enter just the filename (e.g., "news1.png"). Don't include "public/news-images/" - the system will handle the path automatically.
                   </div>
                 </div>
                 <div className="flex justify-end space-x-2">
