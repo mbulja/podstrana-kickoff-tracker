@@ -11,7 +11,8 @@ import {
   Shield,
   Tags,
   Circle,
-  Building
+  Building,
+  Newspaper
 } from 'lucide-react';
 
 const AdminNavigation = () => {
@@ -30,7 +31,8 @@ const AdminNavigation = () => {
     { name: 'Players', path: '/admin/players', icon: Trophy },
     { name: 'Categories', path: '/admin/categories', icon: Tags },
     { name: 'Rounds', path: '/admin/rounds', icon: Circle },
-    { name: 'Sponsors', path: '/admin/sponsors', icon: Building }
+    { name: 'Sponsors', path: '/admin/sponsors', icon: Building },
+    { name: 'News', path: '/admin/news', icon: Newspaper }
   ];
 
   return (

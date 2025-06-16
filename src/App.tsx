@@ -20,6 +20,7 @@ import AdminPlayers from "./pages/admin/AdminPlayers";
 import AdminCategories from "./pages/admin/AdminCategories";
 import AdminRounds from "./pages/admin/AdminRounds";
 import AdminSponsors from "./pages/admin/AdminSponsors";
+import AdminNews from "./pages/admin/AdminNews";
 import AdminLiveMatch from "./pages/admin/AdminLiveMatch";
 import AdminEditMatch from "./pages/admin/AdminEditMatch";
 
@@ -47,6 +48,7 @@ const App = () => (
           <Route path="/admin/categories" element={<AdminCategories />} />
           <Route path="/admin/rounds" element={<AdminRounds />} />
           <Route path="/admin/sponsors" element={<AdminSponsors />} />
+          <Route path="/admin/news" element={<AdminNews />} />
           <Route path="/admin/match/:id/live" element={<AdminLiveMatch />} />
           <Route path="/admin/match/:id/edit" element={<AdminEditMatch />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

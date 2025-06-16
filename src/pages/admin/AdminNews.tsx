@@ -1,31 +1,34 @@
 
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Edit, Calendar, User, Image as ImageIcon } from 'lucide-react';
-import AdminNavigation from '@/components/admin/AdminNavigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Trash2, Edit, Plus, Calendar, User } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
+import AdminNavigation from '@/components/admin/AdminNavigation';
+import { useToast } from '@/components/ui/use-toast';
 
 interface NewsItem {
   id: number;
   title: string;
   content: string;
+  description?: string;
   author: string;
   date: string;
-  image: string;
+  image?: string;
 }
 
 const AdminNews = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [formData, setFormData] = useState({
+  const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
+  const [newNews, setNewNews] = useState({
     title: '',
     content: '',
+    description: '',
     author: '',
     image: null as File | null
   });
@@ -38,42 +41,19 @@ const AdminNews = () => {
   });
 
   const addNewsMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const formDataToSend = new FormData();
-      formDataToSend.append('title', data.title);
-      formDataToSend.append('content', data.content);
-      formDataToSend.append('author', data.author);
-      if (data.image) {
-        formDataToSend.append('image', data.image);
-      }
-
-      const response = await fetch(api.admin.addNews(), {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
-        },
-        body: formDataToSend
-      });
-
-      if (!response.ok) throw new Error('Failed to add news item');
-      return response.json();
+    mutationFn: async (newsData: FormData) => {
+      return apiClient.post(api.admin.addNews(), newsData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-news'] });
       queryClient.invalidateQueries({ queryKey: ['news'] });
-      toast({
-        title: "Success",
-        description: "News item added successfully"
-      });
       setIsAddDialogOpen(false);
-      setFormData({ title: '', content: '', author: '', image: null });
+      setNewNews({ title: '', content: '', description: '', author: '', image: null });
+      toast({ title: 'News added successfully!' });
     },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to add news item",
-        variant: "destructive"
-      });
+    onError: (error) => {
+      console.error('Error adding news:', error);
+      toast({ title: 'Error adding news', variant: 'destructive' });
     }
   });
 
@@ -82,183 +62,202 @@ const AdminNews = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-news'] });
       queryClient.invalidateQueries({ queryKey: ['news'] });
-      toast({
-        title: "Success",
-        description: "News item deleted successfully"
-      });
+      toast({ title: 'News deleted successfully!' });
     },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to delete news item",
-        variant: "destructive"
-      });
+    onError: (error) => {
+      console.error('Error deleting news:', error);
+      toast({ title: 'Error deleting news', variant: 'destructive' });
     }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title || !formData.content || !formData.author) {
-      toast({
-        title: "Error",
-        description: "Please fill in all required fields",
-        variant: "destructive"
-      });
+    
+    if (!newNews.title || !newNews.content || !newNews.author) {
+      toast({ title: 'Please fill in all required fields', variant: 'destructive' });
       return;
     }
+
+    const formData = new FormData();
+    formData.append('title', newNews.title);
+    formData.append('content', newNews.content);
+    formData.append('description', newNews.description);
+    formData.append('author', newNews.author);
+    
+    if (newNews.image) {
+      formData.append('image', newNews.image);
+    }
+
     addNewsMutation.mutate(formData);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setFormData(prev => ({ ...prev, image: file }));
+      setNewNews(prev => ({ ...prev, image: file }));
     }
   };
 
   const getImageUrl = (imagePath: string) => {
-    if (!imagePath) return null;
+    if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
+    
     if (imagePath.startsWith('http')) return imagePath;
-    if (imagePath.startsWith('/public')) {
+    
+    if (imagePath.startsWith('/news-images')) {
       const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       return `${backendUrl}${imagePath}`;
     }
+    
     return imagePath;
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <AdminNavigation />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center">Loading news...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavigation />
-      
       <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Manage News</h1>
-          <Button onClick={() => setIsAddDialogOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add News Item
-          </Button>
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">News Management</h1>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="w-4 h-4 mr-2" />
+                Add News
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Add New News Item</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="title">Title *</Label>
+                  <Input
+                    id="title"
+                    value={newNews.title}
+                    onChange={(e) => setNewNews(prev => ({ ...prev, title: e.target.value }))}
+                    placeholder="Enter news title"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="author">Author *</Label>
+                  <Input
+                    id="author"
+                    value={newNews.author}
+                    onChange={(e) => setNewNews(prev => ({ ...prev, author: e.target.value }))}
+                    placeholder="Enter author name"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="content">Content *</Label>
+                  <Textarea
+                    id="content"
+                    value={newNews.content}
+                    onChange={(e) => setNewNews(prev => ({ ...prev, content: e.target.value }))}
+                    placeholder="Enter news content"
+                    rows={4}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="description">Match Description</Label>
+                  <Textarea
+                    id="description"
+                    value={newNews.description}
+                    onChange={(e) => setNewNews(prev => ({ ...prev, description: e.target.value }))}
+                    placeholder="Enter match details (optional)"
+                    rows={2}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="image">Image</Label>
+                  <Input
+                    id="image"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                  />
+                </div>
+                <div className="flex justify-end space-x-2">
+                  <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={addNewsMutation.isPending}>
+                    {addNewsMutation.isPending ? 'Adding...' : 'Add News'}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
 
-        {isLoading ? (
-          <div className="text-center py-8">Loading news items...</div>
-        ) : (
-          <div className="grid gap-6">
-            {newsItems.map((item: NewsItem) => (
-              <Card key={item.id}>
-                <CardContent className="p-6">
-                  <div className="flex gap-6">
-                    {item.image && (
-                      <div className="w-48 h-32 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
-                        <img 
-                          src={getImageUrl(item.image)} 
-                          alt={item.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold mb-2">{item.title}</h3>
-                      <p className="text-gray-600 mb-4 line-clamp-3">{item.content}</p>
-                      <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
-                        <div className="flex items-center gap-1">
-                          <User className="w-4 h-4" />
-                          <span>{item.author}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          <span>{new Date(item.date).toLocaleDateString()}</span>
-                        </div>
-                      </div>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => deleteNewsMutation.mutate(item.id)}
-                        disabled={deleteNewsMutation.isPending}
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Delete
-                      </Button>
-                    </div>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {newsItems.map((news: NewsItem) => (
+            <Card key={news.id} className="overflow-hidden">
+              <div className="relative h-48">
+                <img
+                  src={getImageUrl(news.image || '')}
+                  alt={news.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <CardHeader>
+                <CardTitle className="text-lg">{news.title}</CardTitle>
+                <div className="flex items-center gap-4 text-sm text-gray-600">
+                  <div className="flex items-center gap-1">
+                    <User className="w-4 h-4" />
+                    <span>{news.author}</span>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                  <div className="flex items-center gap-1">
+                    <Calendar className="w-4 h-4" />
+                    <span>{new Date(news.date).toLocaleDateString()}</span>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4 line-clamp-3">{news.content}</p>
+                {news.description && (
+                  <p className="text-sm text-gray-500 mb-4 line-clamp-2">
+                    <strong>Match details:</strong> {news.description}
+                  </p>
+                )}
+                <div className="flex justify-end space-x-2">
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => deleteNewsMutation.mutate(news.id)}
+                    disabled={deleteNewsMutation.isPending}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {newsItems.length === 0 && (
+          <div className="text-center py-12">
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No news items found</h3>
+            <p className="text-gray-600 mb-4">Start by adding your first news item.</p>
+            <Button onClick={() => setIsAddDialogOpen(true)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add First News
+            </Button>
           </div>
         )}
-
-        {/* Add News Dialog */}
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Add New News Item</DialogTitle>
-            </DialogHeader>
-            
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <Label htmlFor="title">Title *</Label>
-                <Input
-                  id="title"
-                  value={formData.title}
-                  onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                  placeholder="Enter news title"
-                  required
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="content">Content *</Label>
-                <Textarea
-                  id="content"
-                  value={formData.content}
-                  onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-                  placeholder="Enter news content"
-                  rows={4}
-                  required
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="author">Author *</Label>
-                <Input
-                  id="author"
-                  value={formData.author}
-                  onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
-                  placeholder="Enter author name"
-                  required
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="image">Image</Label>
-                <Input
-                  id="image"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Upload an image for the news item (optional)
-                </p>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={() => setIsAddDialogOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button 
-                  type="submit" 
-                  disabled={addNewsMutation.isPending}
-                >
-                  {addNewsMutation.isPending ? 'Adding...' : 'Add News Item'}
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
       </div>
     </div>
   );
