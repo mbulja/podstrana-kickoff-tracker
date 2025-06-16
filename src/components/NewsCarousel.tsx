@@ -37,18 +37,14 @@ const NewsCarousel = () => {
     setSelectedNews(newsItem);
   };
 
-  // Helper function to get the correct image URL
+  // Helper function to get the correct image URL using local public folder
   const getImageUrl = (imagePath: string) => {
     if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
     
     if (imagePath.startsWith('http')) return imagePath;
     
-    if (imagePath.startsWith('/news-images')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      return `${backendUrl}${imagePath}`;
-    }
-    
-    return imagePath;
+    // Use local public folder path like teams and sponsors
+    return `/news-images/${imagePath}`;
   };
 
   if (newsItems.length === 0) {

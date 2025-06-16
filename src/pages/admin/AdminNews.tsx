@@ -30,7 +30,7 @@ const AdminNews = () => {
     content: '',
     description: '',
     author: '',
-    image: null as File | null
+    image: ''
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -41,17 +41,10 @@ const AdminNews = () => {
   });
 
   const addNewsMutation = useMutation({
-    mutationFn: async (newsData: FormData) => {
-      // Enhanced debugging - log all FormData entries
-      console.log('=== SENDING FORMDATA TO BACKEND ===');
-      for (let [key, value] of newsData.entries()) {
-        if (value instanceof File) {
-          console.log(`${key}: File - name: ${value.name}, size: ${value.size}, type: ${value.type}`);
-        } else {
-          console.log(`${key}: ${value}`);
-        }
-      }
-      console.log('=== END FORMDATA ===');
+    mutationFn: async (newsData: any) => {
+      console.log('=== SENDING NEWS DATA TO BACKEND ===');
+      console.log('News data:', newsData);
+      console.log('=== END NEWS DATA ===');
       
       const response = await apiClient.post(api.admin.addNews(), newsData);
       
@@ -66,7 +59,7 @@ const AdminNews = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-news'] });
       queryClient.invalidateQueries({ queryKey: ['news'] });
       setIsAddDialogOpen(false);
-      setNewNews({ title: '', content: '', description: '', author: '', image: null });
+      setNewNews({ title: '', content: '', description: '', author: '', image: '' });
       toast({ title: 'News added successfully!' });
     },
     onError: (error) => {
@@ -94,6 +87,7 @@ const AdminNews = () => {
     console.log('=== FORM SUBMISSION DATA ===');
     console.log('Form state before submission:', newNews);
     console.log('Author value specifically:', newNews.author);
+    console.log('Image filename:', newNews.image);
     console.log('=== END FORM DATA ===');
     
     if (!newNews.title || !newNews.content || !newNews.author) {
@@ -101,37 +95,16 @@ const AdminNews = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append('title', newNews.title);
-    formData.append('content', newNews.content);
-    formData.append('description', newNews.description);
-    formData.append('author', newNews.author);
-    
-    if (newNews.image) {
-      formData.append('image', newNews.image);
-      console.log('Image file being uploaded:', {
-        name: newNews.image.name,
-        size: newNews.image.size,
-        type: newNews.image.type
-      });
-    } else {
-      console.log('No image file selected');
-    }
+    // Send as regular JSON instead of FormData
+    const newsData = {
+      title: newNews.title,
+      content: newNews.content,
+      description: newNews.description,
+      author: newNews.author,
+      image: newNews.image // Just the filename
+    };
 
-    addNewsMutation.mutate(formData);
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      console.log('File selected:', {
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        lastModified: file.lastModified
-      });
-      setNewNews(prev => ({ ...prev, image: file }));
-    }
+    addNewsMutation.mutate(newsData);
   };
 
   const getImageUrl = (imagePath: string) => {
@@ -139,16 +112,8 @@ const AdminNews = () => {
     
     if (imagePath.startsWith('http')) return imagePath;
     
-    // Handle both /news-images and news-images paths
-    if (imagePath.startsWith('/news-images') || imagePath.startsWith('news-images')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const cleanPath = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
-      const finalUrl = `${backendUrl}${cleanPath}`;
-      console.log('Constructed image URL:', finalUrl);
-      return finalUrl;
-    }
-    
-    return imagePath;
+    // Use local public folder path like teams and sponsors
+    return `/news-images/${imagePath}`;
   };
 
   if (isLoading) {
@@ -236,18 +201,20 @@ const AdminNews = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="image">Image</Label>
+                  <Label htmlFor="image">Image Filename</Label>
                   <Input
                     id="image"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
+                    type="text"
+                    value={newNews.image}
+                    onChange={(e) => {
+                      console.log('Image filename changed to:', e.target.value);
+                      setNewNews(prev => ({ ...prev, image: e.target.value }));
+                    }}
+                    placeholder="e.g., news1.jpg (file should be in public/news-images/)"
                   />
-                  {newNews.image && (
-                    <div className="text-xs text-gray-500 mt-1">
-                      Selected file: {newNews.image.name} ({(newNews.image.size / 1024).toFixed(1)} KB)
-                    </div>
-                  )}
+                  <div className="text-xs text-gray-500 mt-1">
+                    Enter the filename of an image stored in public/news-images/ folder
+                  </div>
                 </div>
                 <div className="flex justify-end space-x-2">
                   <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>

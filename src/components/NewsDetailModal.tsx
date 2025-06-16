@@ -16,23 +16,19 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
 
   // Debug logging to see what data we receive
   console.log('News data in modal:', news);
+  console.log('Author in modal:', news.author);
+  console.log('Image in modal:', news.image);
 
-  // Helper function to get the correct image URL
+  // Helper function to get the correct image URL using local public folder
   const getImageUrl = (imagePath: string) => {
     if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
     
     if (imagePath.startsWith('http')) return imagePath;
     
-    // Handle both /news-images and news-images paths
-    if (imagePath.startsWith('/news-images') || imagePath.startsWith('news-images')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const cleanPath = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
-      const fullUrl = `${backendUrl}${cleanPath}`;
-      console.log('Image URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    return imagePath;
+    // Use local public folder path like teams and sponsors
+    const fullUrl = `/news-images/${imagePath}`;
+    console.log('Modal image URL:', fullUrl);
+    return fullUrl;
   };
 
   return (
@@ -63,7 +59,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
                 alt={news.title}
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  console.error('Image failed to load:', news.image);
+                  console.error('Modal image failed to load:', news.image);
                   e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
                 }}
               />
@@ -73,7 +69,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
             <div className="flex items-center gap-4 text-sm text-gray-600 mb-6">
               <div className="flex items-center gap-1">
                 <User className="w-4 h-4" />
-                <span>{news.author || 'Unknown Author'}</span>
+                <span>{news.author}</span>
               </div>
               <div className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
