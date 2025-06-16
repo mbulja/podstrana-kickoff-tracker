@@ -14,36 +14,39 @@ interface NewsDetailModalProps {
 const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose }) => {
   if (!news) return null;
 
-  // Debug logging to see what data we receive
-  console.log('News data in modal:', news);
-  console.log('Author in modal:', news.author);
-  console.log('Image in modal:', news.image);
-
-  // Helper function to get the correct image URL - handles multiple formats
+  // Improved helper function to get the correct image URL
   const getImageUrl = (imagePath: string) => {
-    if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
-    
-    console.log('Modal processing image path:', imagePath);
-    
-    // If it's already a full URL, use it
-    if (imagePath.startsWith('http')) return imagePath;
-    
-    // If it starts with "public/news-images/", remove the "public" part
-    if (imagePath.startsWith('public/news-images/')) {
-      const filename = imagePath.replace('public/news-images/', '');
-      console.log('Modal extracted filename from public path:', filename);
-      return `/news-images/${filename}`;
+    if (!imagePath) {
+      console.log('No image path provided, using fallback');
+      return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
     }
     
-    // If it starts with "/news-images/", use it directly
-    if (imagePath.startsWith('/news-images/')) {
-      console.log('Modal using path directly:', imagePath);
+    console.log('Processing image path:', imagePath);
+    
+    // If it's already a full URL, use it
+    if (imagePath.startsWith('http')) {
+      console.log('Using full URL:', imagePath);
       return imagePath;
     }
     
-    // If it's just a filename, add the prefix
-    console.log('Modal treating as filename:', imagePath);
-    return `/news-images/${imagePath}`;
+    // Remove any "public/" prefix if present
+    let cleanPath = imagePath;
+    if (cleanPath.startsWith('public/')) {
+      cleanPath = cleanPath.substring(7); // Remove "public/"
+      console.log('Removed public prefix, new path:', cleanPath);
+    }
+    
+    // Ensure path starts with /news-images/
+    if (!cleanPath.startsWith('/news-images/')) {
+      if (cleanPath.startsWith('news-images/')) {
+        cleanPath = '/' + cleanPath;
+      } else {
+        cleanPath = '/news-images/' + cleanPath;
+      }
+    }
+    
+    console.log('Final image URL:', cleanPath);
+    return cleanPath;
   };
 
   return (
@@ -74,7 +77,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
                 alt={news.title}
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  console.error('Modal image failed to load:', news.image);
+                  console.error('Image failed to load:', news.image);
                   console.error('Attempted URL:', e.currentTarget.src);
                   e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
                 }}
