@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -36,7 +37,7 @@ const NewsCarousel = () => {
     setSelectedNews(newsItem);
   };
 
-  // Updated image URL function to match backend /public path
+  // Fixed image URL function to match how teams and sponsors work
   const getImageUrl = (imagePath: string) => {
     console.log('🔍 Carousel - Processing image path:', imagePath);
     
@@ -51,13 +52,20 @@ const NewsCarousel = () => {
       return imagePath;
     }
     
-    // Clean the path and use /public/news-images/ prefix to match backend
-    const cleanPath = imagePath.replace(/^.*[\\\/]/, '').replace(/^(public\/)?news-images\//, '');
-    const finalUrl = `/public/news-images/${cleanPath}`;
-    console.log('🎯 Carousel - Final URL:', finalUrl);
-    console.log('📁 Carousel - This should match your backend static serving at /public');
+    // If it starts with /public, construct backend URL like teams do
+    if (imagePath.startsWith('/public')) {
+      const backendUrl = 'http://localhost:5000';
+      const fullUrl = `${backendUrl}${imagePath}`;
+      console.log('✅ Carousel - Backend URL:', fullUrl);
+      return fullUrl;
+    }
     
-    return finalUrl;
+    // For just filename, construct the full backend path
+    const backendUrl = 'http://localhost:5000';
+    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
+    console.log('✅ Carousel - Constructed backend URL:', fullUrl);
+    
+    return fullUrl;
   };
 
   if (newsItems.length === 0) {
@@ -94,7 +102,6 @@ const NewsCarousel = () => {
                   onError={(e) => {
                     console.error('❌ Carousel - Image failed to load:', item.image);
                     console.error('🔗 Carousel - Attempted URL:', e.currentTarget.src);
-                    console.error('📝 Carousel - Please check if the file exists at: public/news-images/' + item.image);
                     e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
                   }}
                 />

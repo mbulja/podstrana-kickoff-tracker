@@ -14,7 +14,7 @@ interface NewsDetailModalProps {
 const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose }) => {
   if (!news) return null;
 
-  // Updated image URL function to match backend /public path
+  // Fixed image URL function to match how teams and sponsors work
   const getImageUrl = (imagePath: string) => {
     console.log('🔍 Modal - Processing image path:', imagePath);
     
@@ -29,13 +29,20 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
       return imagePath;
     }
     
-    // Clean the path and use /public/news-images/ prefix to match backend
-    const cleanPath = imagePath.replace(/^.*[\\\/]/, '').replace(/^(public\/)?news-images\//, '');
-    const finalUrl = `/public/news-images/${cleanPath}`;
-    console.log('🎯 Modal - Final URL:', finalUrl);
-    console.log('📁 Modal - This should match your backend static serving at /public');
+    // If it starts with /public, construct backend URL like teams do
+    if (imagePath.startsWith('/public')) {
+      const backendUrl = 'http://localhost:5000';
+      const fullUrl = `${backendUrl}${imagePath}`;
+      console.log('✅ Modal - Backend URL:', fullUrl);
+      return fullUrl;
+    }
     
-    return finalUrl;
+    // For just filename, construct the full backend path
+    const backendUrl = 'http://localhost:5000';
+    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
+    console.log('✅ Modal - Constructed backend URL:', fullUrl);
+    
+    return fullUrl;
   };
 
   return (
@@ -71,7 +78,6 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
                 onError={(e) => {
                   console.error('❌ Modal - Image failed to load:', news.image);
                   console.error('🔗 Modal - Attempted URL:', e.currentTarget.src);
-                  console.error('📝 Modal - Please check if the file exists at: public/news-images/' + news.image);
                   e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
                 }}
               />

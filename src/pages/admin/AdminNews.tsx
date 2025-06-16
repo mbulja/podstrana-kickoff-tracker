@@ -106,7 +106,7 @@ const AdminNews = () => {
     addNewsMutation.mutate(newsData);
   };
 
-  // Updated image URL function to match backend /public path
+  // Fixed image URL function to match how teams and sponsors work
   const getImageUrl = (imagePath: string) => {
     console.log('🔍 Admin - Processing image path:', imagePath);
     
@@ -121,13 +121,20 @@ const AdminNews = () => {
       return imagePath;
     }
     
-    // Clean the path and use /public/news-images/ prefix to match backend
-    const cleanPath = imagePath.replace(/^.*[\\\/]/, '').replace(/^(public\/)?news-images\//, '');
-    const finalUrl = `/public/news-images/${cleanPath}`;
-    console.log('🎯 Admin - Final URL:', finalUrl);
-    console.log('📁 Admin - This should match your backend static serving at /public');
+    // If it starts with /public, construct backend URL like teams do
+    if (imagePath.startsWith('/public')) {
+      const backendUrl = 'http://localhost:5000';
+      const fullUrl = `${backendUrl}${imagePath}`;
+      console.log('✅ Admin - Backend URL:', fullUrl);
+      return fullUrl;
+    }
     
-    return finalUrl;
+    // For just filename, construct the full backend path
+    const backendUrl = 'http://localhost:5000';
+    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
+    console.log('✅ Admin - Constructed backend URL:', fullUrl);
+    
+    return fullUrl;
   };
 
   if (isLoading) {
