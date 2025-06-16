@@ -1,9 +1,9 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Calendar, User, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getImageUrl } from '@/lib/api';
 
 interface NewsDetailModalProps {
   news: any;
@@ -13,37 +13,6 @@ interface NewsDetailModalProps {
 
 const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose }) => {
   if (!news) return null;
-
-  // Fixed image URL function to match how teams and sponsors work
-  const getImageUrl = (imagePath: string) => {
-    console.log('🔍 Modal - Processing image path:', imagePath);
-    
-    if (!imagePath) {
-      console.log('❌ Modal - No image path provided, using fallback');
-      return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
-    }
-    
-    // If it's already a full URL, use it
-    if (imagePath.startsWith('http')) {
-      console.log('✅ Modal - Using full URL:', imagePath);
-      return imagePath;
-    }
-    
-    // If it starts with /public, construct backend URL like teams do
-    if (imagePath.startsWith('/public')) {
-      const backendUrl = 'http://localhost:5000';
-      const fullUrl = `${backendUrl}${imagePath}`;
-      console.log('✅ Modal - Backend URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // For just filename, construct the full backend path
-    const backendUrl = 'http://localhost:5000';
-    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
-    console.log('✅ Modal - Constructed backend URL:', fullUrl);
-    
-    return fullUrl;
-  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -69,7 +38,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
             {/* News Image */}
             <div className="relative w-full h-64 md:h-80 mb-6 rounded-lg overflow-hidden">
               <img
-                src={getImageUrl(news.image)}
+                src={getImageUrl(news.image, 'news-images')}
                 alt={news.title}
                 className="w-full h-full object-cover"
                 onLoad={() => {

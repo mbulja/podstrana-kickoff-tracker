@@ -1,4 +1,3 @@
-
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -154,4 +153,33 @@ export const apiClient = {
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     return response.json();
   }
+};
+
+// Helper function to get image URLs dynamically
+export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
+  console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
+  
+  if (!imagePath) {
+    console.log('❌ No image path provided, using fallback');
+    return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
+  }
+  
+  // If it's already a full URL, use it
+  if (imagePath.startsWith('http')) {
+    console.log('✅ Using full URL:', imagePath);
+    return imagePath;
+  }
+  
+  // If it starts with /public, construct backend URL
+  if (imagePath.startsWith('/public')) {
+    const fullUrl = `${API_BASE_URL}${imagePath}`;
+    console.log('✅ Backend URL:', fullUrl);
+    return fullUrl;
+  }
+  
+  // For just filename, construct the full backend path
+  const fullUrl = `${API_BASE_URL}/public/${imageFolder}/${imagePath}`;
+  console.log('✅ Constructed backend URL:', fullUrl);
+  
+  return fullUrl;
 };

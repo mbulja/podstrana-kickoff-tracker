@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Trash2, Edit, Plus, Calendar, User } from 'lucide-react';
-import { api, apiClient } from '@/lib/api';
+import { api, apiClient, getImageUrl } from '@/lib/api';
 import AdminNavigation from '@/components/admin/AdminNavigation';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -107,7 +107,7 @@ const AdminNews = () => {
   };
 
   // Fixed image URL function to match how teams and sponsors work
-  const getImageUrl = (imagePath: string) => {
+  const getImageUrl = (imagePath: string, folder: string) => {
     console.log('🔍 Admin - Processing image path:', imagePath);
     
     if (!imagePath) {
@@ -131,7 +131,7 @@ const AdminNews = () => {
     
     // For just filename, construct the full backend path
     const backendUrl = 'http://localhost:5000';
-    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
+    const fullUrl = `${backendUrl}/public/${folder}/${imagePath}`;
     console.log('✅ Admin - Constructed backend URL:', fullUrl);
     
     return fullUrl;
@@ -258,7 +258,7 @@ const AdminNews = () => {
             <Card key={news.id} className="overflow-hidden">
               <div className="relative h-48">
                 <img
-                  src={getImageUrl(news.image || '')}
+                  src={getImageUrl(news.image || '', 'news-images')}
                   alt={news.title}
                   className="w-full h-full object-cover"
                   onLoad={() => {
@@ -267,7 +267,6 @@ const AdminNews = () => {
                   onError={(e) => {
                     console.error('❌ Admin - Image failed to load:', news.image);
                     console.error('🔗 Admin - Attempted URL:', e.currentTarget.src);
-                    console.error('📝 Admin - Please check if the file exists at: public/news-images/' + news.image);
                     e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
                   }}
                 />

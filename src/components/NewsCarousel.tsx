@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { api, apiClient } from '@/lib/api';
+import { api, apiClient, getImageUrl } from '@/lib/api';
 import NewsDetailModal from './NewsDetailModal';
 
 const NewsCarousel = () => {
@@ -37,37 +36,6 @@ const NewsCarousel = () => {
     setSelectedNews(newsItem);
   };
 
-  // Fixed image URL function to match how teams and sponsors work
-  const getImageUrl = (imagePath: string) => {
-    console.log('🔍 Carousel - Processing image path:', imagePath);
-    
-    if (!imagePath) {
-      console.log('❌ Carousel - No image path provided, using fallback');
-      return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
-    }
-    
-    // If it's already a full URL, use it
-    if (imagePath.startsWith('http')) {
-      console.log('✅ Carousel - Using full URL:', imagePath);
-      return imagePath;
-    }
-    
-    // If it starts with /public, construct backend URL like teams do
-    if (imagePath.startsWith('/public')) {
-      const backendUrl = 'http://localhost:5000';
-      const fullUrl = `${backendUrl}${imagePath}`;
-      console.log('✅ Carousel - Backend URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // For just filename, construct the full backend path
-    const backendUrl = 'http://localhost:5000';
-    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
-    console.log('✅ Carousel - Constructed backend URL:', fullUrl);
-    
-    return fullUrl;
-  };
-
   if (newsItems.length === 0) {
     return (
       <div className="max-w-4xl mx-auto">
@@ -93,7 +61,7 @@ const NewsCarousel = () => {
             >
               <div className="relative h-full">
                 <img
-                  src={getImageUrl(item.image)}
+                  src={getImageUrl(item.image, 'news-images')}
                   alt={item.title}
                   className="w-full h-full object-cover"
                   onLoad={() => {
