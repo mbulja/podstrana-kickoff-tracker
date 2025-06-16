@@ -1,3 +1,4 @@
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -66,17 +67,14 @@ export const api = {
     updateTournament: (tournamentId: number) => `${API_BASE_URL}/api/admin/tournaments/${tournamentId}`,
     deleteTournament: (tournamentId: number) => `${API_BASE_URL}/api/admin/tournaments/${tournamentId}`,
     getTournaments: () => `${API_BASE_URL}/api/admin/tournaments`,
-    // Categories endpoints
     getCategories: () => `${API_BASE_URL}/api/admin/categories`,
     addCategory: () => `${API_BASE_URL}/api/admin/categories`,
     updateCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/categories/${categoryId}`,
     deleteCategory: (categoryId: number) => `${API_BASE_URL}/api/admin/categories/${categoryId}`,
-    // Rounds endpoints
     getRounds: () => `${API_BASE_URL}/api/admin/rounds`,
     addRound: () => `${API_BASE_URL}/api/admin/rounds`,
     updateRound: (roundId: number) => `${API_BASE_URL}/api/admin/rounds/${roundId}`,
     deleteRound: (roundId: number) => `${API_BASE_URL}/api/admin/rounds/${roundId}`,
-    // News endpoints
     getNews: () => `${API_BASE_URL}/api/admin/news`,
     addNews: () => `${API_BASE_URL}/api/admin/news`,
     updateNews: (newsId: number) => `${API_BASE_URL}/api/admin/news/${newsId}`,
@@ -99,17 +97,33 @@ export const apiClient = {
   
   post: async (url: string, data: any) => {
     console.log('API POST:', url, data);
-    const headers: any = { 'Content-Type': 'application/json' };
     const token = localStorage.getItem('adminToken');
-    if (token) headers['Authorization'] = `Bearer ${token}`;
     
-    const response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(data)
-    });
-    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-    return response.json();
+    // Handle FormData differently
+    if (data instanceof FormData) {
+      const headers: any = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      
+      const response = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: data
+      });
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      return response.json();
+    } else {
+      // Handle regular JSON data
+      const headers: any = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      
+      const response = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      return response.json();
+    }
   },
   
   put: async (url: string, data: any) => {
