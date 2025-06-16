@@ -14,15 +14,22 @@ interface NewsDetailModalProps {
 const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose }) => {
   if (!news) return null;
 
+  // Debug logging to see what data we receive
+  console.log('News data in modal:', news);
+
   // Helper function to get the correct image URL
   const getImageUrl = (imagePath: string) => {
     if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
     
     if (imagePath.startsWith('http')) return imagePath;
     
-    if (imagePath.startsWith('/news-images')) {
+    // Handle both /news-images and news-images paths
+    if (imagePath.startsWith('/news-images') || imagePath.startsWith('news-images')) {
       const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      return `${backendUrl}${imagePath}`;
+      const cleanPath = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
+      const fullUrl = `${backendUrl}${cleanPath}`;
+      console.log('Image URL:', fullUrl);
+      return fullUrl;
     }
     
     return imagePath;
@@ -55,6 +62,10 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
                 src={getImageUrl(news.image)}
                 alt={news.title}
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  console.error('Image failed to load:', news.image);
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
+                }}
               />
             </div>
 

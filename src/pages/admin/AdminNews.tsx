@@ -42,9 +42,15 @@ const AdminNews = () => {
 
   const addNewsMutation = useMutation({
     mutationFn: async (newsData: FormData) => {
+      // Debug logging to see what we're sending
+      console.log('Sending FormData with:');
+      for (let [key, value] of newsData.entries()) {
+        console.log(key, value);
+      }
       return apiClient.post(api.admin.addNews(), newsData);
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
+      console.log('News added successfully:', response);
       queryClient.invalidateQueries({ queryKey: ['admin-news'] });
       queryClient.invalidateQueries({ queryKey: ['news'] });
       setIsAddDialogOpen(false);
@@ -73,6 +79,8 @@ const AdminNews = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log('Form submission data:', newNews);
+    
     if (!newNews.title || !newNews.content || !newNews.author) {
       toast({ title: 'Please fill in all required fields', variant: 'destructive' });
       return;
@@ -94,6 +102,7 @@ const AdminNews = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      console.log('Selected file:', file);
       setNewNews(prev => ({ ...prev, image: file }));
     }
   };
@@ -103,9 +112,11 @@ const AdminNews = () => {
     
     if (imagePath.startsWith('http')) return imagePath;
     
-    if (imagePath.startsWith('/news-images')) {
+    // Handle both /news-images and news-images paths
+    if (imagePath.startsWith('/news-images') || imagePath.startsWith('news-images')) {
       const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      return `${backendUrl}${imagePath}`;
+      const cleanPath = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
+      return `${backendUrl}${cleanPath}`;
     }
     
     return imagePath;
@@ -121,6 +132,9 @@ const AdminNews = () => {
       </div>
     );
   }
+
+  // Debug logging for news items
+  console.log('Loaded news items:', newsItems);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -172,12 +186,12 @@ const AdminNews = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="description">Match Description</Label>
+                  <Label htmlFor="description">Additional Description</Label>
                   <Textarea
                     id="description"
                     value={newNews.description}
                     onChange={(e) => setNewNews(prev => ({ ...prev, description: e.target.value }))}
-                    placeholder="Enter match details (optional)"
+                    placeholder="Enter additional details (optional)"
                     rows={2}
                   />
                 </div>
@@ -211,6 +225,10 @@ const AdminNews = () => {
                   src={getImageUrl(news.image || '')}
                   alt={news.title}
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    console.error('Admin card image failed to load:', news.image);
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
+                  }}
                 />
               </div>
               <CardHeader>
@@ -230,7 +248,7 @@ const AdminNews = () => {
                 <p className="text-gray-600 mb-4 line-clamp-3">{news.content}</p>
                 {news.description && (
                   <p className="text-sm text-gray-500 mb-4 line-clamp-2">
-                    <strong>Match details:</strong> {news.description}
+                    <strong>Additional details:</strong> {news.description}
                   </p>
                 )}
                 <div className="flex justify-end space-x-2">
