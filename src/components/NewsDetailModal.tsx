@@ -30,7 +30,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] p-0">
+      <DialogContent className="max-w-4xl max-h-[90vh] p-0" hideCloseButton>
         <DialogHeader className="p-6 pb-0">
           <div className="flex justify-between items-start">
             <DialogTitle className="text-2xl font-bold pr-8">
@@ -62,7 +62,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
             <div className="flex items-center gap-4 text-sm text-gray-600 mb-6">
               <div className="flex items-center gap-1">
                 <User className="w-4 h-4" />
-                <span>{news.author}</span>
+                <span>{news.author || 'Unknown Author'}</span>
               </div>
               <div className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
@@ -79,7 +79,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
               {/* Additional Description if available */}
               {news.description && news.description !== news.content && (
                 <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-semibold text-gray-900 mb-2">Match Details:</h4>
+                  <h4 className="font-semibold text-gray-900 mb-2">Additional Details:</h4>
                   <p className="text-gray-700">
                     {news.description}
                   </p>
