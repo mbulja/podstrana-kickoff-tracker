@@ -42,12 +42,24 @@ const AdminNews = () => {
 
   const addNewsMutation = useMutation({
     mutationFn: async (newsData: FormData) => {
-      // Debug logging to see what we're sending
-      console.log('Sending FormData with:');
+      // Enhanced debugging - log all FormData entries
+      console.log('=== SENDING FORMDATA TO BACKEND ===');
       for (let [key, value] of newsData.entries()) {
-        console.log(key, value);
+        if (value instanceof File) {
+          console.log(`${key}: File - name: ${value.name}, size: ${value.size}, type: ${value.type}`);
+        } else {
+          console.log(`${key}: ${value}`);
+        }
       }
-      return apiClient.post(api.admin.addNews(), newsData);
+      console.log('=== END FORMDATA ===');
+      
+      const response = await apiClient.post(api.admin.addNews(), newsData);
+      
+      console.log('=== BACKEND RESPONSE ===');
+      console.log('Response:', response);
+      console.log('=== END RESPONSE ===');
+      
+      return response;
     },
     onSuccess: (response) => {
       console.log('News added successfully:', response);
@@ -79,7 +91,10 @@ const AdminNews = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('Form submission data:', newNews);
+    console.log('=== FORM SUBMISSION DATA ===');
+    console.log('Form state before submission:', newNews);
+    console.log('Author value specifically:', newNews.author);
+    console.log('=== END FORM DATA ===');
     
     if (!newNews.title || !newNews.content || !newNews.author) {
       toast({ title: 'Please fill in all required fields', variant: 'destructive' });
@@ -94,6 +109,13 @@ const AdminNews = () => {
     
     if (newNews.image) {
       formData.append('image', newNews.image);
+      console.log('Image file being uploaded:', {
+        name: newNews.image.name,
+        size: newNews.image.size,
+        type: newNews.image.type
+      });
+    } else {
+      console.log('No image file selected');
     }
 
     addNewsMutation.mutate(formData);
@@ -102,7 +124,12 @@ const AdminNews = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      console.log('Selected file:', file);
+      console.log('File selected:', {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        lastModified: file.lastModified
+      });
       setNewNews(prev => ({ ...prev, image: file }));
     }
   };
@@ -116,7 +143,9 @@ const AdminNews = () => {
     if (imagePath.startsWith('/news-images') || imagePath.startsWith('news-images')) {
       const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       const cleanPath = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
-      return `${backendUrl}${cleanPath}`;
+      const finalUrl = `${backendUrl}${cleanPath}`;
+      console.log('Constructed image URL:', finalUrl);
+      return finalUrl;
     }
     
     return imagePath;
@@ -134,7 +163,9 @@ const AdminNews = () => {
   }
 
   // Debug logging for news items
-  console.log('Loaded news items:', newsItems);
+  console.log('=== LOADED NEWS ITEMS ===');
+  console.log('News items from backend:', newsItems);
+  console.log('=== END NEWS ITEMS ===');
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -159,7 +190,10 @@ const AdminNews = () => {
                   <Input
                     id="title"
                     value={newNews.title}
-                    onChange={(e) => setNewNews(prev => ({ ...prev, title: e.target.value }))}
+                    onChange={(e) => {
+                      console.log('Title changed to:', e.target.value);
+                      setNewNews(prev => ({ ...prev, title: e.target.value }));
+                    }}
                     placeholder="Enter news title"
                     required
                   />
@@ -169,10 +203,16 @@ const AdminNews = () => {
                   <Input
                     id="author"
                     value={newNews.author}
-                    onChange={(e) => setNewNews(prev => ({ ...prev, author: e.target.value }))}
+                    onChange={(e) => {
+                      console.log('Author changed to:', e.target.value);
+                      setNewNews(prev => ({ ...prev, author: e.target.value }));
+                    }}
                     placeholder="Enter author name"
                     required
                   />
+                  <div className="text-xs text-gray-500 mt-1">
+                    Current author value: "{newNews.author}"
+                  </div>
                 </div>
                 <div>
                   <Label htmlFor="content">Content *</Label>
@@ -203,6 +243,11 @@ const AdminNews = () => {
                     accept="image/*"
                     onChange={handleFileChange}
                   />
+                  {newNews.image && (
+                    <div className="text-xs text-gray-500 mt-1">
+                      Selected file: {newNews.image.name} ({(newNews.image.size / 1024).toFixed(1)} KB)
+                    </div>
+                  )}
                 </div>
                 <div className="flex justify-end space-x-2">
                   <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
