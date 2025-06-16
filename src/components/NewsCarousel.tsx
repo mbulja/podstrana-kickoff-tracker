@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -37,7 +36,7 @@ const NewsCarousel = () => {
     setSelectedNews(newsItem);
   };
 
-  // Debug image URL function
+  // Updated image URL function to match backend /public path
   const getImageUrl = (imagePath: string) => {
     console.log('🔍 Carousel - Processing image path:', imagePath);
     
@@ -52,11 +51,11 @@ const NewsCarousel = () => {
       return imagePath;
     }
     
-    // Just use the filename with /news-images/ prefix
-    const cleanPath = imagePath.replace(/^.*[\\\/]/, ''); // Get just the filename
-    const finalUrl = `/news-images/${cleanPath}`;
+    // Clean the path and use /public/news-images/ prefix to match backend
+    const cleanPath = imagePath.replace(/^.*[\\\/]/, '').replace(/^(public\/)?news-images\//, '');
+    const finalUrl = `/public/news-images/${cleanPath}`;
     console.log('🎯 Carousel - Final URL:', finalUrl);
-    console.log('📁 Carousel - This file should exist at: public/news-images/' + cleanPath);
+    console.log('📁 Carousel - This should match your backend static serving at /public');
     
     return finalUrl;
   };

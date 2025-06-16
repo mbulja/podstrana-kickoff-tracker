@@ -106,7 +106,7 @@ const AdminNews = () => {
     addNewsMutation.mutate(newsData);
   };
 
-  // Debug image URL function
+  // Updated image URL function to match backend /public path
   const getImageUrl = (imagePath: string) => {
     console.log('🔍 Admin - Processing image path:', imagePath);
     
@@ -121,11 +121,11 @@ const AdminNews = () => {
       return imagePath;
     }
     
-    // Just use the filename with /news-images/ prefix
-    const cleanPath = imagePath.replace(/^.*[\\\/]/, ''); // Get just the filename
-    const finalUrl = `/news-images/${cleanPath}`;
+    // Clean the path and use /public/news-images/ prefix to match backend
+    const cleanPath = imagePath.replace(/^.*[\\\/]/, '').replace(/^(public\/)?news-images\//, '');
+    const finalUrl = `/public/news-images/${cleanPath}`;
     console.log('🎯 Admin - Final URL:', finalUrl);
-    console.log('📁 Admin - This file should exist at: public/news-images/' + cleanPath);
+    console.log('📁 Admin - This should match your backend static serving at /public');
     
     return finalUrl;
   };
