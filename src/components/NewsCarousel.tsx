@@ -37,45 +37,31 @@ const NewsCarousel = () => {
     setSelectedNews(newsItem);
   };
 
-  // Enhanced helper function to get the correct image URL
+  // Simplified image URL function
   const getImageUrl = (imagePath: string) => {
+    console.log('Raw image path from backend:', imagePath);
+    
     if (!imagePath) {
-      console.log('No image path provided, using fallback');
+      console.log('No image path, using fallback');
       return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
     }
     
-    console.log('Original image path from backend:', imagePath);
-    
-    // If it's already a full URL (http/https), use it as is
+    // If it's already a full URL, use it
     if (imagePath.startsWith('http')) {
-      console.log('Using external URL:', imagePath);
+      console.log('Using full URL:', imagePath);
       return imagePath;
     }
     
-    let cleanPath = imagePath.trim();
+    // Clean the path - remove any leading slashes, public/, news-images/ prefixes
+    let cleanName = imagePath.replace(/^\/+/, '') // Remove leading slashes
+                              .replace(/^public\//, '') // Remove public/ prefix
+                              .replace(/^news-images\//, '') // Remove news-images/ prefix
+                              .trim();
     
-    // Remove "public/" prefix if it exists anywhere in the path
-    if (cleanPath.includes('public/')) {
-      cleanPath = cleanPath.replace(/^public\//, '').replace(/\/public\//, '/');
-      console.log('Cleaned public prefix, result:', cleanPath);
-    }
-    
-    // Remove leading slash if present, we'll add our own
-    if (cleanPath.startsWith('/')) {
-      cleanPath = cleanPath.substring(1);
-      console.log('Removed leading slash:', cleanPath);
-    }
-    
-    // If the path doesn't start with news-images/, add it
-    if (!cleanPath.startsWith('news-images/')) {
-      cleanPath = 'news-images/' + cleanPath;
-      console.log('Added news-images prefix:', cleanPath);
-    }
-    
-    // Add leading slash for absolute path
-    const finalPath = '/' + cleanPath;
-    console.log('Final image URL:', finalPath);
-    return finalPath;
+    // Construct the final URL
+    const finalUrl = `/news-images/${cleanName}`;
+    console.log('Final constructed URL:', finalUrl);
+    return finalUrl;
   };
 
   if (newsItems.length === 0) {

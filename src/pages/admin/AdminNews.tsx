@@ -106,45 +106,31 @@ const AdminNews = () => {
     addNewsMutation.mutate(newsData);
   };
 
-  // Enhanced helper function to get the correct image URL
+  // Simplified image URL function
   const getImageUrl = (imagePath: string) => {
+    console.log('Admin - Raw image path from backend:', imagePath);
+    
     if (!imagePath) {
-      console.log('No image path provided, using fallback');
+      console.log('Admin - No image path, using fallback');
       return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
     }
     
-    console.log('Original image path from backend:', imagePath);
-    
-    // If it's already a full URL (http/https), use it as is
+    // If it's already a full URL, use it
     if (imagePath.startsWith('http')) {
-      console.log('Using external URL:', imagePath);
+      console.log('Admin - Using full URL:', imagePath);
       return imagePath;
     }
     
-    let cleanPath = imagePath.trim();
+    // Clean the path - remove any leading slashes, public/, news-images/ prefixes
+    let cleanName = imagePath.replace(/^\/+/, '') // Remove leading slashes
+                              .replace(/^public\//, '') // Remove public/ prefix
+                              .replace(/^news-images\//, '') // Remove news-images/ prefix
+                              .trim();
     
-    // Remove "public/" prefix if it exists anywhere in the path
-    if (cleanPath.includes('public/')) {
-      cleanPath = cleanPath.replace(/^public\//, '').replace(/\/public\//, '/');
-      console.log('Cleaned public prefix, result:', cleanPath);
-    }
-    
-    // Remove leading slash if present, we'll add our own
-    if (cleanPath.startsWith('/')) {
-      cleanPath = cleanPath.substring(1);
-      console.log('Removed leading slash:', cleanPath);
-    }
-    
-    // If the path doesn't start with news-images/, add it
-    if (!cleanPath.startsWith('news-images/')) {
-      cleanPath = 'news-images/' + cleanPath;
-      console.log('Added news-images prefix:', cleanPath);
-    }
-    
-    // Add leading slash for absolute path
-    const finalPath = '/' + cleanPath;
-    console.log('Final image URL:', finalPath);
-    return finalPath;
+    // Construct the final URL
+    const finalUrl = `/news-images/${cleanName}`;
+    console.log('Admin - Final constructed URL:', finalUrl);
+    return finalUrl;
   };
 
   if (isLoading) {
@@ -241,10 +227,10 @@ const AdminNews = () => {
                       console.log('Image filename changed to:', e.target.value);
                       setNewNews(prev => ({ ...prev, image: e.target.value }));
                     }}
-                    placeholder="e.g., news1.jpg (file should be in public/news-images/)"
+                    placeholder="e.g., news1.jpg"
                   />
                   <div className="text-xs text-gray-500 mt-1">
-                    Enter just the filename (e.g., "news1.png"). Don't include "public/news-images/" - the system will handle the path automatically.
+                    Enter just the filename (e.g., "news1.png"). The image should be in your public/news-images/ folder.
                   </div>
                 </div>
                 <div className="flex justify-end space-x-2">
@@ -269,8 +255,8 @@ const AdminNews = () => {
                   alt={news.title}
                   className="w-full h-full object-cover"
                   onError={(e) => {
-                    console.error('Image failed to load:', news.image);
-                    console.error('Attempted URL:', e.currentTarget.src);
+                    console.error('Admin - Image failed to load:', news.image);
+                    console.error('Admin - Attempted URL:', e.currentTarget.src);
                     e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
                   }}
                 />
