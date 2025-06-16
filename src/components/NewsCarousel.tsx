@@ -37,13 +37,30 @@ const NewsCarousel = () => {
     setSelectedNews(newsItem);
   };
 
-  // Helper function to get the correct image URL using local public folder
+  // Helper function to get the correct image URL - handles multiple formats
   const getImageUrl = (imagePath: string) => {
     if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
     
+    console.log('Carousel processing image path:', imagePath);
+    
+    // If it's already a full URL, use it
     if (imagePath.startsWith('http')) return imagePath;
     
-    // Use local public folder path like teams and sponsors
+    // If it starts with "public/news-images/", remove the "public" part
+    if (imagePath.startsWith('public/news-images/')) {
+      const filename = imagePath.replace('public/news-images/', '');
+      console.log('Carousel extracted filename from public path:', filename);
+      return `/news-images/${filename}`;
+    }
+    
+    // If it starts with "/news-images/", use it directly
+    if (imagePath.startsWith('/news-images/')) {
+      console.log('Carousel using path directly:', imagePath);
+      return imagePath;
+    }
+    
+    // If it's just a filename, add the prefix
+    console.log('Carousel treating as filename:', imagePath);
     return `/news-images/${imagePath}`;
   };
 
@@ -75,6 +92,10 @@ const NewsCarousel = () => {
                   src={getImageUrl(item.image)}
                   alt={item.title}
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    console.error('Carousel image failed to load:', item.image);
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
+                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-8 text-white">

@@ -19,16 +19,31 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
   console.log('Author in modal:', news.author);
   console.log('Image in modal:', news.image);
 
-  // Helper function to get the correct image URL using local public folder
+  // Helper function to get the correct image URL - handles multiple formats
   const getImageUrl = (imagePath: string) => {
     if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
     
+    console.log('Modal processing image path:', imagePath);
+    
+    // If it's already a full URL, use it
     if (imagePath.startsWith('http')) return imagePath;
     
-    // Use local public folder path like teams and sponsors
-    const fullUrl = `/news-images/${imagePath}`;
-    console.log('Modal image URL:', fullUrl);
-    return fullUrl;
+    // If it starts with "public/news-images/", remove the "public" part
+    if (imagePath.startsWith('public/news-images/')) {
+      const filename = imagePath.replace('public/news-images/', '');
+      console.log('Modal extracted filename from public path:', filename);
+      return `/news-images/${filename}`;
+    }
+    
+    // If it starts with "/news-images/", use it directly
+    if (imagePath.startsWith('/news-images/')) {
+      console.log('Modal using path directly:', imagePath);
+      return imagePath;
+    }
+    
+    // If it's just a filename, add the prefix
+    console.log('Modal treating as filename:', imagePath);
+    return `/news-images/${imagePath}`;
   };
 
   return (
@@ -60,6 +75,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   console.error('Modal image failed to load:', news.image);
+                  console.error('Attempted URL:', e.currentTarget.src);
                   e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
                 }}
               />

@@ -107,12 +107,30 @@ const AdminNews = () => {
     addNewsMutation.mutate(newsData);
   };
 
+  // Helper function to get the correct image URL - handles multiple formats
   const getImageUrl = (imagePath: string) => {
     if (!imagePath) return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
     
+    console.log('Admin processing image path:', imagePath);
+    
+    // If it's already a full URL, use it
     if (imagePath.startsWith('http')) return imagePath;
     
-    // Use local public folder path like teams and sponsors
+    // If it starts with "public/news-images/", remove the "public" part
+    if (imagePath.startsWith('public/news-images/')) {
+      const filename = imagePath.replace('public/news-images/', '');
+      console.log('Admin extracted filename from public path:', filename);
+      return `/news-images/${filename}`;
+    }
+    
+    // If it starts with "/news-images/", use it directly
+    if (imagePath.startsWith('/news-images/')) {
+      console.log('Admin using path directly:', imagePath);
+      return imagePath;
+    }
+    
+    // If it's just a filename, add the prefix
+    console.log('Admin treating as filename:', imagePath);
     return `/news-images/${imagePath}`;
   };
 
@@ -239,6 +257,7 @@ const AdminNews = () => {
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     console.error('Admin card image failed to load:', news.image);
+                    console.error('Attempted URL:', e.currentTarget.src);
                     e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
                   }}
                 />
