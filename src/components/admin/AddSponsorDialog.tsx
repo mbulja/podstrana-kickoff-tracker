@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/lib/api';
+import ImageUpload from './ImageUpload';
 
 interface SponsorFormData {
   name: string;
@@ -20,9 +21,11 @@ interface AddSponsorDialogProps {
 }
 
 const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<SponsorFormData>();
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<SponsorFormData>();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const logoUrl = watch('logo_url');
 
   const createSponsorMutation = useMutation({
     mutationFn: (data: SponsorFormData) => {
@@ -58,6 +61,10 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
     createSponsorMutation.mutate(data);
   };
 
+  const handleImageUploaded = (imagePath: string) => {
+    setValue('logo_url', imagePath);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
@@ -78,19 +85,23 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
             )}
           </div>
 
+          <ImageUpload
+            label="Upload Sponsor Logo"
+            folder="sponsors-photos"
+            currentImage={logoUrl}
+            onImageUploaded={handleImageUploaded}
+          />
+
           <div>
-            <Label htmlFor="logo_url">Logo URL or Path</Label>
+            <Label htmlFor="logo_url">Or enter logo URL/path manually</Label>
             <Input
               id="logo_url"
-              {...register('logo_url', { required: 'Logo URL is required' })}
-              placeholder="https://example.com/logo.png or /public/sponsors-photos/company.png"
+              {...register('logo_url')}
+              placeholder="https://example.com/logo.png or leave empty if uploaded above"
             />
             <p className="text-xs text-gray-500 mt-1">
-              Use full URL or local path like: /public/sponsors-photos/company-name.png
+              Optional: Use if you have an external URL or want to enter path manually
             </p>
-            {errors.logo_url && (
-              <p className="text-red-500 text-sm mt-1">{errors.logo_url.message}</p>
-            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-4">

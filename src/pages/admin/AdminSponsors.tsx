@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +10,7 @@ import { Plus, Edit, Trash2, ExternalLink, Building } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddSponsorDialog from '@/components/admin/AddSponsorDialog';
+import ImageUpload from '@/components/admin/ImageUpload';
 
 const AdminSponsors = () => {
   const navigate = useNavigate();
@@ -16,6 +18,7 @@ const AdminSponsors = () => {
   const queryClient = useQueryClient();
   const [showAddSponsor, setShowAddSponsor] = useState(false);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
+  const [editingSponsor, setEditingSponsor] = useState<number | null>(null);
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -62,6 +65,26 @@ const AdminSponsors = () => {
     setImageErrors(prev => ({ ...prev, [sponsorId]: true }));
   };
 
+  const updateSponsorMutation = useMutation({
+    mutationFn: ({ sponsorId, data }: { sponsorId: number; data: any }) =>
+      apiClient.put(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors/${sponsorId}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
+      toast({
+        title: "Success",
+        description: "Sponsor updated successfully"
+      });
+      setEditingSponsor(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update sponsor",
+        variant: "destructive"
+      });
+    }
+  });
+
   const deleteSponsorMutation = useMutation({
     mutationFn: (sponsorId: number) =>
       apiClient.delete(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors/${sponsorId}`),
@@ -87,6 +110,19 @@ const AdminSponsors = () => {
     }
   };
 
+  const handleLogoUpdate = (sponsorId: number, newLogoPath: string) => {
+    const sponsor = sponsors?.find((s: any) => s.sponsor_id === sponsorId);
+    if (sponsor) {
+      updateSponsorMutation.mutate({
+        sponsorId,
+        data: {
+          ...sponsor,
+          logo_url: newLogoPath
+        }
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -106,7 +142,7 @@ const AdminSponsors = () => {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Sponsor Management</h1>
-            <p className="text-gray-600 mt-2">Manage tournament sponsors and partners</p>
+            <p className="text-gray-600 mt-2">Manage tournament sponsors and upload logos</p>
           </div>
           <Button onClick={() => setShowAddSponsor(true)}>
             <Plus className="w-4 h-4 mr-2" />
@@ -120,72 +156,91 @@ const AdminSponsors = () => {
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
                   <CardTitle className="text-lg">{sponsor.name}</CardTitle>
-                  <Badge variant={sponsor.tier === 'gold' ? 'default' : sponsor.tier === 'silver' ? 'secondary' : 'outline'}>
-                    {sponsor.tier}
-                  </Badge>
+                  <div className="flex gap-2">
+                    <Badge variant={sponsor.tier === 'gold' ? 'default' : sponsor.tier === 'silver' ? 'secondary' : 'outline'}>
+                      {sponsor.tier}
+                    </Badge>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditingSponsor(editingSponsor === sponsor.sponsor_id ? null : sponsor.sponsor_id)}
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>
-                {sponsor.logo_url && !imageErrors[sponsor.sponsor_id] ? (
-                  <div className="mb-4">
-                    <img 
-                      src={getImageUrl(sponsor.logo_url)} 
-                      alt={sponsor.name}
-                      className="w-full h-24 object-contain bg-gray-50 rounded"
-                      onError={() => handleImageError(sponsor.sponsor_id, sponsor.logo_url)}
-                      onLoad={() => {
-                        console.log('Sponsor image loaded successfully:', sponsor.logo_url);
-                        console.log('Final URL used:', getImageUrl(sponsor.logo_url));
-                      }}
+                {editingSponsor === sponsor.sponsor_id ? (
+                  <div className="space-y-4">
+                    <ImageUpload
+                      label="Update Sponsor Logo"
+                      folder="sponsors-photos"
+                      currentImage={sponsor.logo_url}
+                      onImageUploaded={(imagePath) => handleLogoUpdate(sponsor.sponsor_id, imagePath)}
                     />
-                    <div className="mt-2 text-xs text-gray-500 space-y-1">
-                      <p>Original path: {sponsor.logo_url}</p>
-                      <p>Final URL: {getImageUrl(sponsor.logo_url)}</p>
-                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditingSponsor(null)}
+                    >
+                      Done
+                    </Button>
                   </div>
                 ) : (
-                  <div className="w-full h-24 bg-gray-200 rounded flex items-center justify-center mb-4">
-                    <div className="text-center text-gray-500">
-                      <Building className="w-8 h-8 mx-auto mb-1" />
-                      <p className="text-xs">No logo available</p>
-                      {sponsor.logo_url && imageErrors[sponsor.sponsor_id] && (
-                        <div className="mt-1 text-xs">
-                          <p>Failed to load: {sponsor.logo_url}</p>
-                          <p>Attempted URL: {getImageUrl(sponsor.logo_url)}</p>
+                  <>
+                    {sponsor.logo_url && !imageErrors[sponsor.sponsor_id] ? (
+                      <div className="mb-4">
+                        <img 
+                          src={getImageUrl(sponsor.logo_url)} 
+                          alt={sponsor.name}
+                          className="w-full h-24 object-contain bg-gray-50 rounded"
+                          onError={() => handleImageError(sponsor.sponsor_id, sponsor.logo_url)}
+                          onLoad={() => {
+                            console.log('Sponsor image loaded successfully:', sponsor.logo_url);
+                            console.log('Final URL used:', getImageUrl(sponsor.logo_url));
+                          }}
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-full h-24 bg-gray-200 rounded flex items-center justify-center mb-4">
+                        <div className="text-center text-gray-500">
+                          <Building className="w-8 h-8 mx-auto mb-1" />
+                          <p className="text-xs">No logo available</p>
                         </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-                
-                {sponsor.description && (
-                  <p className="text-sm text-gray-600 mb-4 line-clamp-3">
-                    {sponsor.description}
-                  </p>
-                )}
+                      </div>
+                    )}
+                    
+                    {sponsor.description && (
+                      <p className="text-sm text-gray-600 mb-4 line-clamp-3">
+                        {sponsor.description}
+                      </p>
+                    )}
 
-                <div className="flex gap-2 mt-4">
-                  {sponsor.website_url && (
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={() => window.open(sponsor.website_url, '_blank')}
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      Website
-                    </Button>
-                  )}
-                  
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleDeleteSponsor(sponsor.sponsor_id, sponsor.name)}
-                    disabled={deleteSponsorMutation.isPending}
-                  >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Delete
-                  </Button>
-                </div>
+                    <div className="flex gap-2 mt-4">
+                      {sponsor.website_url && (
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => window.open(sponsor.website_url, '_blank')}
+                        >
+                          <ExternalLink className="w-4 h-4 mr-2" />
+                          Website
+                        </Button>
+                      )}
+                      
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDeleteSponsor(sponsor.sponsor_id, sponsor.name)}
+                        disabled={deleteSponsorMutation.isPending}
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Delete
+                      </Button>
+                    </div>
+                  </>
+                )}
               </CardContent>
             </Card>
           ))}

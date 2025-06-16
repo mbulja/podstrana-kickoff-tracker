@@ -12,6 +12,7 @@ import { Plus, Users, Edit, Save, X } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useCategories } from '@/hooks/useCategories';
+import ImageUpload from '@/components/admin/ImageUpload';
 
 const AdminTeams = () => {
   const navigate = useNavigate();
@@ -141,7 +142,7 @@ const AdminTeams = () => {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Team Management</h1>
-            <p className="text-gray-600 mt-2">Manage teams and their information</p>
+            <p className="text-gray-600 mt-2">Manage teams and upload team photos</p>
           </div>
           <Button onClick={() => setShowAddForm(!showAddForm)}>
             <Plus className="w-4 h-4 mr-2" />
@@ -173,48 +174,45 @@ const AdminTeams = () => {
               <CardTitle>Add New Team</CardTitle>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleAddTeam} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="team_name">Team Name</Label>
-                  <Input
-                    id="team_name"
-                    value={newTeam.team_name}
-                    onChange={(e) => setNewTeam(prev => ({ ...prev, team_name: e.target.value }))}
-                    required
-                  />
+              <form onSubmit={handleAddTeam} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="team_name">Team Name</Label>
+                    <Input
+                      id="team_name"
+                      value={newTeam.team_name}
+                      onChange={(e) => setNewTeam(prev => ({ ...prev, team_name: e.target.value }))}
+                      required
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="new_category">Category</Label>
+                    <Select 
+                      value={newTeam.category_id} 
+                      onValueChange={(value) => setNewTeam(prev => ({ ...prev, category_id: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map((cat: any) => (
+                          <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                            {cat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 
-                <div className="space-y-2">
-                  <Label htmlFor="new_category">Category</Label>
-                  <Select 
-                    value={newTeam.category_id} 
-                    onValueChange={(value) => setNewTeam(prev => ({ ...prev, category_id: value }))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories.map((cat: any) => (
-                        <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
-                          {cat.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <ImageUpload
+                  label="Upload Team Photo"
+                  folder="team-photos"
+                  onImageUploaded={(imagePath) => setNewTeam(prev => ({ ...prev, team_photo: imagePath }))}
+                />
                 
-                <div className="space-y-2">
-                  <Label htmlFor="team_photo">Team Photo Path (optional)</Label>
-                  <Input
-                    id="team_photo"
-                    type="text"
-                    value={newTeam.team_photo}
-                    onChange={(e) => setNewTeam(prev => ({ ...prev, team_photo: e.target.value }))}
-                    placeholder="/public/team-photos/team-name.jpg"
-                  />
-                </div>
-                
-                <div className="flex items-end gap-2">
+                <div className="flex gap-2">
                   <Button type="submit" disabled={addTeamMutation.isPending}>
                     {addTeamMutation.isPending ? 'Adding...' : 'Add Team'}
                   </Button>
@@ -283,16 +281,12 @@ const AdminTeams = () => {
                         </Select>
                       </div>
                       
-                      <div className="space-y-2">
-                        <Label htmlFor="edit_team_photo">Team Photo Path</Label>
-                        <Input
-                          id="edit_team_photo"
-                          type="text"
-                          value={editTeam.team_photo}
-                          onChange={(e) => setEditTeam(prev => ({ ...prev, team_photo: e.target.value }))}
-                          placeholder="/public/team-photos/team-name.jpg"
-                        />
-                      </div>
+                      <ImageUpload
+                        label="Update Team Photo"
+                        folder="team-photos"
+                        currentImage={editTeam.team_photo}
+                        onImageUploaded={(imagePath) => setEditTeam(prev => ({ ...prev, team_photo: imagePath }))}
+                      />
                       
                       <div className="flex gap-2">
                         <Button type="submit" size="sm" disabled={updateTeamMutation.isPending}>
