@@ -20,6 +20,7 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
     return acc;
   }, {} as Record<number, BracketMatch[]>);
 
+  // Sort rounds in ascending order (1, 2, 3, 4, 5, 6) for left-to-right progression
   const sortedRounds = Object.keys(rounds)
     .map(Number)
     .sort((a, b) => a - b);
@@ -60,7 +61,8 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
               const isLastRound = roundIndex === sortedRounds.length - 1;
               
               // Calculate vertical spacing - increases for later rounds
-              const spacing = Math.pow(2, roundNum - 1) * 80;
+              // Round 1 has minimal spacing, each subsequent round doubles the spacing
+              const spacing = Math.max(40, Math.pow(2, roundIndex) * 40);
               
               return (
                 <div key={roundNum} className="flex flex-col items-center relative">
