@@ -24,18 +24,23 @@ const TournamentBracket = () => {
     enabled: !categoriesLoading
   });
 
+  console.log('Raw bracket data from API:', bracketData);
+
   // Use real bracket data or generate default structure
   const getBracketMatches = (): BracketMatch[] => {
-    if (bracketData?.bracket_data && bracketData.bracket_data.length > 0) {
+    if (bracketData?.bracket_data && Array.isArray(bracketData.bracket_data) && bracketData.bracket_data.length > 0) {
+      console.log('Using saved bracket data:', bracketData.bracket_data);
       return bracketData.bracket_data;
     }
     
     // Fallback to generated structure if no saved bracket exists
+    console.log('No saved bracket found, generating default structure');
     const matches = generateBracketStructure(64);
     return activateBracketMatches(matches, 32);
   };
 
   const bracketMatches = getBracketMatches();
+  console.log('Final bracket matches for display:', bracketMatches);
   
   const handleMatchClick = (match: any) => {
     if (match.match_id) {
@@ -81,7 +86,7 @@ const TournamentBracket = () => {
             {categories.find((c: any) => c.category_id === activeCategory)?.name} Tournament Bracket
           </h2>
           <div className="text-sm text-gray-600">
-            Tournament Bracket • Single Elimination
+            64 Teams • Single Elimination
           </div>
         </div>
         
