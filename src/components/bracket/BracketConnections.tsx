@@ -17,6 +17,10 @@ const BracketConnections: React.FC<BracketConnectionsProps> = ({
   // Don't show lines for the last round (final)
   if (isLastRound) return null;
 
+  // Convert 0-based index to 1-based for odd/even check
+  const matchNumber = matchIndex + 1;
+  const isOdd = matchNumber % 2 === 1;
+
   return (
     <div className="absolute left-full top-1/2 transform -translate-y-1/2">
       {/* Horizontal line extending from match box */}
@@ -27,27 +31,19 @@ const BracketConnections: React.FC<BracketConnectionsProps> = ({
       
       {/* Vertical connecting lines */}
       <div className="absolute left-10 top-0">
-        {/* Vertical line going up */}
-        {matchIndex % 2 === 0 && (
-          <div 
-            className="w-1 bg-blue-400 rounded-full"
-            style={{ height: `${spacing / 2}px`, marginTop: `-${spacing / 2}px` }}
-          ></div>
-        )}
-        
-        {/* Vertical line going down */}
-        {matchIndex % 2 === 1 && (
+        {/* For odd-numbered matches (1, 3, 5...) - line goes DOWN */}
+        {isOdd && (
           <div 
             className="w-1 bg-blue-400 rounded-full"
             style={{ height: `${spacing / 2}px` }}
           ></div>
         )}
         
-        {/* Connection point for pairs */}
-        {matchIndex % 2 === 0 && matchIndex + 1 < totalMatches && (
+        {/* For even-numbered matches (2, 4, 6...) - line goes UP */}
+        {!isOdd && (
           <div 
-            className="w-1 bg-blue-400 rounded-full absolute"
-            style={{ height: `${spacing}px`, marginTop: `-${spacing / 2}px` }}
+            className="w-1 bg-blue-400 rounded-full"
+            style={{ height: `${spacing / 2}px`, marginTop: `-${spacing / 2}px` }}
           ></div>
         )}
       </div>
