@@ -88,7 +88,10 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
                  match.status === 'scheduled' ? 'SCHEDULED' : 'TBD'}
               </span>
               {match.linked_match_id && (
-                <Link className="w-4 h-4 text-green-500" title="Linked to match details" />
+                <div className="flex items-center">
+                  <Link className="w-4 h-4 text-green-500" />
+                  <span className="text-xs text-green-600 ml-1">Linked</span>
+                </div>
               )}
               {isAdmin && (
                 <Edit className="w-4 h-4 text-gray-500" />
