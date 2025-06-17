@@ -1,4 +1,3 @@
-
 import React from 'react';
 
 interface BracketConnectionsProps {
@@ -29,15 +28,15 @@ const BracketConnections: React.FC<BracketConnectionsProps> = ({
   const getHorizontalLength = (round: number) => {
     switch (round) {
       case 1: // Round of 64
-        return 25;
+        return 30;
       case 2: // Round of 32
         return 28;
       case 3: // Round of 16
         return 20;
       case 4: // Quarterfinals
-        return 18;
+        return 24;
       case 5: // Semifinals
-        return 16;
+        return 22;
       default:
         return 20;
     }
