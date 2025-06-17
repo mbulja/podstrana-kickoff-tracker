@@ -31,13 +31,15 @@ const TournamentBracket = () => {
     // Check if we have saved bracket data
     if (bracketResponse?.bracket_data && Array.isArray(bracketResponse.bracket_data) && bracketResponse.bracket_data.length > 0) {
       console.log('Using saved bracket data:', bracketResponse.bracket_data);
-      return bracketResponse.bracket_data;
+      // Filter out empty matches for client view
+      return bracketResponse.bracket_data.filter(match => 
+        match.status !== 'empty' && (match.team_1_name || match.team_2_name)
+      );
     }
     
-    // Fallback to generated structure if no saved bracket exists
-    console.log('No saved bracket found, generating default structure');
-    const matches = generateBracketStructure(64);
-    return activateBracketMatches(matches, 32);
+    // Fallback: return empty array if no data
+    console.log('No saved bracket found, showing empty bracket');
+    return [];
   };
 
   const bracketMatches = getBracketMatches();
@@ -87,15 +89,23 @@ const TournamentBracket = () => {
             {categories.find((c: any) => c.category_id === activeCategory)?.name} Tournament Bracket
           </h2>
           <div className="text-sm text-gray-600">
-            64 Teams • Single Elimination
+            {bracketMatches.length > 0 ? `${bracketMatches.length} Matches` : 'No matches scheduled'}
           </div>
         </div>
         
-        <BracketTree 
-          matches={bracketMatches}
-          onMatchClick={handleMatchClick}
-          isAdmin={false}
-        />
+        {bracketMatches.length > 0 ? (
+          <BracketTree 
+            matches={bracketMatches}
+            onMatchClick={handleMatchClick}
+            isAdmin={false}
+          />
+        ) : (
+          <div className="text-center py-12 text-gray-500">
+            <Trophy className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+            <h3 className="text-xl font-semibold mb-2">No Tournament Bracket Yet</h3>
+            <p>The tournament bracket will appear here once matches are scheduled.</p>
+          </div>
+        )}
       </div>
 
       {/* Match Details Modal */}
