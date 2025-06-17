@@ -19,7 +19,7 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
     return acc;
   }, {} as Record<number, BracketMatch[]>);
 
-  // Sort rounds in ascending order (1, 2, 3, 4, 5, 6) for traditional bracket left-to-right
+  // Sort rounds in ascending order
   const sortedRounds = Object.keys(rounds)
     .map(Number)
     .sort((a, b) => a - b);
@@ -29,40 +29,82 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
   }
 
   const totalRounds = sortedRounds.length;
+  const finalRound = Math.max(...sortedRounds);
 
-  // Calculate match positions for proper bracket alignment with even more reduced spacing
-  const calculateMatchPositions = () => {
+  // Split matches for symmetric bracket layout
+  const getMatchesLayout = () => {
+    const layout = {
+      leftSide: {} as Record<number, BracketMatch[]>,
+      rightSide: {} as Record<number, BracketMatch[]>,
+      center: {} as Record<number, BracketMatch[]>
+    };
+
+    sortedRounds.forEach(roundNum => {
+      const roundMatches = rounds[roundNum];
+      
+      if (roundNum === finalRound) {
+        // Final round goes in center
+        layout.center[roundNum] = roundMatches;
+      } else if (roundNum === finalRound - 1) {
+        // Semifinals: split between left and right
+        const half = Math.ceil(roundMatches.length / 2);
+        layout.leftSide[roundNum] = roundMatches.slice(0, half);
+        layout.rightSide[roundNum] = roundMatches.slice(half);
+      } else {
+        // Earlier rounds: split matches between left and right sides
+        const half = Math.ceil(roundMatches.length / 2);
+        layout.leftSide[roundNum] = roundMatches.slice(0, half);
+        layout.rightSide[roundNum] = roundMatches.slice(half);
+      }
+    });
+
+    return layout;
+  };
+
+  const { leftSide, rightSide, center } = getMatchesLayout();
+
+  // Calculate match positions for proper alignment
+  const calculateMatchPositions = (matches: BracketMatch[], isRightSide = false) => {
     const positions = {} as Record<number, number[]>;
+    const matchesByRound = matches.reduce((acc, match) => {
+      if (!acc[match.round]) acc[match.round] = [];
+      acc[match.round].push(match);
+      return acc;
+    }, {} as Record<number, BracketMatch[]>);
+
+    const rounds = Object.keys(matchesByRound).map(Number).sort((a, b) => a - b);
     
-    // Start with the first round - evenly spaced with further reduced spacing
-    const firstRoundMatches = rounds[sortedRounds[0]].length;
-    const baseSpacing = 80; // Reduced from 100 to 80
+    if (rounds.length === 0) return positions;
+
+    // Base spacing
+    const baseSpacing = 80;
     
-    positions[sortedRounds[0]] = [];
+    // Start with the first round
+    const firstRound = rounds[0];
+    const firstRoundMatches = matchesByRound[firstRound].length;
+    
+    positions[firstRound] = [];
     for (let i = 0; i < firstRoundMatches; i++) {
-      positions[sortedRounds[0]].push(i * baseSpacing);
+      positions[firstRound].push(i * baseSpacing);
     }
     
-    // For each subsequent round, position matches in the middle of their feeding pairs
-    for (let roundIndex = 1; roundIndex < sortedRounds.length; roundIndex++) {
-      const currentRound = sortedRounds[roundIndex];
-      const previousRound = sortedRounds[roundIndex - 1];
-      const currentMatches = rounds[currentRound].length;
+    // Calculate positions for subsequent rounds
+    for (let roundIndex = 1; roundIndex < rounds.length; roundIndex++) {
+      const currentRound = rounds[roundIndex];
+      const previousRound = rounds[roundIndex - 1];
+      const currentMatches = matchesByRound[currentRound].length;
       
       positions[currentRound] = [];
       
       for (let i = 0; i < currentMatches; i++) {
-        // Each match in current round is fed by two matches from previous round
         const feedingMatch1Index = i * 2;
         const feedingMatch2Index = i * 2 + 1;
         
         if (feedingMatch2Index < positions[previousRound].length) {
-          // Position in the middle of the two feeding matches
           const pos1 = positions[previousRound][feedingMatch1Index];
           const pos2 = positions[previousRound][feedingMatch2Index];
           positions[currentRound].push((pos1 + pos2) / 2);
         } else if (feedingMatch1Index < positions[previousRound].length) {
-          // If only one feeding match, use its position
           positions[currentRound].push(positions[previousRound][feedingMatch1Index]);
         }
       }
@@ -71,56 +113,92 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
     return positions;
   };
 
-  const matchPositions = calculateMatchPositions();
+  const leftPositions = calculateMatchPositions(Object.values(leftSide).flat());
+  const rightPositions = calculateMatchPositions(Object.values(rightSide).flat());
 
-  return (
-    <div className="w-full">
-      {/* Horizontal scrollable bracket for all screen sizes */}
-      <div className="overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-3 lg:p-4">
-        <div className="min-w-max relative">
-          {/* Traditional bracket layout with further reduced spacing between rounds */}
-          <div className="flex items-start gap-3 lg:gap-5">
-            {sortedRounds.map((roundNum, roundIndex) => {
-              const roundMatches = rounds[roundNum];
-              const isLastRound = roundIndex === sortedRounds.length - 1;
+  const renderSide = (sideMatches: Record<number, BracketMatch[]>, positions: Record<number, number[]>, isRightSide = false) => {
+    const sideRounds = Object.keys(sideMatches).map(Number).sort((a, b) => isRightSide ? b - a : a - b);
+    
+    return sideRounds.map((roundNum, roundIndex) => {
+      const roundMatches = sideMatches[roundNum];
+      const isLastRound = roundNum === finalRound - 1; // Semifinals are last for sides
+      
+      return (
+        <div key={`${isRightSide ? 'right' : 'left'}-${roundNum}`} className="flex flex-col items-center relative">
+          <div className="mb-2 lg:mb-3">
+            <RoundHeader roundNum={roundNum} totalRounds={totalRounds} />
+          </div>
+          
+          <div className="relative" style={{ height: '480px', width: '150px' }}>
+            {roundMatches.map((match, matchIndex) => {
+              const topPosition = positions[roundNum]?.[matchIndex] || matchIndex * 80;
               
               return (
-                <div key={roundNum} className="flex flex-col items-center relative">
-                  {/* Round header */}
-                  <div className="mb-2 lg:mb-3">
-                    <RoundHeader roundNum={roundNum} totalRounds={totalRounds} />
-                  </div>
+                <div 
+                  key={`${match.position_1}-${match.position_2}`} 
+                  className="absolute"
+                  style={{ 
+                    top: `${topPosition}px`,
+                    left: '0px'
+                  }}
+                >
+                  <MatchBox match={match} onMatchClick={onMatchClick} />
                   
-                  {/* Matches container with absolute positioning and further reduced height */}
-                  <div className="relative" style={{ height: '480px', width: '150px' }}>
-                    {roundMatches.map((match, matchIndex) => {
-                      const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * 80;
-                      
-                      return (
-                        <div 
-                          key={`${match.position_1}-${match.position_2}`} 
-                          className="absolute"
-                          style={{ 
-                            top: `${topPosition}px`,
-                            left: '0px'
-                          }}
-                        >
-                          <MatchBox match={match} onMatchClick={onMatchClick} />
-                          
-                          {/* Connecting lines to next round with progressive spacing based on round */}
-                          <BracketConnections
-                            matchIndex={matchIndex}
-                            totalMatches={roundMatches.length}
-                            spacing={80 * Math.pow(2, roundIndex)} // Progressive spacing: 80, 160, 320, 640...
-                            isLastRound={isLastRound}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
+                  {!isLastRound && (
+                    <BracketConnections
+                      matchIndex={matchIndex}
+                      totalMatches={roundMatches.length}
+                      spacing={80 * Math.pow(2, roundIndex)}
+                      isLastRound={isLastRound}
+                    />
+                  )}
                 </div>
               );
             })}
+          </div>
+        </div>
+      );
+    });
+  };
+
+  return (
+    <div className="w-full">
+      <div className="overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-3 lg:p-4">
+        <div className="min-w-max relative">
+          <div className="flex items-start justify-center gap-3 lg:gap-5">
+            {/* Left Side */}
+            <div className="flex items-start gap-3 lg:gap-5">
+              {renderSide(leftSide, leftPositions, false)}
+            </div>
+            
+            {/* Center (Finals) */}
+            {Object.keys(center).length > 0 && (
+              <div className="flex flex-col items-center relative mx-8">
+                <div className="mb-2 lg:mb-3">
+                  <RoundHeader roundNum={finalRound} totalRounds={totalRounds} />
+                </div>
+                
+                <div className="relative" style={{ height: '480px', width: '150px' }}>
+                  {center[finalRound]?.map((match, matchIndex) => (
+                    <div 
+                      key={`${match.position_1}-${match.position_2}`} 
+                      className="absolute"
+                      style={{ 
+                        top: '200px', // Center the final match
+                        left: '0px'
+                      }}
+                    >
+                      <MatchBox match={match} onMatchClick={onMatchClick} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {/* Right Side */}
+            <div className="flex items-start gap-3 lg:gap-5">
+              {renderSide(rightSide, rightPositions, true)}
+            </div>
           </div>
         </div>
       </div>
