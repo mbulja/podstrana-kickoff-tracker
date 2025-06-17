@@ -16,37 +16,46 @@ const BracketConnections: React.FC<BracketConnectionsProps> = ({
 }) => {
   if (isLastRound) return null;
 
+  const matchBoxHeight = 120; // Height of each match box
+  const matchBoxHalfHeight = matchBoxHeight / 2;
+
   return (
     <div className="absolute left-full top-1/2 transform -translate-y-1/2">
-      {/* Horizontal line going right */}
-      <div className="w-8 h-0.5 bg-orange-400"></div>
+      {/* Horizontal line going right from match box center */}
+      <div className="w-16 h-0.5 bg-orange-400"></div>
       
       {/* For pairs of matches, add vertical connector */}
       {matchIndex % 2 === 0 && matchIndex + 1 < totalMatches && (
-        <div className="absolute left-8 top-0">
+        <div className="absolute left-16 top-0">
           {/* Vertical line connecting this match to the one below */}
           <div 
             className="w-0.5 bg-orange-400"
             style={{ 
-              height: `${spacing + 120}px`,
-              marginTop: '0px'
+              height: `${spacing}px`,
+              top: `${-spacing / 2}px`
             }}
           ></div>
           
           {/* Horizontal line from vertical connector to next round */}
           <div 
-            className="w-8 h-0.5 bg-orange-400 absolute left-0"
+            className="w-16 h-0.5 bg-orange-400 absolute left-0"
             style={{ 
-              top: `${(spacing + 120) / 2}px`
+              top: `${-spacing / 4}px`
             }}
           ></div>
         </div>
       )}
       
-      {/* For odd-indexed matches (bottom of pair), just horizontal line */}
+      {/* For odd-indexed matches (bottom of pair), connect to the vertical line */}
       {matchIndex % 2 === 1 && (
-        <div className="absolute left-8 top-0">
-          <div className="w-8 h-0.5 bg-orange-400"></div>
+        <div className="absolute left-16 top-0">
+          {/* Horizontal line to connect to the vertical line from the match above */}
+          <div 
+            className="w-16 h-0.5 bg-orange-400"
+            style={{ 
+              top: `${spacing / 4}px`
+            }}
+          ></div>
         </div>
       )}
     </div>
