@@ -2,6 +2,7 @@
 import React from 'react';
 import { BracketMatch } from '@/types/bracket';
 import EditableMatchBox from './EditableMatchBox';
+import RoundHeader from './RoundHeader';
 
 interface AdminBracketViewProps {
   matches: BracketMatch[];
@@ -19,15 +20,6 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
     return acc;
   }, {} as Record<number, BracketMatch[]>);
 
-  const roundNames = {
-    1: 'Round of 64',
-    2: 'Round of 32', 
-    3: 'Round of 16',
-    4: 'Quarterfinals',
-    5: 'Semifinals',
-    6: 'Final'
-  };
-
   const handleMatchUpdate = (updatedMatch: BracketMatch) => {
     if (onMatchUpdate) {
       onMatchUpdate(updatedMatch);
@@ -39,72 +31,118 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
     .map(Number)
     .sort((a, b) => a - b);
 
-  // Calculate spacing for each round to center matches
-  const getMatchSpacing = (roundNum: number) => {
-    // Base spacing increases as rounds progress toward final
-    const spacingMap = {
-      1: 'space-y-2',    // Round of 64 - tight spacing
-      2: 'space-y-4',    // Round of 32 - small spacing
-      3: 'space-y-8',    // Round of 16 - medium spacing
-      4: 'space-y-16',   // Quarterfinals - large spacing
-      5: 'space-y-32',   // Semifinals - very large spacing
-      6: 'space-y-0'     // Final - no spacing needed (single match)
-    };
-    return spacingMap[roundNum as keyof typeof spacingMap] || 'space-y-4';
+  const totalRounds = sortedRounds.length;
+  const finalRound = Math.max(...sortedRounds);
+
+  // Calculate match positions for proper alignment (same as client side)
+  const calculateMatchPositions = (matches: BracketMatch[]) => {
+    const positions = {} as Record<number, number[]>;
+    const matchesByRound = matches.reduce((acc, match) => {
+      if (!acc[match.round]) acc[match.round] = [];
+      acc[match.round].push(match);
+      return acc;
+    }, {} as Record<number, BracketMatch[]>);
+
+    const rounds = Object.keys(matchesByRound).map(Number).sort((a, b) => a - b);
+    
+    if (rounds.length === 0) return positions;
+
+    // Base spacing
+    const baseSpacing = 80;
+    
+    // Start with the first round
+    const firstRound = rounds[0];
+    const firstRoundMatches = matchesByRound[firstRound].length;
+    
+    positions[firstRound] = [];
+    for (let i = 0; i < firstRoundMatches; i++) {
+      positions[firstRound].push(i * baseSpacing);
+    }
+    
+    // Calculate positions for subsequent rounds
+    for (let roundIndex = 1; roundIndex < rounds.length; roundIndex++) {
+      const currentRound = rounds[roundIndex];
+      const previousRound = rounds[roundIndex - 1];
+      const currentMatches = matchesByRound[currentRound].length;
+      
+      positions[currentRound] = [];
+      
+      for (let i = 0; i < currentMatches; i++) {
+        const feedingMatch1Index = i * 2;
+        const feedingMatch2Index = i * 2 + 1;
+        
+        if (feedingMatch2Index < positions[previousRound].length) {
+          const pos1 = positions[previousRound][feedingMatch1Index];
+          const pos2 = positions[previousRound][feedingMatch2Index];
+          positions[currentRound].push((pos1 + pos2) / 2);
+        } else if (feedingMatch1Index < positions[previousRound].length) {
+          positions[currentRound].push(positions[previousRound][feedingMatch1Index]);
+        }
+      }
+    }
+    
+    return positions;
   };
 
-  // Calculate top margin to center matches vertically relative to previous round
-  const getRoundTopMargin = (roundNum: number) => {
-    const marginMap = {
-      1: 'mt-0',      // Round of 64 - no margin
-      2: 'mt-8',      // Round of 32 - small offset
-      3: 'mt-20',     // Round of 16 - medium offset
-      4: 'mt-44',     // Quarterfinals - large offset
-      5: 'mt-96',     // Semifinals - very large offset
-      6: 'mt-[500px]' // Final - maximum offset to center
-    };
-    return marginMap[roundNum as keyof typeof marginMap] || 'mt-0';
-  };
+  const matchPositions = calculateMatchPositions(matches);
+
+  if (sortedRounds.length === 0) {
+    return (
+      <div className="text-center py-16 text-gray-500">
+        <h3 className="text-xl font-semibold mb-2 text-gray-700">No Tournament Bracket Yet</h3>
+        <p className="text-gray-500">Generate a new bracket to start editing matches.</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full bg-white rounded-lg">
-      {/* Mobile-first responsive layout */}
-      <div className="overflow-x-auto">
-        <div className="min-w-max p-4">
-          <div className="flex gap-6">
-            {sortedRounds.map((roundNum) => (
-              <div key={roundNum} className="flex flex-col min-w-[200px]">
-                {/* Round Header */}
-                <div className="bg-blue-600 text-white rounded-t-lg px-4 py-3 mb-4">
-                  <h3 className="text-lg font-bold text-center">
-                    {roundNames[roundNum as keyof typeof roundNames] || `Round ${roundNum}`}
-                  </h3>
-                  <p className="text-blue-100 text-sm text-center">
-                    {rounds[roundNum].length} matches
-                  </p>
+    <div className="w-full">
+      <div className="overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-3 lg:p-4">
+        <div className="min-w-max relative">
+          <div className="flex items-start justify-start gap-3 lg:gap-5">
+            {sortedRounds.map((roundNum, roundIndex) => {
+              const roundMatches = rounds[roundNum];
+              const isLastRound = roundNum === finalRound;
+              
+              return (
+                <div key={roundNum} className="flex flex-col items-center relative">
+                  <div className="mb-2 lg:mb-3">
+                    <RoundHeader roundNum={roundNum} totalRounds={totalRounds} />
+                  </div>
+                  
+                  <div className="relative" style={{ height: '480px', width: '200px' }}>
+                    {roundMatches.map((match, matchIndex) => {
+                      const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * 80;
+                      
+                      return (
+                        <div 
+                          key={`${match.position_1}-${match.position_2}`} 
+                          className="absolute"
+                          style={{ 
+                            top: `${topPosition}px`,
+                            left: '0px'
+                          }}
+                        >
+                          <EditableMatchBox 
+                            match={match}
+                            onUpdate={handleMatchUpdate}
+                            isAdmin={true}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-                
-                {/* Matches in this round with proper spacing and centering */}
-                <div className={`${getMatchSpacing(roundNum)} ${getRoundTopMargin(roundNum)}`}>
-                  {rounds[roundNum].map((match, index) => (
-                    <div key={`${match.position_1}-${match.position_2}-${index}`} className="relative">
-                      <EditableMatchBox 
-                        match={match}
-                        onUpdate={handleMatchUpdate}
-                        isAdmin={true}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
-      
-      {/* Mobile scroll hint */}
-      <div className="block lg:hidden mt-4 text-center text-sm text-gray-600 bg-blue-50 p-3 rounded-lg mx-4">
+
+      {/* Instructions for mobile users */}
+      <div className="block lg:hidden mt-4 text-center text-sm text-gray-600 bg-blue-50 p-3 rounded-lg">
         <p>← Scroll left and right to view all tournament rounds →</p>
+        <p className="mt-1 font-medium text-blue-700">Click any match box to edit teams and scores</p>
       </div>
     </div>
   );
