@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,17 +8,37 @@ import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 
 const Teams = () => {
-  const [activeCategory, setActiveCategory] = useState('1');
+  // OLD VERSION - Keep as backup
+  // const [activeCategory, setActiveCategory] = useState('1');
+  
+  // NEW VERSION - Optimized loading
+  const [activeCategory, setActiveCategory] = useState<string>('');
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch teams for the active category with optimized caching
+  // Set default category when categories load
+  useEffect(() => {
+    if (categories.length > 0 && !activeCategory) {
+      setActiveCategory(categories[0].category_id.toString());
+    }
+  }, [categories, activeCategory]);
+
+  // OLD VERSION - Sequential loading
+  // const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
+  //   queryKey: ['teams', activeCategory],
+  //   queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
+  //   staleTime: 5 * 60 * 1000,
+  //   gcTime: 10 * 60 * 1000,
+  // });
+
+  // NEW VERSION - Only fetch when we have a valid category
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
     queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
+    enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
     staleTime: 5 * 60 * 1000, // 5 minutes - teams don't change often
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
@@ -200,6 +220,18 @@ const Teams = () => {
         <Navigation />
         <div className="container mx-auto px-4 py-12">
           <div className="text-center">Loading categories...</div>
+        </div>
+      </div>
+    );
+  }
+
+  // NEW VERSION - Don't render content until we have categories and active category
+  if (!activeCategory) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+        <Navigation />
+        <div className="container mx-auto px-4 py-12">
+          <div className="text-center">Preparing teams...</div>
         </div>
       </div>
     );

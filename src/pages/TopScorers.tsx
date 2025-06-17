@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Target, Trophy, TrendingUp } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -7,15 +6,35 @@ import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 
 const TopScorers = () => {
-  const [activeCategory, setActiveCategory] = useState('1');
+  // OLD VERSION - Keep as backup
+  // const [activeCategory, setActiveCategory] = useState('1');
+  
+  // NEW VERSION - Optimized loading
+  const [activeCategory, setActiveCategory] = useState<string>('');
 
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch top scorers data for the selected category with optimized caching
+  // Set default category when categories load
+  useEffect(() => {
+    if (categories.length > 0 && !activeCategory) {
+      setActiveCategory(categories[0].category_id.toString());
+    }
+  }, [categories, activeCategory]);
+
+  // OLD VERSION - Sequential loading
+  // const { data: topScorers = [], isLoading, error } = useQuery({
+  //   queryKey: ['topScorers', activeCategory],
+  //   queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
+  //   staleTime: 2 * 60 * 1000,
+  //   gcTime: 5 * 60 * 1000,
+  // });
+
+  // NEW VERSION - Only fetch when we have a valid category
   const { data: topScorers = [], isLoading, error } = useQuery({
     queryKey: ['topScorers', activeCategory],
     queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
+    enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
     staleTime: 2 * 60 * 1000, // 2 minutes - scores don't change often
     gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
@@ -52,6 +71,18 @@ const TopScorers = () => {
         <Navigation />
         <div className="container mx-auto px-4 py-12">
           <div className="text-center">Loading categories...</div>
+        </div>
+      </div>
+    );
+  }
+
+  // NEW VERSION - Don't render content until we have categories and active category
+  if (!activeCategory) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+        <Navigation />
+        <div className="container mx-auto px-4 py-12">
+          <div className="text-center">Preparing top scorers...</div>
         </div>
       </div>
     );
