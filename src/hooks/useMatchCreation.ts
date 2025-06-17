@@ -31,8 +31,16 @@ export const useMatchCreation = (onSuccess: () => void) => {
       
       return apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/match`, payload);
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      // Invalidate admin matches query
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
+      
+      // Invalidate bracket queries for the specific category
+      queryClient.invalidateQueries({ queryKey: ['bracket', variables.category_id] });
+      
+      // Also invalidate all bracket queries to be safe
+      queryClient.invalidateQueries({ queryKey: ['bracket'] });
+      
       toast({
         title: "Success",
         description: "Match created successfully"

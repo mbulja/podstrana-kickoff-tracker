@@ -17,11 +17,13 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch bracket data from the ADMIN API endpoint (since public doesn't exist)
+  // Fetch bracket data from the ADMIN API endpoint with more frequent refetching
   const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
     queryKey: ['bracket', activeCategory],
     queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
-    enabled: !categoriesLoading
+    enabled: !categoriesLoading,
+    refetchInterval: 5000, // Refetch every 5 seconds to catch new matches
+    refetchOnWindowFocus: true, // Refetch when window gains focus
   });
 
   console.log('Raw bracket response from API:', bracketResponse);

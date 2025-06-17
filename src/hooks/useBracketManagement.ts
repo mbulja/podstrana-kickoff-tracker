@@ -9,10 +9,12 @@ export const useBracketManagement = (categoryId: number) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Get bracket data
+  // Get bracket data with shorter stale time for more frequent updates
   const { data: bracketData, isLoading } = useQuery({
     queryKey: ['bracket', categoryId],
     queryFn: () => apiClient.get(api.admin.getBracket(categoryId)),
+    staleTime: 30000, // Consider data stale after 30 seconds
+    refetchInterval: 10000, // Refetch every 10 seconds
   });
 
   // Save entire bracket - only bracket data, no real matches
@@ -26,7 +28,10 @@ export const useBracketManagement = (categoryId: number) => {
         bracket_only: true
       }),
     onSuccess: () => {
+      // Invalidate all bracket queries for immediate refresh
+      queryClient.invalidateQueries({ queryKey: ['bracket'] });
       queryClient.invalidateQueries({ queryKey: ['bracket', categoryId] });
+      
       toast({ title: "Success", description: "Bracket visualization saved successfully" });
     },
     onError: () => {
@@ -40,7 +45,8 @@ export const useBracketManagement = (categoryId: number) => {
       // Instead of calling API, just return the updated match for local state
       Promise.resolve(updatedMatch),
     onSuccess: () => {
-      // Don't invalidate queries since this is local only
+      // Invalidate bracket queries for refresh
+      queryClient.invalidateQueries({ queryKey: ['bracket', categoryId] });
       toast({ title: "Success", description: "Bracket match updated (display only)" });
     },
     onError: () => {
