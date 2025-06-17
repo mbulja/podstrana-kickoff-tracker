@@ -17,27 +17,25 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // For now, generate mock bracket data (you'll replace this with real API call)
-  const mockBracketData = (): BracketMatch[] => {
+  // Fetch real bracket data from the API
+  const { data: bracketData, isLoading: bracketLoading } = useQuery({
+    queryKey: ['bracket', activeCategory],
+    queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
+    enabled: !categoriesLoading
+  });
+
+  // Use real bracket data or generate default structure
+  const getBracketMatches = (): BracketMatch[] => {
+    if (bracketData?.bracket_data && bracketData.bracket_data.length > 0) {
+      return bracketData.bracket_data;
+    }
+    
+    // Fallback to generated structure if no saved bracket exists
     const matches = generateBracketStructure(64);
-    // Add some sample data
-    return activateBracketMatches(matches, 51).map((match, index) => {
-      if (match.round === 1 && match.status === 'scheduled' && index < 6) {
-        const isFinished = Math.random() > 0.5;
-        return {
-          ...match,
-          team_1_name: `Team ${index * 2 + 1}`,
-          team_2_name: `Team ${index * 2 + 2}`,
-          team_1_score: Math.floor(Math.random() * 4),
-          team_2_score: Math.floor(Math.random() * 4),
-          status: isFinished ? 'finished' as const : 'scheduled' as const
-        };
-      }
-      return match;
-    });
+    return activateBracketMatches(matches, 32);
   };
 
-  const bracketMatches = mockBracketData();
+  const bracketMatches = getBracketMatches();
   
   const handleMatchClick = (match: any) => {
     if (match.match_id) {
@@ -46,10 +44,10 @@ const TournamentBracket = () => {
     }
   };
 
-  if (categoriesLoading) {
+  if (categoriesLoading || bracketLoading) {
     return (
       <div className="max-w-7xl mx-auto">
-        <div className="text-center py-12">Loading categories...</div>
+        <div className="text-center py-12">Loading bracket...</div>
       </div>
     );
   }
@@ -83,7 +81,7 @@ const TournamentBracket = () => {
             {categories.find((c: any) => c.category_id === activeCategory)?.name} Tournament Bracket
           </h2>
           <div className="text-sm text-gray-600">
-            51 Teams • Single Elimination
+            Tournament Bracket • Single Elimination
           </div>
         </div>
         
