@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { BracketMatch } from '@/types/bracket';
 import MatchBox from './MatchBox';
@@ -150,6 +149,8 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
                       totalMatches={roundMatches.length}
                       spacing={80 * Math.pow(2, roundIndex)}
                       isLastRound={isLastRound}
+                      isRightSide={isRightSide}
+                      roundNumber={roundNum}
                     />
                   )}
                 </div>
