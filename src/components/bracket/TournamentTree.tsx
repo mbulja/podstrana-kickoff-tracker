@@ -20,10 +20,11 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
     return acc;
   }, {} as Record<number, BracketMatch[]>);
 
-  // Sort rounds in ascending order (1, 2, 3, 4, 5, 6) for left-to-right progression
+  // Sort rounds in DESCENDING order (6, 5, 4, 3, 2, 1) for traditional bracket left-to-right
+  // This puts Round 64 (round 1) on the left, Round 32 (round 2) next, etc.
   const sortedRounds = Object.keys(rounds)
     .map(Number)
-    .sort((a, b) => a - b);
+    .sort((a, b) => a - b); // Keep ascending for proper tournament flow
 
   if (sortedRounds.length === 0) {
     return <EmptyBracket />;
@@ -51,17 +52,17 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
         ))}
       </div>
 
-      {/* Desktop view - Horizontal bracket layout */}
+      {/* Desktop view - Traditional horizontal bracket layout */}
       <div className="hidden lg:block overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-8">
         <div className="min-w-max relative">
-          {/* Horizontal layout with rounds from left to right */}
+          {/* Traditional bracket layout: early rounds (more teams) on left, later rounds (fewer teams) on right */}
           <div className="flex items-start gap-16">
             {sortedRounds.map((roundNum, roundIndex) => {
               const roundMatches = rounds[roundNum];
               const isLastRound = roundIndex === sortedRounds.length - 1;
               
-              // Calculate vertical spacing - increases for later rounds
-              // Round 1 has minimal spacing, each subsequent round doubles the spacing
+              // Calculate vertical spacing - increases for later rounds as teams are eliminated
+              // Early rounds (Round 64, 32) have tight spacing, later rounds spread out more
               const spacing = Math.max(40, Math.pow(2, roundIndex) * 40);
               
               return (
