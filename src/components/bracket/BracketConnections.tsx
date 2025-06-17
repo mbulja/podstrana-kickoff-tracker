@@ -34,9 +34,9 @@ const BracketConnections: React.FC<BracketConnectionsProps> = ({
       case 3: // Round of 16
         return 20;
       case 4: // Quarterfinals
-        return 24;
+        return 28;
       case 5: // Semifinals
-        return 22;
+        return 26;
       default:
         return 20;
     }
