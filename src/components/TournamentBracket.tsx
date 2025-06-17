@@ -105,12 +105,6 @@ const TournamentBracket = () => {
                 {bracketMatches.length > 0 ? `${bracketMatches.length} matches in bracket` : 'Tournament bracket not yet created'}
               </p>
             </div>
-            <div className="flex items-center gap-2 text-gray-500">
-              <Users className="w-5 h-5" />
-              <span className="text-sm">
-                {bracketMatches.filter(m => m.team_1_name && m.team_2_name).length * 2} teams registered
-              </span>
-            </div>
           </div>
         </div>
         
