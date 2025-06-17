@@ -31,13 +31,13 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
 
   const totalRounds = sortedRounds.length;
 
-  // Calculate match positions for proper bracket alignment
+  // Calculate match positions for proper bracket alignment with reduced spacing
   const calculateMatchPositions = () => {
     const positions = {} as Record<number, number[]>;
     
-    // Start with the first round - evenly spaced
+    // Start with the first round - evenly spaced with reduced spacing
     const firstRoundMatches = rounds[sortedRounds[0]].length;
-    const baseSpacing = 160; // Base spacing between matches
+    const baseSpacing = 100; // Reduced from 160 to 100
     
     positions[sortedRounds[0]] = [];
     for (let i = 0; i < firstRoundMatches; i++) {
@@ -77,10 +77,10 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
   return (
     <div className="w-full">
       {/* Horizontal scrollable bracket for all screen sizes */}
-      <div className="overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-4 lg:p-8">
+      <div className="overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-4 lg:p-6">
         <div className="min-w-max relative">
-          {/* Traditional bracket layout: early rounds (more teams) on left, later rounds (fewer teams) on right */}
-          <div className="flex items-start gap-8 lg:gap-16">
+          {/* Traditional bracket layout with reduced spacing between rounds */}
+          <div className="flex items-start gap-4 lg:gap-8">
             {sortedRounds.map((roundNum, roundIndex) => {
               const roundMatches = rounds[roundNum];
               const isLastRound = roundIndex === sortedRounds.length - 1;
@@ -88,14 +88,14 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
               return (
                 <div key={roundNum} className="flex flex-col items-center relative">
                   {/* Round header */}
-                  <div className="mb-4 lg:mb-8">
+                  <div className="mb-3 lg:mb-4">
                     <RoundHeader roundNum={roundNum} totalRounds={totalRounds} />
                   </div>
                   
-                  {/* Matches container with absolute positioning */}
-                  <div className="relative" style={{ height: '800px', width: '200px' }}>
+                  {/* Matches container with absolute positioning and reduced height */}
+                  <div className="relative" style={{ height: '600px', width: '180px' }}>
                     {roundMatches.map((match, matchIndex) => {
-                      const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * 160;
+                      const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * 100;
                       
                       return (
                         <div 
@@ -108,11 +108,11 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
                         >
                           <MatchBox match={match} onMatchClick={onMatchClick} />
                           
-                          {/* Connecting lines to next round */}
+                          {/* Connecting lines to next round with reduced spacing */}
                           <BracketConnections
                             matchIndex={matchIndex}
                             totalMatches={roundMatches.length}
-                            spacing={160}
+                            spacing={100}
                             isLastRound={isLastRound}
                           />
                         </div>
