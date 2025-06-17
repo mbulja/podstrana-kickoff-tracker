@@ -2,8 +2,9 @@
 import React from 'react';
 import { BracketMatch } from '@/types/bracket';
 import MatchBox from './MatchBox';
+import RoundHeader from './RoundHeader';
 import BracketConnections from './BracketConnections';
-import ChampionshipTrophy from './ChampionshipTrophy';
+import EmptyBracket from './EmptyBracket';
 
 interface AdminBracketViewProps {
   matches: BracketMatch[];
@@ -27,21 +28,19 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
     }
   };
 
-  // Sort rounds for left side
-  const leftRounds = Object.keys(rounds)
+  // Sort rounds in ascending order
+  const sortedRounds = Object.keys(rounds)
     .map(Number)
-    .filter(round => round <= 3)
     .sort((a, b) => a - b);
 
-  // Sort rounds for right side (semifinals and final in reverse)
-  const rightRounds = Object.keys(rounds)
-    .map(Number)
-    .filter(round => round > 3)
-    .sort((a, b) => b - a);
+  if (sortedRounds.length === 0) {
+    return <EmptyBracket />;
+  }
 
-  const finalRound = Math.max(...Object.keys(rounds).map(Number));
+  const totalRounds = sortedRounds.length;
+  const finalRound = Math.max(...sortedRounds);
 
-  // Calculate match positions
+  // Calculate match positions for proper alignment
   const calculateMatchPositions = (matches: BracketMatch[]) => {
     const positions = {} as Record<number, number[]>;
     const matchesByRound = matches.reduce((acc, match) => {
@@ -97,54 +96,49 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
 
   const matchPositions = calculateMatchPositions(matches);
 
-  if (Object.keys(rounds).length === 0) {
-    return (
-      <div className="text-center py-16 text-gray-500">
-        <h3 className="text-xl font-semibold mb-2 text-gray-700">No Tournament Bracket Yet</h3>
-        <p className="text-gray-500">Generate a new bracket to start editing matches.</p>
-      </div>
-    );
-  }
-
   return (
     <div className="w-full">
       <div className="overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-3 lg:p-4">
-        <div className="min-w-max relative flex items-start justify-center">
-          
-          {/* Left side rounds */}
-          <div className="flex items-start gap-3 lg:gap-5">
-            {leftRounds.map((roundNum, roundIndex) => {
+        <div className="min-w-max relative">
+          <div className="flex items-start justify-start gap-3 lg:gap-5">
+            {sortedRounds.map((roundNum, roundIndex) => {
               const roundMatches = rounds[roundNum];
-              const isLastLeftRound = roundNum === Math.max(...leftRounds);
+              const isLastRound = roundNum === finalRound;
               
               return (
                 <div key={roundNum} className="flex flex-col items-center relative">
-                  <div className="mb-2 lg:mb-3 text-center">
-                    <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-md">
-                      {roundNum === 1 && 'Round of 64'}
-                      {roundNum === 2 && 'Round of 32'}  
-                      {roundNum === 3 && 'Round of 16'}
-                    </div>
+                  <div className="mb-2 lg:mb-3">
+                    <RoundHeader roundNum={roundNum} totalRounds={totalRounds} />
                   </div>
                   
-                  <div className="relative" style={{ height: '1000px', width: '200px' }}>
+                  <div className="relative" style={{ height: '480px', width: '150px' }}>
                     {roundMatches.map((match, matchIndex) => {
-                      const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * 80;
+                      const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * (roundNum === 1 ? 120 : 80);
                       
                       return (
-                        <div key={`${match.position_1}-${match.position_2}`} className="absolute" style={{ top: `${topPosition}px`, left: '0px' }}>
+                        <div 
+                          key={`${match.position_1}-${match.position_2}`} 
+                          className="absolute"
+                          style={{ 
+                            top: `${topPosition}px`,
+                            left: '0px'
+                          }}
+                        >
                           <MatchBox 
-                            match={match}
-                            onClick={() => handleMatchUpdate(match)}
-                            isEditable={true}
+                            match={match} 
+                            onMatchClick={() => handleMatchUpdate(match)} 
                           />
-                          <BracketConnections 
-                            matchIndex={matchIndex}
-                            totalMatches={roundMatches.length}
-                            spacing={roundNum === 1 ? 120 : 80}
-                            isLastRound={isLastLeftRound}
-                            roundNumber={roundNum}
-                          />
+                          
+                          {!isLastRound && (
+                            <BracketConnections
+                              matchIndex={matchIndex}
+                              totalMatches={roundMatches.length}
+                              spacing={(roundNum === 1 ? 120 : 80) * Math.pow(2, roundIndex)}
+                              isLastRound={isLastRound}
+                              isRightSide={false}
+                              roundNumber={roundNum}
+                            />
+                          )}
                         </div>
                       );
                     })}
@@ -153,62 +147,12 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
               );
             })}
           </div>
-
-          {/* Championship Trophy in the center */}
-          <div className="mx-4 lg:mx-8 flex items-center" style={{ marginTop: '200px' }}>
-            <ChampionshipTrophy winner={matches.find(m => m.round === finalRound)?.team_1_name} />
-          </div>
-
-          {/* Right side rounds */}
-          <div className="flex items-start gap-3 lg:gap-5">
-            {rightRounds.map((roundNum, roundIndex) => {
-              const roundMatches = rounds[roundNum];
-              const isLastRightRound = roundNum === finalRound;
-              
-              return (
-                <div key={roundNum} className="flex flex-col items-center relative">
-                  <div className="mb-2 lg:mb-3 text-center">
-                    <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-md">
-                      {roundNum === 4 && 'Quarterfinals'}
-                      {roundNum === 5 && 'Semifinals'}
-                      {roundNum === 6 && 'Championship'}
-                    </div>
-                  </div>
-                  
-                  <div className="relative" style={{ height: '1000px', width: '200px' }}>
-                    {roundMatches.map((match, matchIndex) => {
-                      const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * 80;
-                      
-                      return (
-                        <div key={`${match.position_1}-${match.position_2}`} className="absolute" style={{ top: `${topPosition}px`, left: '0px' }}>
-                          <MatchBox 
-                            match={match}
-                            onClick={() => handleMatchUpdate(match)}
-                            isEditable={true}
-                          />
-                          <BracketConnections 
-                            matchIndex={matchIndex}
-                            totalMatches={roundMatches.length}
-                            spacing={80}
-                            isLastRound={isLastRightRound}
-                            isRightSide={true}
-                            roundNumber={roundNum}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
         </div>
       </div>
 
       {/* Instructions for mobile users */}
       <div className="block lg:hidden mt-4 text-center text-sm text-gray-600 bg-blue-50 p-3 rounded-lg">
-        <p>← Scroll left and right to view all tournament rounds →</p>
+        <p>← Scroll left and right to view the complete tournament bracket →</p>
         <p className="mt-1 font-medium text-blue-700">Click any match box to edit teams and scores</p>
       </div>
     </div>
