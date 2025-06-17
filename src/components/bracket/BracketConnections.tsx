@@ -26,11 +26,11 @@ const BracketConnections: React.FC<BracketConnectionsProps> = ({
       {/* Horizontal line extending from match box */}
       <div 
         className="h-1 bg-blue-400 rounded-full"
-        style={{ width: '40px' }}
+        style={{ width: '30px' }}
       ></div>
       
       {/* Vertical connecting lines */}
-      <div className="absolute left-10 top-0">
+      <div className="absolute left-7 top-0">
         {/* For odd-numbered matches (1, 3, 5...) - line goes DOWN */}
         {isOdd && (
           <div 
