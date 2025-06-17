@@ -21,7 +21,12 @@ interface AddSponsorDialogProps {
 }
 
 const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
-  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<SponsorFormData>();
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<SponsorFormData>({
+    defaultValues: {
+      name: '',
+      logo_url: ''
+    }
+  });
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -29,14 +34,7 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
 
   const createSponsorMutation = useMutation({
     mutationFn: (data: SponsorFormData) => {
-      // Add default values for the fields not in the form
-      const fullData = {
-        ...data,
-        description: '',
-        website_url: '',
-        tier: 'bronze' // Default tier
-      };
-      return apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors`, fullData);
+      return apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
@@ -93,7 +91,7 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
           />
 
           <div>
-            <Label htmlFor="logo_url">Or enter logo URL/path manually</Label>
+            <Label htmlFor="logo_url">Or enter logo URL/path manually (optional)</Label>
             <Input
               id="logo_url"
               {...register('logo_url')}

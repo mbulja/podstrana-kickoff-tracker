@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Edit, Trash2, ExternalLink, Building } from 'lucide-react';
-import { api, apiClient } from '@/lib/api';
+import { apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddSponsorDialog from '@/components/admin/AddSponsorDialog';
 import ImageUpload from '@/components/admin/ImageUpload';
@@ -31,7 +31,7 @@ const AdminSponsors = () => {
     queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
   });
 
-  // Helper function to get the correct image URL - updated for sponsors-photos directory
+  // Helper function to get the correct image URL for sponsors
   const getImageUrl = (logoUrl: string) => {
     if (!logoUrl) return null;
     
@@ -42,7 +42,7 @@ const AdminSponsors = () => {
     
     // If it starts with /public, we need to construct the backend URL
     if (logoUrl.startsWith('/public')) {
-      const backendUrl = 'http://localhost:5000';
+      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       const fullUrl = `${backendUrl}${logoUrl}`;
       console.log('Constructed sponsor URL:', fullUrl);
       return fullUrl;
@@ -50,7 +50,7 @@ const AdminSponsors = () => {
     
     // For relative paths, assume they are in public/sponsors-photos directory
     if (!logoUrl.startsWith('/')) {
-      const backendUrl = 'http://localhost:5000';
+      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       const fullUrl = `${backendUrl}/public/sponsors-photos/${logoUrl}`;
       console.log('Constructed sponsor URL from relative path:', fullUrl);
       return fullUrl;
@@ -156,18 +156,13 @@ const AdminSponsors = () => {
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
                   <CardTitle className="text-lg">{sponsor.name}</CardTitle>
-                  <div className="flex gap-2">
-                    <Badge variant={sponsor.tier === 'gold' ? 'default' : sponsor.tier === 'silver' ? 'secondary' : 'outline'}>
-                      {sponsor.tier}
-                    </Badge>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setEditingSponsor(editingSponsor === sponsor.sponsor_id ? null : sponsor.sponsor_id)}
-                    >
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setEditingSponsor(editingSponsor === sponsor.sponsor_id ? null : sponsor.sponsor_id)}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </Button>
                 </div>
               </CardHeader>
               <CardContent>
@@ -194,7 +189,7 @@ const AdminSponsors = () => {
                         <img 
                           src={getImageUrl(sponsor.logo_url)} 
                           alt={sponsor.name}
-                          className="w-full h-24 object-contain bg-gray-50 rounded"
+                          className="w-full h-32 object-contain bg-gray-50 rounded border"
                           onError={() => handleImageError(sponsor.sponsor_id, sponsor.logo_url)}
                           onLoad={() => {
                             console.log('Sponsor image loaded successfully:', sponsor.logo_url);
@@ -203,32 +198,15 @@ const AdminSponsors = () => {
                         />
                       </div>
                     ) : (
-                      <div className="w-full h-24 bg-gray-200 rounded flex items-center justify-center mb-4">
+                      <div className="w-full h-32 bg-gray-200 rounded flex items-center justify-center mb-4">
                         <div className="text-center text-gray-500">
                           <Building className="w-8 h-8 mx-auto mb-1" />
                           <p className="text-xs">No logo available</p>
                         </div>
                       </div>
                     )}
-                    
-                    {sponsor.description && (
-                      <p className="text-sm text-gray-600 mb-4 line-clamp-3">
-                        {sponsor.description}
-                      </p>
-                    )}
 
                     <div className="flex gap-2 mt-4">
-                      {sponsor.website_url && (
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => window.open(sponsor.website_url, '_blank')}
-                        >
-                          <ExternalLink className="w-4 h-4 mr-2" />
-                          Website
-                        </Button>
-                      )}
-                      
                       <Button
                         size="sm"
                         variant="outline"
