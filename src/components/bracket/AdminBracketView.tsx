@@ -1,8 +1,9 @@
 
 import React from 'react';
 import { BracketMatch } from '@/types/bracket';
-import EditableMatchBox from './EditableMatchBox';
-import RoundHeader from './RoundHeader';
+import MatchBox from './MatchBox';
+import BracketConnections from './BracketConnections';
+import ChampionshipTrophy from './ChampionshipTrophy';
 
 interface AdminBracketViewProps {
   matches: BracketMatch[];
@@ -26,15 +27,21 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
     }
   };
 
-  // Sort rounds
-  const sortedRounds = Object.keys(rounds)
+  // Sort rounds for left side
+  const leftRounds = Object.keys(rounds)
     .map(Number)
+    .filter(round => round <= 3)
     .sort((a, b) => a - b);
 
-  const totalRounds = sortedRounds.length;
-  const finalRound = Math.max(...sortedRounds);
+  // Sort rounds for right side (semifinals and final in reverse)
+  const rightRounds = Object.keys(rounds)
+    .map(Number)
+    .filter(round => round > 3)
+    .sort((a, b) => b - a);
 
-  // Calculate match positions for proper alignment (same as client side)
+  const finalRound = Math.max(...Object.keys(rounds).map(Number));
+
+  // Calculate match positions
   const calculateMatchPositions = (matches: BracketMatch[]) => {
     const positions = {} as Record<number, number[]>;
     const matchesByRound = matches.reduce((acc, match) => {
@@ -47,16 +54,20 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
     
     if (rounds.length === 0) return positions;
 
-    // Base spacing
-    const baseSpacing = 80;
+    // Base spacing - increased for Round 64
+    const getBaseSpacing = (round: number) => {
+      if (round === 1) return 120; // Increased spacing for Round 64
+      return 80;
+    };
     
     // Start with the first round
     const firstRound = rounds[0];
     const firstRoundMatches = matchesByRound[firstRound].length;
+    const firstRoundSpacing = getBaseSpacing(firstRound);
     
     positions[firstRound] = [];
     for (let i = 0; i < firstRoundMatches; i++) {
-      positions[firstRound].push(i * baseSpacing);
+      positions[firstRound].push(i * firstRoundSpacing);
     }
     
     // Calculate positions for subsequent rounds
@@ -86,7 +97,7 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
 
   const matchPositions = calculateMatchPositions(matches);
 
-  if (sortedRounds.length === 0) {
+  if (Object.keys(rounds).length === 0) {
     return (
       <div className="text-center py-16 text-gray-500">
         <h3 className="text-xl font-semibold mb-2 text-gray-700">No Tournament Bracket Yet</h3>
@@ -98,35 +109,41 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
   return (
     <div className="w-full">
       <div className="overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-3 lg:p-4">
-        <div className="min-w-max relative">
-          <div className="flex items-start justify-start gap-3 lg:gap-5">
-            {sortedRounds.map((roundNum, roundIndex) => {
+        <div className="min-w-max relative flex items-start justify-center">
+          
+          {/* Left side rounds */}
+          <div className="flex items-start gap-3 lg:gap-5">
+            {leftRounds.map((roundNum, roundIndex) => {
               const roundMatches = rounds[roundNum];
-              const isLastRound = roundNum === finalRound;
+              const isLastLeftRound = roundNum === Math.max(...leftRounds);
               
               return (
                 <div key={roundNum} className="flex flex-col items-center relative">
-                  <div className="mb-2 lg:mb-3">
-                    <RoundHeader roundNum={roundNum} totalRounds={totalRounds} />
+                  <div className="mb-2 lg:mb-3 text-center">
+                    <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-md">
+                      {roundNum === 1 && 'Round of 64'}
+                      {roundNum === 2 && 'Round of 32'}  
+                      {roundNum === 3 && 'Round of 16'}
+                    </div>
                   </div>
                   
-                  <div className="relative" style={{ height: '480px', width: '200px' }}>
+                  <div className="relative" style={{ height: '1000px', width: '200px' }}>
                     {roundMatches.map((match, matchIndex) => {
                       const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * 80;
                       
                       return (
-                        <div 
-                          key={`${match.position_1}-${match.position_2}`} 
-                          className="absolute"
-                          style={{ 
-                            top: `${topPosition}px`,
-                            left: '0px'
-                          }}
-                        >
-                          <EditableMatchBox 
+                        <div key={`${match.position_1}-${match.position_2}`} className="absolute" style={{ top: `${topPosition}px`, left: '0px' }}>
+                          <MatchBox 
                             match={match}
-                            onUpdate={handleMatchUpdate}
-                            isAdmin={true}
+                            onClick={() => handleMatchUpdate(match)}
+                            isEditable={true}
+                          />
+                          <BracketConnections 
+                            matchIndex={matchIndex}
+                            totalMatches={roundMatches.length}
+                            spacing={roundNum === 1 ? 120 : 80}
+                            isLastRound={isLastLeftRound}
+                            roundNumber={roundNum}
                           />
                         </div>
                       );
@@ -136,6 +153,56 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
               );
             })}
           </div>
+
+          {/* Championship Trophy in the center */}
+          <div className="mx-4 lg:mx-8 flex items-center" style={{ marginTop: '200px' }}>
+            <ChampionshipTrophy winner={matches.find(m => m.round === finalRound)?.team_1_name} />
+          </div>
+
+          {/* Right side rounds */}
+          <div className="flex items-start gap-3 lg:gap-5">
+            {rightRounds.map((roundNum, roundIndex) => {
+              const roundMatches = rounds[roundNum];
+              const isLastRightRound = roundNum === finalRound;
+              
+              return (
+                <div key={roundNum} className="flex flex-col items-center relative">
+                  <div className="mb-2 lg:mb-3 text-center">
+                    <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-md">
+                      {roundNum === 4 && 'Quarterfinals'}
+                      {roundNum === 5 && 'Semifinals'}
+                      {roundNum === 6 && 'Championship'}
+                    </div>
+                  </div>
+                  
+                  <div className="relative" style={{ height: '1000px', width: '200px' }}>
+                    {roundMatches.map((match, matchIndex) => {
+                      const topPosition = matchPositions[roundNum]?.[matchIndex] || matchIndex * 80;
+                      
+                      return (
+                        <div key={`${match.position_1}-${match.position_2}`} className="absolute" style={{ top: `${topPosition}px`, left: '0px' }}>
+                          <MatchBox 
+                            match={match}
+                            onClick={() => handleMatchUpdate(match)}
+                            isEditable={true}
+                          />
+                          <BracketConnections 
+                            matchIndex={matchIndex}
+                            totalMatches={roundMatches.length}
+                            spacing={80}
+                            isLastRound={isLastRightRound}
+                            isRightSide={true}
+                            roundNumber={roundNum}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
         </div>
       </div>
 
