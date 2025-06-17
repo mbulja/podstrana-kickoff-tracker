@@ -26,9 +26,9 @@ const BracketConnections: React.FC<BracketConnectionsProps> = ({
   const isOdd = matchNumber % 2 === 1;
 
   // Calculate horizontal line length based on round (closer to finals = longer)
-  const baseLength = 20;
+  const baseLength = 15;
   const lengthMultiplier = roundNumber || 1;
-  const horizontalLength = baseLength + (lengthMultiplier * 10);
+  const horizontalLength = baseLength + (lengthMultiplier * 6);
 
   if (isRightSide) {
     // Right side: lines face LEFT
