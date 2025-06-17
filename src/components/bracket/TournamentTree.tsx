@@ -111,18 +111,15 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
 
       {/* Desktop view - Horizontal bracket layout */}
       <div className="hidden lg:block overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-8">
-        <div className="min-w-[1200px] relative">
+        <div className="min-w-max relative">
           {/* Horizontal layout with rounds from left to right */}
-          <div className="flex justify-start items-start space-x-24">
+          <div className="flex items-start gap-16">
             {sortedRounds.map((roundNum, roundIndex) => {
               const roundMatches = rounds[roundNum];
+              const isLastRound = roundIndex === sortedRounds.length - 1;
               
               // Calculate vertical spacing - increases for later rounds
-              const getVerticalSpacing = (round: number) => {
-                return Math.pow(2, round - 1) * 80;
-              };
-              
-              const spacing = getVerticalSpacing(roundNum);
+              const spacing = Math.pow(2, roundNum - 1) * 80;
               
               return (
                 <div key={roundNum} className="flex flex-col items-center relative">
@@ -143,45 +140,45 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
                     {roundMatches.map((match, matchIndex) => (
                       <div 
                         key={`${match.position_1}-${match.position_2}`} 
-                        className="relative flex items-center"
+                        className="relative"
                       >
                         <MatchBox match={match} />
                         
                         {/* Connecting lines to next round */}
-                        {roundIndex < sortedRounds.length - 1 && (
-                          <>
+                        {!isLastRound && (
+                          <div className="absolute left-full top-1/2 transform -translate-y-1/2">
                             {/* Horizontal line going right */}
-                            <div className="absolute left-full top-1/2 w-12 h-0.5 bg-blue-400 transform -translate-y-1/2"></div>
+                            <div className="w-8 h-0.5 bg-orange-400"></div>
                             
-                            {/* Vertical connecting lines for pairs */}
+                            {/* For pairs of matches, add vertical connector */}
                             {matchIndex % 2 === 0 && matchIndex + 1 < roundMatches.length && (
-                              <div className="absolute left-full top-1/2 transform -translate-y-1/2">
-                                <div className="flex items-center">
-                                  {/* First horizontal segment */}
-                                  <div className="w-12 h-0.5 bg-blue-400"></div>
-                                  
-                                  {/* Vertical connector */}
-                                  <div className="relative">
-                                    <div 
-                                      className="w-0.5 bg-blue-400 absolute left-0"
-                                      style={{ 
-                                        height: `${spacing + 120}px`,
-                                        top: `${-(spacing + 120) / 2}px`
-                                      }}
-                                    ></div>
-                                    
-                                    {/* Second horizontal segment to next round */}
-                                    <div 
-                                      className="w-12 h-0.5 bg-blue-400 absolute left-0"
-                                      style={{ 
-                                        top: `${-(spacing + 120) / 2 + (spacing + 120) / 2}px`
-                                      }}
-                                    ></div>
-                                  </div>
-                                </div>
+                              <div className="absolute left-8 top-0">
+                                {/* Vertical line connecting this match to the one below */}
+                                <div 
+                                  className="w-0.5 bg-orange-400"
+                                  style={{ 
+                                    height: `${spacing + 120}px`,
+                                    marginTop: '0px'
+                                  }}
+                                ></div>
+                                
+                                {/* Horizontal line from vertical connector to next round */}
+                                <div 
+                                  className="w-8 h-0.5 bg-orange-400 absolute left-0"
+                                  style={{ 
+                                    top: `${(spacing + 120) / 2}px`
+                                  }}
+                                ></div>
                               </div>
                             )}
-                          </>
+                            
+                            {/* For odd-indexed matches (bottom of pair), just horizontal line */}
+                            {matchIndex % 2 === 1 && (
+                              <div className="absolute left-8 top-0">
+                                <div className="w-8 h-0.5 bg-orange-400"></div>
+                              </div>
+                            )}
+                          </div>
                         )}
                       </div>
                     ))}
