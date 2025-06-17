@@ -3,6 +3,7 @@ const News = require('../models/newsModel');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const db = require('../db'); // Assuming you have a database connection
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -663,4 +664,88 @@ exports.getPlayersByMatch = async (req, res) => {
         console.error(err);
         res.status(500).json({ error: 'Failed to fetch players by match' });
     }
+};
+
+// Get bracket for a category
+exports.getBracket = async (req, res) => {
+  const categoryId = req.params.categoryId;
+  try {
+    const query = 'SELECT * FROM simple_brackets WHERE category_id = ? ORDER BY created_at DESC LIMIT 1';
+    const result = await db.query(query, [categoryId]);
+    
+    if (result.length === 0) {
+      return res.json({ bracket_data: [] });
+    }
+    
+    res.json(result[0]);
+  } catch (err) {
+    console.error('Error fetching bracket:', err);
+    res.status(500).json({ error: 'Failed to fetch bracket' });
+  }
+};
+
+// Save entire bracket
+exports.saveBracket = async (req, res) => {
+  try {
+    const { category_id, bracket_name, bracket_data } = req.body;
+    
+    // Check if bracket exists
+    const existingQuery = 'SELECT bracket_id FROM simple_brackets WHERE category_id = ?';
+    const existing = await db.query(existingQuery, [category_id]);
+    
+    if (existing.length > 0) {
+      // Update existing bracket
+      const updateQuery = 'UPDATE simple_brackets SET bracket_name = ?, bracket_data = ?, updated_at = NOW() WHERE category_id = ?';
+      await db.query(updateQuery, [bracket_name, JSON.stringify(bracket_data), category_id]);
+    } else {
+      // Create new bracket
+      const insertQuery = 'INSERT INTO simple_brackets (category_id, bracket_name, bracket_data) VALUES (?, ?, ?)';
+      await db.query(insertQuery, [category_id, bracket_name, JSON.stringify(bracket_data)]);
+    }
+    
+    res.json({ message: 'Bracket saved successfully' });
+  } catch (err) {
+    console.error('Error saving bracket:', err);
+    res.status(500).json({ error: 'Failed to save bracket' });
+  }
+};
+
+// Update single match in bracket
+exports.updateBracketMatch = async (req, res) => {
+  try {
+    const { category_id, match_data } = req.body;
+    
+    // Get current bracket
+    const getQuery = 'SELECT bracket_data FROM simple_brackets WHERE category_id = ?';
+    const result = await db.query(getQuery, [category_id]);
+    
+    if (result.length === 0) {
+      return res.status(404).json({ error: 'Bracket not found' });
+    }
+    
+    let bracketData = JSON.parse(result[0].bracket_data);
+    
+    // Find and update the specific match
+    const matchIndex = bracketData.findIndex(match => 
+      match.position_1 === match_data.position_1 && 
+      match.position_2 === match_data.position_2 && 
+      match.round === match_data.round
+    );
+    
+    if (matchIndex !== -1) {
+      bracketData[matchIndex] = match_data;
+    } else {
+      // If match doesn't exist, add it
+      bracketData.push(match_data);
+    }
+    
+    // Update the bracket
+    const updateQuery = 'UPDATE simple_brackets SET bracket_data = ?, updated_at = NOW() WHERE category_id = ?';
+    await db.query(updateQuery, [JSON.stringify(bracketData), category_id]);
+    
+    res.json({ message: 'Match updated successfully' });
+  } catch (err) {
+    console.error('Error updating bracket match:', err);
+    res.status(500).json({ error: 'Failed to update match' });
+  }
 };
