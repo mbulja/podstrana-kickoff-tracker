@@ -91,7 +91,7 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
 
   return (
     <div className="w-full">
-      {/* Mobile view */}
+      {/* Mobile view - Stack rounds vertically */}
       <div className="block lg:hidden space-y-8 p-4">
         {sortedRounds.map((roundNum) => (
           <div key={roundNum} className="bg-gray-50 rounded-lg p-6">
@@ -109,19 +109,20 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
         ))}
       </div>
 
-      {/* Desktop view - Proper bracket with connecting lines */}
+      {/* Desktop view - Horizontal bracket layout */}
       <div className="hidden lg:block overflow-x-auto bg-gradient-to-br from-blue-50 to-white rounded-xl p-8">
         <div className="min-w-[1200px] relative">
-          <div className="flex justify-center items-start space-x-16">
+          {/* Horizontal layout with rounds from left to right */}
+          <div className="flex justify-start items-start space-x-24">
             {sortedRounds.map((roundNum, roundIndex) => {
               const roundMatches = rounds[roundNum];
-              const matchCount = roundMatches.length;
               
-              // Calculate vertical spacing based on round
-              const getSpacing = (round: number) => {
-                const spacing = Math.pow(2, round - 1) * 80;
-                return Math.max(spacing, 80);
+              // Calculate vertical spacing - increases for later rounds
+              const getVerticalSpacing = (round: number) => {
+                return Math.pow(2, round - 1) * 80;
               };
+              
+              const spacing = getVerticalSpacing(roundNum);
               
               return (
                 <div key={roundNum} className="flex flex-col items-center relative">
@@ -132,59 +133,55 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
                     </h3>
                   </div>
                   
-                  {/* Matches */}
+                  {/* Matches container */}
                   <div 
-                    className="flex flex-col justify-center items-center"
+                    className="flex flex-col justify-center"
                     style={{ 
-                      gap: `${getSpacing(roundNum)}px`,
-                      minHeight: `${matchCount * getSpacing(roundNum) + 120}px`
+                      gap: `${spacing}px`,
                     }}
                   >
                     {roundMatches.map((match, matchIndex) => (
-                      <div key={`${match.position_1}-${match.position_2}`} className="relative">
+                      <div 
+                        key={`${match.position_1}-${match.position_2}`} 
+                        className="relative flex items-center"
+                      >
                         <MatchBox match={match} />
                         
                         {/* Connecting lines to next round */}
                         {roundIndex < sortedRounds.length - 1 && (
-                          <div className="absolute left-full top-1/2 transform -translate-y-1/2">
-                            {/* Horizontal line to the right */}
-                            <div className="w-16 h-0.5 bg-blue-400"></div>
+                          <>
+                            {/* Horizontal line going right */}
+                            <div className="absolute left-full top-1/2 w-12 h-0.5 bg-blue-400 transform -translate-y-1/2"></div>
                             
-                            {/* Vertical connector for pairs */}
+                            {/* Vertical connecting lines for pairs */}
                             {matchIndex % 2 === 0 && matchIndex + 1 < roundMatches.length && (
-                              <div className="absolute left-16 top-0">
-                                <div className="flex flex-col items-center">
-                                  {/* Vertical line connecting two matches */}
-                                  <div 
-                                    className="w-0.5 bg-blue-400" 
-                                    style={{ 
-                                      height: `${getSpacing(roundNum) + 60}px`,
-                                      transform: `translateY(-${getSpacing(roundNum) / 2 + 30}px)`
-                                    }}
-                                  ></div>
-                                  {/* Horizontal line to next round */}
-                                  <div 
-                                    className="w-16 h-0.5 bg-blue-400"
-                                    style={{ 
-                                      transform: `translateY(-${getSpacing(roundNum) / 2 + 30}px)`
-                                    }}
-                                  ></div>
+                              <div className="absolute left-full top-1/2 transform -translate-y-1/2">
+                                <div className="flex items-center">
+                                  {/* First horizontal segment */}
+                                  <div className="w-12 h-0.5 bg-blue-400"></div>
+                                  
+                                  {/* Vertical connector */}
+                                  <div className="relative">
+                                    <div 
+                                      className="w-0.5 bg-blue-400 absolute left-0"
+                                      style={{ 
+                                        height: `${spacing + 120}px`,
+                                        top: `${-(spacing + 120) / 2}px`
+                                      }}
+                                    ></div>
+                                    
+                                    {/* Second horizontal segment to next round */}
+                                    <div 
+                                      className="w-12 h-0.5 bg-blue-400 absolute left-0"
+                                      style={{ 
+                                        top: `${-(spacing + 120) / 2 + (spacing + 120) / 2}px`
+                                      }}
+                                    ></div>
+                                  </div>
                                 </div>
                               </div>
                             )}
-                            
-                            {/* Connection point for odd matches */}
-                            {matchIndex % 2 === 1 && (
-                              <div className="absolute left-16 top-0">
-                                <div 
-                                  className="w-0.5 h-0.5 bg-blue-400"
-                                  style={{ 
-                                    transform: `translateY(-${getSpacing(roundNum) / 2 + 30}px)`
-                                  }}
-                                ></div>
-                              </div>
-                            )}
-                          </div>
+                          </>
                         )}
                       </div>
                     ))}
