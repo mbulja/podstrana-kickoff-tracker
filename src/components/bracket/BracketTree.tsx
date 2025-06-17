@@ -2,7 +2,7 @@
 import React from 'react';
 import { BracketMatch } from '@/types/bracket';
 import EditableMatchBox from './EditableMatchBox';
-import BracketVisualization from './BracketVisualization';
+import BasketballBracket from './BasketballBracket';
 
 interface BracketTreeProps {
   matches: BracketMatch[];
@@ -66,9 +66,9 @@ const BracketTree: React.FC<BracketTreeProps> = ({
     );
   }
 
-  // For client view, use the new bracket visualization
+  // For client view, use the new basketball bracket visualization
   return (
-    <BracketVisualization 
+    <BasketballBracket 
       matches={matches}
       onMatchClick={onMatchClick}
       isAdmin={isAdmin}

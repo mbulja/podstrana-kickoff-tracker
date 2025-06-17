@@ -18,19 +18,20 @@ const TournamentBracket = () => {
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   // Fetch real bracket data from the API
-  const { data: bracketData, isLoading: bracketLoading } = useQuery({
+  const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
     queryKey: ['bracket', activeCategory],
     queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
     enabled: !categoriesLoading
   });
 
-  console.log('Raw bracket data from API:', bracketData);
+  console.log('Raw bracket response from API:', bracketResponse);
 
   // Use real bracket data or generate default structure
   const getBracketMatches = (): BracketMatch[] => {
-    if (bracketData?.bracket_data && Array.isArray(bracketData.bracket_data) && bracketData.bracket_data.length > 0) {
-      console.log('Using saved bracket data:', bracketData.bracket_data);
-      return bracketData.bracket_data;
+    // Check if we have saved bracket data
+    if (bracketResponse?.bracket_data && Array.isArray(bracketResponse.bracket_data) && bracketResponse.bracket_data.length > 0) {
+      console.log('Using saved bracket data:', bracketResponse.bracket_data);
+      return bracketResponse.bracket_data;
     }
     
     // Fallback to generated structure if no saved bracket exists
@@ -43,8 +44,8 @@ const TournamentBracket = () => {
   console.log('Final bracket matches for display:', bracketMatches);
   
   const handleMatchClick = (match: any) => {
-    if (match.match_id) {
-      setSelectedMatchId(match.match_id);
+    if (match.match_id || match.linked_match_id) {
+      setSelectedMatchId(match.match_id || match.linked_match_id);
       setIsMatchDetailsOpen(true);
     }
   };
