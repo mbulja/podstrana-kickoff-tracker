@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { BracketMatch } from '@/types/bracket';
-import MatchBox from './MatchBox';
+import EditableMatchBox from './EditableMatchBox';
 import RoundHeader from './RoundHeader';
 import BracketConnections from './BracketConnections';
 import EmptyBracket from './EmptyBracket';
@@ -124,9 +124,10 @@ const AdminBracketView: React.FC<AdminBracketViewProps> = ({
                             left: '0px'
                           }}
                         >
-                          <MatchBox 
+                          <EditableMatchBox 
                             match={match} 
-                            onMatchClick={() => handleMatchUpdate(match)} 
+                            onUpdate={handleMatchUpdate}
+                            isAdmin={true}
                           />
                           
                           {!isLastRound && (
