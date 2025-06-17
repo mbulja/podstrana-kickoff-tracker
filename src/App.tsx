@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,6 +22,7 @@ import AdminSponsors from "./pages/admin/AdminSponsors";
 import AdminNews from "./pages/admin/AdminNews";
 import AdminLiveMatch from "./pages/admin/AdminLiveMatch";
 import AdminEditMatch from "./pages/admin/AdminEditMatch";
+import AdminBracket from "./pages/admin/AdminBracket";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +49,7 @@ const App = () => (
           <Route path="/admin/rounds" element={<AdminRounds />} />
           <Route path="/admin/sponsors" element={<AdminSponsors />} />
           <Route path="/admin/news" element={<AdminNews />} />
+          <Route path="/admin/bracket" element={<AdminBracket />} />
           <Route path="/admin/match/:id/live" element={<AdminLiveMatch />} />
           <Route path="/admin/match/:id/edit" element={<AdminEditMatch />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

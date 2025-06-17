@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 import MatchDetails from './MatchDetails';
+import BracketTree from './bracket/BracketTree';
+import { generateBracketStructure, activateBracketMatches } from '@/utils/bracketGenerator';
 
 const TournamentBracket = () => {
   const [activeCategory, setActiveCategory] = useState(1);
@@ -14,78 +16,33 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch matches for the selected category
-  const { data: matches = [], isLoading } = useQuery({
-    queryKey: ['tournament-matches', activeCategory],
-    queryFn: () => apiClient.get(api.public.getMatchesByTournament(2025, activeCategory)),
-  });
-
-  const handleMatchClick = (matchId: number) => {
-    setSelectedMatchId(matchId);
-    setIsMatchDetailsOpen(true);
+  // For now, generate mock bracket data (you'll replace this with real API call)
+  const mockBracketData = () => {
+    const matches = generateBracketStructure(64);
+    // Add some sample data
+    return activateBracketMatches(matches, 51).map((match, index) => {
+      if (match.round === 1 && match.status === 'scheduled' && index < 6) {
+        return {
+          ...match,
+          team_1_name: `Team ${index * 2 + 1}`,
+          team_2_name: `Team ${index * 2 + 2}`,
+          team_1_score: Math.floor(Math.random() * 4),
+          team_2_score: Math.floor(Math.random() * 4),
+          status: Math.random() > 0.5 ? 'finished' : 'scheduled'
+        };
+      }
+      return match;
+    });
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'live': 
-      case 'uživo': 
-        return 'bg-red-500 text-white animate-pulse';
-      case 'finished': 
-      case 'odigrano': 
-        return 'bg-green-500 text-white';
-      case 'scheduled': 
-      case 'zakazana': 
-        return 'bg-gray-500 text-white';
-      default: return 'bg-gray-500 text-white';
+  const bracketMatches = mockBracketData();
+  
+  const handleMatchClick = (match: any) => {
+    if (match.match_id) {
+      setSelectedMatchId(match.match_id);
+      setIsMatchDetailsOpen(true);
     }
   };
-
-  const MatchBox = ({ match }: { match: any }) => (
-    <div 
-      className="bg-white rounded-lg shadow-md p-4 min-w-48 cursor-pointer hover:shadow-lg transition-all duration-200 transform hover:scale-105"
-      onClick={() => handleMatchClick(match.match_id)}
-    >
-      <div className="text-xs text-gray-500 mb-2 uppercase font-medium">{match.round_name}</div>
-      <div className="space-y-2">
-        <div className="flex justify-between items-center p-2 bg-blue-50 rounded">
-          <span className="text-sm font-medium">{match.home_team_name || match.teams?.[0] || 'Team A'}</span>
-          <span className="text-sm font-bold">{match.home_score || 0}</span>
-        </div>
-        <div className="flex justify-between items-center p-2 bg-red-50 rounded">
-          <span className="text-sm font-medium">{match.away_team_name || match.teams?.[1] || 'Team B'}</span>
-          <span className="text-sm font-bold">{match.away_score || 0}</span>
-        </div>
-      </div>
-      
-      <div className="mt-3 flex justify-between items-center">
-        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
-          {match.status === 'uživo' ? 'LIVE' : match.status === 'odigrano' ? 'FINISHED' : 'SCHEDULED'}
-        </span>
-        <div className="flex items-center gap-1 text-xs text-gray-500">
-          <Clock className="w-3 h-3" />
-          {match.match_time || '00:00'}
-        </div>
-      </div>
-      
-      <div className="mt-2 text-xs text-gray-600">
-        {new Date(match.match_date).toLocaleDateString()}
-      </div>
-    </div>
-  );
-
-  // Organize matches by rounds for bracket display
-  const organizeMatchesByRounds = (matches: any[]) => {
-    const rounds: { [key: string]: any[] } = {};
-    matches.forEach(match => {
-      const roundName = match.round_name || 'Group Stage';
-      if (!rounds[roundName]) rounds[roundName] = [];
-      rounds[roundName].push(match);
-    });
-    return rounds;
-  };
-
-  const rounds = organizeMatchesByRounds(matches);
-  const roundNames = Object.keys(rounds);
 
   if (categoriesLoading) {
     return (
@@ -117,49 +74,23 @@ const TournamentBracket = () => {
         </div>
       </div>
 
-      {/* Tournament Bracket */}
-      {isLoading ? (
-        <div className="text-center py-12">
-          <div className="text-lg text-gray-600">Loading tournament bracket...</div>
-        </div>
-      ) : matches.length === 0 ? (
-        <div className="text-center py-12">
-          <Trophy className="w-16 h-16 mx-auto mb-4 opacity-50 text-gray-400" />
-          <p className="text-lg text-gray-600">No matches found for this category</p>
-        </div>
-      ) : (
-        <div className="overflow-x-auto pb-6">
-          <div className="flex justify-center items-start space-x-8 min-w-max">
-            {roundNames.map((roundName, index) => (
-              <div key={roundName} className="flex flex-col space-y-4">
-                <h3 className="text-lg font-semibold text-center mb-4">{roundName}</h3>
-                {rounds[roundName].map((match) => (
-                  <MatchBox key={match.match_id} match={match} />
-                ))}
-                
-                {/* Connecting lines between rounds */}
-                {index < roundNames.length - 1 && (
-                  <div className="flex flex-col items-center justify-center h-full">
-                    {rounds[roundName].map((_, matchIndex) => (
-                      <div key={matchIndex} className="w-8 h-px bg-gray-300 my-8"></div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+      {/* Tournament Bracket Tree */}
+      <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-gray-800">
+            {categories.find((c: any) => c.category_id === activeCategory)?.name} Tournament Bracket
+          </h2>
+          <div className="text-sm text-gray-600">
+            51 Teams • Single Elimination
           </div>
         </div>
-      )}
-
-      {/* Final Trophy */}
-      {matches.length > 0 && (
-        <div className="mt-8 text-center">
-          <Trophy className="w-12 h-12 mx-auto text-yellow-500 mb-2" />
-          <div className="text-lg font-semibold text-gray-600">
-            {categories.find((c: any) => c.category_id === activeCategory)?.name} Champion
-          </div>
-        </div>
-      )}
+        
+        <BracketTree 
+          matches={bracketMatches}
+          onMatchClick={handleMatchClick}
+          isAdmin={false}
+        />
+      </div>
 
       {/* Match Details Modal */}
       <MatchDetails 

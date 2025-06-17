@@ -31,6 +31,7 @@ const AdminNavigation = () => {
     { name: 'Players', path: '/admin/players', icon: Trophy },
     { name: 'Categories', path: '/admin/categories', icon: Tags },
     { name: 'Rounds', path: '/admin/rounds', icon: Circle },
+    { name: 'Bracket', path: '/admin/bracket', icon: Trophy },
     { name: 'Sponsors', path: '/admin/sponsors', icon: Building },
     { name: 'News', path: '/admin/news', icon: Newspaper }
   ];
