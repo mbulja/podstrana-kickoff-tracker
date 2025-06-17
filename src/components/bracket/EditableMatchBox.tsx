@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Edit, Link, Save, X } from 'lucide-react';
+import { Edit, Link, Save, X, Info } from 'lucide-react';
 import { BracketMatch } from '@/types/bracket';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient, api } from '@/lib/api';
@@ -38,11 +38,11 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
     if (linkedMatch) {
       console.log('Selected match data:', linkedMatch);
       
-      // Extract team names from the teams array
-      const team1Name = linkedMatch.teams?.[0] || 'Team 1';
-      const team2Name = linkedMatch.teams?.[1] || 'Team 2';
+      // Extract team names from the teams array or use fallback from match data
+      const team1Name = linkedMatch.teams?.[0] || linkedMatch.home_team_name || 'Team 1';
+      const team2Name = linkedMatch.teams?.[1] || linkedMatch.away_team_name || 'Team 2';
       
-      // Try to get scores if available
+      // Try to get scores if available (but these are just for display)
       const team1Score = linkedMatch.home_score || linkedMatch.team1_score || linkedMatch.score1 || 0;
       const team2Score = linkedMatch.away_score || linkedMatch.team2_score || linkedMatch.score2 || 0;
       
@@ -62,8 +62,8 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
     console.log('Available match object:', match);
     
     // Extract team names from the teams array
-    const team1 = match.teams?.[0] || `Match ${match.match_id} Team 1`;
-    const team2 = match.teams?.[1] || `Match ${match.match_id} Team 2`;
+    const team1 = match.teams?.[0] || match.home_team_name || `Match ${match.match_id} Team 1`;
+    const team2 = match.teams?.[1] || match.away_team_name || `Match ${match.match_id} Team 2`;
     
     const date = match.match_date ? new Date(match.match_date).toLocaleDateString() : 'No date';
     
@@ -127,10 +127,19 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit Match</DialogTitle>
+            <DialogTitle>Edit Bracket Match (Display Only)</DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4">
+            {/* Info banner */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
+              <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+              <div className="text-sm text-blue-800">
+                <p className="font-medium mb-1">Bracket Display Only</p>
+                <p>These scores are for bracket visualization only and won't affect your live match management. Use the Live Match feature to control actual match scores.</p>
+              </div>
+            </div>
+
             {/* Link to existing match */}
             <div>
               <Label>Link to Existing Match (Optional)</Label>
@@ -159,7 +168,7 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
                 />
               </div>
               <div>
-                <Label>Team 1 Score</Label>
+                <Label>Team 1 Score (Display)</Label>
                 <Input 
                   type="number" 
                   value={editData.team_1_score || 0} 
@@ -178,7 +187,7 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
                 />
               </div>
               <div>
-                <Label>Team 2 Score</Label>
+                <Label>Team 2 Score (Display)</Label>
                 <Input 
                   type="number" 
                   value={editData.team_2_score || 0} 
@@ -213,7 +222,7 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
               </Button>
               <Button onClick={handleSave}>
                 <Save className="w-4 h-4 mr-2" />
-                Save Match
+                Save Bracket Display
               </Button>
             </div>
           </div>

@@ -15,36 +15,36 @@ export const useBracketManagement = (categoryId: number) => {
     queryFn: () => apiClient.get(api.admin.getBracket(categoryId)),
   });
 
-  // Save entire bracket
+  // Save entire bracket - only bracket data, no real matches
   const saveBracketMutation = useMutation({
     mutationFn: (data: { bracket_name: string; bracket_data: BracketMatch[] }) => 
       apiClient.post(api.admin.saveBracket(), {
         category_id: categoryId,
         bracket_name: data.bracket_name,
-        bracket_data: data.bracket_data
+        bracket_data: data.bracket_data,
+        // Flag to indicate this is bracket-only data, not real matches
+        bracket_only: true
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bracket', categoryId] });
-      toast({ title: "Success", description: "Bracket saved successfully" });
+      toast({ title: "Success", description: "Bracket visualization saved successfully" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to save bracket", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to save bracket visualization", variant: "destructive" });
     }
   });
 
-  // Update single match in bracket
+  // Update single match in bracket - local state only
   const updateMatchMutation = useMutation({
     mutationFn: (updatedMatch: BracketMatch) => 
-      apiClient.put(api.admin.updateBracketMatch(), {
-        category_id: categoryId,
-        match_data: updatedMatch
-      }),
+      // Instead of calling API, just return the updated match for local state
+      Promise.resolve(updatedMatch),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['bracket', categoryId] });
-      toast({ title: "Success", description: "Match updated successfully" });
+      // Don't invalidate queries since this is local only
+      toast({ title: "Success", description: "Bracket match updated (display only)" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to update match", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to update bracket match", variant: "destructive" });
     }
   });
 
