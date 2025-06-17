@@ -36,11 +36,27 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
   const handleLinkMatch = (matchId: number) => {
     const linkedMatch = availableMatches.find((m: any) => m.match_id === matchId);
     if (linkedMatch) {
-      // Check different possible field names for team names
-      const team1Name = linkedMatch.home_team_name || linkedMatch.team1_name || linkedMatch.home_team || 'Team 1';
-      const team2Name = linkedMatch.away_team_name || linkedMatch.team2_name || linkedMatch.away_team || 'Team 2';
-      const team1Score = linkedMatch.home_score || linkedMatch.team1_score || 0;
-      const team2Score = linkedMatch.away_score || linkedMatch.team2_score || 0;
+      console.log('Selected match data:', linkedMatch); // Debug log to see what fields are available
+      
+      // Try to get team names from various possible field combinations
+      const team1Name = linkedMatch.home_team_name || 
+                       linkedMatch.team1_name || 
+                       linkedMatch.home_team || 
+                       linkedMatch.team_1_name ||
+                       linkedMatch.homeTeam ||
+                       linkedMatch.teamA ||
+                       'Team 1';
+                       
+      const team2Name = linkedMatch.away_team_name || 
+                       linkedMatch.team2_name || 
+                       linkedMatch.away_team || 
+                       linkedMatch.team_2_name ||
+                       linkedMatch.awayTeam ||
+                       linkedMatch.teamB ||
+                       'Team 2';
+                       
+      const team1Score = linkedMatch.home_score || linkedMatch.team1_score || linkedMatch.score1 || 0;
+      const team2Score = linkedMatch.away_score || linkedMatch.team2_score || linkedMatch.score2 || 0;
       
       setEditData({
         ...editData,
@@ -55,10 +71,26 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
   };
 
   const getMatchDisplayText = (match: any) => {
-    // Try different possible field names for team names
-    const team1 = match.home_team_name || match.team1_name || match.home_team || 'Team 1';
-    const team2 = match.away_team_name || match.team2_name || match.away_team || 'Team 2';
-    const date = new Date(match.match_date).toLocaleDateString();
+    console.log('Available match object:', match); // Debug log
+    
+    // Try to get team names from various possible field combinations
+    const team1 = match.home_team_name || 
+                 match.team1_name || 
+                 match.home_team || 
+                 match.team_1_name ||
+                 match.homeTeam ||
+                 match.teamA ||
+                 `Match ${match.match_id} Team 1`;
+                 
+    const team2 = match.away_team_name || 
+                 match.team2_name || 
+                 match.away_team || 
+                 match.team_2_name ||
+                 match.awayTeam ||
+                 match.teamB ||
+                 `Match ${match.match_id} Team 2`;
+    
+    const date = match.match_date ? new Date(match.match_date).toLocaleDateString() : 'No date';
     
     return `${team1} vs ${team2} - ${date}`;
   };
@@ -124,6 +156,13 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
           </DialogHeader>
           
           <div className="space-y-4">
+            {/* Debug info */}
+            {availableMatches.length > 0 && (
+              <div className="text-xs text-gray-500 p-2 bg-gray-50 rounded">
+                Debug: Found {availableMatches.length} matches. Check console for field names.
+              </div>
+            )}
+            
             {/* Link to existing match */}
             <div>
               <Label>Link to Existing Match (Optional)</Label>
