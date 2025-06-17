@@ -20,6 +20,7 @@ export interface BracketMatch {
   status: 'empty' | 'scheduled' | 'finished';
   round: number;
   match_details?: any;
+  linked_match_id?: number; // This links to your existing matches table
 }
 
 export interface BracketStructure {
@@ -27,4 +28,13 @@ export interface BracketStructure {
   total_teams: number;
   positions: BracketPosition[];
   matches: BracketMatch[];
+}
+
+export interface SimpleBracketData {
+  bracket_id?: number;
+  category_id: number;
+  bracket_name: string;
+  bracket_data: BracketMatch[]; // JSON field storing all bracket info
+  created_at?: string;
+  updated_at?: string;
 }

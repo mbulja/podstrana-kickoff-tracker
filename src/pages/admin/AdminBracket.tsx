@@ -5,16 +5,27 @@ import AdminNavigation from '@/components/admin/AdminNavigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, Users, Plus, Edit, Trash2 } from 'lucide-react';
+import { Trophy, Users, Plus, Save, Download } from 'lucide-react';
 import { useCategories } from '@/hooks/useCategories';
 import BracketTree from '@/components/bracket/BracketTree';
 import { generateBracketStructure, activateBracketMatches } from '@/utils/bracketGenerator';
+import { useBracketManagement } from '@/hooks/useBracketManagement';
 import { BracketMatch } from '@/types/bracket';
 
 const AdminBracket = () => {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState(1);
   const { data: categories = [] } = useCategories();
+  
+  const { 
+    bracketData, 
+    isLoading, 
+    saveBracket, 
+    updateMatch, 
+    isSaving 
+  } = useBracketManagement(activeCategory);
+
+  const [currentBracket, setCurrentBracket] = useState<BracketMatch[]>([]);
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -22,40 +33,51 @@ const AdminBracket = () => {
     }
   }, [navigate]);
 
-  // Mock data - replace with real API calls
-  const mockBracketData = (): BracketMatch[] => {
-    const matches = generateBracketStructure(64);
-    return activateBracketMatches(matches, 51).map((match, index) => {
-      if (match.round === 1 && match.status === 'scheduled' && index < 6) {
-        const isFinished = Math.random() > 0.5;
-        return {
-          ...match,
-          team_1_name: `Team ${index * 2 + 1}`,
-          team_2_name: `Team ${index * 2 + 2}`,
-          team_1_score: Math.floor(Math.random() * 4),
-          team_2_score: Math.floor(Math.random() * 4),
-          status: isFinished ? 'finished' as const : 'scheduled' as const
-        };
-      }
-      return match;
+  // Initialize bracket if empty
+  useEffect(() => {
+    if (!isLoading && (!bracketData || bracketData.length === 0)) {
+      const newBracket = generateBracketStructure(64);
+      const activatedBracket = activateBracketMatches(newBracket, 32);
+      setCurrentBracket(activatedBracket);
+    } else {
+      setCurrentBracket(bracketData);
+    }
+  }, [bracketData, isLoading]);
+
+  const handleMatchUpdate = (updatedMatch: BracketMatch) => {
+    const updatedBracket = currentBracket.map(match => 
+      match.position_1 === updatedMatch.position_1 && 
+      match.position_2 === updatedMatch.position_2 
+        ? updatedMatch 
+        : match
+    );
+    setCurrentBracket(updatedBracket);
+    updateMatch(updatedMatch);
+  };
+
+  const handleSaveBracket = () => {
+    const categoryName = categories.find(c => c.category_id === activeCategory)?.name || 'Tournament';
+    saveBracket({
+      bracket_name: `${categoryName} Bracket`,
+      bracket_data: currentBracket
     });
   };
 
-  const bracketMatches = mockBracketData();
-
-  const handleMatchClick = (match: any) => {
-    console.log('Admin editing match:', match);
-    // Open match editing modal
+  const handleGenerateNewBracket = () => {
+    const newBracket = generateBracketStructure(64);
+    const activatedBracket = activateBracketMatches(newBracket, 32);
+    setCurrentBracket(activatedBracket);
   };
 
-  const handleAddTeams = () => {
-    console.log('Add teams to bracket');
-    // Open team selection modal
-  };
-
-  const handleGenerateBracket = () => {
-    console.log('Generate new bracket structure');
-    // Generate bracket API call
+  const exportBracketData = () => {
+    const dataStr = JSON.stringify(currentBracket, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    const exportFileDefaultName = `bracket-${activeCategory}-${new Date().toISOString().split('T')[0]}.json`;
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
   };
 
   return (
@@ -69,13 +91,17 @@ const AdminBracket = () => {
             <p className="text-gray-600 mt-2">Manage tournament brackets and match results</p>
           </div>
           <div className="flex gap-2">
-            <Button onClick={handleAddTeams} variant="outline">
-              <Users className="w-4 h-4 mr-2" />
-              Add Teams
+            <Button variant="outline" onClick={exportBracketData}>
+              <Download className="w-4 h-4 mr-2" />
+              Export
             </Button>
-            <Button onClick={handleGenerateBracket}>
+            <Button variant="outline" onClick={handleGenerateNewBracket}>
               <Plus className="w-4 h-4 mr-2" />
-              Generate Bracket
+              New Bracket
+            </Button>
+            <Button onClick={handleSaveBracket} disabled={isSaving}>
+              <Save className="w-4 h-4 mr-2" />
+              {isSaving ? 'Saving...' : 'Save Bracket'}
             </Button>
           </div>
         </div>
@@ -107,15 +133,26 @@ const AdminBracket = () => {
               <CardTitle>
                 {categories.find((c: any) => c.category_id === activeCategory)?.name} Bracket
               </CardTitle>
-              <Badge variant="outline">51 Teams Registered</Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline">
+                  {currentBracket.filter(m => m.status !== 'empty').length} Active Matches
+                </Badge>
+                <Badge variant="secondary">
+                  Click any box to edit
+                </Badge>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
-            <BracketTree 
-              matches={bracketMatches}
-              onMatchClick={handleMatchClick}
-              isAdmin={true}
-            />
+            {isLoading ? (
+              <div className="text-center py-8">Loading bracket...</div>
+            ) : (
+              <BracketTree 
+                matches={currentBracket}
+                onMatchUpdate={handleMatchUpdate}
+                isAdmin={true}
+              />
+            )}
           </CardContent>
         </Card>
       </div>

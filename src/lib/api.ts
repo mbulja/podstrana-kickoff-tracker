@@ -29,7 +29,8 @@ export const api = {
     getTeamStatistics: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/statistics`,
     getPlayedMatchesForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/matches`,
     getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`,
-    getNews: () => `${API_BASE_URL}/api/public/news`
+    getNews: () => `${API_BASE_URL}/api/public/news`,
+    getBracket: (categoryId: number) => `${API_BASE_URL}/api/public/bracket/${categoryId}`
   },
   
   // Admin endpoints - Fixed to match your actual backend routes
@@ -77,7 +78,10 @@ export const api = {
     getNews: () => `${API_BASE_URL}/api/admin/news`,
     addNews: () => `${API_BASE_URL}/api/admin/news`,
     updateNews: (newsId: number) => `${API_BASE_URL}/api/admin/news/${newsId}`,
-    deleteNews: (newsId: number) => `${API_BASE_URL}/api/admin/news/${newsId}`
+    deleteNews: (newsId: number) => `${API_BASE_URL}/api/admin/news/${newsId}`,
+    getBracket: (categoryId: number) => `${API_BASE_URL}/api/admin/bracket/${categoryId}`,
+    saveBracket: () => `${API_BASE_URL}/api/admin/bracket`,
+    updateBracketMatch: () => `${API_BASE_URL}/api/admin/bracket/match`
   }
 };
 
