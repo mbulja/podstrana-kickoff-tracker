@@ -17,10 +17,10 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch bracket data from the PUBLIC API endpoint (not admin)
+  // Fetch bracket data from the ADMIN API endpoint (since public doesn't exist)
   const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
     queryKey: ['bracket', activeCategory],
-    queryFn: () => apiClient.get(api.public.getBracket(activeCategory)),
+    queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
     enabled: !categoriesLoading
   });
 
