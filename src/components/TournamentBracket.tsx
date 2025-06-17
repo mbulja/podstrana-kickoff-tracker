@@ -7,6 +7,7 @@ import { useCategories } from '@/hooks/useCategories';
 import MatchDetails from './MatchDetails';
 import BracketTree from './bracket/BracketTree';
 import { generateBracketStructure, activateBracketMatches } from '@/utils/bracketGenerator';
+import { BracketMatch } from '@/types/bracket';
 
 const TournamentBracket = () => {
   const [activeCategory, setActiveCategory] = useState(1);
@@ -17,18 +18,19 @@ const TournamentBracket = () => {
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   // For now, generate mock bracket data (you'll replace this with real API call)
-  const mockBracketData = () => {
+  const mockBracketData = (): BracketMatch[] => {
     const matches = generateBracketStructure(64);
     // Add some sample data
     return activateBracketMatches(matches, 51).map((match, index) => {
       if (match.round === 1 && match.status === 'scheduled' && index < 6) {
+        const isFinished = Math.random() > 0.5;
         return {
           ...match,
           team_1_name: `Team ${index * 2 + 1}`,
           team_2_name: `Team ${index * 2 + 2}`,
           team_1_score: Math.floor(Math.random() * 4),
           team_2_score: Math.floor(Math.random() * 4),
-          status: Math.random() > 0.5 ? 'finished' : 'scheduled'
+          status: isFinished ? 'finished' as const : 'scheduled' as const
         };
       }
       return match;

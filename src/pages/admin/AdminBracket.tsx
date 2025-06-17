@@ -9,6 +9,7 @@ import { Trophy, Users, Plus, Edit, Trash2 } from 'lucide-react';
 import { useCategories } from '@/hooks/useCategories';
 import BracketTree from '@/components/bracket/BracketTree';
 import { generateBracketStructure, activateBracketMatches } from '@/utils/bracketGenerator';
+import { BracketMatch } from '@/types/bracket';
 
 const AdminBracket = () => {
   const navigate = useNavigate();
@@ -22,17 +23,18 @@ const AdminBracket = () => {
   }, [navigate]);
 
   // Mock data - replace with real API calls
-  const mockBracketData = () => {
+  const mockBracketData = (): BracketMatch[] => {
     const matches = generateBracketStructure(64);
     return activateBracketMatches(matches, 51).map((match, index) => {
       if (match.round === 1 && match.status === 'scheduled' && index < 6) {
+        const isFinished = Math.random() > 0.5;
         return {
           ...match,
           team_1_name: `Team ${index * 2 + 1}`,
           team_2_name: `Team ${index * 2 + 2}`,
           team_1_score: Math.floor(Math.random() * 4),
           team_2_score: Math.floor(Math.random() * 4),
-          status: Math.random() > 0.5 ? 'finished' : 'scheduled'
+          status: isFinished ? 'finished' as const : 'scheduled' as const
         };
       }
       return match;
