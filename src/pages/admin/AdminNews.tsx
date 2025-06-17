@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { Trash2, Edit, Plus, Calendar, User } from 'lucide-react';
 import { api, apiClient, getImageUrl } from '@/lib/api';
 import AdminNavigation from '@/components/admin/AdminNavigation';
 import { useToast } from '@/components/ui/use-toast';
+import ImageUpload from '@/components/admin/ImageUpload';
 
 interface NewsItem {
   id: number;
@@ -86,7 +88,7 @@ const AdminNews = () => {
     console.log('=== FORM SUBMISSION DATA ===');
     console.log('Form state before submission:', newNews);
     console.log('Author value specifically:', newNews.author);
-    console.log('Image filename:', newNews.image);
+    console.log('Image path:', newNews.image);
     console.log('=== END FORM DATA ===');
     
     if (!newNews.title || !newNews.content || !newNews.author) {
@@ -94,16 +96,19 @@ const AdminNews = () => {
       return;
     }
 
-    // Send as regular JSON instead of FormData
     const newsData = {
       title: newNews.title,
       content: newNews.content,
       description: newNews.description,
       author: newNews.author,
-      image: newNews.image // Just the filename
+      image: newNews.image
     };
 
     addNewsMutation.mutate(newsData);
+  };
+
+  const handleImageUploaded = (imagePath: string) => {
+    setNewNews(prev => ({ ...prev, image: imagePath }));
   };
 
   // Fixed image URL function to match how teams and sponsors work
@@ -199,9 +204,6 @@ const AdminNews = () => {
                     placeholder="Enter author name"
                     required
                   />
-                  <div className="text-xs text-gray-500 mt-1">
-                    Current author value: "{newNews.author}"
-                  </div>
                 </div>
                 <div>
                   <Label htmlFor="content">Content *</Label>
@@ -224,22 +226,14 @@ const AdminNews = () => {
                     rows={2}
                   />
                 </div>
-                <div>
-                  <Label htmlFor="image">Image Filename</Label>
-                  <Input
-                    id="image"
-                    type="text"
-                    value={newNews.image}
-                    onChange={(e) => {
-                      console.log('Image filename changed to:', e.target.value);
-                      setNewNews(prev => ({ ...prev, image: e.target.value }));
-                    }}
-                    placeholder="e.g., news1.jpg"
-                  />
-                  <div className="text-xs text-gray-500 mt-1">
-                    Enter just the filename (e.g., "news1.png"). The image should be in your public/news-images/ folder.
-                  </div>
-                </div>
+
+                <ImageUpload
+                  label="Upload News Image"
+                  folder="news-images"
+                  currentImage={newNews.image}
+                  onImageUploaded={handleImageUploaded}
+                />
+
                 <div className="flex justify-end space-x-2">
                   <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
                     Cancel
