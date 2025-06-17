@@ -4,7 +4,6 @@ import { BracketMatch } from '@/types/bracket';
 import MatchBox from './MatchBox';
 import RoundHeader from './RoundHeader';
 import BracketConnections from './BracketConnections';
-import ChampionshipTrophy from './ChampionshipTrophy';
 import EmptyBracket from './EmptyBracket';
 
 interface TournamentTreeProps {
@@ -108,11 +107,11 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
                         >
                           <MatchBox match={match} onMatchClick={onMatchClick} />
                           
-                          {/* Connecting lines to next round with further reduced spacing */}
+                          {/* Connecting lines to next round with progressive spacing based on round */}
                           <BracketConnections
                             matchIndex={matchIndex}
                             totalMatches={roundMatches.length}
-                            spacing={80}
+                            spacing={80 * Math.pow(2, roundIndex)} // Progressive spacing: 80, 160, 320, 640...
                             isLastRound={isLastRound}
                           />
                         </div>
@@ -123,9 +122,6 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
               );
             })}
           </div>
-          
-          {/* Championship Trophy */}
-          <ChampionshipTrophy />
         </div>
       </div>
 

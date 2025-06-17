@@ -29,7 +29,7 @@ const BracketConnections: React.FC<BracketConnectionsProps> = ({
         style={{ width: '30px' }}
       ></div>
       
-      {/* Vertical connecting lines */}
+      {/* Vertical connecting lines with progressive length */}
       <div className="absolute left-7 top-0">
         {/* For odd-numbered matches (1, 3, 5...) - line goes DOWN */}
         {isOdd && (
