@@ -34,6 +34,17 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
     
     const team1Wins = (match.team_1_score || 0) > (match.team_2_score || 0);
     
+    // Don't show empty matches in client view
+    if (match.status === 'empty' || (!match.team_1_name && !match.team_2_name)) {
+      return (
+        <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg w-48 mb-4 p-3">
+          <div className="text-center text-gray-400 py-4">
+            <div className="text-sm">TBD vs TBD</div>
+          </div>
+        </div>
+      );
+    }
+    
     return (
       <div 
         className="bg-white border-2 border-gray-200 rounded-lg shadow-sm w-48 mb-4 cursor-pointer hover:shadow-md transition-shadow"
@@ -86,19 +97,6 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
     );
   };
 
-  const ConnectorLine: React.FC<{ isHorizontal?: boolean; length?: string }> = ({ 
-    isHorizontal = true, 
-    length = '32px' 
-  }) => (
-    <div 
-      className="bg-gray-400"
-      style={{
-        width: isHorizontal ? length : '2px',
-        height: isHorizontal ? '2px' : length,
-      }}
-    />
-  );
-
   const sortedRounds = Object.keys(rounds)
     .map(Number)
     .sort((a, b) => a - b);
@@ -149,18 +147,15 @@ const TournamentTree: React.FC<TournamentTreeProps> = ({ matches, onMatchClick }
                         <>
                           {/* Horizontal line to the right */}
                           <div className="absolute left-full top-1/2 transform -translate-y-1/2">
-                            <ConnectorLine length="48px" />
+                            <div className="w-12 h-0.5 bg-gray-400"></div>
                           </div>
                           
                           {/* Vertical connecting lines for pairing matches */}
                           {matchIndex % 2 === 0 && matchIndex + 1 < rounds[roundNum].length && (
                             <div className="absolute left-full top-1/2 transform -translate-y-1/2" style={{ left: '240px' }}>
                               <div className="flex flex-col items-center">
-                                <ConnectorLine 
-                                  isHorizontal={false} 
-                                  length={`${32 + (roundNum - 1) * 40}px`} 
-                                />
-                                <ConnectorLine length="48px" />
+                                <div className={`w-0.5 bg-gray-400`} style={{ height: `${32 + (roundNum - 1) * 40}px` }}></div>
+                                <div className="w-12 h-0.5 bg-gray-400"></div>
                               </div>
                             </div>
                           )}

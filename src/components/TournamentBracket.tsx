@@ -17,24 +17,22 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch real bracket data from the API
+  // Fetch bracket data from the PUBLIC API endpoint (not admin)
   const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
     queryKey: ['bracket', activeCategory],
-    queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
+    queryFn: () => apiClient.get(api.public.getBracket(activeCategory)),
     enabled: !categoriesLoading
   });
 
   console.log('Raw bracket response from API:', bracketResponse);
 
-  // Use real bracket data or generate default structure
+  // Use real bracket data or show empty state
   const getBracketMatches = (): BracketMatch[] => {
     // Check if we have saved bracket data
     if (bracketResponse?.bracket_data && Array.isArray(bracketResponse.bracket_data) && bracketResponse.bracket_data.length > 0) {
       console.log('Using saved bracket data:', bracketResponse.bracket_data);
-      // Filter out empty matches for client view
-      return bracketResponse.bracket_data.filter(match => 
-        match.status !== 'empty' && (match.team_1_name || match.team_2_name)
-      );
+      // Don't filter out matches - show all matches including empty ones for admin-created brackets
+      return bracketResponse.bracket_data;
     }
     
     // Fallback: return empty array if no data
