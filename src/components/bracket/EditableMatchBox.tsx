@@ -36,16 +36,31 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
   const handleLinkMatch = (matchId: number) => {
     const linkedMatch = availableMatches.find((m: any) => m.match_id === matchId);
     if (linkedMatch) {
+      // Check different possible field names for team names
+      const team1Name = linkedMatch.home_team_name || linkedMatch.team1_name || linkedMatch.home_team || 'Team 1';
+      const team2Name = linkedMatch.away_team_name || linkedMatch.team2_name || linkedMatch.away_team || 'Team 2';
+      const team1Score = linkedMatch.home_score || linkedMatch.team1_score || 0;
+      const team2Score = linkedMatch.away_score || linkedMatch.team2_score || 0;
+      
       setEditData({
         ...editData,
         linked_match_id: matchId,
-        team_1_name: linkedMatch.home_team_name,
-        team_2_name: linkedMatch.away_team_name,
-        team_1_score: linkedMatch.home_score,
-        team_2_score: linkedMatch.away_score,
+        team_1_name: team1Name,
+        team_2_name: team2Name,
+        team_1_score: team1Score,
+        team_2_score: team2Score,
         status: linkedMatch.status === 'završena' ? 'finished' as const : 'scheduled' as const
       });
     }
+  };
+
+  const getMatchDisplayText = (match: any) => {
+    // Try different possible field names for team names
+    const team1 = match.home_team_name || match.team1_name || match.home_team || 'Team 1';
+    const team2 = match.away_team_name || match.team2_name || match.away_team || 'Team 2';
+    const date = new Date(match.match_date).toLocaleDateString();
+    
+    return `${team1} vs ${team2} - ${date}`;
   };
 
   const isEmpty = match.status === 'empty';
@@ -119,7 +134,7 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
                 <SelectContent>
                   {availableMatches.map((match: any) => (
                     <SelectItem key={match.match_id} value={match.match_id.toString()}>
-                      {match.home_team_name} vs {match.away_team_name} - {new Date(match.match_date).toLocaleDateString()}
+                      {getMatchDisplayText(match)}
                     </SelectItem>
                   ))}
                 </SelectContent>
