@@ -119,7 +119,7 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
                 <SelectContent>
                   {availableMatches.map((match: any) => (
                     <SelectItem key={match.match_id} value={match.match_id.toString()}>
-                      {match.home_team_name} vs {match.away_team_name} - {match.match_date}
+                      {match.home_team_name} vs {match.away_team_name} - {new Date(match.match_date).toLocaleDateString()}
                     </SelectItem>
                   ))}
                 </SelectContent>
