@@ -15,11 +15,10 @@ const TournamentBracket = () => {
   const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
 
   // Fetch categories dynamically
-  const { data: categoriesResponse = null, isLoading: categoriesLoading } = useCategories();
-  const categories = categoriesResponse?.data || categoriesResponse || [];
+  const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   // Fetch bracket data from the ADMIN API endpoint with more frequent refetching
-  const { data: bracketResponse = null, isLoading: bracketLoading } = useQuery({
+  const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
     queryKey: ['bracket', activeCategory],
     queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
     enabled: !categoriesLoading,
@@ -32,9 +31,9 @@ const TournamentBracket = () => {
   // Use real bracket data or generate appropriate bracket structure
   const getBracketMatches = (): BracketMatch[] => {
     // Check if we have saved bracket data
-    if (bracketResponse?.data?.bracket_data && Array.isArray(bracketResponse.data.bracket_data) && bracketResponse.data.bracket_data.length > 0) {
-      console.log('Using saved bracket data:', bracketResponse.data.bracket_data);
-      return bracketResponse.data.bracket_data;
+    if (bracketResponse?.bracket_data && Array.isArray(bracketResponse.bracket_data) && bracketResponse.bracket_data.length > 0) {
+      console.log('Using saved bracket data:', bracketResponse.bracket_data);
+      return bracketResponse.bracket_data;
     }
     
     // Generate appropriate bracket structure based on category

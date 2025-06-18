@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -14,12 +13,6 @@ interface NewsDetailModalProps {
 
 const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose }) => {
   if (!news) return null;
-
-  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    console.error('❌ Modal - Image failed to load:', news.image);
-    console.error('🔗 Modal - Attempted URL:', e.currentTarget.src);
-    e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
-  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -45,13 +38,17 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
             {/* News Image */}
             <div className="relative w-full h-64 md:h-80 mb-6 rounded-lg overflow-hidden">
               <img
-                src={getImageUrl(news.image)}
+                src={getImageUrl(news.image, 'news-images')}
                 alt={news.title}
                 className="w-full h-full object-cover"
                 onLoad={() => {
                   console.log('✅ Modal - Image loaded successfully:', news.image);
                 }}
-                onError={handleImageError}
+                onError={(e) => {
+                  console.error('❌ Modal - Image failed to load:', news.image);
+                  console.error('🔗 Modal - Attempted URL:', e.currentTarget.src);
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
+                }}
               />
             </div>
 

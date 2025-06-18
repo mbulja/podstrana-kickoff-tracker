@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -9,13 +8,16 @@ import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 
 const Teams = () => {
+  // OLD VERSION - Keep as backup
+  // const [activeCategory, setActiveCategory] = useState('1');
+  
+  // NEW VERSION - Optimized loading
   const [activeCategory, setActiveCategory] = useState<string>('');
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   // Fetch categories dynamically
-  const { data: categoriesResponse = null, isLoading: categoriesLoading } = useCategories();
-  const categories = categoriesResponse?.data || categoriesResponse || [];
+  const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
   // Set default category when categories load
   useEffect(() => {
@@ -24,8 +26,16 @@ const Teams = () => {
     }
   }, [categories, activeCategory]);
 
-  // Fetch teams - only when we have a valid category
-  const { data: teamsResponse = null, isLoading: teamsLoading, error: teamsError } = useQuery({
+  // OLD VERSION - Sequential loading
+  // const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
+  //   queryKey: ['teams', activeCategory],
+  //   queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
+  //   staleTime: 5 * 60 * 1000,
+  //   gcTime: 10 * 60 * 1000,
+  // });
+
+  // NEW VERSION - Only fetch when we have a valid category
+  const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
     queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
     enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
@@ -33,10 +43,8 @@ const Teams = () => {
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
-  const teams = teamsResponse?.data || [];
-
   // Fetch team statistics when a team is selected with optimized caching
-  const { data: teamStatsResponse = null, isLoading: statsLoading } = useQuery({
+  const { data: teamStats, isLoading: statsLoading } = useQuery({
     queryKey: ['teamStats', selectedTeam?.team_id],
     queryFn: () => apiClient.get(api.public.getTeamStatistics(selectedTeam.team_id)),
     enabled: !!selectedTeam,
@@ -44,18 +52,14 @@ const Teams = () => {
     gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
 
-  const teamStats = teamStatsResponse?.data || null;
-
   // Fetch players for selected team with optimized caching
-  const { data: playersResponse = null, isLoading: playersLoading } = useQuery({
+  const { data: players = [], isLoading: playersLoading } = useQuery({
     queryKey: ['players', selectedTeam?.team_id],
     queryFn: () => apiClient.get(api.public.getPlayersByTeam(selectedTeam.team_id)),
     enabled: !!selectedTeam,
     staleTime: 5 * 60 * 1000, // 5 minutes - players don't change often
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
-
-  const players = playersResponse?.data || [];
 
   // Helper function to get the correct image URL
   const getImageUrl = (teamPhoto: string) => {
@@ -221,7 +225,7 @@ const Teams = () => {
     );
   }
 
-  // Don't render content until we have categories and active category
+  // NEW VERSION - Don't render content until we have categories and active category
   if (!activeCategory) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">

@@ -6,12 +6,10 @@ import SponsorCard from './SponsorCard';
 import { Building } from 'lucide-react';
 
 const SponsorsSection = () => {
-  const { data: sponsorsResponse, isLoading } = useQuery({
+  const { data: sponsors, isLoading } = useQuery({
     queryKey: ['sponsors'],
     queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
   });
-
-  const sponsors = sponsorsResponse?.data || [];
 
   if (isLoading) {
     return (

@@ -19,26 +19,23 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
   const selectedCategoryId = watch('category_id');
   const currentDuration = watch('duration');
 
-  const { data: categoriesResponse = null } = useCategories();
-  const categories = categoriesResponse?.data || categoriesResponse || [];
+  const { data: categories = [] } = useCategories();
 
-  const { data: teamsResponse = null } = useQuery({
+  const { data: teams = [] } = useQuery({
     queryKey: ['teams', selectedCategoryId],
     queryFn: async () => {
-      if (!selectedCategoryId) return { data: [] };
+      if (!selectedCategoryId) return [];
       try {
         const response = await apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/teams?category_id=${selectedCategoryId}`);
         console.log('Teams response:', response);
         return response;
       } catch (error) {
         console.error('Error fetching teams:', error);
-        return { data: [] };
+        return [];
       }
     },
     enabled: !!selectedCategoryId
   });
-
-  const teams = teamsResponse?.data || [];
 
   console.log('Teams data:', teams);
   console.log('Selected category ID:', selectedCategoryId);

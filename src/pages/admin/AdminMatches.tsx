@@ -12,8 +12,7 @@ import {
   CheckCircle, 
   Clock,
   Plus,
-  Edit,
-  Trash2
+  Edit
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -55,24 +54,6 @@ const AdminMatches = () => {
     }
   });
 
-  const deleteMatchMutation = useMutation({
-    mutationFn: (matchId: number) => apiClient.delete(api.admin.deleteMatch(matchId)),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
-      toast({
-        title: "Success",
-        description: "Match deleted successfully"
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to delete match",
-        variant: "destructive"
-      });
-    }
-  });
-
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'zakazana': return 'bg-blue-500';
@@ -93,12 +74,6 @@ const AdminMatches = () => {
 
   const handleStatusChange = (matchId: number, newStatus: string) => {
     updateStatusMutation.mutate({ matchId, status: newStatus });
-  };
-
-  const handleDeleteMatch = (matchId: number) => {
-    if (window.confirm('Are you sure you want to delete this match? This action cannot be undone and will remove all related data (goals, cards, players).')) {
-      deleteMatchMutation.mutate(matchId);
-    }
   };
 
   if (isLoading) {
@@ -199,16 +174,6 @@ const AdminMatches = () => {
                       View Details
                     </Button>
                   )}
-
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => handleDeleteMatch(match.match_id)}
-                    disabled={deleteMatchMutation.isPending}
-                  >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Delete
-                  </Button>
                 </div>
               </CardContent>
             </Card>

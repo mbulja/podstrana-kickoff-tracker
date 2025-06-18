@@ -1,146 +1,236 @@
 
-import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Plus, Edit } from 'lucide-react';
-import { format } from 'date-fns';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
-import PlayerDialog from '@/components/admin/PlayerDialog';
-import { usePlayers, useAddPlayer, useUpdatePlayer } from '@/hooks/usePlayers';
-import { useQuery } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Plus, User } from 'lucide-react';
+import { api, apiClient } from '@/lib/api';
+import { useToast } from '@/hooks/use-toast';
+import { useCategories } from '@/hooks/useCategories';
 
 const AdminPlayers = () => {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingPlayer, setEditingPlayer] = useState(null);
-
-  const { data: playersResponse = null, isLoading } = useQuery({
-    queryKey: ['all-players'],
-    queryFn: () => apiClient.get('/api/admin/players'),
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  const [selectedTeam, setSelectedTeam] = useState(location.state?.teamId?.toString() || '');
+  const [selectedCategory, setSelectedCategory] = useState('1');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newPlayer, setNewPlayer] = useState({
+    first_name: '',
+    last_name: '',
+    birth_date: '',
+    team_id: selectedTeam
   });
 
-  const players = playersResponse?.data || [];
-
-  const addPlayerMutation = useAddPlayer();
-  const updatePlayerMutation = useUpdatePlayer();
-
-  const handleAddPlayer = (data) => {
-    addPlayerMutation.mutate(data);
-  };
-
-  const handleUpdatePlayer = (data) => {
-    if (editingPlayer) {
-      updatePlayerMutation.mutate({
-        id: editingPlayer.player_id,
-        data
-      });
-      setEditingPlayer(null);
+  useEffect(() => {
+    if (!localStorage.getItem('adminAuth')) {
+      navigate('/admin/login');
     }
-  };
+  }, [navigate]);
 
-  const openEditDialog = (player) => {
-    setEditingPlayer(player);
-    setIsDialogOpen(true);
-  };
+  const { data: categories = [] } = useCategories();
 
-  const openAddDialog = () => {
-    setEditingPlayer(null);
-    setIsDialogOpen(true);
-  };
+  const { data: teams } = useQuery({
+    queryKey: ['teams', selectedCategory],
+    queryFn: () => apiClient.get(api.public.getTeams(parseInt(selectedCategory)))
+  });
 
-  const closeDialog = () => {
-    setIsDialogOpen(false);
-    setEditingPlayer(null);
-  };
+  const { data: players, isLoading } = useQuery({
+    queryKey: ['players', selectedTeam],
+    queryFn: () => selectedTeam ? apiClient.get(api.public.getPlayersByTeam(parseInt(selectedTeam))) : Promise.resolve([]),
+    enabled: !!selectedTeam
+  });
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <AdminNavigation />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center">Loading players...</div>
-        </div>
-      </div>
-    );
-  }
+  const addPlayerMutation = useMutation({
+    mutationFn: (data: any) => apiClient.post(api.admin.addPlayer(), data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['players'] });
+      toast({
+        title: "Success",
+        description: "Player added successfully"
+      });
+      setShowAddForm(false);
+      setNewPlayer({
+        first_name: '',
+        last_name: '',
+        birth_date: '',
+        team_id: selectedTeam
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to add player",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleAddPlayer = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedTeam) {
+      toast({
+        title: "Error",
+        description: "Please select a team first",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    addPlayerMutation.mutate({
+      ...newPlayer,
+      team_id: parseInt(selectedTeam)
+    });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavigation />
       
       <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Players Management</h1>
-          <Button onClick={openAddDialog} className="flex items-center gap-2">
-            <Plus className="w-4 h-4" />
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Player Management</h1>
+            <p className="text-gray-600 mt-2">Manage players and their team assignments</p>
+          </div>
+          <Button onClick={() => setShowAddForm(!showAddForm)} disabled={!selectedTeam}>
+            <Plus className="w-4 h-4 mr-2" />
             Add Player
           </Button>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>All Players</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Birth Date</TableHead>
-                  <TableHead>Age</TableHead>
-                  <TableHead>Team</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {players.map((player) => {
-                  const birthDate = new Date(player.birth_date);
-                  const age = Math.floor((Date.now() - birthDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
-                  
-                  return (
-                    <TableRow key={player.player_id}>
-                      <TableCell className="font-medium">
-                        {player.first_name} {player.last_name}
-                      </TableCell>
-                      <TableCell>
-                        {format(birthDate, 'dd/MM/yyyy')}
-                      </TableCell>
-                      <TableCell>{age} years</TableCell>
-                      <TableCell>
-                        {player.team_name ? (
-                          <Badge variant="outline">{player.team_name}</Badge>
-                        ) : (
-                          <span className="text-gray-500">No team</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => openEditDialog(player)}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </div>
+        {/* Team Selection */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div className="space-y-2">
+            <Label htmlFor="category">Category</Label>
+            <Select value={selectedCategory} onValueChange={(value) => {
+              setSelectedCategory(value);
+              setSelectedTeam('');
+            }}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat: any) => (
+                  <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="team">Team</Label>
+            <Select value={selectedTeam} onValueChange={setSelectedTeam}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a team" />
+              </SelectTrigger>
+              <SelectContent>
+                {teams?.map((team: any) => (
+                  <SelectItem key={team.team_id} value={team.team_id.toString()}>
+                    {team.team_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
-      {/* Add/Edit Player Dialog */}
-      <PlayerDialog
-        open={isDialogOpen}
-        onClose={closeDialog}
-        onSubmit={editingPlayer ? handleUpdatePlayer : handleAddPlayer}
-        player={editingPlayer}
-        isLoading={addPlayerMutation.isPending || updatePlayerMutation.isPending}
-      />
+        {/* Add Player Form */}
+        {showAddForm && selectedTeam && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Add New Player</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleAddPlayer} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="first_name">First Name</Label>
+                  <Input
+                    id="first_name"
+                    value={newPlayer.first_name}
+                    onChange={(e) => setNewPlayer(prev => ({ ...prev, first_name: e.target.value }))}
+                    required
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="last_name">Last Name</Label>
+                  <Input
+                    id="last_name"
+                    value={newPlayer.last_name}
+                    onChange={(e) => setNewPlayer(prev => ({ ...prev, last_name: e.target.value }))}
+                    required
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="birth_date">Birth Date</Label>
+                  <Input
+                    id="birth_date"
+                    type="date"
+                    value={newPlayer.birth_date}
+                    onChange={(e) => setNewPlayer(prev => ({ ...prev, birth_date: e.target.value }))}
+                    required
+                  />
+                </div>
+                
+                <div className="flex items-end gap-2">
+                  <Button type="submit" disabled={addPlayerMutation.isPending}>
+                    {addPlayerMutation.isPending ? 'Adding...' : 'Add Player'}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setShowAddForm(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Players List */}
+        {selectedTeam && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {isLoading ? (
+              <div className="col-span-full text-center">Loading players...</div>
+            ) : players?.length > 0 ? (
+              players.map((player: any) => (
+                <Card key={player.player_id}>
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3">
+                      <User className="w-8 h-8 text-gray-500" />
+                      <div>
+                        <h3 className="font-medium">{player.first_name} {player.last_name}</h3>
+                        <p className="text-sm text-gray-600">
+                          Born: {new Date(player.birth_date).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              <div className="col-span-full text-center text-gray-500">
+                No players found for this team
+              </div>
+            )}
+          </div>
+        )}
+
+        {!selectedTeam && (
+          <div className="text-center text-gray-500 mt-8">
+            Please select a team to view and manage players
+          </div>
+        )}
+      </div>
     </div>
   );
 };

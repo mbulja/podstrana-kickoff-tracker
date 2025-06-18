@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -9,13 +8,11 @@ const NewsCarousel = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedNews, setSelectedNews] = useState<any>(null);
 
-  const { data: newsResponse } = useQuery({
+  const { data: newsItems = [] } = useQuery({
     queryKey: ['news'],
     queryFn: () => apiClient.get(api.public.getNews()),
     refetchInterval: 30000 // Refetch every 30 seconds
   });
-
-  const newsItems = newsResponse?.data || [];
 
   useEffect(() => {
     if (newsItems.length === 0) return;
