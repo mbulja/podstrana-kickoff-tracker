@@ -27,10 +27,12 @@ const AdminPlayers = () => {
   const [editingPlayer, setEditingPlayer] = useState(null);
   const [deletePlayer, setDeletePlayer] = useState(null);
 
-  const { data: players = [], isLoading } = useQuery({
+  const { data: playersResponse = null, isLoading } = useQuery({
     queryKey: ['all-players'],
     queryFn: () => apiClient.get('/api/admin/players'),
   });
+
+  const players = playersResponse?.data || [];
 
   const addPlayerMutation = useAddPlayer();
   const updatePlayerMutation = useUpdatePlayer();

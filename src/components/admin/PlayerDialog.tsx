@@ -42,10 +42,12 @@ const PlayerDialog = ({ open, onClose, onSubmit, player, isLoading }: PlayerDial
     }
   });
 
-  const { data: teams = [] } = useQuery({
+  const { data: teamsResponse = null } = useQuery({
     queryKey: ['teams'],
     queryFn: () => apiClient.get('/api/public/teams'),
   });
+
+  const teams = teamsResponse?.data || [];
 
   React.useEffect(() => {
     if (player) {
