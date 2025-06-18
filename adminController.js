@@ -4,6 +4,17 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const db = require('../db'); // Assuming you have a database connection
+const Category = require('../models/categoryModel');
+const Round = require('../models/roundModel');
+const Sponsor = require('../models/sponsorModel');
+const Tournament = require('../models/tournamentModel');
+const Admin = require('../models/adminModel');
+const Match = require('../models/matchModel');
+const Team = require('../models/teamModel');
+const Player = require('../models/playerModel');
+const Goal = require('../models/goalModel');
+const Card = require('../models/cardModel');
+const MatchPlayer = require('../models/matchPlayerModel');
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -438,7 +449,91 @@ exports.endMatch = async (req, res) => {
     }
 };
 
-const Team = require('../models/teamModel');
+// Replace the existing deleteTeam function with this updated version
+exports.deleteTeam = async (req, res) => {
+  const teamId = req.params.id;
+
+  try {
+    // Start a transaction to ensure all deletions happen together
+    await db.query('BEGIN');
+
+    // Delete related data in the correct order to avoid foreign key constraints
+    
+    // 1. Delete goals by players from this team
+    await db.query(`
+      DELETE FROM goals 
+      WHERE player_id IN (
+        SELECT p.player_id 
+        FROM players p 
+        JOIN player_teams pt ON p.player_id = pt.player_id 
+        WHERE pt.team_id = $1
+      )
+    `, [teamId]);
+
+    // 2. Delete cards for players from this team
+    await db.query(`
+      DELETE FROM cards 
+      WHERE player_id IN (
+        SELECT p.player_id 
+        FROM players p 
+        JOIN player_teams pt ON p.player_id = pt.player_id 
+        WHERE pt.team_id = $1
+      )
+    `, [teamId]);
+
+    // 3. Delete match_players entries for this team's players
+    await db.query(`
+      DELETE FROM match_players 
+      WHERE player_id IN (
+        SELECT p.player_id 
+        FROM players p 
+        JOIN player_teams pt ON p.player_id = pt.player_id 
+        WHERE pt.team_id = $1
+      )
+    `, [teamId]);
+
+    // 4. Delete player_teams relationships
+    await db.query('DELETE FROM player_teams WHERE team_id = $1', [teamId]);
+
+    // 5. Delete players that belonged to this team
+    await db.query(`
+      DELETE FROM players 
+      WHERE player_id IN (
+        SELECT player_id FROM player_teams WHERE team_id = $1
+      )
+    `, [teamId]);
+
+    // 6. Delete match_teams relationships
+    await db.query('DELETE FROM match_teams WHERE team_id = $1', [teamId]);
+
+    // 7. Delete matches where this team was involved
+    await db.query(`
+      DELETE FROM matches 
+      WHERE team1_id = $1 OR team2_id = $1
+    `, [teamId]);
+
+    // 8. Finally, delete the team itself
+    const result = await db.query(
+      'DELETE FROM teams WHERE team_id = $1 RETURNING *',
+      [teamId]
+    );
+
+    if (result.rows.length === 0) {
+      await db.query('ROLLBACK');
+      return res.status(404).json({ error: 'Tim nije pronađen.' });
+    }
+
+    // Commit the transaction
+    await db.query('COMMIT');
+
+    res.json({ message: 'Tim obrisan.', team: result.rows[0] });
+  } catch (err) {
+    // Rollback the transaction in case of error
+    await db.query('ROLLBACK');
+    console.error('Error deleting team:', err);
+    res.status(500).json({ error: 'Greška pri brisanju tima.' });
+  }
+};
 
 exports.addTeam = async (req, res) => {
     try {
@@ -463,31 +558,6 @@ exports.updateTeam = async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Failed to update team' });
-    }
-};
-
-exports.deleteTeam = async (req, res) => {
-    const teamId = req.params.id;
-    try {
-        const deletedTeam = await Team.deleteTeam(teamId);
-        if (!deletedTeam) {
-            return res.status(404).json({ error: 'Team not found' });
-        }
-        res.json({ message: 'Team deleted successfully', team: deletedTeam });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to delete team' });
-    }
-};
-
-exports.getTeamsByCategory = async (req, res) => {
-    const categoryId = req.query.category_id;
-    try {
-        const teams = await Team.getTeamsByCategory(categoryId);
-        res.json(teams);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to fetch teams by category' });
     }
 };
 
