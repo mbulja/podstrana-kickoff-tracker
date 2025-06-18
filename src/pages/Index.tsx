@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
@@ -107,9 +106,9 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Enhanced Footer with social media links */}
-      <footer className="bg-gradient-to-r from-gray-900 via-slate-800 to-gray-900 text-white py-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-black/20"></div>
+      {/* Enhanced Footer with muted purple tones */}
+      <footer className="bg-gradient-to-r from-slate-700 via-slate-800 to-purple-900 text-white py-12 relative overflow-hidden">
+        <div className="absolute inset-0 bg-black/10"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-8">
             <h3 className="text-2xl font-bold mb-4 drop-shadow-md">Podstrana 2025</h3>
@@ -129,7 +128,7 @@ const Index = () => {
                 href="https://www.instagram.com/malonogometni_turnir_podstrana/" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="group bg-gradient-to-br from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
+                className="group bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
               >
                 <Instagram className="w-6 h-6 group-hover:drop-shadow-md" />
               </a>
@@ -137,7 +136,7 @@ const Index = () => {
                 href="https://www.tiktok.com/@malonogometni.tur" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="group bg-black hover:bg-gray-800 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
+                className="group bg-slate-800 hover:bg-slate-700 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
               >
                 <svg className="w-6 h-6 group-hover:drop-shadow-md" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-.88-.05A6.33 6.33 0 0 0 5.76 20.5a6.34 6.34 0 0 0 10.86-4.43V7.83a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.8-.26z"/>
@@ -145,7 +144,7 @@ const Index = () => {
               </a>
             </div>
             
-            <div className="text-sm text-gray-400 border-t border-gray-700 pt-6">
+            <div className="text-sm text-gray-400 border-t border-gray-600 pt-6">
               <p>&copy; 2025 Malonogometni Turnir Podstrana. All rights reserved.</p>
             </div>
           </div>
