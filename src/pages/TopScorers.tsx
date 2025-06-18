@@ -6,29 +6,23 @@ import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 
 const TopScorers = () => {
-  // OLD VERSION - Keep as backup
-  // const [activeCategory, setActiveCategory] = useState('1');
-  
   // NEW VERSION - Optimized loading
   const [activeCategory, setActiveCategory] = useState<string>('');
 
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Set default category when categories load
+  // Set default category to "Seniori" when categories load
   useEffect(() => {
     if (categories.length > 0 && !activeCategory) {
-      setActiveCategory(categories[0].category_id.toString());
+      // Find "Seniori" category first, fallback to first category if not found
+      const senioriCategory = categories.find((cat: any) => 
+        cat.name.toLowerCase().includes('seniori') || cat.name.toLowerCase().includes('senior')
+      );
+      const defaultCategory = senioriCategory || categories[0];
+      setActiveCategory(defaultCategory.category_id.toString());
     }
   }, [categories, activeCategory]);
-
-  // OLD VERSION - Sequential loading
-  // const { data: topScorers = [], isLoading, error } = useQuery({
-  //   queryKey: ['topScorers', activeCategory],
-  //   queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
-  //   staleTime: 2 * 60 * 1000,
-  //   gcTime: 5 * 60 * 1000,
-  // });
 
   // NEW VERSION - Only fetch when we have a valid category
   const { data: topScorers = [], isLoading, error } = useQuery({
