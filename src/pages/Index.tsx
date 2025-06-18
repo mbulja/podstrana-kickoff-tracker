@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
@@ -106,8 +107,8 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Enhanced Footer with muted purple tones */}
-      <footer className="bg-gradient-to-r from-slate-700 via-slate-800 to-purple-900 text-white py-12 relative overflow-hidden">
+      {/* Enhanced Footer with neutral colors */}
+      <footer className="bg-gradient-to-r from-slate-700 via-slate-800 to-slate-900 text-white py-12 relative overflow-hidden">
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-8">
@@ -128,7 +129,7 @@ const Index = () => {
                 href="https://www.instagram.com/malonogometni_turnir_podstrana/" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="group bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
+                className="group bg-gradient-to-br from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
               >
                 <Instagram className="w-6 h-6 group-hover:drop-shadow-md" />
               </a>
