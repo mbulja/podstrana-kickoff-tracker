@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Target, Trophy, TrendingUp } from 'lucide-react';
@@ -6,14 +7,11 @@ import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 
 const TopScorers = () => {
-  // OLD VERSION - Keep as backup
-  // const [activeCategory, setActiveCategory] = useState('1');
-  
-  // NEW VERSION - Optimized loading
   const [activeCategory, setActiveCategory] = useState<string>('');
 
   // Fetch categories dynamically
-  const { data: categories = [], isLoading: categoriesLoading } = useCategories();
+  const { data: categoriesResponse = null, isLoading: categoriesLoading } = useCategories();
+  const categories = categoriesResponse?.data || categoriesResponse || [];
 
   // Set default category when categories load
   useEffect(() => {
@@ -22,22 +20,16 @@ const TopScorers = () => {
     }
   }, [categories, activeCategory]);
 
-  // OLD VERSION - Sequential loading
-  // const { data: topScorers = [], isLoading, error } = useQuery({
-  //   queryKey: ['topScorers', activeCategory],
-  //   queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
-  //   staleTime: 2 * 60 * 1000,
-  //   gcTime: 5 * 60 * 1000,
-  // });
-
-  // NEW VERSION - Only fetch when we have a valid category
-  const { data: topScorers = [], isLoading, error } = useQuery({
+  // Fetch top scorers - only when we have a valid category
+  const { data: topScorersResponse = null, isLoading, error } = useQuery({
     queryKey: ['topScorers', activeCategory],
     queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
     enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
     staleTime: 2 * 60 * 1000, // 2 minutes - scores don't change often
     gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
+
+  const topScorers = topScorersResponse?.data || [];
 
   const getRankColor = (rank: number) => {
     if (rank === 1) return 'bg-yellow-500 text-white';
@@ -76,7 +68,7 @@ const TopScorers = () => {
     );
   }
 
-  // NEW VERSION - Don't render content until we have categories and active category
+  // Don't render content until we have categories and active category
   if (!activeCategory) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">

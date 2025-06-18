@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -22,11 +21,13 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
   const [editData, setEditData] = useState(match);
 
   // Get available matches to link
-  const { data: availableMatches = [] } = useQuery({
+  const { data: availableMatchesResponse = null } = useQuery({
     queryKey: ['available-matches'],
     queryFn: () => apiClient.get(api.admin.getAllMatches()),
     enabled: isEditing && isAdmin
   });
+
+  const availableMatches = availableMatchesResponse?.data || [];
 
   const handleSave = () => {
     onUpdate(editData);

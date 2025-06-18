@@ -10,7 +10,7 @@ export const useBracketManagement = (categoryId: number) => {
   const queryClient = useQueryClient();
 
   // Get bracket data with shorter stale time for more frequent updates
-  const { data: bracketData, isLoading } = useQuery({
+  const { data: bracketResponse = null, isLoading } = useQuery({
     queryKey: ['bracket', categoryId],
     queryFn: () => apiClient.get(api.admin.getBracket(categoryId)),
     staleTime: 30000, // Consider data stale after 30 seconds
@@ -55,7 +55,7 @@ export const useBracketManagement = (categoryId: number) => {
   });
 
   return {
-    bracketData: bracketData?.bracket_data || [],
+    bracketData: bracketResponse?.data?.bracket_data || [],
     isLoading,
     saveBracket: saveBracketMutation.mutate,
     updateMatch: updateMatchMutation.mutate,
