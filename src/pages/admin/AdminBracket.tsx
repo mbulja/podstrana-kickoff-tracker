@@ -36,13 +36,19 @@ const AdminBracket = () => {
   // Initialize bracket if empty
   useEffect(() => {
     if (!isLoading && (!bracketData || bracketData.length === 0)) {
-      const newBracket = generateBracketStructure(64);
-      const activatedBracket = activateBracketMatches(newBracket, 32);
+      const currentCategory = categories.find(c => c.category_id === activeCategory);
+      const categoryName = currentCategory?.name || '';
+      const teamCount = getTeamCountByCategory(categoryName);
+      
+      console.log(`Creating new bracket for category: ${categoryName} with ${teamCount} teams`);
+      
+      const newBracket = generateBracketStructure(teamCount, categoryName);
+      const activatedBracket = activateBracketMatches(newBracket, teamCount);
       setCurrentBracket(activatedBracket);
     } else {
       setCurrentBracket(bracketData);
     }
-  }, [bracketData, isLoading]);
+  }, [bracketData, isLoading, categories, activeCategory]);
 
   const handleMatchUpdate = (updatedMatch: BracketMatch) => {
     const updatedBracket = currentBracket.map(match => 
@@ -64,8 +70,14 @@ const AdminBracket = () => {
   };
 
   const handleGenerateNewBracket = () => {
-    const newBracket = generateBracketStructure(64);
-    const activatedBracket = activateBracketMatches(newBracket, 32);
+    const currentCategory = categories.find(c => c.category_id === activeCategory);
+    const categoryName = currentCategory?.name || '';
+    const teamCount = getTeamCountByCategory(categoryName);
+    
+    console.log(`Generating new bracket for category: ${categoryName} with ${teamCount} teams`);
+    
+    const newBracket = generateBracketStructure(teamCount, categoryName);
+    const activatedBracket = activateBracketMatches(newBracket, teamCount);
     setCurrentBracket(activatedBracket);
   };
 
