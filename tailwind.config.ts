@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -61,6 +62,15 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				// Tournament theme colors inspired by the logo
+				tournament: {
+					teal: 'hsl(var(--tournament-teal))',
+					'teal-light': 'hsl(var(--tournament-teal-light))',
+					'teal-dark': 'hsl(var(--tournament-teal-dark))',
+					red: 'hsl(var(--tournament-red))',
+					green: 'hsl(var(--tournament-green))',
+					gray: 'hsl(var(--tournament-gray))'
 				}
 			},
 			borderRadius: {

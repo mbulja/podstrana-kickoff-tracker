@@ -159,19 +159,19 @@ const Teams = () => {
           ) : (
             <div className="grid md:grid-cols-3 gap-6 text-center">
               <div>
-                <div className="text-3xl font-bold text-blue-600 mb-2">
+                <div className="text-3xl font-bold text-tournament-teal mb-2">
                   {teamStats?.average_age || 'N/A'}
                 </div>
                 <div className="text-gray-600">Average Age</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-green-600 mb-2">
+                <div className="text-3xl font-bold text-tournament-green mb-2">
                   {teamStats?.goals_scored || 0}
                 </div>
                 <div className="text-gray-600">Goals Scored</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-red-600 mb-2">
+                <div className="text-3xl font-bold text-tournament-red mb-2">
                   {teamStats?.goals_conceded || 0}
                 </div>
                 <div className="text-gray-600">Goals Conceded</div>
@@ -233,7 +233,7 @@ const Teams = () => {
 
   if (selectedTeam) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+      <div className="min-h-screen bg-gradient-to-br from-tournament-teal-light to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
           <TeamDetails />
@@ -243,12 +243,12 @@ const Teams = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-tournament-teal-light to-white">
       <Navigation />
       
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
-          <Users className="w-16 h-16 mx-auto text-blue-600 mb-4" />
+          <Users className="w-16 h-16 mx-auto text-tournament-teal mb-4" />
           <h1 className="text-4xl font-bold text-gray-800 mb-4">Registered Teams</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Browse all teams participating in the tournament across different categories
@@ -264,7 +264,7 @@ const Teams = () => {
                 onClick={() => setActiveCategory(category.category_id.toString())}
                 className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition-all duration-200 ${
                   activeCategory === category.category_id.toString()
-                    ? 'bg-white text-blue-600 shadow-md'
+                    ? 'bg-white text-tournament-teal shadow-md'
                     : 'text-gray-600 hover:text-gray-800'
                 }`}
               >
@@ -339,11 +339,11 @@ const Teams = () => {
           </h2>
           <div className="grid md:grid-cols-2 gap-6 text-center">
             <div>
-              <div className="text-3xl font-bold text-blue-600 mb-2">{teams.length}</div>
+              <div className="text-3xl font-bold text-tournament-teal mb-2">{teams.length}</div>
               <div className="text-gray-600">Teams</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-green-600 mb-2">{teams.length * 16}</div>
+              <div className="text-3xl font-bold text-tournament-green mb-2">{teams.length * 16}</div>
               <div className="text-gray-600">Estimated Players</div>
             </div>
           </div>
