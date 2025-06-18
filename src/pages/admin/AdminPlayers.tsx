@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, User } from 'lucide-react';
+import { Plus, User, Trash2 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useCategories } from '@/hooks/useCategories';
@@ -73,6 +73,24 @@ const AdminPlayers = () => {
     }
   });
 
+  const deletePlayerMutation = useMutation({
+    mutationFn: (playerId: number) => apiClient.delete(`/api/admin/players/${playerId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['players'] });
+      toast({
+        title: "Success",
+        description: "Player deleted successfully"
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete player",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleAddPlayer = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTeam) {
@@ -88,6 +106,12 @@ const AdminPlayers = () => {
       ...newPlayer,
       team_id: parseInt(selectedTeam)
     });
+  };
+
+  const handleDeletePlayer = (playerId: number, playerName: string) => {
+    if (window.confirm(`Are you sure you want to delete ${playerName}? This action cannot be undone.`)) {
+      deletePlayerMutation.mutate(playerId);
+    }
   };
 
   return (
@@ -205,14 +229,24 @@ const AdminPlayers = () => {
               players.map((player: any) => (
                 <Card key={player.player_id}>
                   <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <User className="w-8 h-8 text-gray-500" />
-                      <div>
-                        <h3 className="font-medium">{player.first_name} {player.last_name}</h3>
-                        <p className="text-sm text-gray-600">
-                          Born: {new Date(player.birth_date).toLocaleDateString()}
-                        </p>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <User className="w-8 h-8 text-gray-500" />
+                        <div>
+                          <h3 className="font-medium">{player.first_name} {player.last_name}</h3>
+                          <p className="text-sm text-gray-600">
+                            Born: {new Date(player.birth_date).toLocaleDateString()}
+                          </p>
+                        </div>
                       </div>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => handleDeletePlayer(player.player_id, `${player.first_name} ${player.last_name}`)}
+                        disabled={deletePlayerMutation.isPending}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
