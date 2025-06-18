@@ -21,13 +21,12 @@ const Navigation = () => {
     <nav className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-4">
-          <Link to="/" className="flex items-center space-x-3">
+          <Link to="/" className="flex items-center">
             <img 
               src="/lovable-uploads/d1e3824f-1b3d-49b8-a397-6c8c1cde69b4.png" 
               alt="Podstrana 2025 Logo" 
-              className="w-12 h-12"
+              className="h-16 w-auto"
             />
-            <span className="text-xl font-bold text-tournament-blue">Podstrana 2025</span>
           </Link>
           
           {/* Desktop Menu */}
