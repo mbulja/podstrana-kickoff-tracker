@@ -28,21 +28,24 @@ const AdminDashboard = () => {
     }
   }, [navigate]);
 
-  const { data: matches } = useQuery({
+  const { data: matchesResponse } = useQuery({
     queryKey: ['admin-matches'],
     queryFn: () => apiClient.get(api.admin.getAllMatches())
   });
 
-  const { data: todayMatches } = useQuery({
+  const { data: todayMatchesResponse } = useQuery({
     queryKey: ['today-matches'],
     queryFn: () => {
       const today = new Date().toISOString().split('T')[0];
-      return apiClient.get(api.public.getMatches(today));
+      return apiClient.get(api.public.getMatches());
     }
   });
 
-  const liveMatches = todayMatches?.filter((match: any) => match.status === 'uživo') || [];
-  const scheduledMatches = todayMatches?.filter((match: any) => match.status === 'zakazana') || [];
+  const matches = matchesResponse?.data || [];
+  const todayMatchesData = todayMatchesResponse?.data || [];
+  
+  const liveMatches = todayMatchesData.filter((match: any) => match.status === 'uživo') || [];
+  const scheduledMatches = todayMatchesData.filter((match: any) => match.status === 'zakazana') || [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -62,7 +65,7 @@ const AdminDashboard = () => {
               <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{matches?.length || 0}</div>
+              <div className="text-2xl font-bold">{matches.length || 0}</div>
             </CardContent>
           </Card>
           
@@ -82,7 +85,7 @@ const AdminDashboard = () => {
               <Trophy className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{todayMatches?.length || 0}</div>
+              <div className="text-2xl font-bold">{todayMatchesData.length || 0}</div>
             </CardContent>
           </Card>
           

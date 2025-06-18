@@ -22,10 +22,12 @@ apiClient.interceptors.request.use(
   }
 );
 
-export const getImageUrl = (imagePath: string) => {
+export const getImageUrl = (imagePath: string, folder: string = '') => {
   if (!imagePath) return '';
   if (imagePath.startsWith('http')) return imagePath;
-  return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${imagePath}`;
+  const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+  const folderPath = folder ? `/${folder}` : '';
+  return `${baseUrl}${folderPath}${imagePath}`;
 };
 
 export const api = {
@@ -42,6 +44,8 @@ export const api = {
     getBracket: (categoryId: number) => `/api/public/bracket/${categoryId}`,
     getNews: () => '/api/public/news',
     getTopScorersByCategory: (categoryId: number) => `/api/public/top-scorers/${categoryId}`,
+    getCategories: () => '/api/public/categories',
+    getSponsors: () => '/api/public/sponsors',
   },
   admin: {
     login: () => '/api/admin/login',
@@ -67,10 +71,18 @@ export const api = {
     addPlayer: () => '/api/admin/players',
     updatePlayer: (id: number) => `/api/admin/players/${id}`,
     deletePlayer: (id: number) => `/api/admin/players/${id}`,
+    getTeams: () => '/api/admin/teams',
+    addTeam: () => '/api/admin/teams',
+    updateTeam: (id: number) => `/api/admin/teams/${id}`,
+    deleteTeam: (id: number) => `/api/admin/teams/${id}`,
     getSponsors: () => '/api/admin/sponsors',
     addSponsor: () => '/api/admin/sponsors',
     updateSponsor: (id: number) => `/api/admin/sponsors/${id}`,
     deleteSponsor: (id: number) => `/api/admin/sponsors/${id}`,
+    getNews: () => '/api/admin/news',
+    addNews: () => '/api/admin/news',
+    updateNews: (id: number) => `/api/admin/news/${id}`,
+    deleteNews: (id: number) => `/api/admin/news/${id}`,
     getBracket: (categoryId: number) => `/api/admin/bracket/${categoryId}`,
     saveBracket: () => '/api/admin/bracket',
     updateBracketMatch: () => '/api/admin/bracket/match',
