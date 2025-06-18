@@ -9,14 +9,14 @@ interface RoundHeaderProps {
 const RoundHeader: React.FC<RoundHeaderProps> = ({ roundNum, totalRounds }) => {
   const getRoundName = (roundNum: number) => {
     const roundNames: { [key: number]: string } = {
-      [totalRounds]: 'Final',
-      [totalRounds - 1]: 'Semifinals',
-      [totalRounds - 2]: 'Quarterfinals',
-      [totalRounds - 3]: 'Round of 16',
-      [totalRounds - 4]: 'Round of 32',
-      [totalRounds - 5]: 'Round of 64'
+      [totalRounds]: 'Finale',
+      [totalRounds - 1]: 'Polufinale',
+      [totalRounds - 2]: 'Četvrtfinale',
+      [totalRounds - 3]: 'Osmina finala',
+      [totalRounds - 4]: 'Šesnaestina finala',
+      [totalRounds - 5]: 'Trideset i drugina finala'
     };
-    return roundNames[roundNum] || `Round ${roundNum}`;
+    return roundNames[roundNum] || `Runda ${roundNum}`;
   };
 
   return (
