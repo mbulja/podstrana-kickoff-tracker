@@ -65,6 +65,9 @@ export default {
 				},
 				// Tournament theme colors inspired by the logo
 				tournament: {
+					blue: 'hsl(var(--tournament-blue))',
+					'blue-light': 'hsl(var(--tournament-blue-light))',
+					'blue-dark': 'hsl(var(--tournament-blue-dark))',
 					teal: 'hsl(var(--tournament-teal))',
 					'teal-light': 'hsl(var(--tournament-teal-light))',
 					'teal-dark': 'hsl(var(--tournament-teal-dark))',

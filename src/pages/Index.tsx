@@ -8,7 +8,7 @@ import { Calendar, Trophy, Users, Target } from 'lucide-react';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-tournament-teal-light to-white">
+    <div className="min-h-screen bg-gradient-to-br from-tournament-blue-light to-white">
       <Navigation />
       
       {/* Hero Section */}

@@ -21,9 +21,13 @@ const Navigation = () => {
     <nav className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-4">
-          <Link to="/" className="flex items-center space-x-2">
-            <Trophy className="w-8 h-8 text-blue-600" />
-            <span className="text-xl font-bold text-gray-800">Podstrana 2025</span>
+          <Link to="/" className="flex items-center space-x-3">
+            <img 
+              src="/lovable-uploads/26988c8b-66e9-48d7-ae73-e1c1bcdcc11d.png" 
+              alt="Podstrana 2025 Logo" 
+              className="w-10 h-10"
+            />
+            <span className="text-xl font-bold text-tournament-blue">Podstrana 2025</span>
           </Link>
           
           {/* Desktop Menu */}
@@ -34,8 +38,8 @@ const Navigation = () => {
                 to={item.path}
                 className={`font-medium transition-colors duration-200 ${
                   location.pathname === item.path
-                    ? 'text-blue-600 border-b-2 border-blue-600'
-                    : 'text-gray-700 hover:text-blue-600'
+                    ? 'text-tournament-blue border-b-2 border-tournament-blue'
+                    : 'text-gray-700 hover:text-tournament-blue'
                 }`}
               >
                 {item.name}
@@ -43,7 +47,7 @@ const Navigation = () => {
             ))}
             <Link
               to="/admin/login"
-              className="flex items-center space-x-1 px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+              className="flex items-center space-x-1 px-3 py-2 bg-tournament-blue text-white rounded-md hover:bg-tournament-blue-dark transition-colors"
             >
               <Shield className="w-4 h-4" />
               <span>Admin</span>
@@ -53,7 +57,7 @@ const Navigation = () => {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-md text-gray-700 hover:text-blue-600"
+            className="md:hidden p-2 rounded-md text-gray-700 hover:text-tournament-blue"
           >
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -69,8 +73,8 @@ const Navigation = () => {
                 onClick={() => setIsOpen(false)}
                 className={`block py-2 px-4 font-medium transition-colors duration-200 ${
                   location.pathname === item.path
-                    ? 'text-blue-600 bg-blue-50'
-                    : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                    ? 'text-tournament-blue bg-blue-50'
+                    : 'text-gray-700 hover:text-tournament-blue hover:bg-gray-50'
                 }`}
               >
                 {item.name}
@@ -79,7 +83,7 @@ const Navigation = () => {
             <Link
               to="/admin/login"
               onClick={() => setIsOpen(false)}
-              className="flex items-center space-x-2 py-2 px-4 font-medium text-blue-600 hover:bg-blue-50"
+              className="flex items-center space-x-2 py-2 px-4 font-medium text-tournament-blue hover:bg-blue-50"
             >
               <Shield className="w-4 h-4" />
               <span>Admin</span>
