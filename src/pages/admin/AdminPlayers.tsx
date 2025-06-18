@@ -74,7 +74,7 @@ const AdminPlayers = () => {
   });
 
   const deletePlayerMutation = useMutation({
-    mutationFn: (playerId: number) => apiClient.delete(`/api/admin/players/${playerId}`),
+    mutationFn: (playerId: number) => apiClient.delete(api.admin.deletePlayer(playerId)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['players'] });
       toast({
