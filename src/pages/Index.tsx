@@ -7,9 +7,26 @@ import NewsCarousel from '../components/NewsCarousel';
 import TodayMatches from '../components/TodayMatches';
 import { Calendar, Trophy, Users, Target, Facebook, Instagram } from 'lucide-react';
 import { useCategories } from '../hooks/useCategories';
+import { useQuery } from '@tanstack/react-query';
+import { api, apiClient } from '../lib/api';
 
 const Index = () => {
   const { data: categories = [] } = useCategories();
+
+  // Fetch all teams to get the total count
+  const { data: allTeams = [] } = useQuery({
+    queryKey: ['teams', 'all'],
+    queryFn: async () => {
+      const allTeamsData = [];
+      for (const category of categories) {
+        const categoryTeams = await apiClient.get(api.public.getTeams(category.category_id));
+        allTeamsData.push(...categoryTeams);
+      }
+      return allTeamsData;
+    },
+    enabled: categories.length > 0,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
@@ -32,7 +49,7 @@ const Index = () => {
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Users className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">24 Teams</span>
+                <span className="text-lg font-semibold">{allTeams.length} Teams</span>
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Target className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
