@@ -6,7 +6,7 @@ import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 import MatchDetails from './MatchDetails';
 import BracketTree from './bracket/BracketTree';
-import { generateBracketStructure, activateBracketMatches } from '@/utils/bracketGenerator';
+import { generateBracketStructure, activateBracketMatches, getTeamCountByCategory } from '@/utils/bracketGenerator';
 import { BracketMatch } from '@/types/bracket';
 
 const TournamentBracket = () => {
@@ -28,7 +28,7 @@ const TournamentBracket = () => {
 
   console.log('Raw bracket response from API:', bracketResponse);
 
-  // Use real bracket data or show empty state
+  // Use real bracket data or generate appropriate bracket structure
   const getBracketMatches = (): BracketMatch[] => {
     // Check if we have saved bracket data
     if (bracketResponse?.bracket_data && Array.isArray(bracketResponse.bracket_data) && bracketResponse.bracket_data.length > 0) {
@@ -36,8 +36,21 @@ const TournamentBracket = () => {
       return bracketResponse.bracket_data;
     }
     
-    // Fallback: return empty array if no data
-    console.log('No saved bracket found, showing empty bracket');
+    // Generate appropriate bracket structure based on category
+    const currentCategory = categories.find(c => c.category_id === activeCategory);
+    if (currentCategory) {
+      const categoryName = currentCategory.name || '';
+      const teamCount = getTeamCountByCategory(categoryName);
+      
+      console.log(`Generating client bracket for category: ${categoryName} with ${teamCount} teams`);
+      
+      const newBracket = generateBracketStructure(teamCount, categoryName);
+      const activatedBracket = activateBracketMatches(newBracket, teamCount);
+      return activatedBracket;
+    }
+    
+    // Fallback: return empty array if no category found
+    console.log('No category found, showing empty bracket');
     return [];
   };
 
