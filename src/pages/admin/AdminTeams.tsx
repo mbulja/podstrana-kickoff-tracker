@@ -93,6 +93,24 @@ const AdminTeams = () => {
     }
   });
 
+  const deleteTeamMutation = useMutation({
+    mutationFn: (teamId: number) => apiClient.delete(api.admin.deleteTeam(teamId)),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['teams'] });
+      toast({
+        title: "Success",
+        description: "Team deleted successfully"
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete team",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleAddTeam = (e: React.FormEvent) => {
     e.preventDefault();
     addTeamMutation.mutate({
@@ -111,6 +129,12 @@ const AdminTeams = () => {
           category_id: parseInt(editTeam.category_id)
         }
       });
+    }
+  };
+
+  const handleDeleteTeam = (teamId: number, teamName: string) => {
+    if (window.confirm(`Are you sure you want to delete ${teamName}? This will also delete all players, matches, and related data for this team. This action cannot be undone.`)) {
+      deleteTeamMutation.mutate(teamId);
     }
   };
 
@@ -239,13 +263,23 @@ const AdminTeams = () => {
                       {team.team_name}
                     </div>
                     {editingTeam !== team.team_id && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => startEditing(team)}
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => startEditing(team)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteTeam(team.team_id, team.team_name)}
+                          disabled={deleteTeamMutation.isPending}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
                     )}
                   </CardTitle>
                 </CardHeader>
