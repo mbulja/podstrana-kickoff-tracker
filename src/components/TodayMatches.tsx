@@ -48,9 +48,9 @@ const TodayMatches = () => {
   const getCategoryColor = (categoryId: number | null) => {
     if (!categoryId) return 'bg-gray-100 text-gray-800';
     switch (categoryId) {
-      case 1: return 'bg-tournament-teal-light text-tournament-teal-dark';
+      case 1: return 'bg-blue-100 text-blue-800';
       case 2: return 'bg-green-100 text-green-800';
-      case 3: return 'bg-tournament-red bg-opacity-20 text-tournament-red';
+      case 3: return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -188,7 +188,7 @@ const TodayMatches = () => {
         <div className="flex items-center justify-between">
           <div className="flex-1 text-center">
             <h3 className="font-semibold text-gray-800 mb-2">{homeTeam}</h3>
-            <div className="w-12 h-12 bg-tournament-teal rounded-lg flex items-center justify-center text-white font-bold text-xl mx-auto shadow-md">
+            <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {homeScore}
             </div>
           </div>
@@ -199,7 +199,7 @@ const TodayMatches = () => {
 
           <div className="flex-1 text-center">
             <h3 className="font-semibold text-gray-800 mb-2">{awayTeam}</h3>
-            <div className="w-12 h-12 bg-tournament-green rounded-lg flex items-center justify-center text-white font-bold text-xl mx-auto shadow-md">
+            <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {awayScore}
             </div>
           </div>
@@ -239,7 +239,7 @@ const TodayMatches = () => {
       {todayMatches.length > 0 && (
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-tournament-teal" />
+            <Calendar className="w-6 h-6 text-blue-600" />
             Today's Matches
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -254,7 +254,7 @@ const TodayMatches = () => {
       {yesterdayMatches.length > 0 && (
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-            <Users className="w-6 h-6 text-tournament-green" />
+            <Users className="w-6 h-6 text-green-600" />
             Yesterday's Results
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

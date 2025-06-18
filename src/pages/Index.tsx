@@ -8,19 +8,13 @@ import { Calendar, Trophy, Users, Target } from 'lucide-react';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-tournament-blue-light to-white">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
       <Navigation />
       
       {/* Hero Section */}
-      <section className="tournament-hero-gradient text-white py-16">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16">
         <div className="container mx-auto px-4 text-center">
-          <div className="flex flex-col items-center mb-8">
-            <img 
-              src="/lovable-uploads/3eb3bc20-50d4-4f81-b75b-c5dfbd6d27e6.png" 
-              alt="Podstrana 2025 Tournament Logo" 
-              className="h-48 w-auto mb-6"
-            />
-          </div>
+          <h1 className="text-5xl font-bold mb-4">Podstrana 2025</h1>
           <p className="text-xl max-w-2xl mx-auto">
             Follow the most exciting local football tournament with live updates, 
             match results, and tournament brackets for all three categories
@@ -51,7 +45,7 @@ const Index = () => {
       </section>
 
       {/* Today's and Yesterday's Matches */}
-      <section className="py-12 bg-tournament-gray">
+      <section className="py-12 bg-gray-50">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Recent Matches</h2>
           <TodayMatches />
@@ -59,7 +53,7 @@ const Index = () => {
       </section>
 
       {/* Quick Links */}
-      <section className="py-12 tournament-gradient text-white">
+      <section className="py-12 bg-blue-600 text-white">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-8">Explore Tournament</h2>
           <div className="grid md:grid-cols-4 gap-6">

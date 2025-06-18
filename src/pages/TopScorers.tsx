@@ -37,14 +37,14 @@ const TopScorers = () => {
     if (rank === 1) return 'bg-yellow-500 text-white';
     if (rank === 2) return 'bg-gray-400 text-white';
     if (rank === 3) return 'bg-orange-600 text-white';
-    return 'bg-tournament-teal text-white';
+    return 'bg-blue-600 text-white';
   };
 
   const getCategoryColor = (categoryId: number) => {
     switch (categoryId) {
-      case 1: return 'bg-tournament-teal-light text-tournament-teal-dark';
+      case 1: return 'bg-blue-100 text-blue-800';
       case 2: return 'bg-green-100 text-green-800';
-      case 3: return 'bg-tournament-red bg-opacity-20 text-tournament-red';
+      case 3: return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -61,7 +61,7 @@ const TopScorers = () => {
 
   if (categoriesLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-tournament-teal-light to-white">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
           <div className="text-center">Loading categories...</div>
@@ -73,7 +73,7 @@ const TopScorers = () => {
   // NEW VERSION - Don't render content until we have categories and active category
   if (!activeCategory) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-tournament-teal-light to-white">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
           <div className="text-center">Preparing top scorers...</div>
@@ -83,12 +83,12 @@ const TopScorers = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-tournament-teal-light to-white">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
       <Navigation />
       
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
-          <Target className="w-16 h-16 mx-auto text-tournament-teal mb-4" />
+          <Target className="w-16 h-16 mx-auto text-blue-600 mb-4" />
           <h1 className="text-4xl font-bold text-gray-800 mb-4">Top Scorers</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Leading goal scorers by tournament category
@@ -104,7 +104,7 @@ const TopScorers = () => {
                 onClick={() => setActiveCategory(category.category_id.toString())}
                 className={`px-6 py-3 rounded-md font-medium transition-all duration-200 ${
                   activeCategory === category.category_id.toString()
-                    ? 'bg-white text-tournament-teal shadow-md'
+                    ? 'bg-white text-blue-600 shadow-md'
                     : 'text-gray-600 hover:text-gray-800'
                 }`}
               >
@@ -150,7 +150,7 @@ const TopScorers = () => {
                             <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium mb-3 ${getCategoryColor(parseInt(activeCategory))}`}>
                               {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
                             </span>
-                            <div className="text-3xl font-bold text-tournament-teal">{scorer.total_goals}</div>
+                            <div className="text-3xl font-bold text-blue-600">{scorer.total_goals}</div>
                             <div className="text-sm text-gray-500">goals</div>
                           </div>
                         </div>
@@ -162,7 +162,7 @@ const TopScorers = () => {
 
               {/* Complete Leaderboard for current category */}
               <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div className="tournament-gradient text-white p-6">
+                <div className="bg-blue-600 text-white p-6">
                   <h2 className="text-2xl font-bold flex items-center gap-2">
                     <TrendingUp className="w-6 h-6" />
                     {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name} Leaderboard
@@ -191,10 +191,10 @@ const TopScorers = () => {
                             <div className="font-medium text-gray-900">{scorer.first_name} {scorer.last_name}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-gray-900 hover:text-tournament-teal cursor-pointer">{scorer.team_name || 'Team TBD'}</div>
+                            <div className="text-gray-900 hover:text-blue-600 cursor-pointer">{scorer.team_name || 'Team TBD'}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center">
-                            <div className="text-2xl font-bold text-tournament-teal">{scorer.total_goals}</div>
+                            <div className="text-2xl font-bold text-blue-600">{scorer.total_goals}</div>
                           </td>
                         </tr>
                       ))}
