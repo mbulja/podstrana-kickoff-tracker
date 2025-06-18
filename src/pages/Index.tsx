@@ -65,8 +65,8 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Quick Links with enhanced shadows and gradients */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 via-indigo-700 to-purple-800 text-white relative overflow-hidden">
+      {/* Quick Links with neutral colors instead of purple */}
+      <section className="py-16 bg-gradient-to-r from-slate-600 via-slate-700 to-slate-800 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-12">
