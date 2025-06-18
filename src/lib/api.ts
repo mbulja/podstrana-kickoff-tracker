@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 export const apiClient = axios.create({
@@ -21,22 +22,39 @@ apiClient.interceptors.request.use(
   }
 );
 
+export const getImageUrl = (imagePath: string) => {
+  if (!imagePath) return '';
+  if (imagePath.startsWith('http')) return imagePath;
+  return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${imagePath}`;
+};
+
 export const api = {
   public: {
-    getMatches: () => '/api/public/matches',
+    getMatches: (categoryId?: number) => categoryId ? `/api/public/matches?category_id=${categoryId}` : '/api/public/matches',
     getMatchDetails: (id: number) => `/api/public/matches/${id}`,
-    getTeams: () => '/api/public/teams',
+    getMatchFullDetails: (id: number) => `/api/public/matches/${id}/full`,
+    getGoalsByMatch: (id: number) => `/api/public/matches/${id}/goals`,
+    getCardsByMatch: (id: number) => `/api/public/matches/${id}/cards`,
+    getTeams: (categoryId?: number) => categoryId ? `/api/public/teams?category_id=${categoryId}` : '/api/public/teams',
+    getTeamStatistics: (teamId: number) => `/api/public/teams/${teamId}/statistics`,
     getPlayers: (teamId: number) => `/api/public/players/${teamId}`,
+    getPlayersByTeam: (teamId: number) => `/api/public/teams/${teamId}/players`,
     getBracket: (categoryId: number) => `/api/public/bracket/${categoryId}`,
+    getNews: () => '/api/public/news',
+    getTopScorersByCategory: (categoryId: number) => `/api/public/top-scorers/${categoryId}`,
   },
   admin: {
     login: () => '/api/admin/login',
     getMatches: () => '/api/admin/matches',
+    getAllMatches: () => '/api/admin/matches',
     addMatch: () => '/api/admin/match',
     deleteMatch: (id: number) => `/api/admin/match/${id}`,
     updateMatchStatus: (id: number) => `/api/admin/match/${id}/status`,
     endMatch: (id: number) => `/api/admin/match/${id}/end`,
     updateCurrentMinute: (id: number) => `/api/admin/match/${id}/current-minute`,
+    getPlayersByMatch: (id: number) => `/api/admin/match-players/${id}`,
+    addPlayerToMatch: () => '/api/admin/match-players',
+    removePlayerFromMatch: (id: number) => `/api/admin/match-players/${id}`,
     getCategories: () => '/api/admin/categories',
     addCategory: () => '/api/admin/categories',
     updateCategory: (id: number) => `/api/admin/categories/${id}`,
