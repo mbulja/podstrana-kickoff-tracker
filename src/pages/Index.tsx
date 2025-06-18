@@ -4,88 +4,151 @@ import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import NewsCarousel from '../components/NewsCarousel';
 import TodayMatches from '../components/TodayMatches';
-import { Calendar, Trophy, Users, Target } from 'lucide-react';
+import { Calendar, Trophy, Users, Target, Facebook, Instagram } from 'lucide-react';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       <Navigation />
       
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl font-bold mb-4">Podstrana 2025</h1>
-          <p className="text-xl max-w-2xl mx-auto">
-            Follow the most exciting local football tournament with live updates, 
-            match results, and tournament brackets for all three categories
-          </p>
-          <div className="flex justify-center gap-6 mt-8">
-            <div className="text-center">
-              <Trophy className="w-8 h-8 mx-auto mb-2" />
-              <span className="text-sm">3 Categories</span>
-            </div>
-            <div className="text-center">
-              <Users className="w-8 h-8 mx-auto mb-2" />
-              <span className="text-sm">24 Teams</span>
-            </div>
-            <div className="text-center">
-              <Target className="w-8 h-8 mx-auto mb-2" />
-              <span className="text-sm">Live Scores</span>
+      {/* Hero Section with enhanced shadows and gradients */}
+      <section className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white py-20 relative overflow-hidden">
+        <div className="absolute inset-0 bg-black/10"></div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 max-w-4xl mx-auto shadow-2xl border border-white/20">
+            <h1 className="text-6xl font-bold mb-6 drop-shadow-lg">Podstrana 2025</h1>
+            <p className="text-xl max-w-2xl mx-auto mb-8 drop-shadow-md">
+              Follow the most exciting local football tournament with live updates, 
+              match results, and tournament brackets for all three categories
+            </p>
+            <div className="flex justify-center gap-8 mt-8">
+              <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
+                <Trophy className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
+                <span className="text-lg font-semibold">3 Categories</span>
+              </div>
+              <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
+                <Users className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
+                <span className="text-lg font-semibold">24 Teams</span>
+              </div>
+              <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
+                <Target className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
+                <span className="text-lg font-semibold">Live Scores</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Latest News */}
-      <section className="py-12">
+      {/* Latest News with enhanced shadows */}
+      <section className="py-16 relative">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Latest Tournament News</h2>
-          <NewsCarousel />
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Latest Tournament News</h2>
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto rounded-full shadow-sm"></div>
+          </div>
+          <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
+            <NewsCarousel />
+          </div>
         </div>
       </section>
 
-      {/* Today's and Yesterday's Matches */}
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Recent Matches</h2>
-          <TodayMatches />
+      {/* Today's and Yesterday's Matches with enhanced styling */}
+      <section className="py-16 bg-gradient-to-br from-gray-50 to-blue-50 relative">
+        <div className="absolute inset-0 bg-white/30"></div>
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Recent Matches</h2>
+            <div className="w-24 h-1 bg-gradient-to-r from-green-500 to-blue-600 mx-auto rounded-full shadow-sm"></div>
+          </div>
+          <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
+            <TodayMatches />
+          </div>
         </div>
       </section>
 
-      {/* Quick Links */}
-      <section className="py-12 bg-blue-600 text-white">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">Explore Tournament</h2>
-          <div className="grid md:grid-cols-4 gap-6">
-            <Link to="/bracket" className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 text-center hover:bg-opacity-20 transition-all duration-300 transform hover:scale-105">
-              <Trophy className="w-12 h-12 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Tournament Bracket</h3>
-              <p>View complete tournament structure</p>
+      {/* Quick Links with enhanced shadows and gradients */}
+      <section className="py-16 bg-gradient-to-r from-blue-600 via-indigo-700 to-purple-800 text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-black/10"></div>
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4 drop-shadow-lg">Explore Tournament</h2>
+            <div className="w-24 h-1 bg-white/50 mx-auto rounded-full shadow-sm"></div>
+          </div>
+          <div className="grid md:grid-cols-4 gap-8">
+            <Link to="/bracket" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
+              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
+                <Trophy className="w-12 h-12 mx-auto drop-shadow-md" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Tournament Bracket</h3>
+              <p className="drop-shadow-sm">View complete tournament structure</p>
             </Link>
-            <Link to="/top-scorers" className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 text-center hover:bg-opacity-20 transition-all duration-300 transform hover:scale-105">
-              <Target className="w-12 h-12 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Top Scorers</h3>
-              <p>See who's leading the goal charts</p>
+            <Link to="/top-scorers" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
+              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
+                <Target className="w-12 h-12 mx-auto drop-shadow-md" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Top Scorers</h3>
+              <p className="drop-shadow-sm">See who's leading the goal charts</p>
             </Link>
-            <Link to="/teams" className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 text-center hover:bg-opacity-20 transition-all duration-300 transform hover:scale-105">
-              <Users className="w-12 h-12 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Teams</h3>
-              <p>Browse all registered teams</p>
+            <Link to="/teams" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
+              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
+                <Users className="w-12 h-12 mx-auto drop-shadow-md" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Teams</h3>
+              <p className="drop-shadow-sm">Browse all registered teams</p>
             </Link>
-            <Link to="/sponsors" className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 text-center hover:bg-opacity-20 transition-all duration-300 transform hover:scale-105">
-              <Calendar className="w-12 h-12 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Sponsors</h3>
-              <p>Meet our tournament supporters</p>
+            <Link to="/sponsors" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
+              <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
+                <Calendar className="w-12 h-12 mx-auto drop-shadow-md" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Sponsors</h3>
+              <p className="drop-shadow-sm">Meet our tournament supporters</p>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-800 text-white py-8">
-        <div className="container mx-auto px-4 text-center">
-          <h3 className="text-xl font-semibold mb-2">Podstrana 2025</h3>
-          <p className="text-gray-400">Bringing the community together through football</p>
+      {/* Enhanced Footer with social media links */}
+      <footer className="bg-gradient-to-r from-gray-900 via-slate-800 to-gray-900 text-white py-12 relative overflow-hidden">
+        <div className="absolute inset-0 bg-black/20"></div>
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-8">
+            <h3 className="text-2xl font-bold mb-4 drop-shadow-md">Podstrana 2025</h3>
+            <p className="text-gray-300 mb-6 drop-shadow-sm">Bringing the community together through football</p>
+            
+            {/* Social Media Links */}
+            <div className="flex justify-center gap-6 mb-8">
+              <a 
+                href="https://web.facebook.com/p/Malonogometni-turnir-Podstrana-100063484029969/?_rdc=1&_rdr#" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="group bg-blue-600 hover:bg-blue-700 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
+              >
+                <Facebook className="w-6 h-6 group-hover:drop-shadow-md" />
+              </a>
+              <a 
+                href="https://www.instagram.com/malonogometni_turnir_podstrana/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="group bg-gradient-to-br from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
+              >
+                <Instagram className="w-6 h-6 group-hover:drop-shadow-md" />
+              </a>
+              <a 
+                href="https://www.tiktok.com/@malonogometni.tur" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="group bg-black hover:bg-gray-800 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
+              >
+                <svg className="w-6 h-6 group-hover:drop-shadow-md" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-.88-.05A6.33 6.33 0 0 0 5.76 20.5a6.34 6.34 0 0 0 10.86-4.43V7.83a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.8-.26z"/>
+                </svg>
+              </a>
+            </div>
+            
+            <div className="text-sm text-gray-400 border-t border-gray-700 pt-6">
+              <p>&copy; 2025 Malonogometni Turnir Podstrana. All rights reserved.</p>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
