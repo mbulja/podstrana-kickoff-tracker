@@ -24,8 +24,8 @@ const AdminLogin = () => {
       
       const response = await apiClient.post(api.admin.login(), credentials);
       
-      if (response.token) {
-        localStorage.setItem('adminToken', response.token);
+      if (response.data.token) {
+        localStorage.setItem('adminToken', response.data.token);
         localStorage.setItem('adminAuth', 'true');
         
         toast({
