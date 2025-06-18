@@ -12,7 +12,8 @@ import {
   CheckCircle, 
   Clock,
   Plus,
-  Edit
+  Edit,
+  Trash2
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -54,6 +55,27 @@ const AdminMatches = () => {
     }
   });
 
+  const deleteMatchMutation = useMutation({
+    mutationFn: (matchId: number) => {
+      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      return apiClient.delete(`${API_BASE_URL}/api/admin/match/${matchId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
+      toast({
+        title: "Success",
+        description: "Match deleted successfully"
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete match",
+        variant: "destructive"
+      });
+    }
+  });
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'zakazana': return 'bg-blue-500';
@@ -74,6 +96,12 @@ const AdminMatches = () => {
 
   const handleStatusChange = (matchId: number, newStatus: string) => {
     updateStatusMutation.mutate({ matchId, status: newStatus });
+  };
+
+  const handleDeleteMatch = (matchId: number, matchInfo: string) => {
+    if (window.confirm(`Are you sure you want to delete this match: ${matchInfo}? This will also delete all goals, cards, and player lineups for this match. This action cannot be undone.`)) {
+      deleteMatchMutation.mutate(matchId);
+    }
   };
 
   if (isLoading) {
@@ -116,10 +144,23 @@ const AdminMatches = () => {
                       {match.round_name} • {new Date(match.match_date).toLocaleDateString()} • {match.match_time}
                     </p>
                   </div>
-                  <Badge className={`${getStatusColor(match.status)} text-white`}>
-                    {getStatusIcon(match.status)}
-                    <span className="ml-1">{match.status}</span>
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge className={`${getStatusColor(match.status)} text-white`}>
+                      {getStatusIcon(match.status)}
+                      <span className="ml-1">{match.status}</span>
+                    </Badge>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => handleDeleteMatch(
+                        match.match_id, 
+                        `${match.teams?.join(' vs ') || 'Teams TBD'} - ${match.round_name}`
+                      )}
+                      disabled={deleteMatchMutation.isPending}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>
