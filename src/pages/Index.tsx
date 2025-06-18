@@ -14,7 +14,13 @@ const Index = () => {
       {/* Hero Section */}
       <section className="tournament-hero-gradient text-white py-16">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl font-bold mb-4">Podstrana 2025</h1>
+          <div className="flex flex-col items-center mb-8">
+            <img 
+              src="/lovable-uploads/3eb3bc20-50d4-4f81-b75b-c5dfbd6d27e6.png" 
+              alt="Podstrana 2025 Tournament Logo" 
+              className="h-48 w-auto mb-6"
+            />
+          </div>
           <p className="text-xl max-w-2xl mx-auto">
             Follow the most exciting local football tournament with live updates, 
             match results, and tournament brackets for all three categories
