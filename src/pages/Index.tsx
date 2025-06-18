@@ -1,12 +1,16 @@
 
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import NewsCarousel from '../components/NewsCarousel';
 import TodayMatches from '../components/TodayMatches';
 import { Calendar, Trophy, Users, Target, Facebook, Instagram } from 'lucide-react';
+import { useCategories } from '../hooks/useCategories';
 
 const Index = () => {
+  const { data: categories = [] } = useCategories();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       <Navigation />
@@ -24,7 +28,7 @@ const Index = () => {
             <div className="flex justify-center gap-8 mt-8">
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Trophy className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">3 Categories</span>
+                <span className="text-lg font-semibold">{categories.length} Categories</span>
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Users className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
@@ -156,3 +160,4 @@ const Index = () => {
 };
 
 export default Index;
+
