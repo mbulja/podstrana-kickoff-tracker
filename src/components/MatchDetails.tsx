@@ -19,7 +19,7 @@ interface MatchDetailsProps {
 
 const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose }) => {
   // Try the full details endpoint first, fallback to individual endpoints
-  const { data: matchDetails, isLoading, error } = useQuery({
+  const { data: matchDetailsResponse, isLoading, error } = useQuery({
     queryKey: ['matchFullDetails', matchId],
     queryFn: async () => {
       if (!matchId) return null;
@@ -31,7 +31,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         console.log('Trying full details endpoint...');
         const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
         console.log('Full details response:', fullDetails);
-        return fullDetails;
+        return fullDetails.data;
       } catch (error) {
         console.log('Full details endpoint failed:', error);
         console.log('Trying fallback approach...');
@@ -40,8 +40,8 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         try {
           const [matchData, goals, cards] = await Promise.all([
             apiClient.get(api.public.getMatchDetails(matchId)),
-            apiClient.get(api.public.getGoalsByMatch(matchId)).catch(() => []),
-            apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => [])
+            apiClient.get(api.public.getGoalsByMatch(matchId)).catch(() => ({ data: [] })),
+            apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => ({ data: [] }))
           ]);
           
           console.log('Fallback match data:', matchData);
@@ -49,9 +49,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
           console.log('Fallback cards:', cards);
           
           return {
-            ...matchData,
-            goals: goals || [],
-            cards: cards || [],
+            ...matchData.data,
+            goals: goals.data || [],
+            cards: cards.data || [],
             players: [] // Will be empty but prevents errors
           };
         } catch (fallbackError) {
@@ -62,6 +62,8 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     },
     enabled: !!matchId && isOpen,
   });
+
+  const matchDetails = matchDetailsResponse;
 
   console.log('Match details data:', matchDetails);
   console.log('Raw match details response from backend:', JSON.stringify(matchDetails, null, 2));
