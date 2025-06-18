@@ -75,26 +75,3 @@ export const useUpdatePlayer = () => {
     },
   });
 };
-
-export const useDeletePlayer = () => {
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-
-  return useMutation({
-    mutationFn: (id: number) => apiClient.delete(`/api/admin/players/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['players'] });
-      toast({
-        title: "Success",
-        description: "Player deleted successfully!",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to delete player. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-};

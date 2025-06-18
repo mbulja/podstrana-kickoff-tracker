@@ -4,28 +4,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Edit, Trash2 } from 'lucide-react';
+import { Plus, Edit } from 'lucide-react';
 import { format } from 'date-fns';
 import AdminNavigation from '@/components/admin/AdminNavigation';
 import PlayerDialog from '@/components/admin/PlayerDialog';
-import { usePlayers, useAddPlayer, useUpdatePlayer, useDeletePlayer } from '@/hooks/usePlayers';
+import { usePlayers, useAddPlayer, useUpdatePlayer } from '@/hooks/usePlayers';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 
 const AdminPlayers = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState(null);
-  const [deletePlayer, setDeletePlayer] = useState(null);
 
   const { data: playersResponse = null, isLoading } = useQuery({
     queryKey: ['all-players'],
@@ -36,7 +25,6 @@ const AdminPlayers = () => {
 
   const addPlayerMutation = useAddPlayer();
   const updatePlayerMutation = useUpdatePlayer();
-  const deletePlayerMutation = useDeletePlayer();
 
   const handleAddPlayer = (data) => {
     addPlayerMutation.mutate(data);
@@ -49,13 +37,6 @@ const AdminPlayers = () => {
         data
       });
       setEditingPlayer(null);
-    }
-  };
-
-  const handleDeletePlayer = () => {
-    if (deletePlayer) {
-      deletePlayerMutation.mutate(deletePlayer.player_id);
-      setDeletePlayer(null);
     }
   };
 
@@ -135,22 +116,13 @@ const AdminPlayers = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openEditDialog(player)}
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => setDeletePlayer(player)}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openEditDialog(player)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   );
@@ -169,28 +141,6 @@ const AdminPlayers = () => {
         player={editingPlayer}
         isLoading={addPlayerMutation.isPending || updatePlayerMutation.isPending}
       />
-
-      {/* Delete Confirmation Dialog */}
-      <AlertDialog open={!!deletePlayer} onOpenChange={() => setDeletePlayer(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Player</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete {deletePlayer?.first_name} {deletePlayer?.last_name}? 
-              This action cannot be undone and will also remove all associated match records, goals, and cards.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={handleDeletePlayer}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 };
