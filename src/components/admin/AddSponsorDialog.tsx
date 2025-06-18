@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/lib/api';
@@ -13,6 +14,7 @@ import ImageUpload from './ImageUpload';
 interface SponsorFormData {
   name: string;
   logo_url: string;
+  tier: string;
 }
 
 interface AddSponsorDialogProps {
@@ -24,13 +26,15 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<SponsorFormData>({
     defaultValues: {
       name: '',
-      logo_url: ''
+      logo_url: '',
+      tier: 'bronze'
     }
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const logoUrl = watch('logo_url');
+  const tier = watch('tier');
 
   const createSponsorMutation = useMutation({
     mutationFn: (data: SponsorFormData) => {
@@ -63,6 +67,10 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
     setValue('logo_url', imagePath);
   };
 
+  const handleTierChange = (value: string) => {
+    setValue('tier', value);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
@@ -81,6 +89,20 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
             {errors.name && (
               <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
             )}
+          </div>
+
+          <div>
+            <Label htmlFor="tier">Sponsor Tier</Label>
+            <Select value={tier} onValueChange={handleTierChange}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select tier" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="gold">Gold</SelectItem>
+                <SelectItem value="silver">Silver</SelectItem>
+                <SelectItem value="bronze">Bronze</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <ImageUpload

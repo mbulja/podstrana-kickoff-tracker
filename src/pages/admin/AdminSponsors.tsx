@@ -6,7 +6,8 @@ import AdminNavigation from '@/components/admin/AdminNavigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Edit, Trash2, ExternalLink, Building } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Plus, Edit, Trash2, Building } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddSponsorDialog from '@/components/admin/AddSponsorDialog';
@@ -123,6 +124,34 @@ const AdminSponsors = () => {
     }
   };
 
+  const handleTierUpdate = (sponsorId: number, newTier: string) => {
+    const sponsor = sponsors?.find((s: any) => s.sponsor_id === sponsorId);
+    if (sponsor) {
+      updateSponsorMutation.mutate({
+        sponsorId,
+        data: {
+          ...sponsor,
+          tier: newTier
+        }
+      });
+    }
+  };
+
+  const getTierColor = (tier?: string) => {
+    if (!tier) return 'bg-gray-200 text-gray-800';
+    
+    switch (tier.toLowerCase()) {
+      case 'gold':
+        return 'bg-yellow-500 text-white';
+      case 'silver':
+        return 'bg-gray-400 text-white';
+      case 'bronze':
+        return 'bg-orange-600 text-white';
+      default:
+        return 'bg-gray-200 text-gray-800';
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -155,7 +184,14 @@ const AdminSponsors = () => {
             <Card key={sponsor.sponsor_id} className="overflow-hidden">
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
-                  <CardTitle className="text-lg">{sponsor.name}</CardTitle>
+                  <div className="flex-1">
+                    <CardTitle className="text-lg">{sponsor.name}</CardTitle>
+                    {sponsor.tier && (
+                      <Badge className={`mt-2 ${getTierColor(sponsor.tier)}`}>
+                        {sponsor.tier}
+                      </Badge>
+                    )}
+                  </div>
                   <Button
                     size="sm"
                     variant="outline"
@@ -168,6 +204,22 @@ const AdminSponsors = () => {
               <CardContent>
                 {editingSponsor === sponsor.sponsor_id ? (
                   <div className="space-y-4">
+                    <div>
+                      <label className="text-sm font-medium">Tier</label>
+                      <Select 
+                        value={sponsor.tier || 'bronze'} 
+                        onValueChange={(value) => handleTierUpdate(sponsor.sponsor_id, value)}
+                      >
+                        <SelectTrigger className="mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="gold">Gold</SelectItem>
+                          <SelectItem value="silver">Silver</SelectItem>
+                          <SelectItem value="bronze">Bronze</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <ImageUpload
                       label="Update Sponsor Logo"
                       folder="sponsors-photos"

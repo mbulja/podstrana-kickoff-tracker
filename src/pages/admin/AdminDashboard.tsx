@@ -13,7 +13,9 @@ import {
   BarChart3,
   Tags,
   Circle,
-  Newspaper
+  Newspaper,
+  Building,
+  Target
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 
@@ -161,13 +163,17 @@ const AdminDashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BarChart3 className="w-5 h-5" />
-                Quick Actions
+                Tournament Management
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <Button className="w-full" onClick={() => navigate('/admin/matches')}>
                 <Calendar className="w-4 h-4 mr-2" />
                 Manage Matches
+              </Button>
+              <Button className="w-full" variant="outline" onClick={() => navigate('/admin/bracket')}>
+                <Target className="w-4 h-4 mr-2" />
+                Tournament Bracket
               </Button>
               <Button className="w-full" variant="outline" onClick={() => navigate('/admin/teams')}>
                 <Users className="w-4 h-4 mr-2" />
@@ -184,14 +190,17 @@ const AdminDashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Newspaper className="w-5 h-5" />
-                Content Management
+                Content & Sponsors
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-gray-600">Manage tournament content</p>
               <Button className="w-full" onClick={() => navigate('/admin/news')}>
                 <Newspaper className="w-4 h-4 mr-2" />
                 Manage News
+              </Button>
+              <Button className="w-full" variant="outline" onClick={() => navigate('/admin/sponsors')}>
+                <Building className="w-4 h-4 mr-2" />
+                Manage Sponsors
               </Button>
               <Button className="w-full" variant="outline" onClick={() => navigate('/admin/categories')}>
                 <Tags className="w-4 h-4 mr-2" />
