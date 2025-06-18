@@ -278,7 +278,7 @@ export const getTeamCountByCategory = (categoryName: string): number => {
     return 64;
   } else if (lowerName.includes('veteran') || lowerName.includes('veterani')) {
     return 16;
-  } else if (lowerName.includes('mladi') || lowerName.includes('youth')) {
+  } else if (lowerName.includes('mlad') || lowerName.includes('youth') || lowerName.includes('mlade')) {
     return 8;
   } else if (lowerName.includes('branitelj') || lowerName.includes('defender')) {
     return 4;
