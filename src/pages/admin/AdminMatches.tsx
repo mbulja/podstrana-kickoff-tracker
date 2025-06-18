@@ -56,7 +56,7 @@ const AdminMatches = () => {
   });
 
   const deleteMatchMutation = useMutation({
-    mutationFn: (matchId: number) => apiClient.delete(`/api/admin/match/${matchId}`),
+    mutationFn: (matchId: number) => apiClient.delete(api.admin.deleteMatch(matchId)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
       toast({
