@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminNavigation from '@/components/admin/AdminNavigation';
@@ -8,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Trophy, Users, Plus, Save, Download } from 'lucide-react';
 import { useCategories } from '@/hooks/useCategories';
 import BracketTree from '@/components/bracket/BracketTree';
-import { generateBracketStructure, activateBracketMatches } from '@/utils/bracketGenerator';
+import { generateBracketStructure, activateBracketMatches, getTeamCountByCategory } from '@/utils/bracketGenerator';
 import { useBracketManagement } from '@/hooks/useBracketManagement';
 import { BracketMatch } from '@/types/bracket';
 
