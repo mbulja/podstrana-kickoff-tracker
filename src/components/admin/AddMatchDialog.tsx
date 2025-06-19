@@ -55,7 +55,7 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add New Match</DialogTitle>
+          <DialogTitle>Dodaj Novu Utakmicu</DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -66,27 +66,27 @@ const AddMatchDialog = ({ open, onClose }: AddMatchDialogProps) => {
           />
 
           {errors.duration && (
-            <p className="text-red-500 text-sm">{errors.duration.message || "Duration is required"}</p>
+            <p className="text-red-500 text-sm">{errors.duration.message || "Trajanje je obavezno"}</p>
           )}
           {errors.round_id && (
-            <p className="text-red-500 text-sm">Round ID is required</p>
+            <p className="text-red-500 text-sm">ID runde je obavezan</p>
           )}
           {errors.category_id && (
-            <p className="text-red-500 text-sm">Category is required</p>
+            <p className="text-red-500 text-sm">Kategorija je obavezna</p>
           )}
           {errors.team1_id && (
-            <p className="text-red-500 text-sm">Team 1 is required</p>
+            <p className="text-red-500 text-sm">Tim 1 je obavezan</p>
           )}
           {errors.team2_id && (
-            <p className="text-red-500 text-sm">Team 2 is required</p>
+            <p className="text-red-500 text-sm">Tim 2 je obavezan</p>
           )}
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              Otkaži
             </Button>
             <Button type="submit" disabled={createMatchMutation.isPending}>
-              {createMatchMutation.isPending ? 'Creating...' : 'Create Match'}
+              {createMatchMutation.isPending ? 'Stvaranje...' : 'Stvori Utakmicu'}
             </Button>
           </div>
         </form>

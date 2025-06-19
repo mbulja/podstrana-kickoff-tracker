@@ -1,5 +1,4 @@
 
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
@@ -7,9 +6,26 @@ import NewsCarousel from '../components/NewsCarousel';
 import TodayMatches from '../components/TodayMatches';
 import { Calendar, Trophy, Users, Target, Facebook, Instagram } from 'lucide-react';
 import { useCategories } from '../hooks/useCategories';
+import { useQuery } from '@tanstack/react-query';
+import { api, apiClient } from '../lib/api';
 
 const Index = () => {
   const { data: categories = [] } = useCategories();
+
+  // Fetch all teams to get the total count
+  const { data: allTeams = [] } = useQuery({
+    queryKey: ['teams', 'all'],
+    queryFn: async () => {
+      const allTeamsData = [];
+      for (const category of categories) {
+        const categoryTeams = await apiClient.get(api.public.getTeams(category.category_id));
+        allTeamsData.push(...categoryTeams);
+      }
+      return allTeamsData;
+    },
+    enabled: categories.length > 0,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
@@ -22,21 +38,21 @@ const Index = () => {
           <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 max-w-4xl mx-auto shadow-2xl border border-white/20">
             <h1 className="text-6xl font-bold mb-6 drop-shadow-lg">Podstrana 2025</h1>
             <p className="text-xl max-w-2xl mx-auto mb-8 drop-shadow-md">
-              Follow the most exciting local football tournament with live updates, 
-              match results, and tournament brackets for all three categories
+              Pratite najuzbudljiviji lokalni nogometni turnir s live ažuriranjima, 
+              rezultatima utakmica i turnirskim ljestvicama za sve tri kategorije
             </p>
             <div className="flex justify-center gap-8 mt-8">
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Trophy className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">{categories.length} Categories</span>
+                <span className="text-lg font-semibold">{categories.length} Kategorije</span>
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Users className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">24 Teams</span>
+                <span className="text-lg font-semibold">{allTeams.length} Timova</span>
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Target className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">Live Scores</span>
+                <span className="text-lg font-semibold">Uživo Rezultati</span>
               </div>
             </div>
           </div>
@@ -47,7 +63,7 @@ const Index = () => {
       <section className="py-16 relative">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Latest Tournament News</h2>
+            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Najnovije Vijesti Turnira</h2>
             <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto rounded-full shadow-sm"></div>
           </div>
           <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
@@ -61,7 +77,7 @@ const Index = () => {
         <div className="absolute inset-0 bg-white/30"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Recent Matches</h2>
+            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Nedavne Utakmice</h2>
             <div className="w-24 h-1 bg-gradient-to-r from-green-500 to-blue-600 mx-auto rounded-full shadow-sm"></div>
           </div>
           <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
@@ -75,7 +91,7 @@ const Index = () => {
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4 drop-shadow-lg">Explore Tournament</h2>
+            <h2 className="text-4xl font-bold mb-4 drop-shadow-lg">Istražite Turnir</h2>
             <div className="w-24 h-1 bg-white/50 mx-auto rounded-full shadow-sm"></div>
           </div>
           <div className="grid md:grid-cols-4 gap-8">
@@ -83,29 +99,29 @@ const Index = () => {
               <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
                 <Trophy className="w-12 h-12 mx-auto drop-shadow-md" />
               </div>
-              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Tournament Bracket</h3>
-              <p className="drop-shadow-sm">View complete tournament structure</p>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Turnirska Ljestvica</h3>
+              <p className="drop-shadow-sm">Pogledajte potpunu strukturu turnira</p>
             </Link>
             <Link to="/top-scorers" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
               <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
                 <Target className="w-12 h-12 mx-auto drop-shadow-md" />
               </div>
-              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Top Scorers</h3>
-              <p className="drop-shadow-sm">See who's leading the goal charts</p>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Najbolji Strijelci</h3>
+              <p className="drop-shadow-sm">Pogledajte koji igrači predvode po golovima</p>
             </Link>
             <Link to="/teams" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
               <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
                 <Users className="w-12 h-12 mx-auto drop-shadow-md" />
               </div>
-              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Teams</h3>
-              <p className="drop-shadow-sm">Browse all registered teams</p>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Timovi</h3>
+              <p className="drop-shadow-sm">Pregledajte sve registrirane timove</p>
             </Link>
             <Link to="/sponsors" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
               <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
                 <Calendar className="w-12 h-12 mx-auto drop-shadow-md" />
               </div>
-              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Sponsors</h3>
-              <p className="drop-shadow-sm">Meet our tournament supporters</p>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Sponzori</h3>
+              <p className="drop-shadow-sm">Upoznajte naše turnirske partnere</p>
             </Link>
           </div>
         </div>
@@ -117,7 +133,7 @@ const Index = () => {
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-8">
             <h3 className="text-2xl font-bold mb-4 drop-shadow-md">Podstrana 2025</h3>
-            <p className="text-gray-300 mb-6 drop-shadow-sm">Bringing the community together through football</p>
+            <p className="text-gray-300 mb-6 drop-shadow-sm">Spajamo zajednicu kroz nogomet</p>
             
             {/* Social Media Links */}
             <div className="flex justify-center gap-6 mb-8">
@@ -150,7 +166,7 @@ const Index = () => {
             </div>
             
             <div className="text-sm text-gray-400 border-t border-gray-600 pt-6">
-              <p>&copy; 2025 Malonogometni Turnir Podstrana. All rights reserved.</p>
+              <p>&copy; 2025 Malonogometni Turnir Podstrana. Sva prava pridržana.</p>
             </div>
           </div>
         </div>
@@ -160,4 +176,3 @@ const Index = () => {
 };
 
 export default Index;
-

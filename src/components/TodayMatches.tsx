@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -60,21 +59,21 @@ const TodayMatches = () => {
     if (categoryName) return categoryName;
     
     // Fallback to mapping based on category_id
-    if (!categoryId) return 'General';
+    if (!categoryId) return 'Općenito';
     switch (categoryId) {
-      case 1: return 'Seniors';
-      case 2: return 'Veterans';
-      case 3: return 'War Veterans';
-      default: return 'General';
+      case 1: return 'Seniori';
+      case 2: return 'Veterani';
+      case 3: return 'Domobranski Veterani';
+      default: return 'Općenito';
     }
   };
 
   const getStatusDisplay = (status: string) => {
     switch (status) {
-      case 'uživo': return 'LIVE';
-      case 'odigrano': return 'FINISHED';
-      case 'zakazana': return 'SCHEDULED';
-      default: return status?.toUpperCase() || 'UNKNOWN';
+      case 'uživo': return 'UŽIVO';
+      case 'odigrano': return 'ZAVRŠENO';
+      case 'zakazana': return 'ZAKAZANO';
+      default: return status?.toUpperCase() || 'NEPOZNATO';
     }
   };
 
@@ -98,8 +97,8 @@ const TodayMatches = () => {
 
     // Final fallback
     return {
-      homeTeam: 'Team A',
-      awayTeam: 'Team B'
+      homeTeam: 'Tim A',
+      awayTeam: 'Tim B'
     };
   };
 
@@ -177,7 +176,7 @@ const TodayMatches = () => {
           </div>
           <div className="flex items-center text-gray-500 text-sm">
             <Clock className="w-4 h-4 mr-1" />
-            {match.match_time || new Date(match.match_date).toLocaleTimeString('en-US', { 
+            {match.match_time || new Date(match.match_date).toLocaleTimeString('hr-HR', { 
               hour: '2-digit', 
               minute: '2-digit',
               hour12: false 
@@ -209,10 +208,10 @@ const TodayMatches = () => {
           <div className="flex justify-between items-center text-sm text-gray-600">
             <div className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
-              <span>{new Date(match.match_date).toLocaleDateString()}</span>
+              <span>{new Date(match.match_date).toLocaleDateString('hr-HR')}</span>
             </div>
             <div className="font-medium">
-              {match.round_name || 'Round TBD'}
+              {match.round_name || 'Runda TBD'}
             </div>
           </div>
         </div>
@@ -225,7 +224,7 @@ const TodayMatches = () => {
   if (isLoading) {
     return (
       <div className="text-center py-12 text-gray-500">
-        <div className="text-lg">Loading matches...</div>
+        <div className="text-lg">Učitavam utakmice...</div>
       </div>
     );
   }
@@ -240,7 +239,7 @@ const TodayMatches = () => {
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <Calendar className="w-6 h-6 text-blue-600" />
-            Today's Matches
+            Današnje Utakmice
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {todayMatches.map((match) => (
@@ -255,7 +254,7 @@ const TodayMatches = () => {
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <Users className="w-6 h-6 text-green-600" />
-            Yesterday's Results
+            Jučerašnji Rezultati
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {yesterdayMatches.map((match) => (
@@ -269,7 +268,7 @@ const TodayMatches = () => {
       {todayMatches.length === 0 && yesterdayMatches.length === 0 && (
         <div className="text-center py-12 text-gray-500">
           <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="text-lg">No matches scheduled for today or yesterday</p>
+          <p className="text-lg">Nema zakazanih utakmica za danas ili jučer</p>
         </div>
       )}
 
