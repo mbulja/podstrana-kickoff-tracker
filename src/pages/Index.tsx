@@ -43,7 +43,7 @@ const Index = () => {
             <div className="flex justify-center gap-8 mt-8">
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Trophy className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">{categories.length} Kategorije</span>
+                <span className="text-lg font-semibold">{categories.length} Kategorija</span>
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Users className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
