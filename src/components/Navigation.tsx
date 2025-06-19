@@ -14,10 +14,10 @@ const Navigation = () => {
   const location = useLocation();
 
   const navItems = [
-    { to: '/', label: 'Početna', icon: Trophy },
+    { to: '/', label: 'Naslovna', icon: Trophy },
     { to: '/sponsors', label: 'Sponzori', icon: Award },
-    { to: '/winners', label: 'Pobjednici', icon: Crown },
-    { to: '/about', label: 'O Nama', icon: Info },
+    { to: '/winners', label: 'Hall of Fame', icon: Crown },
+    { to: '/about', label: 'O nama', icon: Info },
   ];
 
   const tournamentItems = [
@@ -62,7 +62,7 @@ const Navigation = () => {
               }`}
             >
               <Trophy className="w-4 h-4" />
-              <span>Početna</span>
+              <span>Naslovna</span>
             </Link>
             
             {/* Tournament Dropdown */}
@@ -125,7 +125,7 @@ const Navigation = () => {
               }`}
             >
               <Crown className="w-4 h-4" />
-              <span>Pobjednici</span>
+              <span>Hall of Fame</span>
             </Link>
 
             {/* About item */}
@@ -138,7 +138,7 @@ const Navigation = () => {
               }`}
             >
               <Info className="w-4 h-4" />
-              <span>O Nama</span>
+              <span>O nama</span>
             </Link>
           </div>
 
@@ -168,7 +168,7 @@ const Navigation = () => {
                 onClick={() => setIsOpen(false)}
               >
                 <Trophy className="w-5 h-5" />
-                <span>Početna</span>
+                <span>Naslovna</span>
               </Link>
               
               {/* Mobile Tournament Items */}
@@ -221,7 +221,7 @@ const Navigation = () => {
                 onClick={() => setIsOpen(false)}
               >
                 <Crown className="w-5 h-5" />
-                <span>Pobjednici</span>
+                <span>Hall of Fame</span>
               </Link>
 
               {/* About item */}
@@ -235,7 +235,7 @@ const Navigation = () => {
                 onClick={() => setIsOpen(false)}
               >
                 <Info className="w-5 h-5" />
-                <span>O Nama</span>
+                <span>O nama</span>
               </Link>
             </div>
           </div>
