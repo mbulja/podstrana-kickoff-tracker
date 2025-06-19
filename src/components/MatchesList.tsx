@@ -82,7 +82,6 @@ const MatchesList = () => {
 
   const MatchCard = ({ match }: { match: any }) => {
     const isLive = match.status === 'uživo' || match.status === 'live';
-    const currentMinute = match.current_minute;
     
     return (
       <div 
@@ -100,12 +99,6 @@ const MatchesList = () => {
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
               {getStatusDisplay(match.status)}
             </span>
-            {isLive && currentMinute !== undefined && currentMinute !== null && (
-              <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold animate-pulse flex items-center gap-1">
-                <Clock className="w-3 h-3" />
-                {currentMinute}'
-              </span>
-            )}
           </div>
           <div className="flex items-center text-gray-500 text-sm">
             <Clock className="w-4 h-4 mr-1" />

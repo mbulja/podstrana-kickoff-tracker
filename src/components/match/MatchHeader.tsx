@@ -31,7 +31,6 @@ const formatCroatianDate = (dateString: string) => {
 
 const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
   const isLive = matchDetails.status === 'uživo' || matchDetails.status === 'live';
-  const currentMinute = matchDetails.current_minute;
 
   return (
     <div className="bg-gradient-to-r from-blue-50 via-gray-50 to-red-50 rounded-lg p-4 sm:p-6">
@@ -45,12 +44,6 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
           }`}>
             {isLive ? 'LIVE' : matchDetails.status}
           </span>
-          {isLive && currentMinute !== undefined && currentMinute !== null && (
-            <span className="px-2 sm:px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs sm:text-sm font-bold animate-pulse flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {currentMinute}'
-            </span>
-          )}
         </div>
         <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
           <span className="flex items-center gap-1">
