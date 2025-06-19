@@ -1,7 +1,13 @@
 
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Trophy, Target, Users, Calendar, Award, Info, Crown } from 'lucide-react';
+import { Menu, X, Trophy, Target, Users, Calendar, Award, Info, Crown, ChevronDown } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,13 +15,16 @@ const Navigation = () => {
 
   const navItems = [
     { to: '/', label: 'Početna', icon: Trophy },
-    { to: '/bracket', label: 'Kostur', icon: Trophy },
-    { to: '/matches', label: 'Utakmice', icon: Calendar },
-    { to: '/top-scorers', label: 'Strijelci', icon: Target },
-    { to: '/teams', label: 'Ekipe', icon: Users },
     { to: '/sponsors', label: 'Sponzori', icon: Award },
     { to: '/winners', label: 'Pobjednici', icon: Crown },
     { to: '/about', label: 'O Nama', icon: Info },
+  ];
+
+  const tournamentItems = [
+    { to: '/matches', label: 'Utakmice', icon: Calendar },
+    { to: '/top-scorers', label: 'Strijelci', icon: Target },
+    { to: '/teams', label: 'Ekipe', icon: Users },
+    { to: '/bracket', label: 'Kostur', icon: Trophy },
   ];
 
   const isActive = (path: string) => {
@@ -23,6 +32,10 @@ const Navigation = () => {
       return location.pathname === '/';
     }
     return location.pathname.startsWith(path);
+  };
+
+  const isTournamentActive = () => {
+    return tournamentItems.some(item => isActive(item.to));
   };
 
   return (
@@ -35,7 +48,7 @@ const Navigation = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex space-x-8">
+          <div className="hidden lg:flex space-x-8 items-center">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -53,6 +66,43 @@ const Navigation = () => {
                 </Link>
               );
             })}
+            
+            {/* Tournament Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                    isTournamentActive()
+                      ? 'text-blue-600 bg-blue-50'
+                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                  }`}
+                >
+                  <Trophy className="w-4 h-4" />
+                  <span>Turnir</span>
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-white border border-gray-200 shadow-lg rounded-md z-50">
+                {tournamentItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <DropdownMenuItem key={item.to} asChild>
+                      <Link
+                        to={item.to}
+                        className={`flex items-center space-x-2 px-3 py-2 text-sm transition-colors duration-200 w-full ${
+                          isActive(item.to)
+                            ? 'text-blue-600 bg-blue-50'
+                            : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span>{item.label}</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           {/* Mobile menu button */}
@@ -88,6 +138,31 @@ const Navigation = () => {
                   </Link>
                 );
               })}
+              
+              {/* Mobile Tournament Items */}
+              <div className="border-t border-gray-200 pt-2 mt-2">
+                <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  Turnir
+                </div>
+                {tournamentItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ml-4 ${
+                        isActive(item.to)
+                          ? 'text-blue-600 bg-blue-50'
+                          : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                      }`}
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
