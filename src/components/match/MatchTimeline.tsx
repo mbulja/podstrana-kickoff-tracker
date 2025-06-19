@@ -194,7 +194,11 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
 
               {/* Event Type */}
               <div className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-bold text-white ${
-                event.type === 'goal' ? 'bg-green-600' : 'bg-orange-600'
+                event.type === 'goal' 
+                  ? 'bg-green-600' 
+                  : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                    ? 'bg-yellow-600'
+                    : 'bg-red-600'
               }`}>
                 {event.type === 'goal' ? 'GOL' : 'KARTON'}
               </div>
