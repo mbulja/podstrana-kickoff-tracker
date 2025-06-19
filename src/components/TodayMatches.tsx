@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -16,7 +15,7 @@ const TodayMatches = () => {
   // Fetch today's matches with optimized caching
   const { data: todayMatches = [], isLoading: todayLoading } = useQuery({
     queryKey: ['matches', 'today'],
-    queryFn: () => apiClient.get(api.public.getMatches(today)),
+    queryFn: () => apiClient.get<any[]>(api.public.getMatches(today)),
     staleTime: 30 * 1000, // 30 seconds for live matches
     gcTime: 2 * 60 * 1000, // 2 minutes cache
     refetchInterval: 60 * 1000, // Refetch every minute for live updates
@@ -25,7 +24,7 @@ const TodayMatches = () => {
   // Fetch yesterday's matches with longer caching (results don't change)
   const { data: yesterdayMatches = [], isLoading: yesterdayLoading } = useQuery({
     queryKey: ['matches', 'yesterday'],
-    queryFn: () => apiClient.get(api.public.getMatches(yesterday)),
+    queryFn: () => apiClient.get<any[]>(api.public.getMatches(yesterday)),
     staleTime: 5 * 60 * 1000, // 5 minutes for finished matches
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
@@ -236,7 +235,7 @@ const TodayMatches = () => {
   return (
     <div className="max-w-6xl mx-auto">
       {/* Today's Matches */}
-      {todayMatches.length > 0 && (
+      {todayMatches && todayMatches.length > 0 && (
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <Calendar className="w-6 h-6 text-blue-600" />
@@ -251,7 +250,7 @@ const TodayMatches = () => {
       )}
 
       {/* Yesterday's Results */}
-      {yesterdayMatches.length > 0 && (
+      {yesterdayMatches && yesterdayMatches.length > 0 && (
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <Users className="w-6 h-6 text-green-600" />
@@ -266,7 +265,7 @@ const TodayMatches = () => {
       )}
 
       {/* No matches message */}
-      {todayMatches.length === 0 && yesterdayMatches.length === 0 && (
+      {(!todayMatches || todayMatches.length === 0) && (!yesterdayMatches || yesterdayMatches.length === 0) && (
         <div className="text-center py-12 text-gray-500">
           <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="text-lg">No matches scheduled for today or yesterday</p>

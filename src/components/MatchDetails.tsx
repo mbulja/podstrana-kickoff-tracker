@@ -29,7 +29,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
       try {
         // Try the full details endpoint first
         console.log('Trying full details endpoint...');
-        const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
+        const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId.toString()));
         console.log('Full details response:', fullDetails);
         return fullDetails;
       } catch (error) {
@@ -39,9 +39,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         // Fallback: get basic match details and additional data separately
         try {
           const [matchData, goals, cards] = await Promise.all([
-            apiClient.get(api.public.getMatchDetails(matchId)),
-            apiClient.get(api.public.getGoalsByMatch(matchId)).catch(() => []),
-            apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => [])
+            apiClient.get(api.public.getMatchDetails(matchId.toString())),
+            apiClient.get(api.public.getGoalsByMatch(matchId.toString())).catch(() => []),
+            apiClient.get(api.public.getCardsByMatch(matchId.toString())).catch(() => [])
           ]);
           
           console.log('Fallback match data:', matchData);
@@ -49,7 +49,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
           console.log('Fallback cards:', cards);
           
           return {
-            ...matchData,
+            ...(matchData || {}),
             goals: goals || [],
             cards: cards || [],
             players: [] // Will be empty but prevents errors

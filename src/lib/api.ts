@@ -1,4 +1,3 @@
-
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 class ApiClient {
@@ -97,6 +96,35 @@ export const apiClient = new ApiClient(API_BASE_URL);
 // API endpoints matching your backend routes exactly
 export const api = {
   public: {
+    // Match endpoints - using correct names
+    getMatches: (date?: string) => date ? `/api/public/matches?date=${date}` : '/api/public/matches',
+    getMatchDetails: (id: string) => `/api/public/matches/${id}`,
+    getMatchFullDetails: (id: string) => `/api/public/matches/${id}/full-details`,
+    getMatchesByTournament: () => '/api/public/matches-by-tournament',
+    
+    // Player endpoints
+    getPlayersByTeam: (teamId: string) => `/api/public/players/${teamId}`,
+    searchPlayers: () => '/api/public/players/search',
+    
+    // Goal and card endpoints
+    getGoalsByMatch: (matchId?: string) => matchId ? `/api/public/goals?match_id=${matchId}` : '/api/public/goals',
+    getTopScorers: () => '/api/public/top-scorers',
+    getTopScorersByCategory: (categoryId: string) => `/api/public/top-scorers/category/${categoryId}`,
+    getCardsByMatch: (matchId?: string) => matchId ? `/api/public/cards?match_id=${matchId}` : '/api/public/cards',
+    
+    // Team endpoints
+    getTeams: () => '/api/public/teams',
+    getPlayedMatchesForTeam: (teamId: string) => `/api/public/teams/${teamId}/played-matches`,
+    getNextMatchForTeam: (teamId: string) => `/api/public/teams/${teamId}/next-match`,
+    getTeamStatistics: (teamId: string) => `/api/public/teams/${teamId}/statistics`,
+    
+    // Other endpoints
+    getSponsors: () => '/api/public/sponsors',
+    getNews: () => '/api/public/news',
+    getCategories: () => '/api/public/categories',
+    getBracket: (categoryId: string) => `/api/public/bracket/${categoryId}`,
+    
+    // Legacy aliases for backward compatibility
     matches: (date?: string) => date ? `/api/public/matches?date=${date}` : '/api/public/matches',
     matchDetails: (id: string) => `/api/public/matches/${id}`,
     matchFullDetails: (id: string) => `/api/public/matches/${id}/full-details`,
@@ -117,52 +145,76 @@ export const api = {
     bracket: (categoryId: string) => `/api/public/bracket/${categoryId}`,
   },
   admin: {
+    // Auth
     login: () => '/api/admin/login',
-    matches: () => '/api/admin/matches',
+    
+    // Match management
+    getAllMatches: () => '/api/admin/matches',
     addMatch: () => '/api/admin/match',
     updateMatchStatus: (id: string) => `/api/admin/match/${id}/status`,
     updateMatchCurrentMinute: (id: string) => `/api/admin/match/${id}/current-minute`,
     endMatch: (id: string) => `/api/admin/match/${id}/end`,
     deleteMatch: (id: string) => `/api/admin/match/${id}`,
+    
+    // Categories
     getCategories: () => '/api/admin/categories',
     addCategory: () => '/api/admin/categories',
     updateCategory: (id: number) => `/api/admin/categories/${id}`,
     deleteCategory: (id: number) => `/api/admin/categories/${id}`,
+    
+    // Rounds
     getRounds: () => '/api/admin/rounds',
     addRound: () => '/api/admin/rounds',
     updateRound: (id: number) => `/api/admin/rounds/${id}`,
     deleteRound: (id: number) => `/api/admin/rounds/${id}`,
+    
+    // Sponsors
     getSponsors: () => '/api/admin/sponsors',
     addSponsor: () => '/api/admin/sponsors',
     updateSponsor: (id: number) => `/api/admin/sponsors/${id}`,
     deleteSponsor: (id: number) => `/api/admin/sponsors/${id}`,
+    
+    // Goals and Cards
     addGoal: () => '/api/admin/goals',
     updateGoal: (goalId: string) => `/api/admin/goals/${goalId}`,
     deleteGoal: (goalId: string) => `/api/admin/goals/${goalId}`,
     addCard: () => '/api/admin/cards',
     updateCard: (cardId: string) => `/api/admin/cards/${cardId}`,
     deleteCard: (cardId: string) => `/api/admin/cards/${cardId}`,
+    
+    // Players and Teams
     addPlayer: () => '/api/admin/players',
     updatePlayer: (id: string) => `/api/admin/players/${id}`,
     deletePlayer: (id: string) => `/api/admin/players/${id}`,
     addTeam: () => '/api/admin/teams',
     updateTeam: (id: string) => `/api/admin/teams/${id}`,
     deleteTeam: (id: string) => `/api/admin/teams/${id}`,
+    
+    // News
     getNews: () => '/api/admin/news',
     addNews: () => '/api/admin/news',
     deleteNews: (id: string) => `/api/admin/news/${id}`,
+    
+    // File uploads
     uploadImage: () => '/api/admin/upload-image',
+    
+    // Bracket management
     getBracket: (categoryId: string) => `/api/admin/bracket/${categoryId}`,
     saveBracket: () => '/api/admin/bracket',
     updateBracketMatch: () => '/api/admin/bracket/match',
+    
+    // Match players
     addPlayerToMatch: () => '/api/admin/match-players',
     getPlayersByMatch: (matchId: string) => `/api/admin/match-players/${matchId}`,
     removePlayerFromMatch: (matchPlayerId: string) => `/api/admin/match-players/${matchPlayerId}`,
+    
+    // Legacy aliases
+    matches: () => '/api/admin/matches',
   }
 };
 
 // Helper function for image URLs
-export const getImageUrl = (imagePath: string) => {
+export const getImageUrl = (imagePath: string, folder?: string) => {
   if (!imagePath) return '/placeholder.svg';
   if (imagePath.startsWith('http')) return imagePath;
   return `${API_BASE_URL}${imagePath}`;
