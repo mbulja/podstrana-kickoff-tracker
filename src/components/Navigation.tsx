@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Shield } from 'lucide-react';
@@ -8,13 +7,13 @@ const Navigation = () => {
   const location = useLocation();
 
   const navItems = [
-    { name: 'Home', path: '/' },
-    { name: 'Top Scorers', path: '/top-scorers' },
-    { name: 'Teams', path: '/teams' },
-    { name: 'Bracket', path: '/bracket' },
-    { name: 'Sponsors', path: '/sponsors' },
-    { name: 'About Us', path: '/about' },
-    { name: 'Past Winners', path: '/winners' },
+    { name: 'Početna', path: '/' },
+    { name: 'Top Strijelci', path: '/top-scorers' },
+    { name: 'Timovi', path: '/teams' },
+    { name: 'Ždrijeb', path: '/bracket' },
+    { name: 'Sponzori', path: '/sponsors' },
+    { name: 'O Nama', path: '/about' },
+    { name: 'Prošli Pobjednici', path: '/winners' },
   ];
 
   return (
