@@ -21,7 +21,7 @@ const Navigation = () => {
     <nav className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-2">
-          <Link to="/" className="flex items-center mr-8">
+          <Link to="/" className="flex items-center mr-3">
             <img 
               src="/lovable-uploads/6f4f769f-4e75-4d94-b10c-d5e8c4243609.png" 
               alt="Podstrana 2025 Tournament Logo" 
