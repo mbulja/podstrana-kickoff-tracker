@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Trophy, Users, Calendar, Clock, Target } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -16,13 +17,22 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch bracket data from the PUBLIC API endpoint with more frequent refetching
-  const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
+  // Fetch bracket data from the PUBLIC API endpoint with better error handling
+  const { data: bracketResponse, isLoading: bracketLoading, error: bracketError } = useQuery({
     queryKey: ['bracket', activeCategory],
-    queryFn: () => apiClient.get(api.public.getBracket(activeCategory)),
+    queryFn: async () => {
+      try {
+        return await apiClient.get(api.public.getBracket(activeCategory));
+      } catch (error) {
+        console.log('Bracket API failed, will use generated bracket:', error);
+        // Return null to trigger fallback to generated bracket
+        return null;
+      }
+    },
     enabled: !categoriesLoading,
     refetchInterval: 5000, // Refetch every 5 seconds to catch new matches
     refetchOnWindowFocus: true, // Refetch when window gains focus
+    retry: false, // Don't retry failed requests, use fallback instead
   });
 
   console.log('Raw bracket response from PUBLIC API:', bracketResponse);
@@ -65,7 +75,7 @@ const TournamentBracket = () => {
 
   const currentCategory = categories.find((c: any) => c.category_id === activeCategory);
 
-  if (categoriesLoading || bracketLoading) {
+  if (categoriesLoading) {
     return (
       <div className="max-w-7xl mx-auto">
         <div className="text-center py-12">
@@ -116,8 +126,13 @@ const TournamentBracket = () => {
                 {currentCategory?.name} Tournament
               </h2>
               <p className="text-gray-600 mt-1">
-                {bracketMatches.length > 0 ? `${bracketMatches.length} matches in bracket` : 'Tournament bracket not yet created'}
+                {bracketMatches.length > 0 ? `${bracketMatches.length} matches in bracket` : 'Tournament bracket structure'}
               </p>
+              {bracketError && (
+                <p className="text-sm text-amber-600 mt-1">
+                  Using generated bracket structure (server bracket unavailable)
+                </p>
+              )}
             </div>
           </div>
         </div>
