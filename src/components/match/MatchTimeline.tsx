@@ -237,7 +237,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               </div>
               <div>
                 <div className="font-medium text-gray-900 text-sm">
-                  {selectedEvent.type === 'goal' ? 'Gol' : 'Karton'}
+                  {selectedEvent.type === 'goal' ? 'Gol' : 'karton'}
                 </div>
                 <div className="text-xs text-gray-600">
                   {selectedEvent.minute}' minute
