@@ -42,7 +42,7 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
           <span className={`capitalize px-2 sm:px-3 py-1 rounded-full text-xs ${
             isLive ? 'bg-red-500 text-white animate-pulse' : 'bg-green-100 text-green-700'
           }`}>
-            {isLive ? 'LIVE' : matchDetails.status}
+            {isLive ? 'UŽIVO' : matchDetails.status}
           </span>
         </div>
         <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
