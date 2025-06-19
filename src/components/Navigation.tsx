@@ -23,7 +23,7 @@ const Navigation = () => {
         <div className="flex justify-between items-center py-2">
           <Link to="/" className="flex items-center">
             <img 
-              src="/lovable-uploads/539f8cd4-1908-415b-a187-baeda5945557.png" 
+              src="/lovable-uploads/6f4f769f-4e75-4d94-b10c-d5e8c4243609.png" 
               alt="Podstrana 2025 Tournament Logo" 
               className="h-16 w-auto object-contain"
             />
