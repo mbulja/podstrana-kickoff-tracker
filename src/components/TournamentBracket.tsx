@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Trophy, Users, Calendar, Clock, Target } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -17,16 +16,16 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch bracket data from the ADMIN API endpoint with more frequent refetching
+  // Fetch bracket data from the PUBLIC API endpoint with more frequent refetching
   const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
     queryKey: ['bracket', activeCategory],
-    queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
+    queryFn: () => apiClient.get(api.public.getBracket(activeCategory)),
     enabled: !categoriesLoading,
     refetchInterval: 5000, // Refetch every 5 seconds to catch new matches
     refetchOnWindowFocus: true, // Refetch when window gains focus
   });
 
-  console.log('Raw bracket response from API:', bracketResponse);
+  console.log('Raw bracket response from PUBLIC API:', bracketResponse);
 
   // Use real bracket data or generate appropriate bracket structure
   const getBracketMatches = (): BracketMatch[] => {
