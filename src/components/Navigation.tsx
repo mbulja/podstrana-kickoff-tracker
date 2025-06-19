@@ -7,13 +7,13 @@ const Navigation = () => {
   const location = useLocation();
 
   const navItems = [
-    { name: 'Početna', path: '/' },
-    { name: 'Top Strijelci', path: '/top-scorers' },
-    { name: 'Timovi', path: '/teams' },
-    { name: 'Ždrijeb', path: '/bracket' },
+    { name: 'Naslovna', path: '/' },
+    { name: 'Strijelci', path: '/top-scorers' },
+    { name: 'Ekipe', path: '/teams' },
+    { name: 'Kostur turnira', path: '/bracket' },
     { name: 'Sponzori', path: '/sponsors' },
-    { name: 'O Nama', path: '/about' },
-    { name: 'Prošli Pobjednici', path: '/winners' },
+    { name: 'O turniru', path: '/about' },
+    { name: 'Hall of Fame', path: '/winners' },
   ];
 
   return (
