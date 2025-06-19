@@ -6,6 +6,29 @@ interface MatchHeaderProps {
   matchDetails: any;
 }
 
+// Helper function to format date in Croatian format (dd/mm/yyyy)
+const formatCroatianDate = (dateString: string) => {
+  if (!dateString) return '';
+  
+  try {
+    const date = new Date(dateString);
+    // Check if date is valid
+    if (isNaN(date.getTime())) {
+      console.error('Invalid date:', dateString);
+      return dateString; // Return original string if invalid
+    }
+    
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    
+    return `${day}/${month}/${year}`;
+  } catch (error) {
+    console.error('Error formatting date:', error);
+    return dateString; // Return original string if error
+  }
+};
+
 const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
   const isLive = matchDetails.status === 'uživo' || matchDetails.status === 'live';
   const currentMinute = matchDetails.current_minute;
@@ -34,7 +57,7 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
             <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
             {matchDetails.match_time}
           </span>
-          <span>{new Date(matchDetails.match_date).toLocaleDateString()}</span>
+          <span>{formatCroatianDate(matchDetails.match_date)}</span>
         </div>
       </div>
       
