@@ -43,8 +43,11 @@ const Navigation = () => {
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-4">
           <Link to="/" className="flex items-center space-x-3">
-            <Trophy className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-gray-800">Podstrana 2025</span>
+            <img 
+              src="/lovable-uploads/52f8444b-f3a9-4503-ad72-53415ca41647.png" 
+              alt="Podstrana 2025 Logo" 
+              className="h-10 w-auto"
+            />
           </Link>
 
           {/* Desktop Navigation */}
