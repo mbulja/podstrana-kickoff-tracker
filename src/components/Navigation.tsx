@@ -1,6 +1,14 @@
+
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Shield } from 'lucide-react';
+import { Menu, X, Shield, ChevronDown } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -8,13 +16,19 @@ const Navigation = () => {
 
   const navItems = [
     { name: 'Naslovna', path: '/' },
-    { name: 'Strijelci', path: '/top-scorers' },
-    { name: 'Ekipe', path: '/teams' },
     { name: 'Kostur turnira', path: '/bracket' },
     { name: 'Sponzori', path: '/sponsors' },
     { name: 'O turniru', path: '/about' },
     { name: 'Hall of Fame', path: '/winners' },
   ];
+
+  const utakmiceItems = [
+    { name: 'Ekipe', path: '/teams' },
+    { name: 'Utakmice', path: '/matches' },
+    { name: 'Strijelci', path: '/top-scorers' },
+  ];
+
+  const isUtakmiceActive = utakmiceItems.some(item => location.pathname === item.path);
 
   return (
     <nav className="bg-white shadow-lg sticky top-0 z-50">
@@ -43,6 +57,36 @@ const Navigation = () => {
                 {item.name}
               </Link>
             ))}
+            
+            {/* Utakmice Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  className={`font-medium transition-colors duration-200 flex items-center space-x-1 ${
+                    isUtakmiceActive
+                      ? 'text-blue-600 border-b-2 border-blue-600'
+                      : 'text-gray-700 hover:text-blue-600'
+                  }`}
+                >
+                  <span>Utakmice</span>
+                  <ChevronDown className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-white border border-gray-200 shadow-lg rounded-lg z-50">
+                {utakmiceItems.map((item) => (
+                  <DropdownMenuItem key={item.path} asChild>
+                    <Link
+                      to={item.path}
+                      className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+                    >
+                      {item.name}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Link
               to="/admin/login"
               className="flex items-center space-x-1 px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
@@ -78,6 +122,24 @@ const Navigation = () => {
                 {item.name}
               </Link>
             ))}
+            
+            {/* Mobile Utakmice items */}
+            <div className="px-4 py-2 font-medium text-gray-500 text-sm">Utakmice</div>
+            {utakmiceItems.map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setIsOpen(false)}
+                className={`block py-2 px-8 font-medium transition-colors duration-200 ${
+                  location.pathname === item.path
+                    ? 'text-blue-600 bg-blue-50'
+                    : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+            
             <Link
               to="/admin/login"
               onClick={() => setIsOpen(false)}
