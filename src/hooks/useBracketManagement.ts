@@ -28,9 +28,12 @@ export const useBracketManagement = (categoryId: number) => {
         bracket_only: true
       }),
     onSuccess: () => {
-      // Invalidate all bracket queries for immediate refresh
+      // Invalidate ALL bracket queries (both admin and public) for immediate refresh
       queryClient.invalidateQueries({ queryKey: ['bracket'] });
       queryClient.invalidateQueries({ queryKey: ['bracket', categoryId] });
+      
+      // Also invalidate all categories to ensure fresh data
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
       
       toast({ title: "Success", description: "Bracket visualization saved successfully" });
     },

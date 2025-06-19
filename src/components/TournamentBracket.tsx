@@ -17,7 +17,7 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch bracket data from the PUBLIC API endpoint with better error handling
+  // Fetch bracket data from the PUBLIC API endpoint with aggressive refetching
   const { data: bracketResponse, isLoading: bracketLoading, error: bracketError } = useQuery({
     queryKey: ['bracket', activeCategory],
     queryFn: async () => {
@@ -30,9 +30,11 @@ const TournamentBracket = () => {
       }
     },
     enabled: !categoriesLoading,
-    refetchInterval: 5000, // Refetch every 5 seconds to catch new matches
+    refetchInterval: 3000, // Refetch every 3 seconds to catch admin changes quickly
     refetchOnWindowFocus: true, // Refetch when window gains focus
+    refetchIntervalInBackground: true, // Continue refetching in background
     retry: false, // Don't retry failed requests, use fallback instead
+    staleTime: 0, // Always consider data stale for fresh updates
   });
 
   console.log('Raw bracket response from PUBLIC API:', bracketResponse);
@@ -131,6 +133,11 @@ const TournamentBracket = () => {
               {bracketError && (
                 <p className="text-sm text-amber-600 mt-1">
                   Using generated bracket structure (server bracket unavailable)
+                </p>
+              )}
+              {!bracketError && bracketResponse?.bracket_data && (
+                <p className="text-sm text-green-600 mt-1">
+                  Live bracket data from server • Updates every 3 seconds
                 </p>
               )}
             </div>
