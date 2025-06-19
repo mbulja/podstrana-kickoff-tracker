@@ -102,33 +102,21 @@ const Teams = () => {
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               {selectedTeam.team_photo && !imageErrors[selectedTeam.team_id] ? (
-                <div>
-                  <img
-                    src={getImageUrl(selectedTeam.team_photo)}
-                    alt={selectedTeam.team_name}
-                    className="w-full h-64 object-cover rounded-lg"
-                    onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
-                    onLoad={() => {
-                      console.log('Image loaded successfully:', selectedTeam.team_photo);
-                      console.log('Final URL used:', getImageUrl(selectedTeam.team_photo));
-                    }}
-                  />
-                  <div className="mt-2 text-xs text-gray-500 space-y-1">
-                    <p>Original path: {selectedTeam.team_photo}</p>
-                    <p>Final URL: {getImageUrl(selectedTeam.team_photo)}</p>
-                  </div>
-                </div>
+                <img
+                  src={getImageUrl(selectedTeam.team_photo)}
+                  alt={selectedTeam.team_name}
+                  className="w-full h-64 object-cover rounded-lg"
+                  onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
+                  onLoad={() => {
+                    console.log('Image loaded successfully:', selectedTeam.team_photo);
+                    console.log('Final URL used:', getImageUrl(selectedTeam.team_photo));
+                  }}
+                />
               ) : (
                 <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center">
                   <div className="text-center text-gray-500">
                     <Users className="w-12 h-12 mx-auto mb-2" />
                     <p>No team photo available</p>
-                    {selectedTeam.team_photo && (
-                      <div className="mt-2 text-xs">
-                        <p>Failed to load: {selectedTeam.team_photo}</p>
-                        <p>Attempted URL: {getImageUrl(selectedTeam.team_photo)}</p>
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
@@ -297,11 +285,6 @@ const Teams = () => {
                           <Trophy className="w-4 h-4" />
                           <span>Team #{team.team_id}</span>
                         </div>
-                        {team.team_photo && (
-                          <div className="text-xs">
-                            Photo path: {team.team_photo}
-                          </div>
-                        )}
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
