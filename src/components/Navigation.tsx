@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Shield } from 'lucide-react';
@@ -8,25 +9,18 @@ const Navigation = () => {
 
   const navItems = [
     { name: 'Naslovna', path: '/' },
-    { name: 'Strijelci', path: '/top-scorers' },
-    { name: 'Ekipe', path: '/teams' },
-    { name: 'Kostur turnira', path: '/bracket' },
+    { name: 'Najbolji strijelci', path: '/top-scorers' },
+    { name: 'Timovi', path: '/teams' },
+    { name: 'Turnirska ljestvica', path: '/bracket' },
     { name: 'Sponzori', path: '/sponsors' },
     { name: 'O turniru', path: '/about' },
-    { name: 'Hall of Fame', path: '/winners' },
+    { name: 'Dvorana slave', path: '/winners' },
   ];
 
   return (
     <nav className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center py-2">
-          <Link to="/" className="flex items-center mr-6">
-            <img 
-              src="/lovable-uploads/6f4f769f-4e75-4d94-b10c-d5e8c4243609.png" 
-              alt="Podstrana 2025 Tournament Logo" 
-              className="h-16 w-auto object-contain"
-            />
-          </Link>
+        <div className="flex justify-between items-center py-4">
           
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-6">
