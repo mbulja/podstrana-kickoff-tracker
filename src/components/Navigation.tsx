@@ -41,8 +41,8 @@ const Navigation = () => {
   return (
     <nav className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center py-4">
-          <Link to="/" className="flex items-center space-x-3">
+        <div className="flex items-center py-4">
+          <Link to="/" className="flex items-center space-x-3 mr-8">
             <img 
               src="/lovable-uploads/52f8444b-f3a9-4503-ad72-53415ca41647.png" 
               alt="Podstrana 2025 Logo" 
@@ -50,8 +50,8 @@ const Navigation = () => {
             />
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex space-x-8 items-center">
+          {/* Desktop Navigation - moved to left with equal spacing */}
+          <div className="hidden lg:flex items-center space-x-6 flex-1">
             {/* Home item */}
             <Link
               to="/"
@@ -142,8 +142,8 @@ const Navigation = () => {
             </Link>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="lg:hidden">
+          {/* Mobile menu button - moved to far right */}
+          <div className="lg:hidden ml-auto">
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="text-gray-700 hover:text-blue-600 focus:outline-none focus:text-blue-600"
