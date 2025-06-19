@@ -10,7 +10,7 @@ const NewsCarousel = () => {
 
   const { data: newsItems = [] } = useQuery({
     queryKey: ['news'],
-    queryFn: () => apiClient.get(api.public.news()),
+    queryFn: () => apiClient.get(api.public.getNews()),
     refetchInterval: 30000 // Refetch every 30 seconds
   });
 
@@ -61,7 +61,7 @@ const NewsCarousel = () => {
             >
               <div className="relative h-full">
                 <img
-                  src={getImageUrl(item.image)}
+                  src={getImageUrl(item.image, 'news-images')}
                   alt={item.title}
                   className="w-full h-full object-cover"
                   onLoad={() => {

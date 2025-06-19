@@ -20,7 +20,7 @@ const TournamentBracket = () => {
   // Fetch bracket data from the ADMIN API endpoint with more frequent refetching
   const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
     queryKey: ['bracket', activeCategory],
-    queryFn: () => apiClient.get(api.admin.bracket(activeCategory.toString())),
+    queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
     enabled: !categoriesLoading,
     refetchInterval: 5000, // Refetch every 5 seconds to catch new matches
     refetchOnWindowFocus: true, // Refetch when window gains focus

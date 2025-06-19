@@ -12,9 +12,9 @@ const Bracket = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <Trophy className="w-16 h-16 mx-auto text-blue-600 mb-4" />
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Turnirska Ljestvica</h1>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">Tournament Bracket</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Pratite napredak turnira i pogledajte rezultate utakmica kroz sve kategorije
+            Follow the tournament progression and see match results across all categories
           </p>
         </div>
 

@@ -1,6 +1,6 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api, apiClient } from '../lib/api';
+import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 
 interface Category {
@@ -15,9 +15,7 @@ interface CategoryFormData {
 export const useCategories = () => {
   return useQuery({
     queryKey: ['categories'],
-    queryFn: () => apiClient.get(api.public.categories()),
-    staleTime: 10 * 60 * 1000, // 10 minutes - categories don't change often
-    gcTime: 30 * 60 * 1000, // 30 minutes cache
+    queryFn: () => apiClient.get(api.admin.getCategories()),
   });
 };
 
@@ -50,7 +48,7 @@ export const useUpdateCategory = () => {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: CategoryFormData }) =>
-      apiClient.put(api.admin.updateCategory(id.toString()), data),
+      apiClient.put(api.admin.updateCategory(id), data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       toast({
@@ -73,7 +71,7 @@ export const useDeleteCategory = () => {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: (id: number) => apiClient.delete(api.admin.deleteCategory(id.toString())),
+    mutationFn: (id: number) => apiClient.delete(api.admin.deleteCategory(id)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       toast({
