@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Calendar, Clock, Users, Trophy } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -64,19 +65,19 @@ const MatchesList = () => {
 
   const getCategoryName = (categoryId: number) => {
     switch (categoryId) {
-      case 1: return 'Seniori';
-      case 2: return 'Veterani';
-      case 3: return 'Domobranski Veterani';
-      default: return 'Nepoznato';
+      case 1: return 'Seniors';
+      case 2: return 'Veterans';
+      case 3: return 'War Veterans';
+      default: return 'Unknown';
     }
   };
 
   const getStatusDisplay = (status: string) => {
     switch (status) {
-      case 'uživo': return 'UŽIVO';
-      case 'odigrano': return 'ZAVRŠENO';
-      case 'zakazana': return 'ZAKAZANO';
-      default: return status?.toUpperCase() || 'NEPOZNATO';
+      case 'uživo': return 'LIVE';
+      case 'odigrano': return 'FINISHED';
+      case 'zakazana': return 'SCHEDULED';
+      default: return status?.toUpperCase() || 'UNKNOWN';
     }
   };
 
@@ -109,7 +110,7 @@ const MatchesList = () => {
           </div>
           <div className="flex items-center text-gray-500 text-sm">
             <Clock className="w-4 h-4 mr-1" />
-            {match.match_time || new Date(match.match_date).toLocaleTimeString('hr-HR', { 
+            {match.match_time || new Date(match.match_date).toLocaleTimeString('en-US', { 
               hour: '2-digit', 
               minute: '2-digit',
               hour12: false 
@@ -119,7 +120,7 @@ const MatchesList = () => {
 
         <div className="flex items-center justify-between">
           <div className="flex-1 text-center">
-            <h3 className="font-semibold text-gray-800 mb-2">{match.home_team_name || match.teams?.[0] || 'Tim A'}</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">{match.home_team_name || match.teams?.[0] || 'Team A'}</h3>
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {match.home_score || 0}
             </div>
@@ -130,7 +131,7 @@ const MatchesList = () => {
           </div>
 
           <div className="flex-1 text-center">
-            <h3 className="font-semibold text-gray-800 mb-2">{match.away_team_name || match.teams?.[1] || 'Tim B'}</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">{match.away_team_name || match.teams?.[1] || 'Team B'}</h3>
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {match.away_score || 0}
             </div>
@@ -142,10 +143,10 @@ const MatchesList = () => {
           <div className="flex justify-between items-center text-sm text-gray-600">
             <div className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
-              <span>{new Date(match.match_date).toLocaleDateString('hr-HR')}</span>
+              <span>{new Date(match.match_date).toLocaleDateString()}</span>
             </div>
             <div className="font-medium">
-              {match.round_name || 'Runda TBD'}
+              {match.round_name || 'Round TBD'}
             </div>
           </div>
         </div>
@@ -181,7 +182,7 @@ const MatchesList = () => {
     if (isLoading) {
       return (
         <div className="text-center py-12 text-gray-500">
-          <div className="text-lg">Učitavam utakmice...</div>
+          <div className="text-lg">Loading matches...</div>
         </div>
       );
     }
@@ -190,8 +191,8 @@ const MatchesList = () => {
       console.error('Matches error:', error);
       return (
         <div className="text-center py-12 text-red-500">
-          <div className="text-lg">Greška pri učitavanju utakmica. Molimo provjerite je li vaš backend pokrenut.</div>
-          <div className="text-sm mt-2">Greška: {error.message}</div>
+          <div className="text-lg">Error loading matches. Please check if your backend is running.</div>
+          <div className="text-sm mt-2">Error: {error.message}</div>
         </div>
       );
     }
@@ -200,7 +201,7 @@ const MatchesList = () => {
       return (
         <div className="text-center py-12 text-gray-500">
           <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="text-lg">Nema pronađenih utakmica za {activeTab === 'all' ? 'turnir' : activeTab === 'today' ? 'danas' : 'jučer'}</p>
+          <p className="text-lg">No matches found for {activeTab === 'all' ? 'the tournament' : activeTab}</p>
         </div>
       );
     }
@@ -227,7 +228,7 @@ const MatchesList = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            Sve Utakmice
+            All Matches
           </button>
           <button
             onClick={() => setActiveTab('today')}
@@ -237,7 +238,7 @@ const MatchesList = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            Današnje Utakmice
+            Today's Matches
           </button>
           <button
             onClick={() => setActiveTab('yesterday')}
@@ -247,7 +248,7 @@ const MatchesList = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            Jučerašnji Rezultati
+            Yesterday's Results
           </button>
         </div>
       </div>
