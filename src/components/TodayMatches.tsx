@@ -15,7 +15,7 @@ const TodayMatches = () => {
   // Fetch today's matches with optimized caching
   const { data: todayMatches = [], isLoading: todayLoading } = useQuery({
     queryKey: ['matches', 'today'],
-    queryFn: () => apiClient.get(api.public.getMatches(today)),
+    queryFn: () => apiClient.get(api.public.matches()),
     staleTime: 30 * 1000, // 30 seconds for live matches
     gcTime: 2 * 60 * 1000, // 2 minutes cache
     refetchInterval: 60 * 1000, // Refetch every minute for live updates
@@ -24,7 +24,7 @@ const TodayMatches = () => {
   // Fetch yesterday's matches with longer caching (results don't change)
   const { data: yesterdayMatches = [], isLoading: yesterdayLoading } = useQuery({
     queryKey: ['matches', 'yesterday'],
-    queryFn: () => apiClient.get(api.public.getMatches(yesterday)),
+    queryFn: () => apiClient.get(api.public.matches()),
     staleTime: 5 * 60 * 1000, // 5 minutes for finished matches
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });

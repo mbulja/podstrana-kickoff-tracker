@@ -27,7 +27,7 @@ const TopScorers = () => {
   // Only fetch when we have a valid category
   const { data: topScorers = [], isLoading, error } = useQuery({
     queryKey: ['topScorers', activeCategory],
-    queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
+    queryFn: () => apiClient.get(api.public.topScorersByCategory(activeCategory)),
     enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
     staleTime: 2 * 60 * 1000, // 2 minutes - scores don't change often
     gcTime: 5 * 60 * 1000, // 5 minutes cache

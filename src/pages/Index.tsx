@@ -18,7 +18,7 @@ const Index = () => {
     queryFn: async () => {
       const allTeamsData = [];
       for (const category of categories) {
-        const categoryTeams = await apiClient.get(api.public.getTeams(category.category_id));
+        const categoryTeams = await apiClient.get(api.public.teams());
         allTeamsData.push(...categoryTeams);
       }
       return allTeamsData;
