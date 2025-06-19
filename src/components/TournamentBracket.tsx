@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Trophy, Users, Calendar, Clock, Target } from 'lucide-react';
+import { Trophy, Users, Calendar, Clock, Target, AlertCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
@@ -24,22 +24,26 @@ const TournamentBracket = () => {
     enabled: !categoriesLoading,
     retry: false,
     staleTime: 0,
-    refetchInterval: 2000, // Very frequent updates
+    refetchInterval: 5000,
   });
 
   const { data: adminBracketResponse, error: adminError } = useQuery({
     queryKey: ['admin-bracket', activeCategory],
     queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
-    enabled: !categoriesLoading && !!publicError, // Only try admin if public fails
+    enabled: !categoriesLoading && !!publicError,
     retry: false,
     staleTime: 0,
-    refetchInterval: 2000,
+    refetchInterval: 5000,
   });
 
   console.log('Public bracket response:', publicBracketResponse);
   console.log('Admin bracket response:', adminBracketResponse);
   console.log('Public error:', publicError);
   console.log('Admin error:', adminError);
+
+  // Check if we have a backend database connection error
+  const hasBackendError = publicError && adminError && 
+    (publicError.message?.includes('500') || adminError.message?.includes('500'));
 
   // Use real bracket data or generate appropriate bracket structure
   const getBracketMatches = (): BracketMatch[] => {
@@ -95,6 +99,23 @@ const TournamentBracket = () => {
 
   return (
     <div className="max-w-7xl mx-auto">
+      {/* Backend Error Notice */}
+      {hasBackendError && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+          <div className="flex items-center gap-2 text-red-800">
+            <AlertCircle className="w-5 h-5" />
+            <div>
+              <h3 className="font-semibold">Backend Database Connection Issue</h3>
+              <p className="text-sm mt-1">
+                The server is experiencing a database connection error. 
+                Please contact the administrator to fix the "pool is not defined" error in the backend.
+                Showing generated bracket structure for now.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Category Selection Header */}
       <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl shadow-lg mb-8 p-6">
         <div className="text-center mb-6">
@@ -135,14 +156,19 @@ const TournamentBracket = () => {
               <p className="text-gray-600 mt-1">
                 {bracketMatches.length > 0 ? `${bracketMatches.length} matches in bracket` : 'Tournament bracket structure'}
               </p>
-              {publicError && adminError && (
+              {hasBackendError && (
+                <p className="text-sm text-red-600 mt-1">
+                  ⚠️ Using generated bracket - Backend database error (check server logs)
+                </p>
+              )}
+              {!hasBackendError && (publicError || adminError) && (
                 <p className="text-sm text-amber-600 mt-1">
                   Using generated bracket structure (server bracket unavailable)
                 </p>
               )}
-              {(publicBracketResponse?.bracket_data || adminBracketResponse?.bracket_data) && (
+              {!hasBackendError && (publicBracketResponse?.bracket_data || adminBracketResponse?.bracket_data) && (
                 <p className="text-sm text-green-600 mt-1">
-                  Live bracket data from server • Updates every 2 seconds
+                  Live bracket data from server • Updates every 5 seconds
                 </p>
               )}
             </div>
