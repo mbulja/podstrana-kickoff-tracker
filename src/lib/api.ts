@@ -94,7 +94,7 @@ class ApiClient {
 
 export const apiClient = new ApiClient(API_BASE_URL);
 
-// API endpoints matching your backend routes
+// API endpoints matching your backend routes exactly
 export const api = {
   public: {
     matches: (date?: string) => date ? `/api/public/matches?date=${date}` : '/api/public/matches',
