@@ -98,7 +98,7 @@ const Index = () => {
               <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
                 <Trophy className="w-12 h-12 mx-auto drop-shadow-md" />
               </div>
-              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Turnirska Ljestvica</h3>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Kostur</h3>
               <p className="drop-shadow-sm">Pogledajte potpunu strukturu turnira</p>
             </Link>
             <Link to="/top-scorers" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
