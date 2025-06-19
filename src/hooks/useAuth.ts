@@ -8,6 +8,11 @@ interface LoginCredentials {
   password: string;
 }
 
+interface LoginResponse {
+  message: string;
+  token: string;
+}
+
 export const useAuth = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -27,9 +32,10 @@ export const useAuth = () => {
     try {
       console.log('Attempting admin login with:', credentials.username);
       
-      const response = await apiClient.post<{ token: string }>(api.admin.login(), credentials);
+      const response = await apiClient.post<LoginResponse>(api.admin.login(), credentials);
       
       if (response.token) {
+        localStorage.setItem('adminToken', response.token);
         apiClient.setToken(response.token);
         setIsAuthenticated(true);
         toast({
@@ -51,6 +57,7 @@ export const useAuth = () => {
   };
 
   const logout = () => {
+    localStorage.removeItem('adminToken');
     apiClient.clearToken();
     setIsAuthenticated(false);
     toast({
