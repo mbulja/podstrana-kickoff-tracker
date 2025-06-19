@@ -347,23 +347,29 @@ const Admin = require('../models/adminModel');
 exports.adminLogin = async (req, res) => {
     try {
         const { username, password } = req.body;
+        
+        console.log('Admin login attempt for username:', username);
+        
         const admin = await Admin.findByUsername(username);
 
         if (!admin) {
+            console.log('Admin not found for username:', username);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        const isPasswordValid = await Admin.validatePassword(password, admin.password);
+        const isPasswordValid = await Admin.validatePassword(password, admin.password_hash);
 
         if (!isPasswordValid) {
+            console.log('Invalid password for username:', username);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        const token = Admin.generateAuthToken(admin.id);
-
+        const token = Admin.generateAuthToken(admin.admin_id);
+        
+        console.log('Admin login successful for username:', username);
         res.json({ token });
     } catch (err) {
-        console.error(err);
+        console.error('Admin login error:', err);
         res.status(500).json({ error: 'Login failed' });
     }
 };
