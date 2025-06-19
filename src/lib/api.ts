@@ -30,7 +30,9 @@ export const api = {
     getPlayedMatchesForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/matches`,
     getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`,
     getNews: () => `${API_BASE_URL}/api/public/news`,
-    getBracket: (categoryId: number) => `${API_BASE_URL}/api/public/bracket/${categoryId}`
+    getBracket: (categoryId: number) => `${API_BASE_URL}/api/public/bracket/${categoryId}`,
+    // Note: Categories endpoint doesn't exist in public API - using admin temporarily
+    getCategories: () => `${API_BASE_URL}/api/admin/categories`
   },
   
   // Admin endpoints - Fixed to match your actual backend routes
