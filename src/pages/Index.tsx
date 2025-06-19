@@ -105,14 +105,14 @@ const Index = () => {
               <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
                 <Target className="w-12 h-12 mx-auto drop-shadow-md" />
               </div>
-              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Najbolji Strijelci</h3>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Strijelci</h3>
               <p className="drop-shadow-sm">Pogledajte koji igrači predvode po golovima</p>
             </Link>
             <Link to="/teams" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
               <div className="bg-white/20 rounded-2xl p-4 w-fit mx-auto mb-6 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
                 <Users className="w-12 h-12 mx-auto drop-shadow-md" />
               </div>
-              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Timovi</h3>
+              <h3 className="text-xl font-bold mb-3 drop-shadow-md">Ekipe</h3>
               <p className="drop-shadow-sm">Pregledajte sve registrirane timove</p>
             </Link>
             <Link to="/sponsors" className="group bg-white/15 backdrop-blur-md rounded-2xl p-8 text-center hover:bg-white/25 transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 shadow-xl border border-white/20">
