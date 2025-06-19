@@ -46,7 +46,7 @@ const Navigation = () => {
             <img 
               src="/lovable-uploads/52f8444b-f3a9-4503-ad72-53415ca41647.png" 
               alt="Podstrana 2025 Logo" 
-              className="h-10 w-auto"
+              className="h-16 w-auto"
             />
           </Link>
 
