@@ -94,19 +94,19 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         <DialogHeader className="p-4 sm:p-6 pb-0 shrink-0">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <Target className="w-4 h-4 sm:w-5 sm:h-5" />
-            Match Details
+            Detalji utakmice
           </DialogTitle>
         </DialogHeader>
 
         <ScrollArea className="flex-1 px-4 sm:px-6 pb-4 sm:pb-6">
           {isLoading ? (
-            <div className="text-center py-8">Loading match details...</div>
+            <div className="text-center py-8">Učitavanje detalja utakmice...</div>
           ) : error ? (
             <div className="text-center py-8 text-red-600">
-              <div className="mb-2">Error loading match details:</div>
+              <div className="mb-2">Greška pri učitavanju detalja utakmice:</div>
               <div className="text-sm bg-red-50 p-4 rounded">{error.message}</div>
               <div className="text-xs mt-2 text-gray-500">
-                This might be because the match details endpoint returned "Utakmica nije pronađena" or another backend error.
+                Ovo se može dogoditi jer endpoint za detalje utakmice vraća "Utakmica nije pronađena" ili drugu grešku s pozadine.
               </div>
             </div>
           ) : matchDetails ? (
@@ -150,12 +150,12 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               {/* No events message */}
               {timeline.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
-                  <p className="text-sm sm:text-base">No goals or cards recorded for this match yet.</p>
+                  <p className="text-sm sm:text-base">Za ovu utakmicu još nisu zabilježeni golovi ili kartoni.</p>
                 </div>
               )}
             </div>
           ) : (
-            <div className="text-center py-8">No match details found</div>
+            <div className="text-center py-8">Detalji utakmice nisu pronađeni</div>
           )}
         </ScrollArea>
       </DialogContent>
