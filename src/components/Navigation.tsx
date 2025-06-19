@@ -1,5 +1,4 @@
 
-
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Shield } from 'lucide-react';
@@ -21,12 +20,12 @@ const Navigation = () => {
   return (
     <nav className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center py-4">
+        <div className="flex justify-between items-center py-2">
           <Link to="/" className="flex items-center">
             <img 
               src="/lovable-uploads/539f8cd4-1908-415b-a187-baeda5945557.png" 
               alt="Podstrana 2025 Tournament Logo" 
-              className="h-28 w-auto object-contain"
+              className="h-16 w-auto object-contain"
             />
           </Link>
           
@@ -96,4 +95,3 @@ const Navigation = () => {
 };
 
 export default Navigation;
-
