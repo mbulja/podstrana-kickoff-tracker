@@ -16,13 +16,13 @@ const Navigation = () => {
 
   const navItems = [
     { name: 'Naslovna', path: '/' },
-    { name: 'Kostur turnira', path: '/bracket' },
     { name: 'Sponzori', path: '/sponsors' },
     { name: 'O turniru', path: '/about' },
     { name: 'Hall of Fame', path: '/winners' },
   ];
 
   const utakmiceItems = [
+    { name: 'Kostur turnira', path: '/bracket' },
     { name: 'Ekipe', path: '/teams' },
     { name: 'Utakmice', path: '/matches' },
     { name: 'Strijelci', path: '/top-scorers' },
