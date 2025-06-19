@@ -17,6 +17,18 @@ interface MatchDetailsProps {
   onClose: () => void;
 }
 
+// Helper function to format date in Croatian format (dd/mm/yyyy)
+const formatCroatianDate = (dateString: string) => {
+  if (!dateString) return '';
+  
+  const date = new Date(dateString);
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const year = date.getFullYear();
+  
+  return `${day}/${month}/${year}`;
+};
+
 const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose }) => {
   // Try the full details endpoint first, fallback to individual endpoints
   const { data: matchDetails, isLoading, error } = useQuery({
@@ -88,6 +100,12 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   console.log('Final match duration used:', matchDuration);
   console.log('=== END DURATION DEBUGGING ===');
 
+  // Format the match details with Croatian date format
+  const formattedMatchDetails = matchDetails ? {
+    ...matchDetails,
+    match_date: formatCroatianDate(matchDetails.match_date)
+  } : null;
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-7xl max-h-[95vh] h-[95vh] p-0 m-2 sm:m-4">
@@ -109,10 +127,10 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 Ovo se može dogoditi jer endpoint za detalje utakmice vraća "Utakmica nije pronađena" ili drugu grešku s pozadine.
               </div>
             </div>
-          ) : matchDetails ? (
+          ) : formattedMatchDetails ? (
             <div className="space-y-4 sm:space-y-6">
               {/* Match Header */}
-              <MatchHeader matchDetails={matchDetails} />
+              <MatchHeader matchDetails={formattedMatchDetails} />
 
               {/* Timeline */}
               <MatchTimeline 
@@ -122,16 +140,16 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
 
               {/* Goals and Cards Summary */}
               <MatchEvents 
-                goals={matchDetails.goals || []} 
-                cards={matchDetails.cards || []} 
+                goals={formattedMatchDetails.goals || []} 
+                cards={formattedMatchDetails.cards || []} 
               />
 
               {/* Team Squads with Events - Responsive Layout */}
-              {matchDetails.players && matchDetails.players.length > 0 && (
+              {formattedMatchDetails.players && formattedMatchDetails.players.length > 0 && (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
                   {/* Home Team Players - Left Side on Desktop, Top on Mobile */}
                   <TeamSquad
-                    teamName={matchDetails.home_team_name}
+                    teamName={formattedMatchDetails.home_team_name}
                     players={homeTeamPlayers}
                     teamColor="blue"
                     getPlayerEvents={getPlayerEventsForMatch}
@@ -139,7 +157,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
 
                   {/* Away Team Players - Right Side on Desktop, Bottom on Mobile */}
                   <TeamSquad
-                    teamName={matchDetails.away_team_name}
+                    teamName={formattedMatchDetails.away_team_name}
                     players={awayTeamPlayers}
                     teamColor="red"
                     getPlayerEvents={getPlayerEventsForMatch}
