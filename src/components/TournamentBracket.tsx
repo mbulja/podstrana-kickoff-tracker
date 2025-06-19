@@ -17,30 +17,35 @@ const TournamentBracket = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Fetch bracket data from the PUBLIC API endpoint with aggressive refetching
-  const { data: bracketResponse, isLoading: bracketLoading, error: bracketError } = useQuery({
-    queryKey: ['bracket', activeCategory],
-    queryFn: async () => {
-      try {
-        return await apiClient.get(api.public.getBracket(activeCategory));
-      } catch (error) {
-        console.log('Bracket API failed, will use generated bracket:', error);
-        // Return null to trigger fallback to generated bracket
-        return null;
-      }
-    },
+  // Try both public and admin APIs to get bracket data
+  const { data: publicBracketResponse, error: publicError } = useQuery({
+    queryKey: ['public-bracket', activeCategory],
+    queryFn: () => apiClient.get(api.public.getBracket(activeCategory)),
     enabled: !categoriesLoading,
-    refetchInterval: 3000, // Refetch every 3 seconds to catch admin changes quickly
-    refetchOnWindowFocus: true, // Refetch when window gains focus
-    refetchIntervalInBackground: true, // Continue refetching in background
-    retry: false, // Don't retry failed requests, use fallback instead
-    staleTime: 0, // Always consider data stale for fresh updates
+    retry: false,
+    staleTime: 0,
+    refetchInterval: 2000, // Very frequent updates
   });
 
-  console.log('Raw bracket response from PUBLIC API:', bracketResponse);
+  const { data: adminBracketResponse, error: adminError } = useQuery({
+    queryKey: ['admin-bracket', activeCategory],
+    queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
+    enabled: !categoriesLoading && !!publicError, // Only try admin if public fails
+    retry: false,
+    staleTime: 0,
+    refetchInterval: 2000,
+  });
+
+  console.log('Public bracket response:', publicBracketResponse);
+  console.log('Admin bracket response:', adminBracketResponse);
+  console.log('Public error:', publicError);
+  console.log('Admin error:', adminError);
 
   // Use real bracket data or generate appropriate bracket structure
   const getBracketMatches = (): BracketMatch[] => {
+    // Try public API first, then admin API, then generate
+    const bracketResponse = publicBracketResponse || adminBracketResponse;
+    
     // Check if we have saved bracket data
     if (bracketResponse?.bracket_data && Array.isArray(bracketResponse.bracket_data) && bracketResponse.bracket_data.length > 0) {
       console.log('Using saved bracket data:', bracketResponse.bracket_data);
@@ -130,14 +135,14 @@ const TournamentBracket = () => {
               <p className="text-gray-600 mt-1">
                 {bracketMatches.length > 0 ? `${bracketMatches.length} matches in bracket` : 'Tournament bracket structure'}
               </p>
-              {bracketError && (
+              {publicError && adminError && (
                 <p className="text-sm text-amber-600 mt-1">
                   Using generated bracket structure (server bracket unavailable)
                 </p>
               )}
-              {!bracketError && bracketResponse?.bracket_data && (
+              {(publicBracketResponse?.bracket_data || adminBracketResponse?.bracket_data) && (
                 <p className="text-sm text-green-600 mt-1">
-                  Live bracket data from server • Updates every 3 seconds
+                  Live bracket data from server • Updates every 2 seconds
                 </p>
               )}
             </div>

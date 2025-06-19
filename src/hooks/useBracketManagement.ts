@@ -13,8 +13,8 @@ export const useBracketManagement = (categoryId: number) => {
   const { data: bracketData, isLoading } = useQuery({
     queryKey: ['bracket', categoryId],
     queryFn: () => apiClient.get(api.admin.getBracket(categoryId)),
-    staleTime: 30000, // Consider data stale after 30 seconds
-    refetchInterval: 10000, // Refetch every 10 seconds
+    staleTime: 0, // Always fetch fresh data
+    refetchInterval: 5000, // Refetch every 5 seconds
   });
 
   // Save entire bracket - only bracket data, no real matches
@@ -28,17 +28,19 @@ export const useBracketManagement = (categoryId: number) => {
         bracket_only: true
       }),
     onSuccess: () => {
-      // Invalidate ALL bracket queries (both admin and public) for immediate refresh
+      // Invalidate ALL bracket-related queries immediately
       queryClient.invalidateQueries({ queryKey: ['bracket'] });
-      queryClient.invalidateQueries({ queryKey: ['bracket', categoryId] });
       
-      // Also invalidate all categories to ensure fresh data
+      // Force refetch of this specific bracket on both admin and public APIs
+      queryClient.refetchQueries({ queryKey: ['bracket', categoryId] });
+      
+      // Also clear any cached categories
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       
-      toast({ title: "Success", description: "Bracket visualization saved successfully" });
+      toast({ title: "Success", description: "Bracket saved successfully - changes will appear on client side" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to save bracket visualization", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to save bracket", variant: "destructive" });
     }
   });
 
