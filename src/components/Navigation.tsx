@@ -58,7 +58,7 @@ const Navigation = () => {
               </Link>
             ))}
             
-            {/* Utakmice Dropdown */}
+            {/* Turnir Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button 
@@ -69,7 +69,7 @@ const Navigation = () => {
                       : 'text-gray-700 hover:text-blue-600'
                   }`}
                 >
-                  <span>Utakmice</span>
+                  <span>Turnir</span>
                   <ChevronDown className="w-4 h-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -123,8 +123,8 @@ const Navigation = () => {
               </Link>
             ))}
             
-            {/* Mobile Utakmice items */}
-            <div className="px-4 py-2 font-medium text-gray-500 text-sm">Utakmice</div>
+            {/* Mobile Turnir items */}
+            <div className="px-4 py-2 font-medium text-gray-500 text-sm">Turnir</div>
             {utakmiceItems.map((item) => (
               <Link
                 key={item.path}
