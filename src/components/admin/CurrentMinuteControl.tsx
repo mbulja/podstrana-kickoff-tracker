@@ -29,11 +29,11 @@ const CurrentMinuteControl: React.FC<CurrentMinuteControlProps> = ({
       console.log('=== UPDATE MINUTE DEBUG ===');
       console.log('Match ID:', matchId);
       console.log('New minute:', minute);
-      console.log('API URL:', api.admin.updateMatchCurrentMinute(matchId.toString()));
+      console.log('API URL:', api.admin.updateCurrentMinute(matchId));
       console.log('Request data:', { current_minute: minute });
       
       try {
-        const result = await apiClient.put(api.admin.updateMatchCurrentMinute(matchId.toString()), { current_minute: minute });
+        const result = await apiClient.put(api.admin.updateCurrentMinute(matchId), { current_minute: minute });
         console.log('API response:', result);
         return result;
       } catch (error) {

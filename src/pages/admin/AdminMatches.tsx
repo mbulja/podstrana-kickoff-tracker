@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
@@ -18,30 +18,27 @@ import {
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddMatchDialog from '@/components/admin/AddMatchDialog';
-import { useAuth } from '@/hooks/useAuth';
 
 const AdminMatches = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddMatch, setShowAddMatch] = useState(false);
-  const { isAuthenticated, isLoading } = useAuth();
 
-  React.useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+  useEffect(() => {
+    if (!localStorage.getItem('adminAuth')) {
       navigate('/admin/login');
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [navigate]);
 
-  const { data: matches, isLoading: matchesLoading } = useQuery({
+  const { data: matches, isLoading } = useQuery({
     queryKey: ['admin-matches'],
-    queryFn: () => apiClient.get(api.admin.matches()),
-    enabled: isAuthenticated
+    queryFn: () => apiClient.get(api.admin.getAllMatches())
   });
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ matchId, status }: { matchId: number, status: string }) =>
-      apiClient.put(api.admin.updateMatchStatus(matchId.toString()), { status }),
+      apiClient.put(api.admin.updateMatchStatus(matchId), { status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
       toast({
@@ -59,7 +56,10 @@ const AdminMatches = () => {
   });
 
   const deleteMatchMutation = useMutation({
-    mutationFn: (matchId: number) => apiClient.delete(api.admin.deleteMatch(matchId.toString())),
+    mutationFn: (matchId: number) => {
+      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      return apiClient.delete(`${API_BASE_URL}/api/admin/match/${matchId}`);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
       toast({
@@ -104,7 +104,7 @@ const AdminMatches = () => {
     }
   };
 
-  if (isLoading || matchesLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
         <AdminNavigation />

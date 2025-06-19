@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { 
   LayoutDashboard, 
@@ -14,11 +14,15 @@ import {
   Building,
   Newspaper
 } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
 
 const AdminNavigation = () => {
   const location = useLocation();
-  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminAuth');
+    navigate('/admin/login');
+  };
 
   const navItems = [
     { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
@@ -61,7 +65,7 @@ const AdminNavigation = () => {
             })}
           </div>
 
-          <Button onClick={logout} variant="outline">
+          <Button onClick={handleLogout} variant="outline">
             <LogOut className="w-4 h-4 mr-2" />
             Logout
           </Button>

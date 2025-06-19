@@ -16,7 +16,7 @@ const MatchesList = () => {
   // Fetch all matches with longer cache (static data)
   const { data: allMatches = [], isLoading: allLoading, error: allError } = useQuery({
     queryKey: ['matches', 'all'],
-    queryFn: () => apiClient.get<any[]>(api.public.getMatches()),
+    queryFn: () => apiClient.get(api.public.getMatches()),
     staleTime: 2 * 60 * 1000, // 2 minutes
     gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
@@ -24,7 +24,7 @@ const MatchesList = () => {
   // Fetch today's matches with shorter cache (dynamic data)
   const { data: todayMatches = [], isLoading: todayLoading, error: todayError } = useQuery({
     queryKey: ['matches', 'today'],
-    queryFn: () => apiClient.get<any[]>(api.public.getMatches(today)),
+    queryFn: () => apiClient.get(api.public.getMatches(today)),
     staleTime: 30 * 1000, // 30 seconds
     gcTime: 2 * 60 * 1000, // 2 minutes cache
     refetchInterval: 60 * 1000, // Refetch every minute for live updates
@@ -33,7 +33,7 @@ const MatchesList = () => {
   // Fetch yesterday's matches with longer cache (results don't change)
   const { data: yesterdayMatches = [], isLoading: yesterdayLoading, error: yesterdayError } = useQuery({
     queryKey: ['matches', 'yesterday'],
-    queryFn: () => apiClient.get<any[]>(api.public.getMatches(yesterday)),
+    queryFn: () => apiClient.get(api.public.getMatches(yesterday)),
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
@@ -64,19 +64,19 @@ const MatchesList = () => {
 
   const getCategoryName = (categoryId: number) => {
     switch (categoryId) {
-      case 1: return 'Seniors';
-      case 2: return 'Veterans';
-      case 3: return 'War Veterans';
-      default: return 'Unknown';
+      case 1: return 'Seniori';
+      case 2: return 'Veterani';
+      case 3: return 'Domobranski Veterani';
+      default: return 'Nepoznato';
     }
   };
 
   const getStatusDisplay = (status: string) => {
     switch (status) {
-      case 'uživo': return 'LIVE';
-      case 'odigrano': return 'FINISHED';
-      case 'zakazana': return 'SCHEDULED';
-      default: return status?.toUpperCase() || 'UNKNOWN';
+      case 'uživo': return 'UŽIVO';
+      case 'odigrano': return 'ZAVRŠENO';
+      case 'zakazana': return 'ZAKAZANO';
+      default: return status?.toUpperCase() || 'NEPOZNATO';
     }
   };
 
@@ -109,7 +109,7 @@ const MatchesList = () => {
           </div>
           <div className="flex items-center text-gray-500 text-sm">
             <Clock className="w-4 h-4 mr-1" />
-            {match.match_time || new Date(match.match_date).toLocaleTimeString('en-US', { 
+            {match.match_time || new Date(match.match_date).toLocaleTimeString('hr-HR', { 
               hour: '2-digit', 
               minute: '2-digit',
               hour12: false 
@@ -119,7 +119,7 @@ const MatchesList = () => {
 
         <div className="flex items-center justify-between">
           <div className="flex-1 text-center">
-            <h3 className="font-semibold text-gray-800 mb-2">{match.home_team_name || match.teams?.[0] || 'Team A'}</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">{match.home_team_name || match.teams?.[0] || 'Tim A'}</h3>
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {match.home_score || 0}
             </div>
@@ -130,7 +130,7 @@ const MatchesList = () => {
           </div>
 
           <div className="flex-1 text-center">
-            <h3 className="font-semibold text-gray-800 mb-2">{match.away_team_name || match.teams?.[1] || 'Team B'}</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">{match.away_team_name || match.teams?.[1] || 'Tim B'}</h3>
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {match.away_score || 0}
             </div>
@@ -142,10 +142,10 @@ const MatchesList = () => {
           <div className="flex justify-between items-center text-sm text-gray-600">
             <div className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
-              <span>{new Date(match.match_date).toLocaleDateString()}</span>
+              <span>{new Date(match.match_date).toLocaleDateString('hr-HR')}</span>
             </div>
             <div className="font-medium">
-              {match.round_name || 'Round TBD'}
+              {match.round_name || 'Runda TBD'}
             </div>
           </div>
         </div>
@@ -181,7 +181,7 @@ const MatchesList = () => {
     if (isLoading) {
       return (
         <div className="text-center py-12 text-gray-500">
-          <div className="text-lg">Loading matches...</div>
+          <div className="text-lg">Učitavam utakmice...</div>
         </div>
       );
     }
@@ -190,8 +190,8 @@ const MatchesList = () => {
       console.error('Matches error:', error);
       return (
         <div className="text-center py-12 text-red-500">
-          <div className="text-lg">Error loading matches. Please check if your backend is running.</div>
-          <div className="text-sm mt-2">Error: {error.message}</div>
+          <div className="text-lg">Greška pri učitavanju utakmica. Molimo provjerite je li vaš backend pokrenut.</div>
+          <div className="text-sm mt-2">Greška: {error.message}</div>
         </div>
       );
     }
@@ -200,7 +200,7 @@ const MatchesList = () => {
       return (
         <div className="text-center py-12 text-gray-500">
           <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="text-lg">No matches found for {activeTab === 'all' ? 'the tournament' : activeTab}</p>
+          <p className="text-lg">Nema pronađenih utakmica za {activeTab === 'all' ? 'turnir' : activeTab === 'today' ? 'danas' : 'jučer'}</p>
         </div>
       );
     }
@@ -227,7 +227,7 @@ const MatchesList = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            All Matches
+            Sve Utakmice
           </button>
           <button
             onClick={() => setActiveTab('today')}
@@ -237,7 +237,7 @@ const MatchesList = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            Today's Matches
+            Današnje Utakmice
           </button>
           <button
             onClick={() => setActiveTab('yesterday')}
@@ -247,7 +247,7 @@ const MatchesList = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            Yesterday's Results
+            Jučerašnji Rezultati
           </button>
         </div>
       </div>

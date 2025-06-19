@@ -12,20 +12,25 @@ const TopScorers = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Set default category when categories load
+  // Set default category to "Seniori" when categories load
   useEffect(() => {
-    if (Array.isArray(categories) && categories.length > 0 && !activeCategory) {
-      setActiveCategory(categories[0].category_id.toString());
+    if (categories.length > 0 && !activeCategory) {
+      // Find "Seniori" category first, fallback to first category if not found
+      const senioriCategory = categories.find((cat: any) => 
+        cat.name.toLowerCase().includes('seniori') || cat.name.toLowerCase().includes('senior')
+      );
+      const defaultCategory = senioriCategory || categories[0];
+      setActiveCategory(defaultCategory.category_id.toString());
     }
   }, [categories, activeCategory]);
 
-  // Fetch top scorers with proper typing
+  // Only fetch when we have a valid category
   const { data: topScorers = [], isLoading, error } = useQuery({
     queryKey: ['topScorers', activeCategory],
-    queryFn: () => apiClient.get<any[]>(api.public.getTopScorersByCategory(activeCategory)),
-    enabled: !!activeCategory && !categoriesLoading,
-    staleTime: 2 * 60 * 1000,
-    gcTime: 5 * 60 * 1000,
+    queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
+    enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
+    staleTime: 2 * 60 * 1000, // 2 minutes - scores don't change often
+    gcTime: 5 * 60 * 1000, // 5 minutes cache
   });
 
   const getRankColor = (rank: number) => {
@@ -45,11 +50,11 @@ const TopScorers = () => {
   };
 
   // Add rank to scorers data and handle the goals_scored field
-  const scorersWithRank = Array.isArray(topScorers) ? topScorers.map((scorer, index) => ({
+  const scorersWithRank = topScorers.map((scorer, index) => ({
     ...scorer,
     rank: index + 1,
     total_goals: scorer.goals_scored || scorer.total_goals || 0
-  })) : [];
+  }));
 
   console.log('Top scorers data:', topScorers);
   console.log('Processed scorers with rank:', scorersWithRank);
@@ -59,18 +64,19 @@ const TopScorers = () => {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Loading categories...</div>
+          <div className="text-center">Učitavam kategorije...</div>
         </div>
       </div>
     );
   }
 
+  // Don't render content until we have categories and active category
   if (!activeCategory) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Preparing top scorers...</div>
+          <div className="text-center">Pripravljam najbolje strijelce...</div>
         </div>
       </div>
     );
@@ -83,16 +89,16 @@ const TopScorers = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <Target className="w-16 h-16 mx-auto text-blue-600 mb-4" />
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Top Scorers</h1>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">Najbolji Strijelci</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Leading goal scorers by tournament category
+            Vodeći postignuti golovi po kategorijama turnira
           </p>
         </div>
 
         {/* Category Filter */}
         <div className="flex justify-center mb-12">
           <div className="bg-gray-100 p-1 rounded-lg">
-            {Array.isArray(categories) && categories.map((category: any) => (
+            {categories.map((category: any) => (
               <button
                 key={category.category_id}
                 onClick={() => setActiveCategory(category.category_id.toString())}
@@ -111,16 +117,16 @@ const TopScorers = () => {
         <div className="max-w-6xl mx-auto">
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="text-lg text-gray-600">Loading top scorers...</div>
+              <div className="text-lg text-gray-600">Učitavam najbolje strijelce...</div>
             </div>
           ) : error ? (
             <div className="text-center py-12">
-              <div className="text-lg text-red-600">Error loading top scorers. Please check if your backend is running.</div>
-              <div className="text-sm text-gray-500 mt-2">Error: {error?.message}</div>
+              <div className="text-lg text-red-600">Greška pri učitavanju najboljih strijelaca. Molimo provjerite je li vaš backend pokrenut.</div>
+              <div className="text-sm text-gray-500 mt-2">Greška: {error?.message}</div>
             </div>
           ) : scorersWithRank.length === 0 ? (
             <div className="text-center py-12">
-              <div className="text-lg text-gray-600">No scorers found for {Array.isArray(categories) ? categories.find((c: any) => c.category_id.toString() === activeCategory)?.name : 'this category'}</div>
+              <div className="text-lg text-gray-600">Nema pronađenih strijelaca za {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}</div>
             </div>
           ) : (
             <>
@@ -128,7 +134,7 @@ const TopScorers = () => {
               {scorersWithRank.length >= 3 && (
                 <div className="mb-12">
                   <h2 className="text-2xl font-bold text-center mb-8 text-gray-800">
-                    Top 3 - {Array.isArray(categories) ? categories.find((c: any) => c.category_id.toString() === activeCategory)?.name : 'Category'}
+                    Prva 3 - {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
                   </h2>
                   <div className="grid md:grid-cols-3 gap-6">
                     {scorersWithRank.slice(0, 3).map((scorer, index) => (
@@ -140,12 +146,12 @@ const TopScorers = () => {
                           <div className="mt-6">
                             <Trophy className={`w-12 h-12 mx-auto mb-4 ${scorer.rank === 1 ? 'text-yellow-500' : scorer.rank === 2 ? 'text-gray-400' : 'text-orange-600'}`} />
                             <h3 className="text-xl font-bold text-gray-800 mb-2">{scorer.first_name} {scorer.last_name}</h3>
-                            <p className="text-gray-600 mb-2">{scorer.team_name || 'Team TBD'}</p>
+                            <p className="text-gray-600 mb-2">{scorer.team_name || 'Tim TBD'}</p>
                             <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium mb-3 ${getCategoryColor(parseInt(activeCategory))}`}>
-                              {Array.isArray(categories) ? categories.find((c: any) => c.category_id.toString() === activeCategory)?.name : 'Category'}
+                              {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
                             </span>
                             <div className="text-3xl font-bold text-blue-600">{scorer.total_goals}</div>
-                            <div className="text-sm text-gray-500">goals</div>
+                            <div className="text-sm text-gray-500">golova</div>
                           </div>
                         </div>
                       </div>
@@ -159,7 +165,7 @@ const TopScorers = () => {
                 <div className="bg-blue-600 text-white p-6">
                   <h2 className="text-2xl font-bold flex items-center gap-2">
                     <TrendingUp className="w-6 h-6" />
-                    {Array.isArray(categories) ? categories.find((c: any) => c.category_id.toString() === activeCategory)?.name : 'Category'} Leaderboard
+                    {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name} Ljestvica
                   </h2>
                 </div>
                 
@@ -167,10 +173,10 @@ const TopScorers = () => {
                   <table className="w-full">
                     <thead className="bg-gray-50">
                       <tr>
-                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Rank</th>
-                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Player</th>
-                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Team</th>
-                        <th className="px-6 py-4 text-center text-sm font-medium text-gray-500 uppercase tracking-wider">Goals</th>
+                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Pozicija</th>
+                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Igrač</th>
+                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Tim</th>
+                        <th className="px-6 py-4 text-center text-sm font-medium text-gray-500 uppercase tracking-wider">Golovi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -185,7 +191,7 @@ const TopScorers = () => {
                             <div className="font-medium text-gray-900">{scorer.first_name} {scorer.last_name}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-gray-900 hover:text-blue-600 cursor-pointer">{scorer.team_name || 'Team TBD'}</div>
+                            <div className="text-gray-900 hover:text-blue-600 cursor-pointer">{scorer.team_name || 'Tim TBD'}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center">
                             <div className="text-2xl font-bold text-blue-600">{scorer.total_goals}</div>

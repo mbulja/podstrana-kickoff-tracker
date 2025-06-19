@@ -20,7 +20,7 @@ const TournamentBracket = () => {
   // Fetch bracket data from the ADMIN API endpoint with more frequent refetching
   const { data: bracketResponse, isLoading: bracketLoading } = useQuery({
     queryKey: ['bracket', activeCategory],
-    queryFn: () => apiClient.get<any>(api.admin.getBracket(activeCategory.toString())),
+    queryFn: () => apiClient.get(api.admin.getBracket(activeCategory)),
     enabled: !categoriesLoading,
     refetchInterval: 5000, // Refetch every 5 seconds to catch new matches
     refetchOnWindowFocus: true, // Refetch when window gains focus
@@ -37,7 +37,7 @@ const TournamentBracket = () => {
     }
     
     // Generate appropriate bracket structure based on category
-    const currentCategory = categories && categories.find((c: any) => c.category_id === activeCategory);
+    const currentCategory = categories.find(c => c.category_id === activeCategory);
     if (currentCategory) {
       const categoryName = currentCategory.name || '';
       const teamCount = getTeamCountByCategory(categoryName);
@@ -64,7 +64,7 @@ const TournamentBracket = () => {
     }
   };
 
-  const currentCategory = categories && categories.find((c: any) => c.category_id === activeCategory);
+  const currentCategory = categories.find((c: any) => c.category_id === activeCategory);
 
   if (categoriesLoading || bracketLoading) {
     return (
@@ -89,7 +89,7 @@ const TournamentBracket = () => {
         {/* Category Tabs */}
         <div className="flex justify-center">
           <div className="bg-white/10 p-1 rounded-lg backdrop-blur-sm">
-            {categories && categories.map((category: any) => (
+            {categories.map((category: any) => (
               <button
                 key={category.category_id}
                 onClick={() => setActiveCategory(category.category_id)}

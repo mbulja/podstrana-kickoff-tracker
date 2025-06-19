@@ -1,8 +1,9 @@
+
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Target } from 'lucide-react';
-import { useQuery, useMemo } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import MatchHeader from './match/MatchHeader';
 import MatchTimeline from './match/MatchTimeline';
@@ -28,7 +29,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
       try {
         // Try the full details endpoint first
         console.log('Trying full details endpoint...');
-        const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId.toString()));
+        const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
         console.log('Full details response:', fullDetails);
         return fullDetails;
       } catch (error) {
@@ -38,9 +39,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         // Fallback: get basic match details and additional data separately
         try {
           const [matchData, goals, cards] = await Promise.all([
-            apiClient.get(api.public.getMatchDetails(matchId.toString())),
-            apiClient.get(api.public.getGoalsByMatch(matchId.toString())).catch(() => []),
-            apiClient.get(api.public.getCardsByMatch(matchId.toString())).catch(() => [])
+            apiClient.get(api.public.getMatchDetails(matchId)),
+            apiClient.get(api.public.getGoalsByMatch(matchId)).catch(() => []),
+            apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => [])
           ]);
           
           console.log('Fallback match data:', matchData);
@@ -48,7 +49,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
           console.log('Fallback cards:', cards);
           
           return {
-            ...(matchData || {}),
+            ...matchData,
             goals: goals || [],
             cards: cards || [],
             players: [] // Will be empty but prevents errors
@@ -67,35 +68,23 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
 
   if (!matchId) return null;
 
-  // Combine all data into a complete match details object
-  const completeMatchDetails = useMemo(() => {
-    if (!matchDetails) return null;
-    
-    return {
-      ...matchDetails,
-      goals: goals || [],
-      cards: cards || [],
-      players: players || []
-    };
-  }, [matchDetails, goals, cards, players]);
-
-  const timeline = createTimeline(completeMatchDetails);
-  const homeTeamPlayers = getTeamPlayers(completeMatchDetails, completeMatchDetails?.home_team_id);
-  const awayTeamPlayers = getTeamPlayers(completeMatchDetails, completeMatchDetails?.away_team_id);
+  const timeline = createTimeline(matchDetails);
+  const homeTeamPlayers = getTeamPlayers(matchDetails, matchDetails?.home_team_id);
+  const awayTeamPlayers = getTeamPlayers(matchDetails, matchDetails?.away_team_id);
 
   // Create a bound version of getPlayerEvents
-  const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(completeMatchDetails, playerName);
+  const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
 
   // Get the actual duration from match details - check all possible field names and add extensive debugging
   console.log('=== DURATION DEBUGGING ===');
-  console.log('Full match details object:', completeMatchDetails);
-  console.log('Available properties:', Object.keys(completeMatchDetails || {}));
-  console.log('Duration field:', completeMatchDetails?.duration);
-  console.log('Match_duration field:', completeMatchDetails?.match_duration);
-  console.log('Game_duration field:', completeMatchDetails?.game_duration);
-  console.log('Time_duration field:', completeMatchDetails?.time_duration);
+  console.log('Full match details object:', matchDetails);
+  console.log('Available properties:', Object.keys(matchDetails || {}));
+  console.log('Duration field:', matchDetails?.duration);
+  console.log('Match_duration field:', matchDetails?.match_duration);
+  console.log('Game_duration field:', matchDetails?.game_duration);
+  console.log('Time_duration field:', matchDetails?.time_duration);
   
-  const matchDuration = completeMatchDetails?.duration || completeMatchDetails?.match_duration || completeMatchDetails?.game_duration || completeMatchDetails?.time_duration || 40;
+  const matchDuration = matchDetails?.duration || matchDetails?.match_duration || matchDetails?.game_duration || matchDetails?.time_duration || 40;
   console.log('Final match duration used:', matchDuration);
   console.log('=== END DURATION DEBUGGING ===');
 

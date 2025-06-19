@@ -18,46 +18,31 @@ import {
   Target
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
-import { useAuth } from '@/hooks/useAuth';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
-  const { isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!localStorage.getItem('adminAuth')) {
       navigate('/admin/login');
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [navigate]);
 
   const { data: matches } = useQuery({
     queryKey: ['admin-matches'],
-    queryFn: () => apiClient.get(api.admin.matches()),
-    enabled: isAuthenticated
+    queryFn: () => apiClient.get(api.admin.getAllMatches())
   });
 
   const { data: todayMatches } = useQuery({
     queryKey: ['today-matches'],
     queryFn: () => {
       const today = new Date().toISOString().split('T')[0];
-      return apiClient.get(api.public.matches(today));
-    },
-    enabled: isAuthenticated
+      return apiClient.get(api.public.getMatches(today));
+    }
   });
 
   const liveMatches = todayMatches?.filter((match: any) => match.status === 'uživo') || [];
   const scheduledMatches = todayMatches?.filter((match: any) => match.status === 'zakazana') || [];
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <AdminNavigation />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center">Loading...</div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gray-50">

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -11,37 +10,33 @@ const NewsCarousel = () => {
 
   const { data: newsItems = [] } = useQuery({
     queryKey: ['news'],
-    queryFn: () => apiClient.get<any[]>(api.public.getNews()),
+    queryFn: () => apiClient.get(api.public.getNews()),
     refetchInterval: 30000 // Refetch every 30 seconds
   });
 
   useEffect(() => {
-    if (!newsItems || newsItems.length === 0) return;
+    if (newsItems.length === 0) return;
     
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % newsItems.length);
     }, 5000);
 
     return () => clearInterval(timer);
-  }, [newsItems]);
+  }, [newsItems.length]);
 
   const nextSlide = () => {
-    if (newsItems && newsItems.length > 0) {
-      setCurrentSlide((prev) => (prev + 1) % newsItems.length);
-    }
+    setCurrentSlide((prev) => (prev + 1) % newsItems.length);
   };
 
   const prevSlide = () => {
-    if (newsItems && newsItems.length > 0) {
-      setCurrentSlide((prev) => (prev - 1 + newsItems.length) % newsItems.length);
-    }
+    setCurrentSlide((prev) => (prev - 1 + newsItems.length) % newsItems.length);
   };
 
   const handleNewsClick = (newsItem: any) => {
     setSelectedNews(newsItem);
   };
 
-  if (!newsItems || newsItems.length === 0) {
+  if (newsItems.length === 0) {
     return (
       <div className="max-w-4xl mx-auto">
         <div className="h-96 bg-gray-200 rounded-xl flex items-center justify-center">
@@ -66,7 +61,7 @@ const NewsCarousel = () => {
             >
               <div className="relative h-full">
                 <img
-                  src={getImageUrl(item.image)}
+                  src={getImageUrl(item.image, 'news-images')}
                   alt={item.title}
                   className="w-full h-full object-cover"
                   onLoad={() => {
