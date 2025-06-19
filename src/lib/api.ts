@@ -1,4 +1,3 @@
-
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -20,6 +19,7 @@ export const api = {
       return params.toString() ? `${url}?${params}` : url;
     },
     getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/public/matches/${matchId}`,
+    getMatchesByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/matches/category/${categoryId}`,
     getGoalsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/goals?match_id=${matchId}`,
     getCardsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/cards?match_id=${matchId}`,
     getTopScorers: () => `${API_BASE_URL}/api/public/top-scorers`,

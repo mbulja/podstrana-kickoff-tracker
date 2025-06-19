@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import TopScorers from "./pages/TopScorers";
 import Teams from "./pages/Teams";
+import Matches from "./pages/Matches";
 import Sponsors from "./pages/Sponsors";
 import AboutUs from "./pages/AboutUs";
 import PastWinners from "./pages/PastWinners";
@@ -36,6 +37,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/top-scorers" element={<TopScorers />} />
           <Route path="/teams" element={<Teams />} />
+          <Route path="/matches" element={<Matches />} />
           <Route path="/bracket" element={<Bracket />} />
           <Route path="/sponsors" element={<Sponsors />} />
           <Route path="/about" element={<AboutUs />} />
