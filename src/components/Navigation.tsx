@@ -16,7 +16,7 @@ const Navigation = () => {
 
   const navItems = [
     { name: 'Naslovna', path: '/' },
-    { name: 'Sponzori', path: '/sponsors' },
+    { name: 'Turnir', path: '/bracket' },
     { name: 'O turniru', path: '/about' },
     { name: 'Hall of Fame', path: '/winners' },
   ];
@@ -69,7 +69,7 @@ const Navigation = () => {
                       : 'text-gray-700 hover:text-blue-600'
                   }`}
                 >
-                  <span>Turnir</span>
+                  <span>Utakmice</span>
                   <ChevronDown className="w-4 h-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -124,7 +124,7 @@ const Navigation = () => {
             ))}
             
             {/* Mobile Turnir items */}
-            <div className="px-4 py-2 font-medium text-gray-500 text-sm">Turnir</div>
+            <div className="px-4 py-2 font-medium text-gray-500 text-sm">Utakmice</div>
             {utakmiceItems.map((item) => (
               <Link
                 key={item.path}
