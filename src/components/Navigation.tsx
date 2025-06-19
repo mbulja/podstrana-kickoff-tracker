@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Trophy, Shield } from 'lucide-react';
+import { Menu, X, Shield } from 'lucide-react';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -21,9 +21,12 @@ const Navigation = () => {
     <nav className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-4">
-          <Link to="/" className="flex items-center space-x-2">
-            <Trophy className="w-8 h-8 text-blue-600" />
-            <span className="text-xl font-bold text-gray-800">Podstrana 2025</span>
+          <Link to="/" className="flex items-center">
+            <img 
+              src="/lovable-uploads/539f8cd4-1908-415b-a187-baeda5945557.png" 
+              alt="Podstrana 2025 Tournament Logo" 
+              className="h-12 w-auto"
+            />
           </Link>
           
           {/* Desktop Menu */}
