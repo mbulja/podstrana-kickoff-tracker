@@ -1,4 +1,3 @@
-
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API helper functions
@@ -14,26 +13,24 @@ export const api = {
       if (status) params.append('status', status);
       return params.toString() ? `${url}?${params}` : url;
     },
-    getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/public/matches/${matchId}`,
+    getMatchDetails: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}`,
     getGoalsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/goals?match_id=${matchId}`,
     getCardsByMatch: (matchId: number) => `${API_BASE_URL}/api/public/cards?match_id=${matchId}`,
     getTopScorers: () => `${API_BASE_URL}/api/public/top-scorers`,
     getTopScorersByCategory: (categoryId: number) => `${API_BASE_URL}/api/public/top-scorers/category/${categoryId}`,
-    searchPlayers: (teamId: number, query: string) => `${API_BASE_URL}/api/public/players/search?team_id=${teamId}&query=${query}`,
-    getMatchDetailsWithStats: (matchId: number) => `${API_BASE_URL}/api/public/matches/${matchId}/details`,
+    searchPlayers: (teamId: number, query: string) => `${API_BASE_URL}/api/public/searchPlayers?team_id=${teamId}&query=${query}`,
+    getMatchDetailsWithStats: (matchId: number) => `${API_BASE_URL}/api/public/match/${matchId}/details`,
     getMatchFullDetails: (matchId: number) => `${API_BASE_URL}/api/public/matches/${matchId}/full-details`,
     getMatchesByTournament: (year: number, categoryId?: number) => {
-      let url = `${API_BASE_URL}/api/public/matches-by-tournament?year=${year}`;
+      let url = `${API_BASE_URL}/api/public/matches/tournament?year=${year}`;
       if (categoryId) url += `&category_id=${categoryId}`;
       return url;
     },
     getTeamStatistics: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/statistics`,
-    getPlayedMatchesForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/played-matches`,
+    getPlayedMatchesForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/matches`,
     getNextMatchForTeam: (teamId: number) => `${API_BASE_URL}/api/public/teams/${teamId}/next-match`,
     getNews: () => `${API_BASE_URL}/api/public/news`,
-    getBracket: (categoryId: number) => `${API_BASE_URL}/api/public/bracket/${categoryId}`,
-    getCategories: () => `${API_BASE_URL}/api/public/categories`,
-    getSponsors: () => `${API_BASE_URL}/api/public/sponsors`
+    getBracket: (categoryId: number) => `${API_BASE_URL}/api/public/bracket/${categoryId}`
   },
   
   // Admin endpoints - Fixed to match your actual backend routes
