@@ -1,3 +1,4 @@
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // API client with better error handling
@@ -117,6 +118,13 @@ export const apiClient = {
       throw error;
     }
   }
+};
+
+// Helper function for image URLs
+export const getImageUrl = (imagePath: string) => {
+  if (!imagePath) return '';
+  if (imagePath.startsWith('http')) return imagePath;
+  return `${API_BASE_URL}${imagePath}`;
 };
 
 // API endpoints

@@ -15,7 +15,7 @@ interface CategoryFormData {
 export const useCategories = () => {
   return useQuery({
     queryKey: ['categories'],
-    queryFn: () => apiClient.get(api.public.getCategories()),
+    queryFn: () => apiClient.get(api.public.categories()),
     staleTime: 10 * 60 * 1000, // 10 minutes - categories don't change often
     gcTime: 30 * 60 * 1000, // 30 minutes cache
   });
@@ -50,7 +50,7 @@ export const useUpdateCategory = () => {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: CategoryFormData }) =>
-      apiClient.put(api.admin.updateCategory(id), data),
+      apiClient.put(api.admin.updateCategory(id.toString()), data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       toast({
@@ -73,7 +73,7 @@ export const useDeleteCategory = () => {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: (id: number) => apiClient.delete(api.admin.deleteCategory(id)),
+    mutationFn: (id: number) => apiClient.delete(api.admin.deleteCategory(id.toString())),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       toast({
