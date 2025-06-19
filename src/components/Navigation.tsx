@@ -1,176 +1,94 @@
 
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Shield, ChevronDown } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+import { Menu, X, Trophy, Target, Users, Calendar, Award, Info, Crown } from 'lucide-react';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
   const navItems = [
-    { name: 'Naslovna', path: '/' },
-    { name: 'O turniru', path: '/about' },
-    { name: 'Hall of Fame', path: '/winners' },
-    { name: 'Sponzori', path: '/sponsors' },
+    { to: '/', label: 'Početna', icon: Trophy },
+    { to: '/bracket', label: 'Kostur', icon: Trophy },
+    { to: '/matches', label: 'Utakmice', icon: Calendar },
+    { to: '/top-scorers', label: 'Strijelci', icon: Target },
+    { to: '/teams', label: 'Ekipe', icon: Users },
+    { to: '/sponsors', label: 'Sponzori', icon: Award },
+    { to: '/winners', label: 'Pobjednici', icon: Crown },
+    { to: '/about', label: 'O Nama', icon: Info },
   ];
 
-  const utakmiceItems = [
-    { name: 'Kostur turnira', path: '/bracket' },
-    { name: 'Ekipe', path: '/teams' },
-    { name: 'Utakmice', path: '/matches' },
-    { name: 'Strijelci', path: '/top-scorers' },
-  ];
-
-  const isUtakmiceActive = utakmiceItems.some(item => location.pathname === item.path);
+  const isActive = (path: string) => {
+    if (path === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(path);
+  };
 
   return (
     <nav className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
-        <div className="flex items-center py-2">
-          <Link to="/" className="flex items-center">
-            <img 
-              src="/lovable-uploads/6f4f769f-4e75-4d94-b10c-d5e8c4243609.png" 
-              alt="Podstrana 2025 Tournament Logo" 
-              className="h-16 w-auto object-contain"
-            />
+        <div className="flex justify-between items-center py-4">
+          <Link to="/" className="flex items-center space-x-3">
+            <Trophy className="w-8 h-8 text-blue-600" />
+            <span className="text-2xl font-bold text-gray-800">Podstrana 2025</span>
           </Link>
-          
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-6 ml-4">
-            <Link
-              to="/"
-              className={`font-medium transition-colors duration-200 ${
-                location.pathname === '/'
-                  ? 'text-blue-600 border-b-2 border-blue-600'
-                  : 'text-gray-700 hover:text-blue-600'
-              }`}
-            >
-              Naslovna
-            </Link>
-            
-            {/* Turnir Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  className={`font-medium transition-colors duration-200 flex items-center space-x-1 ${
-                    isUtakmiceActive
-                      ? 'text-blue-600 border-b-2 border-blue-600'
-                      : 'text-gray-700 hover:text-blue-600'
+
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex space-x-8">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                    isActive(item.to)
+                      ? 'text-blue-600 bg-blue-50'
+                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
                   }`}
                 >
-                  <span>Turnir</span>
-                  <ChevronDown className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-white border border-gray-200 shadow-lg rounded-lg z-50">
-                {utakmiceItems.map((item) => (
-                  <DropdownMenuItem key={item.path} asChild>
-                    <Link
-                      to={item.path}
-                      className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
-                    >
-                      {item.name}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {navItems.slice(1).map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`font-medium transition-colors duration-200 ${
-                  location.pathname === item.path
-                    ? 'text-blue-600 border-b-2 border-blue-600'
-                    : 'text-gray-700 hover:text-blue-600'
-                }`}
-              >
-                {item.name}
-              </Link>
-            ))}
-
-            <Link
-              to="/admin/login"
-              className="flex items-center space-x-1 px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-            >
-              <Shield className="w-4 h-4" />
-              <span>Admin</span>
-            </Link>
+                  <Icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-md text-gray-700 hover:text-blue-600 ml-auto"
-          >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          {/* Mobile menu button */}
+          <div className="lg:hidden">
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="text-gray-700 hover:text-blue-600 focus:outline-none focus:text-blue-600"
+            >
+              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden py-4 border-t">
-            <Link
-              to="/"
-              onClick={() => setIsOpen(false)}
-              className={`block py-2 px-4 font-medium transition-colors duration-200 ${
-                location.pathname === '/'
-                  ? 'text-blue-600 bg-blue-50'
-                  : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
-              }`}
-            >
-              Naslovna
-            </Link>
-            
-            {/* Mobile Turnir items */}
-            <div className="px-4 py-2 font-medium text-gray-500 text-sm">Turnir</div>
-            {utakmiceItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setIsOpen(false)}
-                className={`block py-2 px-8 font-medium transition-colors duration-200 ${
-                  location.pathname === item.path
-                    ? 'text-blue-600 bg-blue-50'
-                    : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
-                }`}
-              >
-                {item.name}
-              </Link>
-            ))}
-
-            {navItems.slice(1).map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setIsOpen(false)}
-                className={`block py-2 px-4 font-medium transition-colors duration-200 ${
-                  location.pathname === item.path
-                    ? 'text-blue-600 bg-blue-50'
-                    : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
-                }`}
-              >
-                {item.name}
-              </Link>
-            ))}
-            
-            <Link
-              to="/admin/login"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center space-x-2 py-2 px-4 font-medium text-blue-600 hover:bg-blue-50"
-            >
-              <Shield className="w-4 h-4" />
-              <span>Admin</span>
-            </Link>
+          <div className="lg:hidden">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 border-t border-gray-200">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${
+                      isActive(item.to)
+                        ? 'text-blue-600 bg-blue-50'
+                        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                    }`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
