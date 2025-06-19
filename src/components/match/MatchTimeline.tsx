@@ -196,7 +196,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               <div className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-bold text-white ${
                 event.type === 'goal' ? 'bg-green-600' : 'bg-orange-600'
               }`}>
-                {event.type === 'goal' ? 'GOAL' : 'CARD'}
+                {event.type === 'goal' ? 'GOL' : 'KARTON'}
               </div>
             </div>
           ))}
@@ -233,7 +233,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               </div>
               <div>
                 <div className="font-medium text-gray-900 text-sm">
-                  {selectedEvent.type === 'goal' ? 'Goal' : 'Card'}
+                  {selectedEvent.type === 'goal' ? 'Gol' : 'Karton'}
                 </div>
                 <div className="text-xs text-gray-600">
                   {selectedEvent.minute}' minute
@@ -261,7 +261,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                     ? 'bg-yellow-100 text-yellow-800'
                     : 'bg-red-100 text-red-800'
                 }`}>
-                  {selectedEvent.card_type} Card
+                  {selectedEvent.card_type} Karton
                 </div>
               )}
             </div>
