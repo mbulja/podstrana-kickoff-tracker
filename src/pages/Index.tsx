@@ -31,20 +31,11 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       <Navigation />
       
-      {/* Hero Section with logo */}
+      {/* Hero Section with enhanced shadows and gradients */}
       <section className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white py-20 relative overflow-hidden">
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 max-w-4xl mx-auto shadow-2xl border border-white/20">
-            {/* Tournament Logo */}
-            <div className="mb-8">
-              <img 
-                src="/lovable-uploads/6f4f769f-4e75-4d94-b10c-d5e8c4243609.png" 
-                alt="Podstrana 2025 Tournament Logo" 
-                className="h-32 w-auto mx-auto object-contain drop-shadow-lg"
-              />
-            </div>
-            
             <h1 className="text-6xl font-bold mb-6 drop-shadow-lg">Podstrana 2025</h1>
             <p className="text-xl max-w-2xl mx-auto mb-8 drop-shadow-md">
               Pratite najuzbudljiviji lokalni nogometni turnir s live ažuriranjima, 
