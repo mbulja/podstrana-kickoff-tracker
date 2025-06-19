@@ -38,8 +38,7 @@ const Index = () => {
           <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 max-w-4xl mx-auto shadow-2xl border border-white/20">
             <h1 className="text-6xl font-bold mb-6 drop-shadow-lg">Podstrana 2025</h1>
             <p className="text-xl max-w-2xl mx-auto mb-8 drop-shadow-md">
-              Pratite najuzbudljiviji lokalni nogometni turnir s live ažuriranjima, 
-              rezultatima utakmica i turnirskim ljestvicama za sve tri kategorije
+              Pratite svaki gol uživo i osjetite čaroliju turnira — čak i ako niste tu, iz udobnosti svoje fotelje!
             </p>
             <div className="flex justify-center gap-8 mt-8">
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
