@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Target, Square } from 'lucide-react';
 
@@ -29,7 +28,7 @@ const MatchEvents: React.FC<MatchEventsProps> = ({ goals, cards }) => {
         <div className="bg-green-50 rounded-lg p-3 sm:p-4 border border-green-200">
           <h4 className="font-semibold mb-2 sm:mb-3 flex items-center gap-2 text-green-700 text-sm sm:text-base">
             <Target className="w-3 h-3 sm:w-4 sm:h-4" />
-            Goals ({goals.length})
+            Golovi ({goals.length})
           </h4>
           <div className="space-y-2">
             {goals.map((goal: any) => (
@@ -49,7 +48,7 @@ const MatchEvents: React.FC<MatchEventsProps> = ({ goals, cards }) => {
         <div className="bg-yellow-50 rounded-lg p-3 sm:p-4 border border-yellow-200">
           <h4 className="font-semibold mb-2 sm:mb-3 flex items-center gap-2 text-yellow-700 text-sm sm:text-base">
             <Square className="w-3 h-3 sm:w-4 sm:h-4" />
-            Cards ({cards.length})
+            Kartoni ({cards.length})
           </h4>
           <div className="space-y-2">
             {cards.map((card: any) => (
