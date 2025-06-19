@@ -49,23 +49,18 @@ const Navigation = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex space-x-8 items-center">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
-                    isActive(item.to)
-                      ? 'text-blue-600 bg-blue-50'
-                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+            {/* Home item */}
+            <Link
+              to="/"
+              className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                isActive('/')
+                  ? 'text-blue-600 bg-blue-50'
+                  : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+              }`}
+            >
+              <Trophy className="w-4 h-4" />
+              <span>Početna</span>
+            </Link>
             
             {/* Tournament Dropdown */}
             <DropdownMenu>
@@ -103,6 +98,45 @@ const Navigation = () => {
                 })}
               </DropdownMenuContent>
             </DropdownMenu>
+
+            {/* Sponsors item */}
+            <Link
+              to="/sponsors"
+              className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                isActive('/sponsors')
+                  ? 'text-blue-600 bg-blue-50'
+                  : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+              }`}
+            >
+              <Award className="w-4 h-4" />
+              <span>Sponzori</span>
+            </Link>
+
+            {/* Winners item */}
+            <Link
+              to="/winners"
+              className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                isActive('/winners')
+                  ? 'text-blue-600 bg-blue-50'
+                  : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+              }`}
+            >
+              <Crown className="w-4 h-4" />
+              <span>Pobjednici</span>
+            </Link>
+
+            {/* About item */}
+            <Link
+              to="/about"
+              className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                isActive('/about')
+                  ? 'text-blue-600 bg-blue-50'
+                  : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+              }`}
+            >
+              <Info className="w-4 h-4" />
+              <span>O Nama</span>
+            </Link>
           </div>
 
           {/* Mobile menu button */}
@@ -120,24 +154,19 @@ const Navigation = () => {
         {isOpen && (
           <div className="lg:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 border-t border-gray-200">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${
-                      isActive(item.to)
-                        ? 'text-blue-600 bg-blue-50'
-                        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
-                    }`}
-                    onClick={() => setIsOpen(false)}
-                  >
-                    <Icon className="w-5 h-5" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
+              {/* Home item */}
+              <Link
+                to="/"
+                className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${
+                  isActive('/')
+                    ? 'text-blue-600 bg-blue-50'
+                    : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                <Trophy className="w-5 h-5" />
+                <span>Početna</span>
+              </Link>
               
               {/* Mobile Tournament Items */}
               <div className="border-t border-gray-200 pt-2 mt-2">
@@ -163,6 +192,48 @@ const Navigation = () => {
                   );
                 })}
               </div>
+
+              {/* Sponsors item */}
+              <Link
+                to="/sponsors"
+                className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${
+                  isActive('/sponsors')
+                    ? 'text-blue-600 bg-blue-50'
+                    : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                <Award className="w-5 h-5" />
+                <span>Sponzori</span>
+              </Link>
+
+              {/* Winners item */}
+              <Link
+                to="/winners"
+                className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${
+                  isActive('/winners')
+                    ? 'text-blue-600 bg-blue-50'
+                    : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                <Crown className="w-5 h-5" />
+                <span>Pobjednici</span>
+              </Link>
+
+              {/* About item */}
+              <Link
+                to="/about"
+                className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${
+                  isActive('/about')
+                    ? 'text-blue-600 bg-blue-50'
+                    : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                <Info className="w-5 h-5" />
+                <span>O Nama</span>
+              </Link>
             </div>
           </div>
         )}
