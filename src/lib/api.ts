@@ -96,7 +96,7 @@ export const apiClient = new ApiClient(API_BASE_URL);
 // API endpoints matching your backend routes exactly
 export const api = {
   public: {
-    // Match endpoints - using correct names
+    // Match endpoints
     getMatches: (date?: string) => date ? `/api/public/matches?date=${date}` : '/api/public/matches',
     getMatchDetails: (id: string) => `/api/public/matches/${id}`,
     getMatchFullDetails: (id: string) => `/api/public/matches/${id}/full-details`,
@@ -113,7 +113,7 @@ export const api = {
     getCardsByMatch: (matchId?: string) => matchId ? `/api/public/cards?match_id=${matchId}` : '/api/public/cards',
     
     // Team endpoints
-    getTeams: () => '/api/public/teams',
+    getTeams: (categoryId?: string) => categoryId ? `/api/public/teams?category_id=${categoryId}` : '/api/public/teams',
     getPlayedMatchesForTeam: (teamId: string) => `/api/public/teams/${teamId}/played-matches`,
     getNextMatchForTeam: (teamId: string) => `/api/public/teams/${teamId}/next-match`,
     getTeamStatistics: (teamId: string) => `/api/public/teams/${teamId}/statistics`,
@@ -123,26 +123,6 @@ export const api = {
     getNews: () => '/api/public/news',
     getCategories: () => '/api/public/categories',
     getBracket: (categoryId: string) => `/api/public/bracket/${categoryId}`,
-    
-    // Legacy aliases for backward compatibility
-    matches: (date?: string) => date ? `/api/public/matches?date=${date}` : '/api/public/matches',
-    matchDetails: (id: string) => `/api/public/matches/${id}`,
-    matchFullDetails: (id: string) => `/api/public/matches/${id}/full-details`,
-    matchesByTournament: () => '/api/public/matches-by-tournament',
-    playersByTeam: (teamId: string) => `/api/public/players/${teamId}`,
-    topScorersByCategory: (categoryId: string) => `/api/public/top-scorers/category/${categoryId}`,
-    playedMatchesForTeam: (teamId: string) => `/api/public/teams/${teamId}/played-matches`,
-    nextMatchForTeam: (teamId: string) => `/api/public/teams/${teamId}/next-match`,
-    teamStatistics: (teamId: string) => `/api/public/teams/${teamId}/statistics`,
-    teams: () => '/api/public/teams',
-    searchPlayers: () => '/api/public/players/search',
-    goalsByMatch: (matchId?: string) => matchId ? `/api/public/goals?match_id=${matchId}` : '/api/public/goals',
-    topScorers: () => '/api/public/top-scorers',
-    cardsByMatch: (matchId?: string) => matchId ? `/api/public/cards?match_id=${matchId}` : '/api/public/cards',
-    sponsors: () => '/api/public/sponsors',
-    news: () => '/api/public/news',
-    categories: () => '/api/public/categories',
-    bracket: (categoryId: string) => `/api/public/bracket/${categoryId}`,
   },
   admin: {
     // Auth
@@ -207,9 +187,6 @@ export const api = {
     addPlayerToMatch: () => '/api/admin/match-players',
     getPlayersByMatch: (matchId: string) => `/api/admin/match-players/${matchId}`,
     removePlayerFromMatch: (matchPlayerId: string) => `/api/admin/match-players/${matchPlayerId}`,
-    
-    // Legacy aliases
-    matches: () => '/api/admin/matches',
   }
 };
 

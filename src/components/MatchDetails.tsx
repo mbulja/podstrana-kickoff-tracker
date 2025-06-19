@@ -1,9 +1,8 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Target } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMemo } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import MatchHeader from './match/MatchHeader';
 import MatchTimeline from './match/MatchTimeline';
@@ -68,23 +67,35 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
 
   if (!matchId) return null;
 
-  const timeline = createTimeline(matchDetails);
-  const homeTeamPlayers = getTeamPlayers(matchDetails, matchDetails?.home_team_id);
-  const awayTeamPlayers = getTeamPlayers(matchDetails, matchDetails?.away_team_id);
+  // Combine all data into a complete match details object
+  const completeMatchDetails = useMemo(() => {
+    if (!matchDetails) return null;
+    
+    return {
+      ...matchDetails,
+      goals: goals || [],
+      cards: cards || [],
+      players: players || []
+    };
+  }, [matchDetails, goals, cards, players]);
+
+  const timeline = createTimeline(completeMatchDetails);
+  const homeTeamPlayers = getTeamPlayers(completeMatchDetails, completeMatchDetails?.home_team_id);
+  const awayTeamPlayers = getTeamPlayers(completeMatchDetails, completeMatchDetails?.away_team_id);
 
   // Create a bound version of getPlayerEvents
-  const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
+  const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(completeMatchDetails, playerName);
 
   // Get the actual duration from match details - check all possible field names and add extensive debugging
   console.log('=== DURATION DEBUGGING ===');
-  console.log('Full match details object:', matchDetails);
-  console.log('Available properties:', Object.keys(matchDetails || {}));
-  console.log('Duration field:', matchDetails?.duration);
-  console.log('Match_duration field:', matchDetails?.match_duration);
-  console.log('Game_duration field:', matchDetails?.game_duration);
-  console.log('Time_duration field:', matchDetails?.time_duration);
+  console.log('Full match details object:', completeMatchDetails);
+  console.log('Available properties:', Object.keys(completeMatchDetails || {}));
+  console.log('Duration field:', completeMatchDetails?.duration);
+  console.log('Match_duration field:', completeMatchDetails?.match_duration);
+  console.log('Game_duration field:', completeMatchDetails?.game_duration);
+  console.log('Time_duration field:', completeMatchDetails?.time_duration);
   
-  const matchDuration = matchDetails?.duration || matchDetails?.match_duration || matchDetails?.game_duration || matchDetails?.time_duration || 40;
+  const matchDuration = completeMatchDetails?.duration || completeMatchDetails?.match_duration || completeMatchDetails?.game_duration || completeMatchDetails?.time_duration || 40;
   console.log('Final match duration used:', matchDuration);
   console.log('=== END DURATION DEBUGGING ===');
 
