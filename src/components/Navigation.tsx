@@ -1,4 +1,5 @@
 
+
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Shield } from 'lucide-react';
@@ -25,7 +26,7 @@ const Navigation = () => {
             <img 
               src="/lovable-uploads/539f8cd4-1908-415b-a187-baeda5945557.png" 
               alt="Podstrana 2025 Tournament Logo" 
-              className="h-20 w-auto"
+              className="h-20 w-auto object-contain"
             />
           </Link>
           
@@ -95,3 +96,4 @@ const Navigation = () => {
 };
 
 export default Navigation;
+
