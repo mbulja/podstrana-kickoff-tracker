@@ -139,18 +139,18 @@ const TopScorers = () => {
                   <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto">
                     {scorersWithRank.slice(0, 3).map((scorer, index) => (
                       <div key={scorer.player_id} className={`text-center ${index === 0 ? 'md:order-2' : index === 1 ? 'md:order-1' : 'md:order-3'}`}>
-                        <div className={`relative bg-white rounded-xl shadow-md p-4 transform ${index === 0 ? 'md:scale-105' : 'hover:scale-105'} transition-transform duration-200`}>
-                          <div className={`absolute -top-3 left-1/2 transform -translate-x-1/2 w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold ${getRankColor(scorer.rank)}`}>
+                        <div className={`relative bg-white rounded-xl shadow-md p-3 transform ${index === 0 ? 'md:scale-105' : 'hover:scale-105'} transition-transform duration-200`}>
+                          <div className={`absolute -top-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${getRankColor(scorer.rank)}`}>
                             {scorer.rank}
                           </div>
-                          <div className="mt-4">
-                            <Trophy className={`w-8 h-8 mx-auto mb-3 ${scorer.rank === 1 ? 'text-yellow-500' : scorer.rank === 2 ? 'text-gray-400' : 'text-orange-600'}`} />
-                            <h3 className="text-lg font-bold text-gray-800 mb-1">{scorer.first_name} {scorer.last_name}</h3>
+                          <div className="mt-3">
+                            <Trophy className={`w-6 h-6 mx-auto mb-2 ${scorer.rank === 1 ? 'text-yellow-500' : scorer.rank === 2 ? 'text-gray-400' : 'text-orange-600'}`} />
+                            <h3 className="text-base font-bold text-gray-800 mb-1">{scorer.first_name} {scorer.last_name}</h3>
                             <p className="text-gray-600 mb-2 text-sm">{scorer.team_name || 'Tim TBD'}</p>
                             <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium mb-2 ${getCategoryColor(parseInt(activeCategory))}`}>
                               {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
                             </span>
-                            <div className="text-2xl font-bold text-blue-600">{scorer.total_goals}</div>
+                            <div className="text-xl font-bold text-blue-600">{scorer.total_goals}</div>
                             <div className="text-xs text-gray-500">Golovi</div>
                           </div>
                         </div>
@@ -191,7 +191,7 @@ const TopScorers = () => {
                             <div className="font-medium text-gray-900">{scorer.first_name} {scorer.last_name}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-gray-900 hover:text-blue-600 cursor-pointer">{scorer.team_name || 'Tim TBD'}</div>
+                            <div className="text-gray-900 cursor-pointer">{scorer.team_name || 'Tim TBD'}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center">
                             <div className="text-2xl font-bold text-blue-600">{scorer.total_goals}</div>
