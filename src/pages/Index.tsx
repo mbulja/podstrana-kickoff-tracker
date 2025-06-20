@@ -62,7 +62,7 @@ const Index = () => {
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Target className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">Uživo Rezultati</span>
+                <span className="text-lg font-semibold">Uživo rezultati</span>
               </div>
             </div>
           </div>
