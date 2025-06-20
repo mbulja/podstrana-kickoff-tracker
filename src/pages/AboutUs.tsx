@@ -32,9 +32,9 @@ const AboutUs = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <Users className="w-16 h-16 mx-auto text-blue-600 mb-4" />
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">O Nama</h1>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">O turniru</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Saznajte više o ljudima i priči iza najvoljenijeg nogometnog turnira u Podstrani
+            Saznajte priču iza malonogometnog turnira u Podstrani
           </p>
         </div>
 
