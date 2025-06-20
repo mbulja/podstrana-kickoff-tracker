@@ -1,3 +1,4 @@
+
 import React from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Heart, Trophy, Calendar } from 'lucide-react';
@@ -53,8 +54,8 @@ const AboutUs = () => {
               </p>
             </div>
             <img
-              src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=500&h=400&fit=crop"
-              alt="Povijest turnira"
+              src="/lovable-uploads/eea95a25-25c9-4d18-aa94-6f63cfea39d7.png"
+              alt="Podstrana 2025 logo"
               className="rounded-lg shadow-md"
             />
           </div>
