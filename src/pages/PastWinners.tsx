@@ -48,7 +48,7 @@ const PastWinners = () => {
         <div className="max-w-4xl mx-auto space-y-6">
           {winnersByYear.map((yearData) => (
             <div key={yearData.year} className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg overflow-hidden border border-white/20">
-              <div className="bg-gradient-to-r from-blue-600 to-green-600 text-white p-6">
+              <div className="bg-blue-600 text-white p-6">
                 <div className="flex items-center justify-center gap-3">
                   <Calendar className="w-8 h-8" />
                   <h2 className="text-4xl font-bold">{yearData.year}</h2>
@@ -56,40 +56,46 @@ const PastWinners = () => {
               </div>
               
               <div className="p-6">
-                <div className="grid md:grid-cols-2 gap-6">
-                  {/* Seniori prvak */}
+                {yearData.veteran ? (
+                  // Layout for years with both senior and veteran champions
+                  <div className="grid md:grid-cols-2 gap-6">
+                    {/* Seniori prvak */}
+                    <div className="text-center">
+                      <div className="flex items-center justify-center gap-2 mb-4">
+                        <Trophy className="w-6 h-6 text-blue-600" />
+                        <h3 className="text-xl font-bold text-blue-600">Seniori prvak</h3>
+                      </div>
+                      <div className="bg-blue-50 rounded-lg p-4 border-2 border-blue-200">
+                        <div className="text-2xl mb-2">🏆</div>
+                        <div className="font-bold text-gray-800 text-lg">{yearData.senior}</div>
+                      </div>
+                    </div>
+
+                    {/* Veterani prvak */}
+                    <div className="text-center">
+                      <div className="flex items-center justify-center gap-2 mb-4">
+                        <Users className="w-6 h-6 text-green-600" />
+                        <h3 className="text-xl font-bold text-green-600">Veterani prvak</h3>
+                      </div>
+                      <div className="bg-green-50 rounded-lg p-4 border-2 border-green-200">
+                        <div className="text-2xl mb-2">🏆</div>
+                        <div className="font-bold text-gray-800 text-lg">{yearData.veteran}</div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  // Layout for years with only senior champion
                   <div className="text-center">
                     <div className="flex items-center justify-center gap-2 mb-4">
                       <Trophy className="w-6 h-6 text-blue-600" />
-                      <h3 className="text-xl font-bold text-blue-600">Seniori prvak</h3>
+                      <h3 className="text-xl font-bold text-blue-600">Prvak turnira</h3>
                     </div>
-                    <div className="bg-blue-50 rounded-lg p-4 border-2 border-blue-200">
-                      <div className="text-2xl mb-2">🏆</div>
-                      <div className="font-bold text-gray-800 text-lg">{yearData.senior}</div>
-                    </div>
-                  </div>
-
-                  {/* Veterani prvak */}
-                  <div className="text-center">
-                    <div className="flex items-center justify-center gap-2 mb-4">
-                      <Users className="w-6 h-6 text-green-600" />
-                      <h3 className="text-xl font-bold text-green-600">Veterani prvak</h3>
-                    </div>
-                    <div className={`rounded-lg p-4 border-2 ${yearData.veteran ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
-                      {yearData.veteran ? (
-                        <>
-                          <div className="text-2xl mb-2">🏆</div>
-                          <div className="font-bold text-gray-800 text-lg">{yearData.veteran}</div>
-                        </>
-                      ) : (
-                        <>
-                          <div className="text-2xl mb-2">-</div>
-                          <div className="text-gray-500 italic">Kategorija nije postojala</div>
-                        </>
-                      )}
+                    <div className="bg-blue-50 rounded-lg p-6 border-2 border-blue-200 max-w-md mx-auto">
+                      <div className="text-3xl mb-3">🏆</div>
+                      <div className="font-bold text-gray-800 text-xl">{yearData.senior}</div>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           ))}
@@ -121,20 +127,6 @@ const PastWinners = () => {
               <span className="text-sm font-medium text-gray-700">YouTube</span>
             </a>
           </div>
-        </div>
-
-        {/* Footer decoration */}
-        <div className="mt-16 text-center">
-          <div className="flex justify-center items-center gap-4 text-gray-400 mb-8">
-            <Trophy className="w-8 h-8" />
-            <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent w-32"></div>
-            <Award className="w-8 h-8" />
-            <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent w-32"></div>
-            <Trophy className="w-8 h-8" />
-          </div>
-          <p className="text-gray-500 text-sm italic">
-            "Tradicija koja povezuje generacije košarkaša"
-          </p>
         </div>
       </div>
     </div>
