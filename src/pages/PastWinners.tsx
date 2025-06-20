@@ -1,7 +1,6 @@
-
 import React from 'react';
 import Navigation from '../components/Navigation';
-import { Trophy, Calendar } from 'lucide-react';
+import { Trophy, Calendar, Instagram } from 'lucide-react';
 
 const PastWinners = () => {
   const winnersByYear = [
@@ -127,9 +126,7 @@ const PastWinners = () => {
                   rel="noopener noreferrer"
                   className="group bg-gradient-to-br from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 p-4 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 shadow-xl"
                 >
-                  <svg className="w-6 h-6 group-hover:drop-shadow-md" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987 6.62 0 11.987-5.367 11.987-11.987C24.014 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.49-3.323-1.297C4.198 14.895 3.708 13.744 3.708 12.447s.49-2.448 1.297-3.323C5.902 8.246 7.053 7.756 8.35 7.756s2.448.49 3.323 1.297c.897.897 1.388 2.048 1.388 3.345s-.49 2.448-1.297 3.323c-.897.897-2.048 1.388-3.345 1.388zm7.718 0c-1.297 0-2.448-.49-3.323-1.297-.897-.897-1.388-2.048-1.388-3.345s.49-2.448 1.297-3.323c.897-.897 2.048-1.388 3.345-1.388s2.448.49 3.323 1.297c.897.897 1.388 2.048 1.388 3.345s-.49 2.448-1.297 3.323c-.897.897-2.048 1.388-3.345 1.388z"/>
-                  </svg>
+                  <Instagram className="w-6 h-6 group-hover:drop-shadow-md" />
                 </a>
                 <a 
                   href="https://www.tiktok.com/@malonogometni.tur" 
