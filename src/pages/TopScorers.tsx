@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Target, Trophy, TrendingUp } from 'lucide-react';
@@ -151,7 +150,7 @@ const TopScorers = () => {
                               {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
                             </span>
                             <div className="text-3xl font-bold text-blue-600">{scorer.total_goals}</div>
-                            <div className="text-sm text-gray-500">golova</div>
+                            <div className="text-sm text-gray-500">Golovi</div>
                           </div>
                         </div>
                       </div>
