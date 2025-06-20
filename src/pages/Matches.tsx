@@ -212,26 +212,26 @@ const Matches = () => {
         {matchesData?.rounds && (
           <div className="mt-12 bg-white rounded-xl shadow-lg p-8">
             <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-              {matchesData.category_name} Statistics
+              {matchesData.category_name} - statistike
             </h2>
             <div className="grid md:grid-cols-3 gap-6 text-center">
               <div>
                 <div className="text-3xl font-bold text-blue-600 mb-2">
                   {Object.values(matchesData.rounds).flat().length}
                 </div>
-                <div className="text-gray-600">Total Matches</div>
+                <div className="text-gray-600">Ukupno utakmica</div>
               </div>
               <div>
                 <div className="text-3xl font-bold text-green-600 mb-2">
                   {Object.keys(matchesData.rounds).length}
                 </div>
-                <div className="text-gray-600">Rounds</div>
+                <div className="text-gray-600">Runde</div>
               </div>
               <div>
                 <div className="text-3xl font-bold text-red-600 mb-2">
                   {Object.values(matchesData.rounds).flat().filter((match: any) => match.status === 'završena').length}
                 </div>
-                <div className="text-gray-600">Completed</div>
+                <div className="text-gray-600">Završeno</div>
               </div>
             </div>
           </div>
