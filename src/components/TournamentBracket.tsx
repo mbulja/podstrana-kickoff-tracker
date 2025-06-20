@@ -119,8 +119,7 @@ const TournamentBracket = () => {
       {/* Category Selection Header */}
       <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl shadow-lg mb-8 p-6">
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-white mb-2">Tournament Bracket</h1>
-          <p className="text-blue-100">Select a category to view the tournament bracket</p>
+          <h1 className="text-3xl font-bold text-white mb-2">Kostur</h1>
         </div>
         
         {/* Category Tabs */}
@@ -153,24 +152,6 @@ const TournamentBracket = () => {
               <h2 className="text-2xl font-bold text-gray-800">
                 {currentCategory?.name} Tournament
               </h2>
-              <p className="text-gray-600 mt-1">
-                {bracketMatches.length > 0 ? `${bracketMatches.length} matches in bracket` : 'Tournament bracket structure'}
-              </p>
-              {hasBackendError && (
-                <p className="text-sm text-red-600 mt-1">
-                  ⚠️ Using generated bracket - Backend database error (check server logs)
-                </p>
-              )}
-              {!hasBackendError && (publicError || adminError) && (
-                <p className="text-sm text-amber-600 mt-1">
-                  Using generated bracket structure (server bracket unavailable)
-                </p>
-              )}
-              {!hasBackendError && (publicBracketResponse?.bracket_data || adminBracketResponse?.bracket_data) && (
-                <p className="text-sm text-green-600 mt-1">
-                  Live bracket data from server • Updates every 5 seconds
-                </p>
-              )}
             </div>
           </div>
         </div>
