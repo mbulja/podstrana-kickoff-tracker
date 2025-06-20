@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -248,9 +249,9 @@ const Teams = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <Users className="w-16 h-16 mx-auto text-blue-600 mb-4" />
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Registered Teams</h1>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">Prijavljene ekipe</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Browse all teams participating in the tournament across different categories
+            Pregledajte sve ekipe koje sudjeluju u turniru u različitim kategorijama
           </p>
         </div>
 
