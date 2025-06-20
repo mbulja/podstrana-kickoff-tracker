@@ -1,4 +1,3 @@
-
 import React from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Heart, Trophy, Calendar } from 'lucide-react';
@@ -40,22 +39,17 @@ const AboutUs = () => {
 
         {/* Our Story */}
         <div className="bg-white rounded-xl shadow-lg p-8 mb-12">
-          <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">Naša Priča</h2>
+          <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">Naša priča</h2>
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
               <p className="text-gray-600 mb-4">
-                Nogometni turnir Podstrana počeo je 2021. godine kao mala lokalna inicijativa 
-                koja je trebala okupiti ljubitelje nogometa. Ono što je počelo s tek 8 timova 
-                sada je naraslo u najočekivaniji godišnji sportski događaj u regiji.
+                Malonogometni turnir Podstrana2025, koji se već 18 godina održava u čast svetog Ante – zaštitnika općine Podstrana – postao je prepoznatljiv simbol zajedništva, sporta i sjećanja. Turnir se igra i na spomen poginulim hrvatskim braniteljima, čuvajući uspomenu na njihovu žrtvu i povezujući generacije kroz fair play i zajedničke vrijednosti.
               </p>
               <p className="text-gray-600 mb-4">
-                Naš turnir slavi ne samo nogomet, već i zajednički duh, prijateljstvo 
-                i prekrasnu igru koja nas sve ujedinjuje. Od veterana do iskusnih igrača, 
-                svatko pronalazi svoje mjesto na našim terenima.
+                Kroz godine, Podstrana2025 je izrastao u najdužu i najposjećeniju manifestaciju u Podstrani, okupljajući brojne natjecatelje, navijače i ljubitelje malog nogometa iz cijele regije. Njegov tradicionalni karakter, snažna emocija i pozitivna atmosfera čine ga posebnim događajem kojem se svi s radošću vraćaju.
               </p>
               <p className="text-gray-600">
-                Danas ponosno ugošćujemo 24 tima kroz tri kategorije, stvarajući uspomene 
-                koje traju cijeli život, a istovremeno održavamo natjecateljski duh živ.
+                Velika zahvala ide svima koji su tijekom svih ovih godina svojim trudom, entuzijazmom i nesebičnom pomoći doprinijeli da turnir dosegne ovu razinu. Bez njih Podstrana2025 ne bi bila ono što je danas – ponos Podstrane i okupljalište sporta, prijateljstva i poštovanja.
               </p>
             </div>
             <img
