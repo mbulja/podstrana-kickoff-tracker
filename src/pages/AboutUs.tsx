@@ -41,26 +41,11 @@ const AboutUs = () => {
         </div>
 
         {/* Statistics */}
-        <div className="grid md:grid-cols-4 gap-6 mb-12">
+        <div className="flex justify-center mb-12">
           <div className="bg-white rounded-xl shadow-lg p-6 text-center">
             <Calendar className="w-8 h-8 mx-auto text-blue-600 mb-4" />
-            <div className="text-3xl font-bold text-blue-600 mb-2">5</div>
-            <div className="text-gray-600">Godina Održavanja</div>
-          </div>
-          <div className="bg-white rounded-xl shadow-lg p-6 text-center">
-            <Trophy className="w-8 h-8 mx-auto text-green-600 mb-4" />
-            <div className="text-3xl font-bold text-green-600 mb-2">24</div>
-            <div className="text-gray-600">Timova Ove Godine</div>
-          </div>
-          <div className="bg-white rounded-xl shadow-lg p-6 text-center">
-            <Users className="w-8 h-8 mx-auto text-purple-600 mb-4" />
-            <div className="text-3xl font-bold text-purple-600 mb-2">400+</div>
-            <div className="text-gray-600">Igrača</div>
-          </div>
-          <div className="bg-white rounded-xl shadow-lg p-6 text-center">
-            <Heart className="w-8 h-8 mx-auto text-red-600 mb-4" />
-            <div className="text-3xl font-bold text-red-600 mb-2">15+</div>
-            <div className="text-gray-600">Sponzora</div>
+            <div className="text-3xl font-bold text-blue-600 mb-2">18</div>
+            <div className="text-gray-600">Godina održavanja</div>
           </div>
         </div>
       </div>
