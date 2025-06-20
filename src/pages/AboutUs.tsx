@@ -1,4 +1,3 @@
-
 import React from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Heart, Trophy, Calendar, Facebook, Instagram } from 'lucide-react';
@@ -17,40 +16,8 @@ const AboutUs = () => {
           </p>
         </div>
 
-        {/* Our Story */}
-        <div className="bg-white rounded-xl shadow-lg p-8 mb-12">
-          <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">Naša priča</h2>
-          <div className="grid md:grid-cols-2 gap-8 items-center">
-            <div>
-              <p className="text-gray-600 mb-4">
-                Malonogometni turnir Podstrana 2025, koji se već 18 godina održava u čast svetog Ante – zaštitnika općine Podstrana – postao je prepoznatljiv simbol zajedništva, sporta i sjećanja. Turnir se igra i na spomen poginulim hrvatskim braniteljima, čuvajući uspomenu na njihovu žrtvu i povezujući generacije kroz fair play i zajedničke vrijednosti.
-              </p>
-              <p className="text-gray-600 mb-4">
-                Kroz godine, Podstrana 2025 je izrastao u najdužu i najposjećeniju manifestaciju u Podstrani, okupljajući brojne natjecatelje, navijače i ljubitelje malog nogometa iz cijele regije. Njegov tradicionalni karakter, snažna emocija i pozitivna atmosfera čine ga posebnim događajem kojem se svi s radošću vraćaju.
-              </p>
-              <p className="text-gray-600">
-                Velika zahvala ide svima koji su tijekom svih ovih godina svojim trudom, entuzijazmom i nesebičnom pomoći doprinijeli da turnir dosegne ovu razinu. Bez njih Podstrana 2025 ne bi bila ono što je danas – ponos Podstrane i okupljalište sporta, prijateljstva i poštovanja.
-              </p>
-            </div>
-            <img
-              src="/lovable-uploads/eea95a25-25c9-4d18-aa94-6f63cfea39d7.png"
-              alt="Podstrana 2025 logo"
-              className="rounded-lg shadow-md"
-            />
-          </div>
-        </div>
-
-        {/* Statistics - Made larger */}
-        <div className="flex justify-center mb-16">
-          <div className="bg-white rounded-3xl shadow-2xl p-12 text-center border border-gray-100 max-w-md">
-            <Calendar className="w-16 h-16 mx-auto text-blue-600 mb-6 drop-shadow-md" />
-            <div className="text-5xl font-bold text-blue-600 mb-4">18</div>
-            <div className="text-xl text-gray-600 font-medium">Godina održavanja</div>
-          </div>
-        </div>
-
         {/* Social Media Section */}
-        <section className="py-16 bg-gradient-to-r from-slate-600 via-slate-700 to-slate-800 text-white relative overflow-hidden rounded-3xl">
+        <section className="py-16 bg-gradient-to-r from-slate-600 via-slate-700 to-slate-800 text-white relative overflow-hidden rounded-3xl mb-12">
           <div className="absolute inset-0 bg-black/10"></div>
           <div className="container mx-auto px-8 relative z-10">
             <div className="text-center">
@@ -89,6 +56,38 @@ const AboutUs = () => {
             </div>
           </div>
         </section>
+
+        {/* Our Story */}
+        <div className="bg-white rounded-xl shadow-lg p-8 mb-12">
+          <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">Naša priča</h2>
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <p className="text-gray-600 mb-4">
+                Malonogometni turnir Podstrana 2025, koji se već 18 godina održava u čast svetog Ante – zaštitnika općine Podstrana – postao je prepoznatljiv simbol zajedništva, sporta i sjećanja. Turnir se igra i na spomen poginulim hrvatskim braniteljima, čuvajući uspomenu na njihovu žrtvu i povezujući generacije kroz fair play i zajedničke vrijednosti.
+              </p>
+              <p className="text-gray-600 mb-4">
+                Kroz godine, Podstrana 2025 je izrastao u najdužu i najposjećeniju manifestaciju u Podstrani, okupljajući brojne natjecatelje, navijače i ljubitelje malog nogometa iz cijele regije. Njegov tradicionalni karakter, snažna emocija i pozitivna atmosfera čine ga posebnim događajem kojem se svi s radošću vraćaju.
+              </p>
+              <p className="text-gray-600">
+                Velika zahvala ide svima koji su tijekom svih ovih godina svojim trudom, entuzijazmom i nesebičnom pomoći doprinijeli da turnir dosegne ovu razinu. Bez njih Podstrana 2025 ne bi bila ono što je danas – ponos Podstrane i okupljalište sporta, prijateljstva i poštovanja.
+              </p>
+            </div>
+            <img
+              src="/lovable-uploads/eea95a25-25c9-4d18-aa94-6f63cfea39d7.png"
+              alt="Podstrana 2025 logo"
+              className="rounded-lg shadow-md"
+            />
+          </div>
+        </div>
+
+        {/* Statistics - Made larger */}
+        <div className="flex justify-center mb-16">
+          <div className="bg-white rounded-3xl shadow-2xl p-12 text-center border border-gray-100 max-w-md">
+            <Calendar className="w-16 h-16 mx-auto text-blue-600 mb-6 drop-shadow-md" />
+            <div className="text-5xl font-bold text-blue-600 mb-4">18</div>
+            <div className="text-xl text-gray-600 font-medium">Godina održavanja</div>
+          </div>
+        </div>
       </div>
     </div>
   );
