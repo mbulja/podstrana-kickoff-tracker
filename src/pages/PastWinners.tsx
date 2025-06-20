@@ -1,3 +1,4 @@
+
 import React from 'react';
 import Navigation from '../components/Navigation';
 import { Trophy, Calendar, Users, Award } from 'lucide-react';
@@ -43,10 +44,18 @@ const PastWinners = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 relative overflow-hidden">
+      {/* Background decorative elements */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="absolute top-10 left-10 w-32 h-32 bg-blue-500 rounded-full blur-3xl"></div>
+        <div className="absolute top-40 right-20 w-24 h-24 bg-green-500 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 left-20 w-40 h-40 bg-purple-500 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-40 right-10 w-28 h-28 bg-yellow-500 rounded-full blur-3xl"></div>
+      </div>
+      
       <Navigation />
       
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12 relative z-10">
         <div className="text-center mb-12">
           <Trophy className="w-16 h-16 mx-auto text-blue-600 mb-4" />
           <h1 className="text-4xl font-bold text-gray-800 mb-4">Hall of Fame</h1>
@@ -112,7 +121,7 @@ const PastWinners = () => {
         </div>
 
         {/* Tournament Legacy */}
-        <div className="bg-white rounded-xl shadow-lg p-8 mt-12">
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg p-8 mt-12 border border-white/20">
           <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">Nasleđe Turnira</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
             <div>
@@ -132,6 +141,20 @@ const PastWinners = () => {
               <div className="text-gray-600">Timova sudjelovalo</div>
             </div>
           </div>
+        </div>
+
+        {/* Footer decoration */}
+        <div className="mt-16 text-center">
+          <div className="flex justify-center items-center gap-4 text-gray-400 mb-8">
+            <Trophy className="w-8 h-8" />
+            <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent w-32"></div>
+            <Award className="w-8 h-8" />
+            <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent w-32"></div>
+            <Trophy className="w-8 h-8" />
+          </div>
+          <p className="text-gray-500 text-sm italic">
+            "Tradicija koja povezuje generacije košarkaša"
+          </p>
         </div>
       </div>
     </div>
