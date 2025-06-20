@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -65,6 +64,16 @@ const Teams = () => {
       return 'Ekipe';
     }
     return 'Ekipa'; // fallback
+  };
+
+  // Function to determine if we should use "Igrač" or "Igrača" based on the last digit
+  const getPlayerLabel = (count: number) => {
+    const lastDigit = count % 10;
+    if (lastDigit === 1) {
+      return 'Igrač';
+    } else {
+      return 'Igrača';
+    }
   };
 
   // Helper function to get the correct image URL
@@ -330,7 +339,7 @@ const Teams = () => {
         {/* Category Stats */}
         <div className="mt-12 bg-white rounded-xl shadow-lg p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-            {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name} Statistics
+            {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name} - statistike
           </h2>
           <div className="grid md:grid-cols-2 gap-6 text-center">
             <div>
@@ -339,7 +348,7 @@ const Teams = () => {
             </div>
             <div>
               <div className="text-3xl font-bold text-green-600 mb-2">{teams.length * 16}</div>
-              <div className="text-gray-600">Estimated Players</div>
+              <div className="text-gray-600">{getPlayerLabel(teams.length * 16)}</div>
             </div>
           </div>
         </div>
