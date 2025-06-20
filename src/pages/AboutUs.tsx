@@ -1,7 +1,7 @@
 
 import React from 'react';
 import Navigation from '../components/Navigation';
-import { Users, Heart, Trophy, Calendar } from 'lucide-react';
+import { Users, Heart, Trophy, Calendar, Facebook, Instagram } from 'lucide-react';
 
 const AboutUs = () => {
   return (
@@ -40,14 +40,55 @@ const AboutUs = () => {
           </div>
         </div>
 
-        {/* Statistics */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-white rounded-xl shadow-lg p-6 text-center">
-            <Calendar className="w-8 h-8 mx-auto text-blue-600 mb-4" />
-            <div className="text-3xl font-bold text-blue-600 mb-2">18</div>
-            <div className="text-gray-600">Godina održavanja</div>
+        {/* Statistics - Made larger */}
+        <div className="flex justify-center mb-16">
+          <div className="bg-white rounded-3xl shadow-2xl p-12 text-center border border-gray-100 max-w-md">
+            <Calendar className="w-16 h-16 mx-auto text-blue-600 mb-6 drop-shadow-md" />
+            <div className="text-5xl font-bold text-blue-600 mb-4">18</div>
+            <div className="text-xl text-gray-600 font-medium">Godina održavanja</div>
           </div>
         </div>
+
+        {/* Social Media Section */}
+        <section className="py-16 bg-gradient-to-r from-slate-600 via-slate-700 to-slate-800 text-white relative overflow-hidden rounded-3xl">
+          <div className="absolute inset-0 bg-black/10"></div>
+          <div className="container mx-auto px-8 relative z-10">
+            <div className="text-center">
+              <h3 className="text-3xl font-bold mb-4 drop-shadow-md">Pratite nas</h3>
+              <p className="text-gray-300 mb-8 drop-shadow-sm text-lg">Ostanite u kontaktu i pratite sve novosti turnira</p>
+              
+              {/* Social Media Links */}
+              <div className="flex justify-center gap-8">
+                <a 
+                  href="https://web.facebook.com/p/Malonogometni-turnir-Podstrana-100063484029969/?_rdc=1&_rdr#" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="group bg-blue-600 hover:bg-blue-700 p-6 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-2 shadow-xl"
+                >
+                  <Facebook className="w-8 h-8 group-hover:drop-shadow-md" />
+                </a>
+                <a 
+                  href="https://www.instagram.com/malonogometni_turnir_podstrana/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="group bg-gradient-to-br from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 p-6 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-2 shadow-xl"
+                >
+                  <Instagram className="w-8 h-8 group-hover:drop-shadow-md" />
+                </a>
+                <a 
+                  href="https://www.tiktok.com/@malonogometni.tur" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="group bg-slate-800 hover:bg-slate-700 p-6 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-2 shadow-xl"
+                >
+                  <svg className="w-8 h-8 group-hover:drop-shadow-md" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-.88-.05A6.33 6.33 0 0 0 5.76 20.5a6.34 6.34 0 0 0 10.86-4.43V7.83a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.8-.26z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
