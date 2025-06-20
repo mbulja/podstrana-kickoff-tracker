@@ -55,6 +55,17 @@ const Teams = () => {
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
+  // Function to determine if we should use "Ekipa" or "Ekipe" based on the last digit
+  const getTeamLabel = (count: number) => {
+    const lastDigit = count % 10;
+    if ([1, 5, 6, 7, 8, 9, 0].includes(lastDigit)) {
+      return 'Ekipa';
+    } else if ([2, 3, 4].includes(lastDigit)) {
+      return 'Ekipe';
+    }
+    return 'Ekipa'; // fallback
+  };
+
   // Helper function to get the correct image URL
   const getImageUrl = (teamPhoto: string) => {
     if (!teamPhoto) return null; // Return null instead of fallback
@@ -323,7 +334,7 @@ const Teams = () => {
           <div className="grid md:grid-cols-2 gap-6 text-center">
             <div>
               <div className="text-3xl font-bold text-blue-600 mb-2">{teams.length}</div>
-              <div className="text-gray-600">Teams</div>
+              <div className="text-gray-600">{getTeamLabel(teams.length)}</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-green-600 mb-2">{teams.length * 16}</div>
