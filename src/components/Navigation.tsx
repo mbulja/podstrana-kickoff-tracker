@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Trophy, Target, Users, Calendar, Award, Info, Crown, ChevronDown } from 'lucide-react';
@@ -17,7 +16,7 @@ const Navigation = () => {
     { to: '/', label: 'Naslovna', icon: Trophy },
     { to: '/sponsors', label: 'Sponzori', icon: Award },
     { to: '/winners', label: 'Hall of Fame', icon: Crown },
-    { to: '/about', label: 'O nama', icon: Info },
+    { to: '/about', label: 'O turniru', icon: Info },
   ];
 
   const tournamentItems = [
@@ -138,7 +137,7 @@ const Navigation = () => {
               }`}
             >
               <Info className="w-4 h-4" />
-              <span>O nama</span>
+              <span>O turniru</span>
             </Link>
           </div>
 
@@ -235,7 +234,7 @@ const Navigation = () => {
                 onClick={() => setIsOpen(false)}
               >
                 <Info className="w-5 h-5" />
-                <span>O nama</span>
+                <span>O turniru</span>
               </Link>
             </div>
           </div>
