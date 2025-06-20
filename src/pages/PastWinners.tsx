@@ -4,51 +4,45 @@ import Navigation from '../components/Navigation';
 import { Trophy, Calendar, Users, Award } from 'lucide-react';
 
 const PastWinners = () => {
-  const winners = [
-    {
-      year: 2024,
-      categories: {
-        seniors: { winner: "FC Podstrana United", runnerUp: "Dalmatia FC", goalScorer: "Marko Antić (12 golova)" },
-        veterans: { winner: "Old Stars Podstrana", runnerUp: "Veterans United", goalScorer: "Ivo Perić (8 golova)" },
-        warVeterans: { winner: "Branitelji Split", runnerUp: "HOS Podstrana", goalScorer: "Ante Jurić (6 golova)" }
-      }
-    },
-    {
-      year: 2023,
-      categories: {
-        seniors: { winner: "Mladost Podstrana", runnerUp: "FC Podstrana United", goalScorer: "Luka Božić (15 golova)" },
-        veterans: { winner: "Veterani Solin", runnerUp: "Old Stars Podstrana", goalScorer: "Dragan Matić (10 golova)" },
-        warVeterans: { winner: "Branitelji Kaštela", runnerUp: "HOS Split", goalScorer: "Miljenko Tomić (9 golova)" }
-      }
-    },
-    {
-      year: 2022,
-      categories: {
-        seniors: { winner: "Split FC Academy", runnerUp: "Mladost Podstrana", goalScorer: "Filip Radić (11 golova)" },
-        veterans: { winner: "Old Stars Podstrana", runnerUp: "Veterani Split", goalScorer: "Nikola Savić (7 golova)" },
-        warVeterans: { winner: "HOS Podstrana", runnerUp: "Branitelji Split", goalScorer: "Josip Kovač (8 golova)" }
-      }
-    },
-    {
-      year: 2021,
-      categories: {
-        seniors: { winner: "FC Podstrana United", runnerUp: "Dalmatia Youth", goalScorer: "Antonio Đurić (9 golova)" },
-        veterans: { winner: "Veterani Podstrana", runnerUp: "Old Boys Split", goalScorer: "Mario Bilić (6 golova)" },
-        warVeterans: { winner: "Branitelji Split", runnerUp: "HOS Kaštela", goalScorer: "Željko Matić (5 golova)" }
-      }
-    }
+  const seniorsWinners = [
+    { year: 2024, winner: "BILI 9 PRISKA MED" },
+    { year: 2023, winner: "CESTOGRADNJA" },
+    { year: 2022, winner: "INEL" },
+    { year: 2021, winner: "INEL" },
+    // 2020 - tournament not held
+    { year: 2019, winner: "CB FARAON" },
+    { year: 2018, winner: "M CAFFE PODSTRANA" },
+    { year: 2017, winner: "MADUNIĆ BUS" },
+    { year: 2016, winner: "HERCEGOVAC VISOKO POTKROVLJE" },
+    { year: 2015, winner: "MADUNIĆ BUS" },
+    { year: 2014, winner: "GENOA HNS" },
+    { year: 2013, winner: "KONOBA ARGOLA" },
+    { year: 2012, winner: "VISOKO POTKROVLJE HERCEGOVAC" },
+    { year: 2011, winner: "ZLATKO CELENT" },
+    { year: 2010, winner: "SVETI JOSIP" },
+    { year: 2009, winner: "KONOBA DALMATINO" },
+    { year: 2008, winner: "PRAKTIKA" },
+    { year: 2007, winner: "GUJ SLIVNO" }
+  ];
+
+  const veteransWinners = [
+    { year: 2024, winner: "PODSTRANA" },
+    { year: 2023, winner: "CB LEONARDA" },
+    { year: 2022, winner: "CB LEONARDA" },
+    { year: 2021, winner: "PODSTRANA" },
+    // 2020 - tournament not held
+    { year: 2019, winner: "SINTAKSA" },
+    { year: 2018, winner: "PODSTRANA ATT SUZUKI" }
   ];
 
   const categoryNames = {
     seniors: "Seniori",
-    veterans: "Veterani", 
-    warVeterans: "Domobranski Veterani"
+    veterans: "Veterani"
   };
 
   const categoryIcons = {
     seniors: Trophy,
-    veterans: Users,
-    warVeterans: Award
+    veterans: Users
   };
 
   return (
@@ -60,54 +54,86 @@ const PastWinners = () => {
           <Trophy className="w-16 h-16 mx-auto text-blue-600 mb-4" />
           <h1 className="text-4xl font-bold text-gray-800 mb-4">Hall of Fame</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Pogledajte prošlogodišnje prvake našeg turnira
+            Pogledajte sve prvake našeg turnira kroz godine
           </p>
         </div>
 
-        <div className="space-y-8">
-          {winners.map((yearData) => (
-            <div key={yearData.year} className="bg-white rounded-xl shadow-lg overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6">
-                <div className="flex items-center gap-3">
-                  <Calendar className="w-8 h-8" />
-                  <h2 className="text-3xl font-bold">{yearData.year} Prvaci</h2>
-                </div>
+        <div className="grid lg:grid-cols-2 gap-8">
+          {/* Seniori Champions */}
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6">
+              <div className="flex items-center gap-3">
+                <Trophy className="w-8 h-8" />
+                <h2 className="text-3xl font-bold">Seniori prvaci</h2>
               </div>
-              
-              <div className="p-6">
-                <div className="grid md:grid-cols-3 gap-6">
-                  {Object.entries(yearData.categories).map(([category, data]) => {
-                    const IconComponent = categoryIcons[category];
-                    return (
-                      <div key={category} className="border rounded-lg p-6 hover:shadow-md transition-shadow">
-                        <div className="flex items-center gap-2 mb-4">
-                          <IconComponent className="w-6 h-6 text-blue-600" />
-                          <h3 className="text-xl font-bold text-gray-800">{categoryNames[category]}</h3>
-                        </div>
-                        
-                        <div className="space-y-3">
-                          <div>
-                            <div className="text-sm text-gray-600 mb-1">Prvak</div>
-                            <div className="font-bold text-green-600 text-lg">🏆 {data.winner}</div>
-                          </div>
-                          
-                          <div>
-                            <div className="text-sm text-gray-600 mb-1">Drugoplasiran</div>
-                            <div className="font-medium text-gray-700">🥈 {data.runnerUp}</div>
-                          </div>
-                          
-                          <div>
-                            <div className="text-sm text-gray-600 mb-1">Najbolji Strijelac</div>
-                            <div className="font-medium text-blue-600">⚽ {data.goalScorer}</div>
-                          </div>
-                        </div>
+              <p className="text-blue-100 mt-2">2007 - 2024 (osim 2020)</p>
+            </div>
+            
+            <div className="p-6 max-h-96 overflow-y-auto">
+              <div className="space-y-4">
+                {seniorsWinners.map((yearData) => (
+                  <div key={yearData.year} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="text-2xl font-bold text-blue-600">{yearData.year}</div>
+                        <div className="text-xl">🏆</div>
                       </div>
-                    );
-                  })}
+                      <div className="font-bold text-gray-800 text-right">{yearData.winner}</div>
+                    </div>
+                  </div>
+                ))}
+                
+                {/* 2020 - No tournament */}
+                <div className="border rounded-lg p-4 bg-gray-50">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="text-2xl font-bold text-gray-400">2020</div>
+                      <div className="text-xl">❌</div>
+                    </div>
+                    <div className="font-medium text-gray-500 text-right italic">Turnir se nije održao</div>
+                  </div>
                 </div>
               </div>
             </div>
-          ))}
+          </div>
+
+          {/* Veterani Champions */}
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="bg-gradient-to-r from-green-600 to-green-800 text-white p-6">
+              <div className="flex items-center gap-3">
+                <Users className="w-8 h-8" />
+                <h2 className="text-3xl font-bold">Veterani prvaci</h2>
+              </div>
+              <p className="text-green-100 mt-2">2018 - 2024 (osim 2020)</p>
+            </div>
+            
+            <div className="p-6">
+              <div className="space-y-4">
+                {veteransWinners.map((yearData) => (
+                  <div key={yearData.year} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="text-2xl font-bold text-green-600">{yearData.year}</div>
+                        <div className="text-xl">🏆</div>
+                      </div>
+                      <div className="font-bold text-gray-800 text-right">{yearData.winner}</div>
+                    </div>
+                  </div>
+                ))}
+                
+                {/* 2020 - No tournament */}
+                <div className="border rounded-lg p-4 bg-gray-50">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="text-2xl font-bold text-gray-400">2020</div>
+                      <div className="text-xl">❌</div>
+                    </div>
+                    <div className="font-medium text-gray-500 text-right italic">Turnir se nije održao</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Tournament Legacy */}
@@ -115,20 +141,20 @@ const PastWinners = () => {
           <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">Nasleđe Turnira</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
             <div>
-              <div className="text-3xl font-bold text-blue-600 mb-2">16</div>
-              <div className="text-gray-600">Ukupno Prvenstava</div>
+              <div className="text-3xl font-bold text-blue-600 mb-2">18</div>
+              <div className="text-gray-600">Godina seniori</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-green-600 mb-2">120+</div>
-              <div className="text-gray-600">Odigrane Utakmice</div>
+              <div className="text-3xl font-bold text-green-600 mb-2">7</div>
+              <div className="text-gray-600">Godina veterani</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-purple-600 mb-2">350+</div>
-              <div className="text-gray-600">Postignutih Golova</div>
+              <div className="text-gray-600">Postignutih golova</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-red-600 mb-2">80+</div>
-              <div className="text-gray-600">Timova Sudjelovalo</div>
+              <div className="text-gray-600">Timova sudjelovalo</div>
             </div>
           </div>
         </div>
