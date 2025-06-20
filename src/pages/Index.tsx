@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
@@ -26,6 +27,17 @@ const Index = () => {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Function to determine if we should use "Ekipa" or "Ekipe" based on the last digit
+  const getTeamLabel = (count: number) => {
+    const lastDigit = count % 10;
+    if ([1, 5, 6, 7, 8, 9, 0].includes(lastDigit)) {
+      return 'Ekipa';
+    } else if ([2, 3, 4].includes(lastDigit)) {
+      return 'Ekipe';
+    }
+    return 'Ekipa'; // fallback
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       <Navigation />
@@ -42,11 +54,11 @@ const Index = () => {
             <div className="flex justify-center gap-8 mt-8">
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Trophy className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">{categories.length} Kategorija</span>
+                <span className="text-lg font-semibold">{categories.length} Kategorije</span>
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Users className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">{allTeams.length} Timova</span>
+                <span className="text-lg font-semibold">{allTeams.length} {getTeamLabel(allTeams.length)}</span>
               </div>
               <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
                 <Target className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
