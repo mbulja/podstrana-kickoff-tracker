@@ -4,27 +4,6 @@ import Navigation from '../components/Navigation';
 import { Users, Heart, Trophy, Calendar } from 'lucide-react';
 
 const AboutUs = () => {
-  const organizers = [
-    {
-      name: "Marko Petrović",
-      role: "Direktor Turnira",
-      image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop",
-      description: "Vodi organizaciju već 5. uzastopnu godinu"
-    },
-    {
-      name: "Ana Marić",
-      role: "Koordinatorica Logistike",
-      image: "https://images.unsplash.com/photo-1494790108755-2616b612b5bc?w=200&h=200&fit=crop",
-      description: "Osigurava da sve prolazi glatko"
-    },
-    {
-      name: "Josip Kovač",
-      role: "Koordinator Sudaca",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop",
-      description: "Upravlja svim sučenjima utakmica"
-    }
-  ];
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
       <Navigation />
@@ -82,25 +61,6 @@ const AboutUs = () => {
             <Heart className="w-8 h-8 mx-auto text-red-600 mb-4" />
             <div className="text-3xl font-bold text-red-600 mb-2">15+</div>
             <div className="text-gray-600">Sponzora</div>
-          </div>
-        </div>
-
-        {/* Organizers */}
-        <div className="bg-white rounded-xl shadow-lg p-8">
-          <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">Upoznajte Naš Tim</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {organizers.map((organizer, index) => (
-              <div key={index} className="text-center">
-                <img
-                  src={organizer.image}
-                  alt={organizer.name}
-                  className="w-32 h-32 rounded-full mx-auto mb-4 object-cover"
-                />
-                <h3 className="text-xl font-bold text-gray-800 mb-2">{organizer.name}</h3>
-                <div className="text-blue-600 font-medium mb-3">{organizer.role}</div>
-                <p className="text-gray-600">{organizer.description}</p>
-              </div>
-            ))}
           </div>
         </div>
       </div>
