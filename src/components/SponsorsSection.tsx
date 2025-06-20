@@ -28,7 +28,7 @@ const SponsorsSection = () => {
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-3 mb-4">
               <Building className="w-8 h-8 text-blue-600" />
-              <h2 className="text-3xl font-bold text-gray-900">Our Sponsors</h2>
+              <h2 className="text-3xl font-bold text-gray-900">Naši sponzori</h2>
             </div>
             <p className="text-gray-600 max-w-2xl mx-auto">
               No sponsors available at the moment.
@@ -53,10 +53,10 @@ const SponsorsSection = () => {
         <div className="text-center mb-12">
           <div className="flex items-center justify-center gap-3 mb-4">
             <Building className="w-8 h-8 text-blue-600" />
-            <h2 className="text-3xl font-bold text-gray-900">Our Sponsors</h2>
+            <h2 className="text-3xl font-bold text-gray-900">Naši sponzori</h2>
           </div>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            We're grateful for the support of our amazing sponsors who make this tournament possible.
+            Zahvalni smo našim sponzorima.
           </p>
         </div>
 
