@@ -1,4 +1,3 @@
-
 import React from 'react';
 import Navigation from '../components/Navigation';
 import { Trophy, Calendar, Users, Award } from 'lucide-react';
@@ -9,7 +8,6 @@ const PastWinners = () => {
     { year: 2023, winner: "CESTOGRADNJA" },
     { year: 2022, winner: "INEL" },
     { year: 2021, winner: "INEL" },
-    // 2020 - tournament not held
     { year: 2019, winner: "CB FARAON" },
     { year: 2018, winner: "M CAFFE PODSTRANA" },
     { year: 2017, winner: "MADUNIĆ BUS" },
@@ -30,7 +28,6 @@ const PastWinners = () => {
     { year: 2023, winner: "CB LEONARDA" },
     { year: 2022, winner: "CB LEONARDA" },
     { year: 2021, winner: "PODSTRANA" },
-    // 2020 - tournament not held
     { year: 2019, winner: "SINTAKSA" },
     { year: 2018, winner: "PODSTRANA ATT SUZUKI" }
   ];
@@ -66,7 +63,7 @@ const PastWinners = () => {
                 <Trophy className="w-8 h-8" />
                 <h2 className="text-3xl font-bold">Seniori prvaci</h2>
               </div>
-              <p className="text-blue-100 mt-2">2007 - 2024 (osim 2020)</p>
+              <p className="text-blue-100 mt-2">2007 - 2024</p>
             </div>
             
             <div className="p-6 max-h-96 overflow-y-auto">
@@ -82,17 +79,6 @@ const PastWinners = () => {
                     </div>
                   </div>
                 ))}
-                
-                {/* 2020 - No tournament */}
-                <div className="border rounded-lg p-4 bg-gray-50">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="text-2xl font-bold text-gray-400">2020</div>
-                      <div className="text-xl">❌</div>
-                    </div>
-                    <div className="font-medium text-gray-500 text-right italic">Turnir se nije održao</div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -104,7 +90,7 @@ const PastWinners = () => {
                 <Users className="w-8 h-8" />
                 <h2 className="text-3xl font-bold">Veterani prvaci</h2>
               </div>
-              <p className="text-green-100 mt-2">2018 - 2024 (osim 2020)</p>
+              <p className="text-green-100 mt-2">2018 - 2024</p>
             </div>
             
             <div className="p-6">
@@ -120,17 +106,6 @@ const PastWinners = () => {
                     </div>
                   </div>
                 ))}
-                
-                {/* 2020 - No tournament */}
-                <div className="border rounded-lg p-4 bg-gray-50">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="text-2xl font-bold text-gray-400">2020</div>
-                      <div className="text-xl">❌</div>
-                    </div>
-                    <div className="font-medium text-gray-500 text-right italic">Turnir se nije održao</div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -141,11 +116,11 @@ const PastWinners = () => {
           <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">Nasleđe Turnira</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
             <div>
-              <div className="text-3xl font-bold text-blue-600 mb-2">18</div>
+              <div className="text-3xl font-bold text-blue-600 mb-2">17</div>
               <div className="text-gray-600">Godina seniori</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-green-600 mb-2">7</div>
+              <div className="text-3xl font-bold text-green-600 mb-2">6</div>
               <div className="text-gray-600">Godina veterani</div>
             </div>
             <div>
