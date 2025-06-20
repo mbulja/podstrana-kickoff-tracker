@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -169,7 +170,7 @@ const Teams = () => {
               </div>
               <div className="flex items-center gap-2 text-gray-600">
                 <Trophy className="w-4 h-4" />
-                <span>Category: {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}</span>
+                <span>Kategorija: {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}</span>
               </div>
             </div>
           </div>
@@ -179,7 +180,7 @@ const Teams = () => {
       {/* Team Statistics */}
       <Card>
         <CardHeader>
-          <CardTitle>Team Statistics</CardTitle>
+          <CardTitle>Statistike ekipe</CardTitle>
         </CardHeader>
         <CardContent>
           {statsLoading ? (
@@ -190,19 +191,19 @@ const Teams = () => {
                 <div className="text-3xl font-bold text-blue-600 mb-2">
                   {teamStats?.average_age || 'N/A'}
                 </div>
-                <div className="text-gray-600">Average Age</div>
+                <div className="text-gray-600">Prosječna dob</div>
               </div>
               <div>
                 <div className="text-3xl font-bold text-green-600 mb-2">
                   {teamStats?.goals_scored || 0}
                 </div>
-                <div className="text-gray-600">Goals Scored</div>
+                <div className="text-gray-600">Postignuti golovi</div>
               </div>
               <div>
                 <div className="text-3xl font-bold text-red-600 mb-2">
                   {teamStats?.goals_conceded || 0}
                 </div>
-                <div className="text-gray-600">Goals Conceded</div>
+                <div className="text-gray-600">Primljeni golovi</div>
               </div>
             </div>
           )}
@@ -212,7 +213,7 @@ const Teams = () => {
       {/* Players List */}
       <Card>
         <CardHeader>
-          <CardTitle>Team Players</CardTitle>
+          <CardTitle>Igrači ekipe</CardTitle>
         </CardHeader>
         <CardContent>
           {playersLoading ? (
