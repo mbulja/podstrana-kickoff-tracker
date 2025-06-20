@@ -14,7 +14,7 @@ const RoundHeader: React.FC<RoundHeaderProps> = ({ roundNum, totalRounds }) => {
       [totalRounds - 2]: 'Četvrtfinale',
       [totalRounds - 3]: 'Osmina finala',
       [totalRounds - 4]: 'Šesnaestina finala',
-      [totalRounds - 5]: 'Trideset i drugina finala'
+      [totalRounds - 5]: '1/32'
     };
     return roundNames[roundNum] || `Runda ${roundNum}`;
   };
