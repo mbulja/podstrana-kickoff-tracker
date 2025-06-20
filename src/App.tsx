@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,6 +12,7 @@ import Sponsors from "./pages/Sponsors";
 import AboutUs from "./pages/AboutUs";
 import PastWinners from "./pages/PastWinners";
 import Bracket from "./pages/Bracket";
+import Regulations from "./pages/Regulations";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -42,6 +44,7 @@ const App = () => (
           <Route path="/sponsors" element={<Sponsors />} />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/winners" element={<PastWinners />} />
+          <Route path="/regulations" element={<Regulations />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/matches" element={<AdminMatches />} />

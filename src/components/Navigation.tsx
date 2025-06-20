@@ -1,6 +1,7 @@
+
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Trophy, Target, Users, Calendar, Award, Info, Crown, ChevronDown } from 'lucide-react';
+import { Menu, X, Trophy, Target, Users, Calendar, Award, Info, Crown, ChevronDown, FileText } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +25,7 @@ const Navigation = () => {
     { to: '/top-scorers', label: 'Strijelci', icon: Target },
     { to: '/teams', label: 'Ekipe', icon: Users },
     { to: '/bracket', label: 'Kostur', icon: Trophy },
+    { to: '/regulations', label: 'Propozicije', icon: FileText },
   ];
 
   const isActive = (path: string) => {
