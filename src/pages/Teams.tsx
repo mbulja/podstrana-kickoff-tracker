@@ -7,9 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const Teams = () => {
-  // NEW VERSION - Optimized loading
+  const location = useLocation();
+  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<string>('');
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
@@ -17,19 +19,26 @@ const Teams = () => {
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Set default category to "Seniori" when categories load
+  // Handle URL parameters for direct team access
   useEffect(() => {
-    if (categories.length > 0 && !activeCategory) {
-      // Find "Seniori" category first, fallback to first category if not found
+    const params = new URLSearchParams(location.search);
+    const categoryParam = params.get('category');
+    const teamParam = params.get('team');
+
+    if (categoryParam && teamParam) {
+      setActiveCategory(categoryParam);
+      // We'll set the selected team once we have the teams data
+    } else if (categories.length > 0 && !activeCategory) {
+      // Set default category to "Seniori" when categories load
       const senioriCategory = categories.find((cat: any) => 
         cat.name.toLowerCase().includes('seniori') || cat.name.toLowerCase().includes('senior')
       );
       const defaultCategory = senioriCategory || categories[0];
       setActiveCategory(defaultCategory.category_id.toString());
     }
-  }, [categories, activeCategory]);
+  }, [categories, location.search, activeCategory]);
 
-  // NEW VERSION - Only fetch when we have a valid category
+  // Only fetch when we have a valid category
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
     queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
@@ -37,6 +46,19 @@ const Teams = () => {
     staleTime: 5 * 60 * 1000, // 5 minutes - teams don't change often
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
+
+  // Set selected team from URL parameter once teams are loaded
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const teamParam = params.get('team');
+    
+    if (teamParam && teams.length > 0 && !selectedTeam) {
+      const team = teams.find((t: any) => t.team_id.toString() === teamParam);
+      if (team) {
+        setSelectedTeam(team);
+      }
+    }
+  }, [teams, location.search, selectedTeam]);
 
   // Fetch actual player count for the category
   const { data: allPlayers = [] } = useQuery({
@@ -74,6 +96,12 @@ const Teams = () => {
     staleTime: 5 * 60 * 1000, // 5 minutes - players don't change often
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
+
+  const handleBackToTeams = () => {
+    setSelectedTeam(null);
+    // Clear URL parameters
+    navigate('/teams');
+  };
 
   // Function to determine if we should use "Ekipa" or "Ekipe" based on the last digit
   const getTeamLabel = (count: number) => {
@@ -127,7 +155,7 @@ const Teams = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
         <Button 
-          onClick={() => setSelectedTeam(null)}
+          onClick={handleBackToTeams}
           variant="outline"
           className="flex items-center gap-2"
         >
@@ -248,7 +276,7 @@ const Teams = () => {
     );
   }
 
-  // NEW VERSION - Don't render content until we have categories and active category
+  // Don't render content until we have categories and active category
   if (!activeCategory) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
