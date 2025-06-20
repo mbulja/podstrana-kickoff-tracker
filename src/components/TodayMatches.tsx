@@ -233,7 +233,7 @@ const TodayMatches = () => {
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <Calendar className="w-6 h-6 text-blue-600" />
-            Današnje Utakmice
+            Današnje utakmice
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {todayMatches.map((match) => (
@@ -248,7 +248,7 @@ const TodayMatches = () => {
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <Users className="w-6 h-6 text-green-600" />
-            Jučerašnji Rezultati
+            Jučerašnji rezultati
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {yesterdayMatches.map((match) => (

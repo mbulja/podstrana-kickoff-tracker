@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
@@ -62,7 +61,7 @@ const Index = () => {
       <section className="py-16 relative">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Najnovije Vijesti Turnira</h2>
+            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Najnovije vijesti turnira</h2>
             <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto rounded-full shadow-sm"></div>
           </div>
           <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
@@ -76,7 +75,7 @@ const Index = () => {
         <div className="absolute inset-0 bg-white/30"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Nedavne Utakmice</h2>
+            <h2 className="text-4xl font-bold text-gray-800 mb-4 drop-shadow-sm">Nedavne utakmice</h2>
             <div className="w-24 h-1 bg-gradient-to-r from-green-500 to-blue-600 mx-auto rounded-full shadow-sm"></div>
           </div>
           <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
@@ -90,7 +89,7 @@ const Index = () => {
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4 drop-shadow-lg">Istražite Turnir</h2>
+            <h2 className="text-4xl font-bold mb-4 drop-shadow-lg">Istražite turnir</h2>
             <div className="w-24 h-1 bg-white/50 mx-auto rounded-full shadow-sm"></div>
           </div>
           <div className="grid md:grid-cols-4 gap-8">
