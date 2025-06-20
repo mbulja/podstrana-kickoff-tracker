@@ -143,16 +143,16 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
           {timelineWithScores.map((event, index) => (
             <div
               key={`event-list-${event.type}-${event.id}-${index}`}
-              className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+              className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
               onClick={() => handleEventClick(event)}
             >
               {/* Time Badge */}
-              <div className="flex-shrink-0 w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm">
+              <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-xs sm:text-sm">
                 {event.minute}'
               </div>
 
               {/* Event Icon */}
-              <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+              <div className={`flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ${
                 event.type === 'goal' 
                   ? 'bg-green-500' 
                   : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
@@ -160,40 +160,42 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                     : 'bg-red-500'
               }`}>
                 {event.type === 'goal' ? (
-                  <Target className="w-5 h-5 text-white" />
+                  <Target className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 ) : (
-                  <Square className="w-4 h-4 text-white" />
+                  <Square className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
                 )}
               </div>
 
-              {/* Event Details */}
-              <div className="flex-grow">
-                <div className="flex items-center gap-3 mb-1">
-                  <span className="font-semibold text-gray-900">
+              {/* Event Details - Improved mobile layout */}
+              <div className="flex-grow min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 mb-1">
+                  <span className="font-semibold text-gray-900 text-sm sm:text-base truncate">
                     {event.player_name}
                   </span>
-                  {event.type === 'goal' && event.scoreAfter && (
-                    <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-bold">
-                      {event.scoreAfter}
-                    </span>
-                  )}
-                  {event.type === 'card' && (
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                      event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-red-100 text-red-800'
-                    }`}>
-                      {event.card_type}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2 mt-1 sm:mt-0">
+                    {event.type === 'goal' && event.scoreAfter && (
+                      <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
+                        {event.scoreAfter}
+                      </span>
+                    )}
+                    {event.type === 'card' && (
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {event.card_type}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="text-sm text-gray-600">
+                <div className="text-xs sm:text-sm text-gray-600 truncate">
                   {event.team_name}
                 </div>
               </div>
 
-              {/* Event Type */}
-              <div className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-bold text-white ${
+              {/* Event Type - Always visible on right */}
+              <div className={`flex-shrink-0 px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs font-bold text-white ${
                 event.type === 'goal' 
                   ? 'bg-green-600' 
                   : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
