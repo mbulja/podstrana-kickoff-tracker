@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -6,14 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
-import { useLocation } from 'react-router-dom';
 
 const Teams = () => {
   // NEW VERSION - Optimized loading
   const [activeCategory, setActiveCategory] = useState<string>('');
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
-  const location = useLocation();
 
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
@@ -21,21 +20,14 @@ const Teams = () => {
   // Set default category to "Seniori" when categories load
   useEffect(() => {
     if (categories.length > 0 && !activeCategory) {
-      // Check if we have navigation state with categoryId
-      const navigationState = location.state as { selectedTeamId?: number; categoryId?: string } | null;
-      
-      if (navigationState?.categoryId) {
-        setActiveCategory(navigationState.categoryId);
-      } else {
-        // Find "Seniori" category first, fallback to first category if not found
-        const senioriCategory = categories.find((cat: any) => 
-          cat.name.toLowerCase().includes('seniori') || cat.name.toLowerCase().includes('senior')
-        );
-        const defaultCategory = senioriCategory || categories[0];
-        setActiveCategory(defaultCategory.category_id.toString());
-      }
+      // Find "Seniori" category first, fallback to first category if not found
+      const senioriCategory = categories.find((cat: any) => 
+        cat.name.toLowerCase().includes('seniori') || cat.name.toLowerCase().includes('senior')
+      );
+      const defaultCategory = senioriCategory || categories[0];
+      setActiveCategory(defaultCategory.category_id.toString());
     }
-  }, [categories, activeCategory, location.state]);
+  }, [categories, activeCategory]);
 
   // NEW VERSION - Only fetch when we have a valid category
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
@@ -45,18 +37,6 @@ const Teams = () => {
     staleTime: 5 * 60 * 1000, // 5 minutes - teams don't change often
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
-
-  // Auto-select team from navigation state
-  useEffect(() => {
-    const navigationState = location.state as { selectedTeamId?: number; categoryId?: string } | null;
-    
-    if (navigationState?.selectedTeamId && teams.length > 0 && !selectedTeam) {
-      const teamToSelect = teams.find((team: any) => team.team_id === navigationState.selectedTeamId);
-      if (teamToSelect) {
-        setSelectedTeam(teamToSelect);
-      }
-    }
-  }, [teams, location.state, selectedTeam]);
 
   // Fetch actual player count for the category
   const { data: allPlayers = [] } = useQuery({
