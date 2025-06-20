@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +40,7 @@ const NewsCarousel = () => {
   if (newsItems.length === 0) {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="h-96 bg-gray-200 rounded-xl flex items-center justify-center">
+        <div className="h-64 md:h-96 bg-gray-200 rounded-xl flex items-center justify-center">
           <p className="text-gray-500">No news items available</p>
         </div>
       </div>
@@ -49,7 +50,7 @@ const NewsCarousel = () => {
   return (
     <>
       <div className="relative max-w-4xl mx-auto">
-        <div className="relative h-96 overflow-hidden rounded-xl shadow-2xl">
+        <div className="relative h-64 md:h-96 overflow-hidden rounded-xl shadow-2xl">
           {newsItems.map((item: any, index: number) => (
             <div
               key={item.id}
@@ -73,22 +74,32 @@ const NewsCarousel = () => {
                     e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
                   }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-                  <h3 className="text-2xl font-bold mb-3">{item.title}</h3>
-                  <p className="text-lg mb-4 line-clamp-2">{item.content}</p>
-                  <div className="flex items-center gap-4 text-sm opacity-90">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                
+                {/* Mobile-optimized content overlay */}
+                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 text-white">
+                  <h3 className="text-lg md:text-2xl font-bold mb-2 md:mb-3 leading-tight">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm md:text-lg mb-3 md:mb-4 line-clamp-2 leading-relaxed opacity-90">
+                    {item.content}
+                  </p>
+                  
+                  {/* Mobile-friendly meta information */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs md:text-sm opacity-90 mb-2 md:mb-0">
                     <div className="flex items-center gap-1">
-                      <User className="w-4 h-4" />
-                      <span>{item.author}</span>
+                      <User className="w-3 h-3 md:w-4 md:h-4 flex-shrink-0" />
+                      <span className="truncate">{item.author}</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
+                      <Calendar className="w-3 h-3 md:w-4 md:h-4 flex-shrink-0" />
                       <span>{new Date(item.date).toLocaleDateString()}</span>
                     </div>
                   </div>
-                  <div className="mt-2 text-xs bg-white/20 rounded px-2 py-1 inline-block">
-                    Click to read more
+                  
+                  {/* Mobile-optimized read more indicator */}
+                  <div className="text-xs bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 inline-block mt-2">
+                    Kliknite za više
                   </div>
                 </div>
               </div>
@@ -96,27 +107,27 @@ const NewsCarousel = () => {
           ))}
         </div>
 
-        {/* Navigation Buttons */}
+        {/* Navigation Buttons - smaller on mobile */}
         <button
           onClick={prevSlide}
-          className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm text-white p-2 rounded-full hover:bg-white/30 transition-all duration-200"
+          className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm text-white p-1.5 md:p-2 rounded-full hover:bg-white/30 transition-all duration-200"
         >
-          <ChevronLeft className="w-6 h-6" />
+          <ChevronLeft className="w-4 h-4 md:w-6 md:h-6" />
         </button>
         <button
           onClick={nextSlide}
-          className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm text-white p-2 rounded-full hover:bg-white/30 transition-all duration-200"
+          className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm text-white p-1.5 md:p-2 rounded-full hover:bg-white/30 transition-all duration-200"
         >
-          <ChevronRight className="w-6 h-6" />
+          <ChevronRight className="w-4 h-4 md:w-6 md:h-6" />
         </button>
 
-        {/* Dots Indicator */}
-        <div className="flex justify-center mt-6 space-x-2">
+        {/* Dots Indicator - smaller on mobile */}
+        <div className="flex justify-center mt-4 md:mt-6 space-x-2">
           {newsItems.map((_: any, index: number) => (
             <button
               key={index}
               onClick={() => setCurrentSlide(index)}
-              className={`w-3 h-3 rounded-full transition-all duration-200 ${
+              className={`w-2 h-2 md:w-3 md:h-3 rounded-full transition-all duration-200 ${
                 index === currentSlide ? 'bg-blue-600' : 'bg-gray-300 hover:bg-gray-400'
               }`}
             />
