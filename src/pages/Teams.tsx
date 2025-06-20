@@ -37,6 +37,25 @@ const Teams = () => {
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
+  // Fetch actual player count for the category
+  const { data: allPlayers = [] } = useQuery({
+    queryKey: ['allPlayersForCategory', activeCategory],
+    queryFn: async () => {
+      if (!teams.length) return [];
+      
+      // Fetch players for all teams in this category
+      const playerPromises = teams.map((team: any) => 
+        apiClient.get(api.public.getPlayersByTeam(team.team_id))
+      );
+      
+      const playersArrays = await Promise.all(playerPromises);
+      return playersArrays.flat();
+    },
+    enabled: !!activeCategory && teams.length > 0,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes cache
+  });
+
   // Fetch team statistics when a team is selected with optimized caching
   const { data: teamStats, isLoading: statsLoading } = useQuery({
     queryKey: ['teamStats', selectedTeam?.team_id],
@@ -347,8 +366,8 @@ const Teams = () => {
               <div className="text-gray-600">{getTeamLabel(teams.length)}</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-green-600 mb-2">{teams.length * 16}</div>
-              <div className="text-gray-600">{getPlayerLabel(teams.length * 16)}</div>
+              <div className="text-3xl font-bold text-green-600 mb-2">{allPlayers.length}</div>
+              <div className="text-gray-600">{getPlayerLabel(allPlayers.length)}</div>
             </div>
           </div>
         </div>
