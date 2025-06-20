@@ -58,13 +58,35 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
         {matchDetails.home_team_name || matchDetails.teams?.[0] || 'Team A'} vs {matchDetails.away_team_name || matchDetails.teams?.[1] || 'Team B'}
       </h3>
       
-      <div className="flex justify-center items-center gap-4 sm:gap-8">
-        <div className="text-2xl sm:text-4xl font-bold text-blue-600">
-          {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
+      {/* Improved score layout with centered VS */}
+      <div className="grid grid-cols-5 items-center gap-2 max-w-md mx-auto">
+        {/* Home Team Score */}
+        <div className="text-center">
+          <div className="text-2xl sm:text-4xl font-bold text-blue-600">
+            {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
+          </div>
         </div>
-        <div className="text-lg sm:text-2xl font-bold text-gray-400">-</div>
-        <div className="text-2xl sm:text-4xl font-bold text-red-600">
-          {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
+        
+        {/* Separator line */}
+        <div className="flex justify-center">
+          <div className="w-8 h-0.5 bg-gray-300"></div>
+        </div>
+        
+        {/* VS centered */}
+        <div className="text-center">
+          <div className="text-lg sm:text-2xl font-bold text-gray-400">VS</div>
+        </div>
+        
+        {/* Separator line */}
+        <div className="flex justify-center">
+          <div className="w-8 h-0.5 bg-gray-300"></div>
+        </div>
+        
+        {/* Away Team Score */}
+        <div className="text-center">
+          <div className="text-2xl sm:text-4xl font-bold text-red-600">
+            {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
+          </div>
         </div>
       </div>
     </div>
