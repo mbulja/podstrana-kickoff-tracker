@@ -150,7 +150,7 @@ const TournamentBracket = () => {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-800">
-                {currentCategory?.name} Tournament
+                {currentCategory?.name}
               </h2>
             </div>
           </div>
