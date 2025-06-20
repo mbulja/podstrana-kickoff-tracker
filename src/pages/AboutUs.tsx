@@ -1,3 +1,4 @@
+
 import React from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Heart, Trophy, Calendar, Facebook, Instagram } from 'lucide-react';
