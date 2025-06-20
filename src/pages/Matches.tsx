@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Calendar, Clock, Trophy, Users } from 'lucide-react';
@@ -100,9 +99,9 @@ const Matches = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <Calendar className="w-16 h-16 mx-auto text-blue-600 mb-4" />
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Tournament Matches</h1>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">Turnirske utakmice</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            View all matches organized by category and round
+            Pregledajte sve utakmice organizirane po kategorijama i rundama
           </p>
         </div>
 
