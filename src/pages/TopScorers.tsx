@@ -1,13 +1,14 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Target, Trophy, TrendingUp } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
+import { useNavigate } from 'react-router-dom';
 
 const TopScorers = () => {
   const [activeCategory, setActiveCategory] = useState<string>('');
+  const navigate = useNavigate();
 
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
@@ -55,6 +56,17 @@ const TopScorers = () => {
     rank: index + 1,
     total_goals: scorer.goals_scored || scorer.total_goals || 0
   }));
+
+  // Function to handle team name click
+  const handleTeamClick = (teamId: number) => {
+    // Navigate to Teams page and trigger team selection
+    navigate('/teams', { 
+      state: { 
+        selectedTeamId: teamId,
+        categoryId: activeCategory 
+      } 
+    });
+  };
 
   console.log('Top scorers data:', topScorers);
   console.log('Processed scorers with rank:', scorersWithRank);
@@ -146,7 +158,12 @@ const TopScorers = () => {
                           <div className="mt-4">
                             <Trophy className={`w-8 h-8 mx-auto mb-3 ${scorer.rank === 1 ? 'text-yellow-500' : scorer.rank === 2 ? 'text-gray-400' : 'text-orange-600'}`} />
                             <h3 className="text-lg font-bold text-gray-800 mb-1">{scorer.first_name} {scorer.last_name}</h3>
-                            <p className="text-gray-600 mb-2 text-sm">{scorer.team_name || 'Tim TBD'}</p>
+                            <button
+                              onClick={() => handleTeamClick(scorer.team_id)}
+                              className="text-gray-600 mb-2 text-sm hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+                            >
+                              {scorer.team_name || 'Tim TBD'}
+                            </button>
                             <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium mb-2 ${getCategoryColor(parseInt(activeCategory))}`}>
                               {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
                             </span>
@@ -191,7 +208,12 @@ const TopScorers = () => {
                             <div className="font-medium text-gray-900">{scorer.first_name} {scorer.last_name}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-gray-900 hover:text-blue-600 cursor-pointer">{scorer.team_name || 'Tim TBD'}</div>
+                            <button
+                              onClick={() => handleTeamClick(scorer.team_id)}
+                              className="text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+                            >
+                              {scorer.team_name || 'Tim TBD'}
+                            </button>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center">
                             <div className="text-2xl font-bold text-blue-600">{scorer.total_goals}</div>
