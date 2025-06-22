@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { UseFormRegister, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
@@ -39,6 +38,12 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
 
   console.log('Teams data:', teams);
   console.log('Selected category ID:', selectedCategoryId);
+
+  // Calculate half-time dynamically based on duration
+  const calculateHalfTime = (duration: number) => {
+    if (!duration || isNaN(duration)) return 15; // Default fallback
+    return Math.floor(duration / 2);
+  };
 
   return (
     <div className="space-y-4">
@@ -154,7 +159,7 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
           })}
         />
         <p className="text-sm text-gray-500 mt-1">
-          Half-time will be at {currentDuration && !isNaN(currentDuration) ? Math.floor(currentDuration / 2) : 15} minutes
+          Half-time will be at {calculateHalfTime(currentDuration)} minutes
         </p>
       </div>
 
