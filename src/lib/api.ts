@@ -1,4 +1,3 @@
-
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -20,16 +19,7 @@ const getApiBaseUrl = () => {
     return PRODUCTION_API_URL;
   }
   
-  // Provjeri jesmo li u development modu ili na localhost
-  const isDevelopment = import.meta.env.DEV || 
-                       hostname === 'localhost' || 
-                       hostname === '127.0.0.1';
-  
-  if (isDevelopment) {
-    return DEVELOPMENT_API_URL;
-  }
-  
-  // Za sve ostale domene, koristi production URL
+  // Za sve ostale domene (uključujući Lovable preview), koristi production URL
   return PRODUCTION_API_URL;
 };
 
