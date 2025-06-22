@@ -4,6 +4,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const db = require('../db'); // Assuming you have a database connection
+const pool = require('../db'); // Assuming you have a database connection
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -670,8 +671,8 @@ exports.getPlayersByMatch = async (req, res) => {
 exports.getBracket = async (req, res) => {
   const categoryId = req.params.categoryId;
   try {
-    const query = 'SELECT * FROM simple_brackets WHERE category_id = $1 ORDER BY created_at DESC LIMIT 1';
-    const result = await db.query(query, [categoryId]);
+    const query = 'SELECT * FROM simple_brackets WHERE category_id = $1 LIMIT 1';
+    const result = await pool.query(query, [categoryId]);
     
     if (result.rows.length === 0) {
       return res.json({ bracket_data: [] });
@@ -691,16 +692,16 @@ exports.saveBracket = async (req, res) => {
     
     // Check if bracket exists
     const existingQuery = 'SELECT bracket_id FROM simple_brackets WHERE category_id = $1';
-    const existing = await db.query(existingQuery, [category_id]);
+    const existing = await pool.query(existingQuery, [category_id]);
     
     if (existing.rows.length > 0) {
       // Update existing bracket
-      const updateQuery = 'UPDATE simple_brackets SET bracket_name = $1, bracket_data = $2, updated_at = CURRENT_TIMESTAMP WHERE category_id = $3';
-      await db.query(updateQuery, [bracket_name, JSON.stringify(bracket_data), category_id]);
+      const updateQuery = 'UPDATE simple_brackets SET bracket_name = $1, bracket_data = $2 WHERE category_id = $3';
+      await pool.query(updateQuery, [bracket_name, JSON.stringify(bracket_data), category_id]);
     } else {
       // Create new bracket
       const insertQuery = 'INSERT INTO simple_brackets (category_id, bracket_name, bracket_data) VALUES ($1, $2, $3)';
-      await db.query(insertQuery, [category_id, bracket_name, JSON.stringify(bracket_data)]);
+      await pool.query(insertQuery, [category_id, bracket_name, JSON.stringify(bracket_data)]);
     }
     
     res.json({ message: 'Bracket saved successfully' });
@@ -717,7 +718,7 @@ exports.updateBracketMatch = async (req, res) => {
     
     // Get current bracket
     const getQuery = 'SELECT bracket_data FROM simple_brackets WHERE category_id = $1';
-    const result = await db.query(getQuery, [category_id]);
+    const result = await pool.query(getQuery, [category_id]);
     
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Bracket not found' });
@@ -740,8 +741,8 @@ exports.updateBracketMatch = async (req, res) => {
     }
     
     // Update the bracket
-    const updateQuery = 'UPDATE simple_brackets SET bracket_data = $1, updated_at = CURRENT_TIMESTAMP WHERE category_id = $2';
-    await db.query(updateQuery, [JSON.stringify(bracketData), category_id]);
+    const updateQuery = 'UPDATE simple_brackets SET bracket_data = $1 WHERE category_id = $2';
+    await pool.query(updateQuery, [JSON.stringify(bracketData), category_id]);
     
     res.json({ message: 'Match updated successfully' });
   } catch (err) {
