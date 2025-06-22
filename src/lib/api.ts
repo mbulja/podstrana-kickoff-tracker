@@ -1,4 +1,4 @@
-const PRODUCTION_API_URL = 'https://your-backend-app.onrender.com'; // Zamijenite s vašim Render URL-om
+const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Vaš stvarni Render URL
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
 const API_BASE_URL = import.meta.env.VITE_API_URL || PRODUCTION_API_URL;
