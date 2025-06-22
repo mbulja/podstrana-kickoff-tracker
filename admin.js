@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
@@ -44,9 +43,9 @@ router.get('/news', authenticateAdmin, adminController.getNews);
 router.post('/news', authenticateAdmin, adminController.addNews);
 router.delete('/news/:id', authenticateAdmin, adminController.deleteNews);
 router.post('/upload-image', authenticateAdmin, adminController.uploadMiddleware, adminController.uploadImage);
-router.get('/bracket/:categoryId', adminController.getBracket);
-router.post('/bracket', adminController.saveBracket);
-router.put('/bracket/match', adminController.updateBracketMatch);
+router.get('/bracket/:categoryId', authenticateAdmin, adminController.getBracket);
+router.post('/bracket', authenticateAdmin, adminController.saveBracket);
+router.put('/bracket/match', authenticateAdmin, adminController.updateBracketMatch);
 router.put('/players/:id', authenticateAdmin, adminController.updatePlayer);
 router.delete('/players/:id', authenticateAdmin, adminController.deletePlayer);
 
