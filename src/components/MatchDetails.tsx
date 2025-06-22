@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -85,14 +86,35 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     enabled: !!matchId && isOpen,
   });
 
+  // Fetch players separately from team endpoints since they might not be in match details
+  const { data: homeTeamPlayers = [] } = useQuery({
+    queryKey: ['teamPlayers', matchDetails?.home_team_id],
+    queryFn: () => apiClient.get(api.public.getPlayersByTeam(matchDetails?.home_team_id)),
+    enabled: !!matchDetails?.home_team_id,
+  });
+
+  const { data: awayTeamPlayers = [] } = useQuery({
+    queryKey: ['teamPlayers', matchDetails?.away_team_id],
+    queryFn: () => apiClient.get(api.public.getPlayersByTeam(matchDetails?.away_team_id)),
+    enabled: !!matchDetails?.away_team_id,
+  });
+
   console.log('Match details data:', matchDetails);
   console.log('Raw match details response from backend:', JSON.stringify(matchDetails, null, 2));
+  console.log('Home team players:', homeTeamPlayers);
+  console.log('Away team players:', awayTeamPlayers);
 
   if (!matchId) return null;
 
   const timeline = createTimeline(matchDetails);
-  const homeTeamPlayers = getTeamPlayers(matchDetails, matchDetails?.home_team_id);
-  const awayTeamPlayers = getTeamPlayers(matchDetails, matchDetails?.away_team_id);
+  
+  // Use the fetched team players instead of trying to get them from match details
+  const homeTeamPlayersFiltered = homeTeamPlayers.filter((player: any) => 
+    player.team_id === matchDetails?.home_team_id
+  );
+  const awayTeamPlayersFiltered = awayTeamPlayers.filter((player: any) => 
+    player.team_id === matchDetails?.away_team_id
+  );
 
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
@@ -155,23 +177,42 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               />
 
               {/* Team Squads with Events - Responsive Layout */}
-              {formattedMatchDetails.players && formattedMatchDetails.players.length > 0 && (
+              {(homeTeamPlayersFiltered.length > 0 || awayTeamPlayersFiltered.length > 0) && (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
                   {/* Home Team Players - Left Side on Desktop, Top on Mobile */}
-                  <TeamSquad
-                    teamName={formattedMatchDetails.home_team_name}
-                    players={homeTeamPlayers}
-                    teamColor="blue"
-                    getPlayerEvents={getPlayerEventsForMatch}
-                  />
+                  {homeTeamPlayersFiltered.length > 0 && (
+                    <TeamSquad
+                      teamName={formattedMatchDetails.home_team_name}
+                      players={homeTeamPlayersFiltered}
+                      teamColor="blue"
+                      getPlayerEvents={getPlayerEventsForMatch}
+                    />
+                  )}
 
                   {/* Away Team Players - Right Side on Desktop, Bottom on Mobile */}
-                  <TeamSquad
-                    teamName={formattedMatchDetails.away_team_name}
-                    players={awayTeamPlayers}
-                    teamColor="red"
-                    getPlayerEvents={getPlayerEventsForMatch}
-                  />
+                  {awayTeamPlayersFiltered.length > 0 && (
+                    <TeamSquad
+                      teamName={formattedMatchDetails.away_team_name}
+                      players={awayTeamPlayersFiltered}
+                      teamColor="red"
+                      getPlayerEvents={getPlayerEventsForMatch}
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* Debug info for players */}
+              {homeTeamPlayersFiltered.length === 0 && awayTeamPlayersFiltered.length === 0 && (
+                <div className="text-center py-4 text-gray-500 bg-gray-50 rounded">
+                  <p className="text-sm">Igrači nisu pronađeni za ovu utakmicu</p>
+                  <div className="text-xs mt-2">
+                    Home team ID: {formattedMatchDetails.home_team_id} | 
+                    Away team ID: {formattedMatchDetails.away_team_id}
+                  </div>
+                  <div className="text-xs mt-1">
+                    Home players: {homeTeamPlayers.length} | 
+                    Away players: {awayTeamPlayers.length}
+                  </div>
                 </div>
               )}
 

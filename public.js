@@ -24,7 +24,7 @@ router.get('/categories', publicController.getCategories);
 router.get('/bracket/:categoryId', publicController.getBracket);
 router.get('/matches/category/:category_id', publicController.getMatchesByCategory);
 
-// Add missing route that frontend expects
+// Add missing route that frontend expects - this was already here
 router.get('/match/:id', publicController.getMatchDetails);
 
 module.exports = router;
