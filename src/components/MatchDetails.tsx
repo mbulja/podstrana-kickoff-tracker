@@ -47,17 +47,19 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     queryFn: async () => {
       if (!matchId) return null;
       
-      console.log('Fetching match details for ID:', matchId);
+      console.log('🔍 Fetching match details for ID:', matchId);
       
       try {
         // Try the full details endpoint first
-        console.log('Trying full details endpoint...');
+        console.log('🔍 Trying full details endpoint...');
         const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
-        console.log('Full details response:', fullDetails);
+        console.log('✅ Full details response received:', fullDetails);
+        console.log('🎯 Players in response:', fullDetails?.players);
+        console.log('🎯 Players array length:', fullDetails?.players?.length);
         return fullDetails;
       } catch (error) {
-        console.log('Full details endpoint failed:', error);
-        console.log('Trying fallback approach...');
+        console.log('❌ Full details endpoint failed:', error);
+        console.log('🔄 Trying fallback approach...');
         
         // Fallback: get basic match details and additional data separately
         try {
@@ -67,9 +69,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
             apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => [])
           ]);
           
-          console.log('Fallback match data:', matchData);
-          console.log('Fallback goals:', goals);
-          console.log('Fallback cards:', cards);
+          console.log('🔄 Fallback match data:', matchData);
+          console.log('🔄 Fallback goals:', goals);
+          console.log('🔄 Fallback cards:', cards);
           
           return {
             ...matchData,
@@ -78,7 +80,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
             players: [] // Will be empty but prevents errors
           };
         } catch (fallbackError) {
-          console.error('Fallback also failed:', fallbackError);
+          console.error('❌ Fallback also failed:', fallbackError);
           throw new Error('Could not fetch match details');
         }
       }
@@ -86,26 +88,44 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     enabled: !!matchId && isOpen,
   });
 
-  console.log('Match details data:', matchDetails);
-  console.log('Raw match details response from backend:', JSON.stringify(matchDetails, null, 2));
+  console.log('🔍 Match details state:', matchDetails);
+  console.log('🔍 Raw JSON:', JSON.stringify(matchDetails, null, 2));
 
-  if (!matchId) return null;
+  if (!matchId) {
+    console.log('❌ No matchId provided');
+    return null;
+  }
+
+  // DETAILED DEBUGGING FOR PLAYERS
+  console.log('🎯 === PLAYER DEBUGGING START ===');
+  console.log('🎯 matchDetails exists:', !!matchDetails);
+  console.log('🎯 matchDetails.players exists:', !!matchDetails?.players);
+  console.log('🎯 matchDetails.players type:', typeof matchDetails?.players);
+  console.log('🎯 matchDetails.players is array:', Array.isArray(matchDetails?.players));
+  console.log('🎯 matchDetails.players length:', matchDetails?.players?.length);
+  console.log('🎯 All players raw data:', matchDetails?.players);
+  console.log('🎯 Home team ID:', matchDetails?.home_team_id);
+  console.log('🎯 Away team ID:', matchDetails?.away_team_id);
 
   const timeline = createTimeline(matchDetails);
   
   // Use the players from matchDetails instead of fetching separately
-  const homeTeamPlayersFiltered = (matchDetails?.players || []).filter((player: any) => 
-    player.team_id === matchDetails?.home_team_id
-  );
-  const awayTeamPlayersFiltered = (matchDetails?.players || []).filter((player: any) => 
-    player.team_id === matchDetails?.away_team_id
-  );
+  const allPlayers = matchDetails?.players || [];
+  console.log('🎯 All players after assignment:', allPlayers);
+  
+  const homeTeamPlayersFiltered = allPlayers.filter((player: any) => {
+    console.log('🎯 Checking player for home team:', player, 'player.team_id:', player.team_id, 'home_team_id:', matchDetails?.home_team_id);
+    return player.team_id === matchDetails?.home_team_id;
+  });
+  
+  const awayTeamPlayersFiltered = allPlayers.filter((player: any) => {
+    console.log('🎯 Checking player for away team:', player, 'player.team_id:', player.team_id, 'away_team_id:', matchDetails?.away_team_id);
+    return player.team_id === matchDetails?.away_team_id;
+  });
 
-  console.log('All players from match details:', matchDetails?.players);
-  console.log('Home team players filtered:', homeTeamPlayersFiltered);
-  console.log('Away team players filtered:', awayTeamPlayersFiltered);
-  console.log('Home team ID:', matchDetails?.home_team_id);
-  console.log('Away team ID:', matchDetails?.away_team_id);
+  console.log('🎯 Home team players filtered result:', homeTeamPlayersFiltered);
+  console.log('🎯 Away team players filtered result:', awayTeamPlayersFiltered);
+  console.log('🎯 === PLAYER DEBUGGING END ===');
 
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
@@ -166,6 +186,19 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 goals={formattedMatchDetails.goals || []} 
                 cards={formattedMatchDetails.cards || []} 
               />
+
+              {/* EXTRA DEBUG INFO FOR PLAYERS */}
+              <div className="bg-yellow-50 border border-yellow-200 rounded p-4">
+                <h4 className="font-bold text-yellow-800 mb-2">🐛 DEBUG INFO - PLAYERS</h4>
+                <div className="text-xs space-y-1">
+                  <div>Total players from API: {(matchDetails?.players || []).length}</div>
+                  <div>Home team ID: {matchDetails?.home_team_id}</div>
+                  <div>Away team ID: {matchDetails?.away_team_id}</div>
+                  <div>Home filtered count: {homeTeamPlayersFiltered.length}</div>
+                  <div>Away filtered count: {awayTeamPlayersFiltered.length}</div>
+                  <div>Raw players data: {JSON.stringify(matchDetails?.players || [])}</div>
+                </div>
+              </div>
 
               {/* Team Squads with Events - Responsive Layout */}
               {(homeTeamPlayersFiltered.length > 0 || awayTeamPlayersFiltered.length > 0) && (
