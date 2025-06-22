@@ -18,7 +18,7 @@ const getApiBaseUrl = () => {
     return DEVELOPMENT_API_URL;
   }
   
-  // Inače koristi production URL
+  // Za sve production domene (uključujući malonogometniturnirpodstrana.hr)
   return PRODUCTION_API_URL;
 };
 
@@ -26,6 +26,7 @@ const FINAL_API_BASE_URL = getApiBaseUrl();
 
 console.log('🌐 API Base URL:', FINAL_API_BASE_URL);
 console.log('🔧 Environment:', import.meta.env.DEV ? 'Development' : 'Production');
+console.log('🌍 Current hostname:', window.location.hostname);
 
 // API helper functions
 export const api = {
