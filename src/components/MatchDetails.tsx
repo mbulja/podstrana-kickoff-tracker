@@ -9,7 +9,7 @@ import MatchHeader from './match/MatchHeader';
 import MatchTimeline from './match/MatchTimeline';
 import MatchEvents from './match/MatchEvents';
 import TeamSquad from './match/TeamSquad';
-import { createTimeline, getPlayerEvents, getTeamPlayers } from './match/utils';
+import { createTimeline, getPlayerEvents } from './match/utils';
 
 interface MatchDetailsProps {
   matchId: number | null;
@@ -86,35 +86,26 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     enabled: !!matchId && isOpen,
   });
 
-  // Fetch players separately from team endpoints since they might not be in match details
-  const { data: homeTeamPlayers = [] } = useQuery({
-    queryKey: ['teamPlayers', matchDetails?.home_team_id],
-    queryFn: () => apiClient.get(api.public.getPlayersByTeam(matchDetails?.home_team_id)),
-    enabled: !!matchDetails?.home_team_id,
-  });
-
-  const { data: awayTeamPlayers = [] } = useQuery({
-    queryKey: ['teamPlayers', matchDetails?.away_team_id],
-    queryFn: () => apiClient.get(api.public.getPlayersByTeam(matchDetails?.away_team_id)),
-    enabled: !!matchDetails?.away_team_id,
-  });
-
   console.log('Match details data:', matchDetails);
   console.log('Raw match details response from backend:', JSON.stringify(matchDetails, null, 2));
-  console.log('Home team players:', homeTeamPlayers);
-  console.log('Away team players:', awayTeamPlayers);
 
   if (!matchId) return null;
 
   const timeline = createTimeline(matchDetails);
   
-  // Use the fetched team players instead of trying to get them from match details
-  const homeTeamPlayersFiltered = homeTeamPlayers.filter((player: any) => 
+  // Use the players from matchDetails instead of fetching separately
+  const homeTeamPlayersFiltered = (matchDetails?.players || []).filter((player: any) => 
     player.team_id === matchDetails?.home_team_id
   );
-  const awayTeamPlayersFiltered = awayTeamPlayers.filter((player: any) => 
+  const awayTeamPlayersFiltered = (matchDetails?.players || []).filter((player: any) => 
     player.team_id === matchDetails?.away_team_id
   );
+
+  console.log('All players from match details:', matchDetails?.players);
+  console.log('Home team players filtered:', homeTeamPlayersFiltered);
+  console.log('Away team players filtered:', awayTeamPlayersFiltered);
+  console.log('Home team ID:', matchDetails?.home_team_id);
+  console.log('Away team ID:', matchDetails?.away_team_id);
 
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
@@ -210,8 +201,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                     Away team ID: {formattedMatchDetails.away_team_id}
                   </div>
                   <div className="text-xs mt-1">
-                    Home players: {homeTeamPlayers.length} | 
-                    Away players: {awayTeamPlayers.length}
+                    Total players from API: {(matchDetails?.players || []).length} | 
+                    Home filtered: {homeTeamPlayersFiltered.length} | 
+                    Away filtered: {awayTeamPlayersFiltered.length}
                   </div>
                 </div>
               )}
