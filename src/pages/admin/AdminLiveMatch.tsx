@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -102,15 +101,17 @@ const AdminLiveMatch = () => {
     staleTime: 0
   });
 
-  // Fetch cards for this match
+  // Fetch cards for this match - FIXED to use admin endpoint
   const { data: cards = [] } = useQuery({
     queryKey: ['match-cards', matchId],
     queryFn: () => {
       console.log('Fetching cards for match ID:', matchId);
-      console.log('Cards API URL:', api.public.getCardsByMatch(matchId));
-      return apiClient.get(api.public.getCardsByMatch(matchId));
+      console.log('Cards API URL:', api.admin.getCards(matchId));
+      return apiClient.get(api.admin.getCards(matchId));
     },
-    enabled: !!matchId && !isNaN(matchId)
+    enabled: !!matchId && !isNaN(matchId),
+    refetchInterval: 2000,
+    staleTime: 0
   });
 
   // Fetch players for this match

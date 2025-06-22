@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 const publicController = require('../controllers/publicController');
@@ -21,6 +22,7 @@ router.get('/sponsors', publicController.getSponsors);
 router.get('/news', newsController.getAllNews);
 router.get('/categories', publicController.getCategories);
 router.get('/bracket/:categoryId', publicController.getBracket);
+router.get('/matches/category/:category_id', publicController.getMatchesByCategory);
 
 // Add missing route that frontend expects
 router.get('/match/:id', publicController.getMatchDetails);

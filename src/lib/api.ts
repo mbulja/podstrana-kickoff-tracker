@@ -92,6 +92,7 @@ export const api = {
     addGoal: () => `${FINAL_API_BASE_URL}/api/admin/goals`,
     updateGoal: (goalId: number) => `${FINAL_API_BASE_URL}/api/admin/goals/${goalId}`,
     deleteGoal: (goalId: number) => `${FINAL_API_BASE_URL}/api/admin/goals/${goalId}`,
+    getCards: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/cards?match_id=${matchId}`,
     addCard: () => `${FINAL_API_BASE_URL}/api/admin/cards`,
     updateCard: (cardId: number) => `${FINAL_API_BASE_URL}/api/admin/cards/${cardId}`,
     deleteCard: (cardId: number) => `${FINAL_API_BASE_URL}/api/admin/cards/${cardId}`,
