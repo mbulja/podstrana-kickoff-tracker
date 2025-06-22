@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -93,21 +94,22 @@ const AdminLiveMatch = () => {
     queryKey: ['match-goals', matchId],
     queryFn: () => {
       console.log('Fetching goals for match ID:', matchId);
-      console.log('Goals API URL:', api.public.getGoalsByMatch(matchId));
-      return apiClient.get(api.public.getGoalsByMatch(matchId));
+      console.log('Goals API URL:', `${api.admin.getGoals(0).replace('?match_id=0', '')}?match_id=${matchId}`);
+      return apiClient.get(`${api.admin.getGoals(0).replace('?match_id=0', '')}?match_id=${matchId}`);
     },
     enabled: !!matchId && !isNaN(matchId),
     refetchInterval: 2000,
     staleTime: 0
   });
 
-  // Fetch cards for this match - FIXED to use admin endpoint
-  const { data: cards = [] } = useQuery({
+  // Fetch cards for this match using admin endpoint with query parameter
+  const { data: cards = [], refetch: refetchCards } = useQuery({
     queryKey: ['match-cards', matchId],
     queryFn: () => {
       console.log('Fetching cards for match ID:', matchId);
-      console.log('Cards API URL:', api.admin.getCards(matchId));
-      return apiClient.get(api.admin.getCards(matchId));
+      const cardsUrl = `${api.admin.getCards(0).replace('?match_id=0', '')}?match_id=${matchId}`;
+      console.log('Cards API URL:', cardsUrl);
+      return apiClient.get(cardsUrl);
     },
     enabled: !!matchId && !isNaN(matchId),
     refetchInterval: 2000,
@@ -115,10 +117,15 @@ const AdminLiveMatch = () => {
   });
 
   // Fetch players for this match
-  const { data: matchPlayers } = useQuery({
+  const { data: matchPlayers, refetch: refetchPlayers } = useQuery({
     queryKey: ['match-players', matchId],
-    queryFn: () => apiClient.get(api.admin.getPlayersByMatch(matchId)),
-    enabled: !!matchId && !isNaN(matchId)
+    queryFn: () => {
+      console.log('Fetching players for match ID:', matchId);
+      console.log('Players API URL:', api.admin.getPlayersByMatch(matchId));
+      return apiClient.get(api.admin.getPlayersByMatch(matchId));
+    },
+    enabled: !!matchId && !isNaN(matchId),
+    refetchInterval: 2000
   });
 
   // Add goal mutation with immediate refetch and cache invalidation
@@ -145,11 +152,20 @@ const AdminLiveMatch = () => {
   // Add card mutation
   const addCardMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addCard(), data),
-    onSuccess: () => {
+    onSuccess: async () => {
+      console.log('Card added successfully, refetching...');
+      // Force remove from cache
+      queryClient.removeQueries({ queryKey: ['match-cards', matchId] });
+      // Immediately refetch cards
+      await refetchCards();
       queryClient.invalidateQueries({ queryKey: ['match-cards'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card added successfully" });
       setCardForm({ player_id: '', card_type_id: '1', minute: '' });
+    },
+    onError: (error) => {
+      console.error('Error adding card:', error);
+      toast({ title: "Error adding card", variant: "destructive" });
     }
   });
 
@@ -171,7 +187,12 @@ const AdminLiveMatch = () => {
   // Delete card mutation
   const deleteCardMutation = useMutation({
     mutationFn: (cardId: number) => apiClient.delete(api.admin.deleteCard(cardId)),
-    onSuccess: () => {
+    onSuccess: async () => {
+      console.log('Card deleted successfully, refetching...');
+      // Force remove from cache
+      queryClient.removeQueries({ queryKey: ['match-cards', matchId] });
+      // Immediately refetch cards
+      await refetchCards();
       queryClient.invalidateQueries({ queryKey: ['match-cards'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card deleted successfully" });
@@ -221,6 +242,12 @@ const AdminLiveMatch = () => {
   const handleAddCard = (e: React.FormEvent) => {
     e.preventDefault();
     if (!matchId) return;
+    console.log('Adding card with data:', {
+      match_id: matchId,
+      player_id: parseInt(cardForm.player_id),
+      card_type_id: parseInt(cardForm.card_type_id),
+      minute: parseInt(cardForm.minute)
+    });
     addCardMutation.mutate({
       match_id: matchId,
       player_id: parseInt(cardForm.player_id),
@@ -229,12 +256,33 @@ const AdminLiveMatch = () => {
     });
   };
 
-  // Force refresh goals function
+  // Force refresh functions
   const forceRefreshGoals = async () => {
     console.log('Force refreshing goals...');
     queryClient.removeQueries({ queryKey: ['match-goals', matchId] });
     await refetchGoals();
   };
+
+  const forceRefreshCards = async () => {
+    console.log('Force refreshing cards...');
+    queryClient.removeQueries({ queryKey: ['match-cards', matchId] });
+    await refetchCards();
+  };
+
+  const forceRefreshPlayers = async () => {
+    console.log('Force refreshing players...');
+    queryClient.removeQueries({ queryKey: ['match-players', matchId] });
+    await refetchPlayers();
+  };
+
+  // Debug logging
+  console.log('=== ADMIN LIVE MATCH DEBUG ===');
+  console.log('Match ID:', matchId);
+  console.log('Match details:', matchDetails);
+  console.log('Goals data:', goals);
+  console.log('Cards data:', cards);
+  console.log('Match players:', matchPlayers);
+  console.log('=== END DEBUG ===');
 
   if (isLoading) {
     return (
@@ -270,9 +318,6 @@ const AdminLiveMatch = () => {
   }
 
   const match = matchDetails;
-
-  console.log('=== RENDER DEBUG ===');
-  console.log('Current match details:', match);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -503,16 +548,24 @@ const AdminLiveMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5" />
-                Cards ({cards.length})
+                Cards ({Array.isArray(cards) ? cards.length : 0})
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={forceRefreshCards}
+                  className="ml-auto"
+                >
+                  Force Refresh
+                </Button>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {cards.length > 0 ? (
-                  cards.map((card: any) => (
-                    <div key={card.card_id} className="flex justify-between items-center p-3 bg-yellow-50 rounded">
+                {cards && Array.isArray(cards) && cards.length > 0 ? (
+                  cards.map((card: any, index: number) => (
+                    <div key={card.card_id || index} className="flex justify-between items-center p-3 bg-yellow-50 rounded">
                       <div>
-                        <div className="font-medium">{card.player_name || `${card.first_name} ${card.last_name}`}</div>
+                        <div className="font-medium">{card.player_name || `${card.first_name} ${card.last_name}` || 'Unknown Player'}</div>
                         <div className="text-sm text-gray-600 flex items-center gap-2">
                           <Clock className="w-3 h-3" />
                           {card.minute}'
@@ -520,23 +573,71 @@ const AdminLiveMatch = () => {
                             {card.card_type}
                           </Badge>
                         </div>
+                        <div className="text-xs text-gray-400">
+                          Card ID: {card.card_id || 'N/A'}
+                        </div>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => deleteCardMutation.mutate(card.card_id)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      {card.card_id && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => deleteCardMutation.mutate(card.card_id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
                     </div>
                   ))
                 ) : (
-                  <p className="text-gray-500 text-center">No cards issued yet</p>
+                  <div className="text-center p-4">
+                    <p className="text-gray-500">No cards found</p>
+                    <div className="text-xs text-gray-400 mt-2">
+                      Debug: Cards array length = {Array.isArray(cards) ? cards.length : 'Not array'}
+                    </div>
+                  </div>
                 )}
               </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Match Players Debug */}
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              Match Players Debug ({Array.isArray(matchPlayers) ? matchPlayers.length : 0})
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={forceRefreshPlayers}
+                className="ml-auto"
+              >
+                Force Refresh Players
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {matchPlayers && Array.isArray(matchPlayers) && matchPlayers.length > 0 ? (
+                matchPlayers.map((player: any, index: number) => (
+                  <div key={player.player_id || index} className="p-2 bg-gray-50 rounded">
+                    <div className="font-medium">{player.first_name} {player.last_name}</div>
+                    <div className="text-xs text-gray-500">
+                      Player ID: {player.player_id} | Match Player ID: {player.match_player_id}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center p-4">
+                  <p className="text-gray-500">No players found</p>
+                  <div className="text-xs text-gray-400 mt-2">
+                    Debug: Players array = {JSON.stringify(matchPlayers)}
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
