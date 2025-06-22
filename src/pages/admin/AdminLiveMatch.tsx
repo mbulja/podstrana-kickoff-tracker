@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -66,9 +65,9 @@ const AdminLiveMatch = () => {
 
   console.log('=== API URLs BEING USED ===');
   console.log('Match details URL:', api.public.getMatchFullDetails(matchId));
-  console.log('Goals URL:', api.admin.getGoals(matchId));
-  console.log('Cards URL:', api.admin.getCards(matchId));
-  console.log('Players URL:', api.admin.getPlayersByMatch(matchId));
+  console.log('Goals URL (PUBLIC):', api.public.getGoalsByMatch(matchId));
+  console.log('Cards URL (PUBLIC):', api.public.getCardsByMatch(matchId));
+  console.log('Players URL (ADMIN):', api.admin.getPlayersByMatch(matchId));
   console.log('=== END API URLs ===');
 
   // Fetch match details from public endpoint
@@ -89,15 +88,15 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match from admin endpoint
+  // Fetch goals for this match from PUBLIC endpoint (same as goals work)
   const { data: goals = [], refetch: refetchGoals } = useQuery({
-    queryKey: ['admin-match-goals', matchId],
+    queryKey: ['public-match-goals', matchId],
     queryFn: async () => {
-      console.log('Fetching admin goals for match ID:', matchId);
-      const url = api.admin.getGoals(matchId);
-      console.log('Admin Goals API URL:', url);
+      console.log('Fetching PUBLIC goals for match ID:', matchId);
+      const url = api.public.getGoalsByMatch(matchId);
+      console.log('Public Goals API URL:', url);
       const result = await apiClient.get(url);
-      console.log('Admin goals response:', result);
+      console.log('Public goals response:', result);
       return result;
     },
     enabled: !!matchId && !isNaN(matchId),
@@ -105,15 +104,15 @@ const AdminLiveMatch = () => {
     staleTime: 0
   });
 
-  // Fetch cards for this match from admin endpoint
+  // Fetch cards for this match from PUBLIC endpoint (same as goals work)
   const { data: cards = [], refetch: refetchCards } = useQuery({
-    queryKey: ['admin-match-cards', matchId],
+    queryKey: ['public-match-cards', matchId],
     queryFn: async () => {
-      console.log('Fetching admin cards for match ID:', matchId);
-      const url = api.admin.getCards(matchId);
-      console.log('Admin Cards API URL:', url);
+      console.log('Fetching PUBLIC cards for match ID:', matchId);
+      const url = api.public.getCardsByMatch(matchId);
+      console.log('Public Cards API URL:', url);
       const result = await apiClient.get(url);
-      console.log('Admin cards response:', result);
+      console.log('Public cards response:', result);
       return result;
     },
     enabled: !!matchId && !isNaN(matchId),
@@ -142,11 +141,11 @@ const AdminLiveMatch = () => {
     onSuccess: async () => {
       console.log('Goal added successfully, refetching...');
       // Force remove from cache
-      queryClient.removeQueries({ queryKey: ['match-goals', matchId] });
+      queryClient.removeQueries({ queryKey: ['public-match-goals', matchId] });
       // Immediately refetch goals
       await refetchGoals();
       // Also invalidate all related queries
-      queryClient.invalidateQueries({ queryKey: ['match-goals'] });
+      queryClient.invalidateQueries({ queryKey: ['public-match-goals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal added successfully" });
       setGoalForm({ player_id: '', goal_minute: '' });
@@ -163,10 +162,10 @@ const AdminLiveMatch = () => {
     onSuccess: async () => {
       console.log('Card added successfully, refetching...');
       // Force remove from cache
-      queryClient.removeQueries({ queryKey: ['match-cards', matchId] });
+      queryClient.removeQueries({ queryKey: ['public-match-cards', matchId] });
       // Immediately refetch cards
       await refetchCards();
-      queryClient.invalidateQueries({ queryKey: ['match-cards'] });
+      queryClient.invalidateQueries({ queryKey: ['public-match-cards'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card added successfully" });
       setCardForm({ player_id: '', card_type_id: '1', minute: '' });
@@ -183,10 +182,10 @@ const AdminLiveMatch = () => {
     onSuccess: async () => {
       console.log('Goal deleted successfully, refetching...');
       // Force remove from cache
-      queryClient.removeQueries({ queryKey: ['match-goals', matchId] });
+      queryClient.removeQueries({ queryKey: ['public-match-goals', matchId] });
       // Immediately refetch goals
       await refetchGoals();
-      queryClient.invalidateQueries({ queryKey: ['match-goals'] });
+      queryClient.invalidateQueries({ queryKey: ['public-match-goals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal deleted successfully" });
     }
@@ -198,10 +197,10 @@ const AdminLiveMatch = () => {
     onSuccess: async () => {
       console.log('Card deleted successfully, refetching...');
       // Force remove from cache
-      queryClient.removeQueries({ queryKey: ['match-cards', matchId] });
+      queryClient.removeQueries({ queryKey: ['public-match-cards', matchId] });
       // Immediately refetch cards
       await refetchCards();
-      queryClient.invalidateQueries({ queryKey: ['match-cards'] });
+      queryClient.invalidateQueries({ queryKey: ['public-match-cards'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card deleted successfully" });
     }
@@ -267,19 +266,19 @@ const AdminLiveMatch = () => {
   // Force refresh functions
   const forceRefreshGoals = async () => {
     console.log('Force refreshing goals...');
-    queryClient.removeQueries({ queryKey: ['match-goals', matchId] });
+    queryClient.removeQueries({ queryKey: ['public-match-goals', matchId] });
     await refetchGoals();
   };
 
   const forceRefreshCards = async () => {
     console.log('Force refreshing cards...');
-    queryClient.removeQueries({ queryKey: ['match-cards', matchId] });
+    queryClient.removeQueries({ queryKey: ['public-match-cards', matchId] });
     await refetchCards();
   };
 
   const forceRefreshPlayers = async () => {
     console.log('Force refreshing players...');
-    queryClient.removeQueries({ queryKey: ['match-players', matchId] });
+    queryClient.removeQueries({ queryKey: ['admin-match-players', matchId] });
     await refetchPlayers();
   };
 
