@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -128,8 +127,8 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
 
-  // Get the actual duration from match details
-  const matchDuration = matchDetails?.duration || matchDetails?.match_duration || matchDetails?.game_duration || matchDetails?.time_duration || 40;
+  // Get the actual duration from match details - use the duration field that was set when creating the match
+  const matchDuration = matchDetails?.duration || 30; // Default to 30 if no duration is set
 
   // Format the match details with Croatian date format
   const formattedMatchDetails = matchDetails ? {
