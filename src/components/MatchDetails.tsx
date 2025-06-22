@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -53,6 +54,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         console.log('🔍 Trying full details endpoint...');
         const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
         console.log('✅ Full details response received:', fullDetails);
+        console.log('🎯 DURATION DEBUG - API Response duration:', fullDetails.duration, 'type:', typeof fullDetails.duration);
         return fullDetails;
       } catch (error) {
         console.log('❌ Full details endpoint failed:', error);
@@ -127,8 +129,17 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
 
+  // DEBUG: Log all duration related fields
+  console.log('🎯 === DURATION DEBUG ===');
+  console.log('🎯 matchDetails.duration:', matchDetails?.duration, 'type:', typeof matchDetails?.duration);
+  console.log('🎯 matchDetails.match_duration:', matchDetails?.match_duration, 'type:', typeof matchDetails?.match_duration);
+  console.log('🎯 matchDetails.game_duration:', matchDetails?.game_duration, 'type:', typeof matchDetails?.game_duration);
+  console.log('🎯 matchDetails.time_duration:', matchDetails?.time_duration, 'type:', typeof matchDetails?.time_duration);
+
   // Get the actual duration from match details - use the duration field that was set when creating the match
   const matchDuration = matchDetails?.duration || 30; // Default to 30 if no duration is set
+  console.log('🎯 Final matchDuration:', matchDuration);
+  console.log('🎯 === END DURATION DEBUG ===');
 
   // Format the match details with Croatian date format
   const formattedMatchDetails = matchDetails ? {
