@@ -54,8 +54,6 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         console.log('🔍 Trying full details endpoint...');
         const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
         console.log('✅ Full details response received:', fullDetails);
-        console.log('🎯 Players in response:', fullDetails?.players);
-        console.log('🎯 Players array length:', fullDetails?.players?.length);
         return fullDetails;
       } catch (error) {
         console.log('❌ Full details endpoint failed:', error);
@@ -88,60 +86,50 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
     enabled: !!matchId && isOpen,
   });
 
-  console.log('🔍 Match details state:', matchDetails);
-  console.log('🔍 Raw JSON:', JSON.stringify(matchDetails, null, 2));
-
   if (!matchId) {
-    console.log('❌ No matchId provided');
     return null;
   }
 
-  // DETAILED DEBUGGING FOR PLAYERS
-  console.log('🎯 === PLAYER DEBUGGING START ===');
-  console.log('🎯 matchDetails exists:', !!matchDetails);
-  console.log('🎯 matchDetails.players exists:', !!matchDetails?.players);
-  console.log('🎯 matchDetails.players type:', typeof matchDetails?.players);
-  console.log('🎯 matchDetails.players is array:', Array.isArray(matchDetails?.players));
-  console.log('🎯 matchDetails.players length:', matchDetails?.players?.length);
-  console.log('🎯 All players raw data:', matchDetails?.players);
-  console.log('🎯 Home team ID:', matchDetails?.home_team_id);
-  console.log('🎯 Away team ID:', matchDetails?.away_team_id);
+  console.log('🎯 === PLAYER FILTERING DEBUG ===');
+  console.log('🎯 matchDetails:', matchDetails);
+  console.log('🎯 matchDetails.players:', matchDetails?.players);
+  console.log('🎯 home_team_id:', matchDetails?.home_team_id, 'type:', typeof matchDetails?.home_team_id);
+  console.log('🎯 away_team_id:', matchDetails?.away_team_id, 'type:', typeof matchDetails?.away_team_id);
 
   const timeline = createTimeline(matchDetails);
   
-  // Use the players from matchDetails instead of fetching separately
+  // Use the players from matchDetails
   const allPlayers = matchDetails?.players || [];
-  console.log('🎯 All players after assignment:', allPlayers);
-  
+  console.log('🎯 All players:', allPlayers);
+
+  // Fixed filtering with proper type conversion
   const homeTeamPlayersFiltered = allPlayers.filter((player: any) => {
-    console.log('🎯 Checking player for home team:', player, 'player.team_id:', player.team_id, 'home_team_id:', matchDetails?.home_team_id);
-    return player.team_id === matchDetails?.home_team_id;
+    console.log('🎯 Player:', player.first_name, player.last_name, 'team_id:', player.team_id, 'type:', typeof player.team_id);
+    console.log('🎯 Comparing with home_team_id:', matchDetails?.home_team_id);
+    // Convert both to numbers for comparison
+    const playerTeamId = Number(player.team_id);
+    const homeTeamId = Number(matchDetails?.home_team_id);
+    const isHomePlayer = playerTeamId === homeTeamId;
+    console.log('🎯 playerTeamId:', playerTeamId, 'homeTeamId:', homeTeamId, 'isHomePlayer:', isHomePlayer);
+    return isHomePlayer;
   });
   
   const awayTeamPlayersFiltered = allPlayers.filter((player: any) => {
-    console.log('🎯 Checking player for away team:', player, 'player.team_id:', player.team_id, 'away_team_id:', matchDetails?.away_team_id);
-    return player.team_id === matchDetails?.away_team_id;
+    // Convert both to numbers for comparison
+    const playerTeamId = Number(player.team_id);
+    const awayTeamId = Number(matchDetails?.away_team_id);
+    return playerTeamId === awayTeamId;
   });
 
-  console.log('🎯 Home team players filtered result:', homeTeamPlayersFiltered);
-  console.log('🎯 Away team players filtered result:', awayTeamPlayersFiltered);
-  console.log('🎯 === PLAYER DEBUGGING END ===');
+  console.log('🎯 Home team players after filtering:', homeTeamPlayersFiltered);
+  console.log('🎯 Away team players after filtering:', awayTeamPlayersFiltered);
+  console.log('🎯 === END PLAYER FILTERING DEBUG ===');
 
   // Create a bound version of getPlayerEvents
   const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
 
-  // Get the actual duration from match details - check all possible field names and add extensive debugging
-  console.log('=== DURATION DEBUGGING ===');
-  console.log('Full match details object:', matchDetails);
-  console.log('Available properties:', Object.keys(matchDetails || {}));
-  console.log('Duration field:', matchDetails?.duration);
-  console.log('Match_duration field:', matchDetails?.match_duration);
-  console.log('Game_duration field:', matchDetails?.game_duration);
-  console.log('Time_duration field:', matchDetails?.time_duration);
-  
+  // Get the actual duration from match details
   const matchDuration = matchDetails?.duration || matchDetails?.match_duration || matchDetails?.game_duration || matchDetails?.time_duration || 40;
-  console.log('Final match duration used:', matchDuration);
-  console.log('=== END DURATION DEBUGGING ===');
 
   // Format the match details with Croatian date format
   const formattedMatchDetails = matchDetails ? {
@@ -166,9 +154,6 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
             <div className="text-center py-8 text-red-600">
               <div className="mb-2">Greška pri učitavanju detalja utakmice:</div>
               <div className="text-sm bg-red-50 p-4 rounded">{error.message}</div>
-              <div className="text-xs mt-2 text-gray-500">
-                Ovo se može dogoditi jer endpoint za detalje utakmice vraća "Utakmica nije pronađena" ili drugu grešku s pozadine.
-              </div>
             </div>
           ) : formattedMatchDetails ? (
             <div className="space-y-4 sm:space-y-6">
@@ -187,23 +172,10 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 cards={formattedMatchDetails.cards || []} 
               />
 
-              {/* EXTRA DEBUG INFO FOR PLAYERS */}
-              <div className="bg-yellow-50 border border-yellow-200 rounded p-4">
-                <h4 className="font-bold text-yellow-800 mb-2">🐛 DEBUG INFO - PLAYERS</h4>
-                <div className="text-xs space-y-1">
-                  <div>Total players from API: {(matchDetails?.players || []).length}</div>
-                  <div>Home team ID: {matchDetails?.home_team_id}</div>
-                  <div>Away team ID: {matchDetails?.away_team_id}</div>
-                  <div>Home filtered count: {homeTeamPlayersFiltered.length}</div>
-                  <div>Away filtered count: {awayTeamPlayersFiltered.length}</div>
-                  <div>Raw players data: {JSON.stringify(matchDetails?.players || [])}</div>
-                </div>
-              </div>
-
               {/* Team Squads with Events - Responsive Layout */}
               {(homeTeamPlayersFiltered.length > 0 || awayTeamPlayersFiltered.length > 0) && (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
-                  {/* Home Team Players - Left Side on Desktop, Top on Mobile */}
+                  {/* Home Team Players */}
                   {homeTeamPlayersFiltered.length > 0 && (
                     <TeamSquad
                       teamName={formattedMatchDetails.home_team_name}
@@ -213,7 +185,7 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                     />
                   )}
 
-                  {/* Away Team Players - Right Side on Desktop, Bottom on Mobile */}
+                  {/* Away Team Players */}
                   {awayTeamPlayersFiltered.length > 0 && (
                     <TeamSquad
                       teamName={formattedMatchDetails.away_team_name}
@@ -225,16 +197,12 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 </div>
               )}
 
-              {/* Debug info for players */}
+              {/* Debug info only if no players found */}
               {homeTeamPlayersFiltered.length === 0 && awayTeamPlayersFiltered.length === 0 && (
                 <div className="text-center py-4 text-gray-500 bg-gray-50 rounded">
                   <p className="text-sm">Igrači nisu pronađeni za ovu utakmicu</p>
                   <div className="text-xs mt-2">
-                    Home team ID: {formattedMatchDetails.home_team_id} | 
-                    Away team ID: {formattedMatchDetails.away_team_id}
-                  </div>
-                  <div className="text-xs mt-1">
-                    Total players from API: {(matchDetails?.players || []).length} | 
+                    Debug: Total API players: {allPlayers.length} | 
                     Home filtered: {homeTeamPlayersFiltered.length} | 
                     Away filtered: {awayTeamPlayersFiltered.length}
                   </div>
