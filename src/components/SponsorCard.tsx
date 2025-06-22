@@ -1,8 +1,10 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExternalLink, Building } from 'lucide-react';
+import { getImageUrl } from '@/lib/api';
 
 interface SponsorCardProps {
   sponsor: {
@@ -18,37 +20,8 @@ interface SponsorCardProps {
 const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   const [imageError, setImageError] = useState(false);
 
-  // Helper function to get the correct image URL - updated for sponsors-photos directory
-  const getImageUrl = (logoUrl: string) => {
-    if (!logoUrl) return null;
-    
-    console.log('Processing sponsor image path:', logoUrl);
-    
-    // If it's already a full URL, use it as is
-    if (logoUrl.startsWith('http')) return logoUrl;
-    
-    // If it starts with /public, we need to construct the backend URL
-    if (logoUrl.startsWith('/public')) {
-      const backendUrl = 'http://localhost:5000';
-      const fullUrl = `${backendUrl}${logoUrl}`;
-      console.log('Constructed sponsor URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // For relative paths, assume they are in public/sponsors-photos directory
-    if (!logoUrl.startsWith('/')) {
-      const backendUrl = 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public/sponsors-photos/${logoUrl}`;
-      console.log('Constructed sponsor URL from relative path:', fullUrl);
-      return fullUrl;
-    }
-    
-    return logoUrl;
-  };
-
   const handleImageError = () => {
     console.log('Sponsor image failed to load:', sponsor.logo_url);
-    console.log('Attempted URL:', getImageUrl(sponsor.logo_url));
     setImageError(true);
   };
 
@@ -97,13 +70,12 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
         {sponsor.logo_url && !imageError ? (
           <div className={`mb-4 flex items-center justify-center bg-gray-50 rounded-lg ${getTierSize(sponsor.tier)}`}>
             <img 
-              src={getImageUrl(sponsor.logo_url)} 
+              src={getImageUrl(sponsor.logo_url, 'sponsors-photos')} 
               alt={sponsor.name}
               className="max-w-full max-h-full object-contain p-4"
               onError={handleImageError}
               onLoad={() => {
                 console.log('Sponsor image loaded successfully:', sponsor.logo_url);
-                console.log('Final URL used:', getImageUrl(sponsor.logo_url));
               }}
             />
           </div>
@@ -114,8 +86,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
               <p>No logo available</p>
               {sponsor.logo_url && imageError && (
                 <div className="mt-2 text-xs">
-                  <p>Failed to load: {sponsor.logo_url}</p>
-                  <p>Attempted URL: {getImageUrl(sponsor.logo_url)}</p>
+                  <p>Failed to load image</p>
                 </div>
               )}
             </div>

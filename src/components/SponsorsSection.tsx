@@ -7,7 +7,7 @@ import { Building } from 'lucide-react';
 const SponsorsSection = () => {
   const { data: sponsors, isLoading } = useQuery({
     queryKey: ['sponsors'],
-    queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'https://your-backend-app.onrender.com'}/api/public/sponsors`)
+    queryFn: () => apiClient.get(api.admin.getSponsors())
   });
 
   if (isLoading) {

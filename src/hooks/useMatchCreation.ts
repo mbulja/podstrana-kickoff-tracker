@@ -1,7 +1,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
-import { apiClient } from '@/lib/api';
+import { api, apiClient } from '@/lib/api';
 import { MatchFormData } from '@/types/match';
 
 export const useMatchCreation = (onSuccess: () => void) => {
@@ -29,7 +29,7 @@ export const useMatchCreation = (onSuccess: () => void) => {
       console.log('Final payload being sent:', payload);
       console.log('=== END MATCH CREATION DEBUG ===');
       
-      return apiClient.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/match`, payload);
+      return apiClient.post(api.admin.createMatch(), payload);
     },
     onSuccess: (data, variables) => {
       // Invalidate admin matches query
