@@ -382,14 +382,22 @@ exports.getAllMatchesAdmin = async (req, res) => {
 };
 
 exports.addMatch = async (req, res) => {
-    try {
-        const { team1_id, team2_id, category_id, tournament_year, round_id, match_date, match_time } = req.body;
-        const newMatch = await Match.addMatch(team1_id, team2_id, category_id, tournament_year, round_id, match_date, match_time);
-        res.status(201).json({ message: 'Match added successfully', match: newMatch });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to add match' });
-    }
+    console.log('req.body:', req.body);
+  const { match_date, match_time, round_id, year, team1_id, team2_id, category_id, duration } = req.body;
+
+  if (!match_date || !match_time || !round_id || !year || !team1_id || !team2_id ||  !category_id) {
+    return res.status(400).json({ error: 'Sva polja su obavezna.' });
+  }
+
+  console.log('Duration extracted from req.body:', duration, 'type:', typeof duration);
+
+  try {
+    const newMatch = await Matches.insertMatch(match_date, match_time, round_id, year, team1_id, team2_id, category_id, duration);
+    res.status(201).json({ message: 'Utakmica dodana.', match: newMatch });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Greška pri dodavanju utakmice.' });
+  }
 };
 
 exports.changeMatchStatus = async (req, res) => {
