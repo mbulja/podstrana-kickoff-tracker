@@ -64,65 +64,73 @@ const AdminLiveMatch = () => {
     );
   }
 
+  console.log('=== API URLs BEING USED ===');
+  console.log('Match details URL:', api.public.getMatchFullDetails(matchId));
+  console.log('Goals URL:', api.admin.getGoals(matchId));
+  console.log('Cards URL:', api.admin.getCards(matchId));
+  console.log('Players URL:', api.admin.getPlayersByMatch(matchId));
+  console.log('=== END API URLs ===');
+
   // Fetch match details from public endpoint
   const { data: matchDetails, isLoading, error } = useQuery({
     queryKey: ['admin-match-details', matchId],
     queryFn: async () => {
       console.log('Fetching match details for match ID:', matchId);
       try {
-        // Get match from public matches endpoint
-        const allMatches = await apiClient.get(api.public.getMatches());
-        const match = allMatches.find((m: any) => m.match_id === matchId);
-        
-        if (!match) {
-          throw new Error('Match not found');
-        }
-        
-        console.log('Found match:', match);
-        return match;
+        const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
+        console.log('Full match details response:', fullDetails);
+        return fullDetails;
       } catch (error) {
         console.error('Error fetching match details:', error);
         throw error;
       }
     },
-    refetchInterval: 2000, // Refresh every 2 seconds
+    refetchInterval: 2000,
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch goals for this match
+  // Fetch goals for this match from admin endpoint
   const { data: goals = [], refetch: refetchGoals } = useQuery({
-    queryKey: ['match-goals', matchId],
-    queryFn: () => {
-      console.log('Fetching goals for match ID:', matchId);
-      console.log('Goals API URL:', `${api.admin.getGoals(0).replace('?match_id=0', '')}?match_id=${matchId}`);
-      return apiClient.get(`${api.admin.getGoals(0).replace('?match_id=0', '')}?match_id=${matchId}`);
+    queryKey: ['admin-match-goals', matchId],
+    queryFn: async () => {
+      console.log('Fetching admin goals for match ID:', matchId);
+      const url = api.admin.getGoals(matchId);
+      console.log('Admin Goals API URL:', url);
+      const result = await apiClient.get(url);
+      console.log('Admin goals response:', result);
+      return result;
     },
     enabled: !!matchId && !isNaN(matchId),
     refetchInterval: 2000,
     staleTime: 0
   });
 
-  // Fetch cards for this match using admin endpoint with query parameter
+  // Fetch cards for this match from admin endpoint
   const { data: cards = [], refetch: refetchCards } = useQuery({
-    queryKey: ['match-cards', matchId],
-    queryFn: () => {
-      console.log('Fetching cards for match ID:', matchId);
-      const cardsUrl = `${api.admin.getCards(0).replace('?match_id=0', '')}?match_id=${matchId}`;
-      console.log('Cards API URL:', cardsUrl);
-      return apiClient.get(cardsUrl);
+    queryKey: ['admin-match-cards', matchId],
+    queryFn: async () => {
+      console.log('Fetching admin cards for match ID:', matchId);
+      const url = api.admin.getCards(matchId);
+      console.log('Admin Cards API URL:', url);
+      const result = await apiClient.get(url);
+      console.log('Admin cards response:', result);
+      return result;
     },
     enabled: !!matchId && !isNaN(matchId),
     refetchInterval: 2000,
     staleTime: 0
   });
 
-  // Fetch players for this match
+  // Fetch players for this match from admin endpoint
   const { data: matchPlayers, refetch: refetchPlayers } = useQuery({
-    queryKey: ['match-players', matchId],
-    queryFn: () => {
-      console.log('Fetching players for match ID:', matchId);
-      console.log('Players API URL:', api.admin.getPlayersByMatch(matchId));
-      return apiClient.get(api.admin.getPlayersByMatch(matchId));
+    queryKey: ['admin-match-players', matchId],
+    queryFn: async () => {
+      console.log('Fetching admin players for match ID:', matchId);
+      const url = api.admin.getPlayersByMatch(matchId);
+      console.log('Admin Players API URL:', url);
+      const result = await apiClient.get(url);
+      console.log('Admin players response:', result);
+      return result;
     },
     enabled: !!matchId && !isNaN(matchId),
     refetchInterval: 2000
@@ -282,6 +290,7 @@ const AdminLiveMatch = () => {
   console.log('Goals data:', goals);
   console.log('Cards data:', cards);
   console.log('Match players:', matchPlayers);
+  console.log('Current API base URL:', api.admin.getGoals(1).split('/api/')[0]);
   console.log('=== END DEBUG ===');
 
   if (isLoading) {

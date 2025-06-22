@@ -1,3 +1,4 @@
+
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -13,16 +14,22 @@ const getApiBaseUrl = () => {
     return import.meta.env.VITE_API_URL;
   }
   
-  // Provjeri jesmo li u development modu ili na localhost
-  const isDevelopment = import.meta.env.DEV || 
-                       window.location.hostname === 'localhost' || 
-                       window.location.hostname === '127.0.0.1';
-  
-  if (isDevelopment) {
-    return 'http://localhost:5000';
+  // Provjeri jesmo li na production domeni
+  const hostname = window.location.hostname;
+  if (hostname === 'www.malonogometniturnirpodstrana.hr' || hostname === 'malonogometniturnirpodstrana.hr') {
+    return PRODUCTION_API_URL;
   }
   
-  // Za sve ostale domene (production), koristi production URL
+  // Provjeri jesmo li u development modu ili na localhost
+  const isDevelopment = import.meta.env.DEV || 
+                       hostname === 'localhost' || 
+                       hostname === '127.0.0.1';
+  
+  if (isDevelopment) {
+    return DEVELOPMENT_API_URL;
+  }
+  
+  // Za sve ostale domene, koristi production URL
   return PRODUCTION_API_URL;
 };
 
