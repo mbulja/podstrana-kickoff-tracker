@@ -44,4 +44,37 @@ exports.getBracket = async (req, res) => {
   }
 };
 
+// Add this function at the end of the file
+exports.getServerTime = async (req, res) => {
+  try {
+    const serverTime = new Date();
+    const croatianTime = new Date().toLocaleString('hr-HR', { 
+      timeZone: 'Europe/Zagreb',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    
+    res.json({
+      server_utc: serverTime.toISOString(),
+      server_local: serverTime.toString(),
+      croatian_time: croatianTime,
+      server_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      current_date_utc: serverTime.toISOString().split('T')[0],
+      current_date_croatian: new Date().toLocaleDateString('hr-HR', { 
+        timeZone: 'Europe/Zagreb',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).split('.').reverse().join('-') // Convert DD.MM.YYYY to YYYY-MM-DD
+    });
+  } catch (err) {
+    console.error('Error getting server time:', err);
+    res.status(500).json({ error: 'Failed to get server time' });
+  }
+};
+
 module.exports = router;

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -9,13 +8,32 @@ const TodayMatches = () => {
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
   const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
 
-  // Get today's date in YYYY-MM-DD format
-  const today = new Date().toISOString().split('T')[0];
-  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  // Get today's and yesterday's dates in Croatian timezone
+  const getCroatianDates = () => {
+    const now = new Date();
+    
+    // Get Croatian date
+    const croatianToday = new Date().toLocaleDateString('en-CA', { 
+      timeZone: 'Europe/Zagreb' // This returns YYYY-MM-DD format
+    });
+    
+    // Get yesterday in Croatian timezone
+    const yesterdayDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const croatianYesterday = yesterdayDate.toLocaleDateString('en-CA', {
+      timeZone: 'Europe/Zagreb'
+    });
+    
+    console.log('🇭🇷 Croatian today:', croatianToday);
+    console.log('🇭🇷 Croatian yesterday:', croatianYesterday);
+    
+    return { today: croatianToday, yesterday: croatianYesterday };
+  };
+
+  const { today, yesterday } = getCroatianDates();
 
   // Fetch today's matches with optimized caching
   const { data: todayMatches = [], isLoading: todayLoading } = useQuery({
-    queryKey: ['matches', 'today'],
+    queryKey: ['matches', 'today', today],
     queryFn: () => apiClient.get(api.public.getMatches(today)),
     staleTime: 30 * 1000, // 30 seconds for live matches
     gcTime: 2 * 60 * 1000, // 2 minutes cache
@@ -24,7 +42,7 @@ const TodayMatches = () => {
 
   // Fetch yesterday's matches with longer caching (results don't change)
   const { data: yesterdayMatches = [], isLoading: yesterdayLoading } = useQuery({
-    queryKey: ['matches', 'yesterday'],
+    queryKey: ['matches', 'yesterday', yesterday],
     queryFn: () => apiClient.get(api.public.getMatches(yesterday)),
     staleTime: 5 * 60 * 1000, // 5 minutes for finished matches
     gcTime: 10 * 60 * 1000, // 10 minutes cache

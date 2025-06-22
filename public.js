@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 const publicController = require('../controllers/publicController');
@@ -26,5 +25,8 @@ router.get('/matches/category/:category_id', publicController.getMatchesByCatego
 
 // Add missing route that frontend expects - this was already here
 router.get('/match/:id', publicController.getMatchDetails);
+
+// Add this route at the end before module.exports
+router.get('/server-time', publicController.getServerTime);
 
 module.exports = router;

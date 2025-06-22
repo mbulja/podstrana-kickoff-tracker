@@ -66,7 +66,8 @@ export const api = {
     getNextMatchForTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/next-match`,
     getNews: () => `${FINAL_API_BASE_URL}/api/public/news`,
     getCategories: () => `${FINAL_API_BASE_URL}/api/public/categories`,
-    getBracket: (categoryId: number) => `${FINAL_API_BASE_URL}/api/public/bracket/${categoryId}`
+    getBracket: (categoryId: number) => `${FINAL_API_BASE_URL}/api/public/bracket/${categoryId}`,
+    getServerTime: () => `${FINAL_API_BASE_URL}/api/public/server-time`
   },
   
   // Admin endpoints - Fixed to match your actual backend routes
