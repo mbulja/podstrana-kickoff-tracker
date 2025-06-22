@@ -1,14 +1,13 @@
-
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api';
+import { api, apiClient } from '@/lib/api';
 import SponsorCard from './SponsorCard';
 import { Building } from 'lucide-react';
 
 const SponsorsSection = () => {
   const { data: sponsors, isLoading } = useQuery({
     queryKey: ['sponsors'],
-    queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
+    queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'https://your-backend-app.onrender.com'}/api/public/sponsors`)
   });
 
   if (isLoading) {
