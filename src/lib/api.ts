@@ -198,7 +198,7 @@ export const apiClient = {
   }
 };
 
-// FIXED: Helper function to get image URLs dynamically - Updated for uploads folder
+// FIXED: Helper function to get image URLs dynamically - Updated for uploads2 folder
 export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
   console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
   console.log(`🔗 Using backend URL: ${FINAL_API_BASE_URL}`);
@@ -224,8 +224,8 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
   
   console.log('🔧 Clean path:', cleanPath);
   
-  // Construct final URL: backend URL + /uploads + path (using existing uploads folder)
-  const fullUrl = `${FINAL_API_BASE_URL}/uploads${cleanPath}`;
+  // Construct final URL: backend URL + /uploads2 + path (using uploads2 folder)
+  const fullUrl = `${FINAL_API_BASE_URL}/uploads2${cleanPath}`;
   console.log('✅ Final constructed URL:', fullUrl);
   
   return fullUrl;
