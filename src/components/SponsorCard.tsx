@@ -22,11 +22,13 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
 
   const handleImageError = () => {
     console.log('❌ Sponsor image failed to load:', sponsor.logo_url);
+    console.log('🔗 Attempted URL:', getSponsorImageUrl(sponsor.logo_url));
     setImageError(true);
   };
 
   const handleImageLoad = () => {
     console.log('✅ Sponsor image loaded successfully:', sponsor.logo_url);
+    console.log('🔗 Final URL used:', getSponsorImageUrl(sponsor.logo_url));
   };
 
   const getSponsorImageUrl = (logoUrl: string) => {
@@ -37,7 +39,8 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
       return null;
     }
     
-    // Use the same getImageUrl function but for sponsors-photos folder
+    // Use getImageUrl with sponsors-photos folder
+    // logoUrl is already in format /sponsors-photos/filename.jpg from backend
     return getImageUrl(logoUrl, 'sponsors-photos');
   };
 
@@ -101,9 +104,9 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
               <Building className="w-12 h-12 mx-auto mb-2" />
               <p>No logo available</p>
               {sponsor.logo_url && imageError && (
-                <div className="mt-2 text-xs">
+                <div className="mt-2 text-xs text-red-500">
                   <p>Failed to load: {sponsor.logo_url}</p>
-                  <p>URL: {sponsorImageUrl}</p>
+                  <p>Attempted URL: {sponsorImageUrl}</p>
                 </div>
               )}
             </div>

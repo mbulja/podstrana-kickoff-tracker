@@ -198,7 +198,7 @@ export const apiClient = {
   }
 };
 
-// Helper function to get image URLs dynamically - FIXED BACKEND URL
+// FIXED: Helper function to get image URLs dynamically
 export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
   console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
   console.log(`🔗 Using backend URL: ${FINAL_API_BASE_URL}`);
@@ -214,22 +214,20 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     return imagePath;
   }
   
-  // Clean up the path and construct URL properly
+  // Clean the path - this is the key fix
   let cleanPath = imagePath;
   
-  // Remove /public/ prefix if it exists to avoid duplication
-  if (cleanPath.startsWith('/public/')) {
-    cleanPath = cleanPath.replace('/public/', '/');
-    console.log('🧹 Removed /public/ prefix, new path:', cleanPath);
-  }
-  
-  // Ensure path starts with /
-  if (!cleanPath.startsWith('/')) {
+  // If path starts with /, use it as is (it's already correct)
+  if (cleanPath.startsWith('/')) {
+    // Path je već u formatu /sponsors-photos/filename.jpg
+    console.log('🔧 Path already formatted correctly:', cleanPath);
+  } else {
+    // If it doesn't start with /, add the folder
     cleanPath = `/${imageFolder}/${cleanPath}`;
-    console.log('🔧 Added folder and leading slash:', cleanPath);
+    console.log('🔧 Added folder to path:', cleanPath);
   }
   
-  // Construct final URL: PRODUCTION baseURL + /public + cleanPath
+  // Construct final URL: backend URL + /public + path
   const fullUrl = `${FINAL_API_BASE_URL}/public${cleanPath}`;
   console.log('✅ Final constructed URL:', fullUrl);
   
