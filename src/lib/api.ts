@@ -214,7 +214,7 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     return imagePath;
   }
   
-  // Clean the path - simply use it as is since backend returns correct format
+  // For paths that already start with folder (like /sponsors-photos/filename.jpg)
   let cleanPath = imagePath;
   
   // Ensure it starts with /
@@ -222,7 +222,7 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     cleanPath = `/${cleanPath}`;
   }
   
-  console.log('🔧 Using path as received from backend:', cleanPath);
+  console.log('🔧 Clean path:', cleanPath);
   
   // Construct final URL: backend URL + /public + path
   const fullUrl = `${FINAL_API_BASE_URL}/public${cleanPath}`;
