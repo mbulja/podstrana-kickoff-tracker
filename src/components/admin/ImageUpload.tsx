@@ -91,10 +91,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       const headers: HeadersInit = {};
       
       // Get the JWT token from localStorage
+      const token = localStorage.getItem('adminToken');
+      console.log('🔑 Frontend - Retrieved token:', token ? 'EXISTS' : 'NOT_FOUND');
+      console.log('🔑 Frontend - Token preview:', token ? token.substring(0, 50) + '...' : 'NONE');
+      
       if (adminOnly) {
-        const token = localStorage.getItem('adminToken');
-        console.log('🔑 Frontend - Retrieved token:', token ? 'EXISTS' : 'NOT_FOUND');
-        
         if (token) {
           headers['Authorization'] = `Bearer ${token}`;
           console.log('🔑 Frontend - Using Bearer token for upload');
@@ -104,6 +105,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         }
       }
 
+      console.log('📋 Frontend - Headers being sent:', headers);
       console.log('🌐 Frontend - Making upload request to:', `${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/upload-image`);
 
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/upload-image`, {
@@ -113,6 +115,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       });
 
       console.log('📡 Frontend - Upload response status:', response.status);
+      console.log('📡 Frontend - Upload response headers:', response.headers);
 
       if (!response.ok) {
         const errorText = await response.text();
