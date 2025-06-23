@@ -1,3 +1,4 @@
+
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -74,6 +75,7 @@ export const api = {
   // Admin endpoints - Fixed to match your actual backend routes
   admin: {
     login: () => `${FINAL_API_BASE_URL}/api/admin/login`,
+    verifyToken: () => `${FINAL_API_BASE_URL}/api/admin/verify-token`,
     getAllMatches: () => `${FINAL_API_BASE_URL}/api/admin/matches`,
     addMatch: () => `${FINAL_API_BASE_URL}/api/admin/match`,
     createMatch: () => `${FINAL_API_BASE_URL}/api/admin/match`,

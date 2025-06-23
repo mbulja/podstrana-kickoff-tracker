@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
+import AuthGuard from '@/components/admin/AuthGuard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -175,218 +176,220 @@ const AdminTeams = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNavigation />
-      
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Team Management</h1>
-            <p className="text-gray-600 mt-2">Manage teams and upload team photos</p>
+    <AuthGuard>
+      <div className="min-h-screen bg-gray-50">
+        <AdminNavigation />
+        
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Team Management</h1>
+              <p className="text-gray-600 mt-2">Manage teams and upload team photos</p>
+            </div>
+            <Button onClick={() => setShowAddForm(!showAddForm)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Team
+            </Button>
           </div>
-          <Button onClick={() => setShowAddForm(!showAddForm)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Team
-          </Button>
-        </div>
 
-        {/* Category Filter */}
-        <div className="mb-6">
-          <Label htmlFor="category">Filter by Category</Label>
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((cat: any) => (
-                <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
-                  {cat.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+          {/* Category Filter */}
+          <div className="mb-6">
+            <Label htmlFor="category">Filter by Category</Label>
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat: any) => (
+                  <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        {/* Add Team Form */}
-        {showAddForm && (
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Add New Team</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleAddTeam} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="team_name">Team Name</Label>
-                    <Input
-                      id="team_name"
-                      value={newTeam.team_name}
-                      onChange={(e) => setNewTeam(prev => ({ ...prev, team_name: e.target.value }))}
-                      required
-                    />
+          {/* Add Team Form */}
+          {showAddForm && (
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Add New Team</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleAddTeam} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="team_name">Team Name</Label>
+                      <Input
+                        id="team_name"
+                        value={newTeam.team_name}
+                        onChange={(e) => setNewTeam(prev => ({ ...prev, team_name: e.target.value }))}
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="new_category">Category</Label>
+                      <Select 
+                        value={newTeam.category_id} 
+                        onValueChange={(value) => setNewTeam(prev => ({ ...prev, category_id: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {categories.map((cat: any) => (
+                            <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                   
-                  <div className="space-y-2">
-                    <Label htmlFor="new_category">Category</Label>
-                    <Select 
-                      value={newTeam.category_id} 
-                      onValueChange={(value) => setNewTeam(prev => ({ ...prev, category_id: value }))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((cat: any) => (
-                          <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
-                            {cat.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <ImageUpload
+                    label="Upload Team Photo"
+                    folder="team-photos"
+                    onImageUploaded={(imagePath) => setNewTeam(prev => ({ ...prev, team_photo: imagePath }))}
+                  />
+                  
+                  <div className="flex gap-2">
+                    <Button type="submit" disabled={addTeamMutation.isPending}>
+                      {addTeamMutation.isPending ? 'Adding...' : 'Add Team'}
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => setShowAddForm(false)}>
+                      Cancel
+                    </Button>
                   </div>
-                </div>
-                
-                <ImageUpload
-                  label="Upload Team Photo"
-                  folder="team-photos"
-                  onImageUploaded={(imagePath) => setNewTeam(prev => ({ ...prev, team_photo: imagePath }))}
-                />
-                
-                <div className="flex gap-2">
-                  <Button type="submit" disabled={addTeamMutation.isPending}>
-                    {addTeamMutation.isPending ? 'Adding...' : 'Add Team'}
-                  </Button>
-                  <Button type="button" variant="outline" onClick={() => setShowAddForm(false)}>
-                    Cancel
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        )}
+                </form>
+              </CardContent>
+            </Card>
+          )}
 
-        {/* Teams List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {isLoading ? (
-            <div className="col-span-full text-center">Loading teams...</div>
-          ) : (
-            teams?.map((team: any) => (
-              <Card key={team.team_id}>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Users className="w-5 h-5" />
-                      {team.team_name}
-                    </div>
-                    {editingTeam !== team.team_id && (
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
+          {/* Teams List */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {isLoading ? (
+              <div className="col-span-full text-center">Loading teams...</div>
+            ) : (
+              teams?.map((team: any) => (
+                <Card key={team.team_id}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Users className="w-5 h-5" />
+                        {team.team_name}
+                      </div>
+                      {editingTeam !== team.team_id && (
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => startEditing(team)}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleDeleteTeam(team.team_id, team.team_name)}
+                            disabled={deleteTeamMutation.isPending}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      )}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {editingTeam === team.team_id ? (
+                      <form onSubmit={handleUpdateTeam} className="space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="edit_team_name">Team Name</Label>
+                          <Input
+                            id="edit_team_name"
+                            value={editTeam.team_name}
+                            onChange={(e) => setEditTeam(prev => ({ ...prev, team_name: e.target.value }))}
+                            required
+                          />
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="edit_category">Category</Label>
+                          <Select 
+                            value={editTeam.category_id} 
+                            onValueChange={(value) => setEditTeam(prev => ({ ...prev, category_id: value }))}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {categories.map((cat: any) => (
+                                <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                                  {cat.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <ImageUpload
+                          label="Update Team Photo"
+                          folder="team-photos"
+                          currentImage={editTeam.team_photo}
+                          onImageUploaded={(imagePath) => setEditTeam(prev => ({ ...prev, team_photo: imagePath }))}
+                        />
+                        
+                        <div className="flex gap-2">
+                          <Button type="submit" size="sm" disabled={updateTeamMutation.isPending}>
+                            <Save className="w-4 h-4 mr-2" />
+                            {updateTeamMutation.isPending ? 'Saving...' : 'Save'}
+                          </Button>
+                          <Button type="button" size="sm" variant="outline" onClick={cancelEditing}>
+                            <X className="w-4 h-4 mr-2" />
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    ) : (
+                      <div className="space-y-2">
+                        <p className="text-sm text-gray-600">
+                          Category: {categories.find((c: any) => c.category_id === team.category_id)?.name}
+                        </p>
+                        <p className="text-sm text-gray-600">Year: {team.year}</p>
+                        {team.team_photo && (
+                          <img 
+                            src={getImageUrl(team.team_photo)} 
+                            alt={team.team_name}
+                            className="w-full h-32 object-cover rounded mt-2"
+                            onError={(e) => {
+                              console.log('❌ Admin - Team image failed to load:', team.team_photo);
+                              console.log('🔗 Admin - Attempted URL:', getImageUrl(team.team_photo));
+                              e.currentTarget.style.display = 'none';
+                            }}
+                            onLoad={() => {
+                              console.log('✅ Admin - Team image loaded successfully:', team.team_photo);
+                              console.log('🔗 Admin - Final URL used:', getImageUrl(team.team_photo));
+                            }}
+                          />
+                        )}
+                        <Button 
+                          className="w-full mt-4"
                           variant="outline"
-                          onClick={() => startEditing(team)}
+                          onClick={() => navigate('/admin/players', { state: { teamId: team.team_id } })}
                         >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleDeleteTeam(team.team_id, team.team_name)}
-                          disabled={deleteTeamMutation.isPending}
-                        >
-                          <X className="w-4 h-4" />
+                          Manage Players
                         </Button>
                       </div>
                     )}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {editingTeam === team.team_id ? (
-                    <form onSubmit={handleUpdateTeam} className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="edit_team_name">Team Name</Label>
-                        <Input
-                          id="edit_team_name"
-                          value={editTeam.team_name}
-                          onChange={(e) => setEditTeam(prev => ({ ...prev, team_name: e.target.value }))}
-                          required
-                        />
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <Label htmlFor="edit_category">Category</Label>
-                        <Select 
-                          value={editTeam.category_id} 
-                          onValueChange={(value) => setEditTeam(prev => ({ ...prev, category_id: value }))}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {categories.map((cat: any) => (
-                              <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
-                                {cat.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      
-                      <ImageUpload
-                        label="Update Team Photo"
-                        folder="team-photos"
-                        currentImage={editTeam.team_photo}
-                        onImageUploaded={(imagePath) => setEditTeam(prev => ({ ...prev, team_photo: imagePath }))}
-                      />
-                      
-                      <div className="flex gap-2">
-                        <Button type="submit" size="sm" disabled={updateTeamMutation.isPending}>
-                          <Save className="w-4 h-4 mr-2" />
-                          {updateTeamMutation.isPending ? 'Saving...' : 'Save'}
-                        </Button>
-                        <Button type="button" size="sm" variant="outline" onClick={cancelEditing}>
-                          <X className="w-4 h-4 mr-2" />
-                          Cancel
-                        </Button>
-                      </div>
-                    </form>
-                  ) : (
-                    <div className="space-y-2">
-                      <p className="text-sm text-gray-600">
-                        Category: {categories.find((c: any) => c.category_id === team.category_id)?.name}
-                      </p>
-                      <p className="text-sm text-gray-600">Year: {team.year}</p>
-                      {team.team_photo && (
-                        <img 
-                          src={getImageUrl(team.team_photo)} 
-                          alt={team.team_name}
-                          className="w-full h-32 object-cover rounded mt-2"
-                          onError={(e) => {
-                            console.log('❌ Admin - Team image failed to load:', team.team_photo);
-                            console.log('🔗 Admin - Attempted URL:', getImageUrl(team.team_photo));
-                            e.currentTarget.style.display = 'none';
-                          }}
-                          onLoad={() => {
-                            console.log('✅ Admin - Team image loaded successfully:', team.team_photo);
-                            console.log('🔗 Admin - Final URL used:', getImageUrl(team.team_photo));
-                          }}
-                        />
-                      )}
-                      <Button 
-                        className="w-full mt-4"
-                        variant="outline"
-                        onClick={() => navigate('/admin/players', { state: { teamId: team.team_id } })}
-                      >
-                        Manage Players
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))
-          )}
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </AuthGuard>
   );
 };
 

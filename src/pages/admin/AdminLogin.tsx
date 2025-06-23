@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { api, apiClient } from '@/lib/api';
 
 const AdminLogin = () => {
@@ -14,6 +15,7 @@ const AdminLogin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { login } = useAdminAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,8 +27,7 @@ const AdminLogin = () => {
       const response = await apiClient.post(api.admin.login(), credentials);
       
       if (response.token) {
-        localStorage.setItem('adminToken', response.token);
-        localStorage.setItem('adminAuth', 'true');
+        login(response.token);
         
         toast({
           title: "Success",
