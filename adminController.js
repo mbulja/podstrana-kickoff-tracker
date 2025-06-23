@@ -277,7 +277,7 @@ exports.deleteRound = async (req, res) => {
   }
 };
 
-const Sponsor = require('../models/sponsorModel');
+const Sponsor = require('../models/sponsorsModel');
 
 // Get all sponsors
 exports.getSponsors = async (req, res) => {
@@ -295,6 +295,11 @@ exports.addSponsor = async (req, res) => {
     try {
         const { name, logo_url, tier } = req.body;
         console.log('Adding sponsor with data:', { name, logo_url, tier });
+        
+        if (!name) {
+            return res.status(400).json({ error: 'Ime sponzora je obavezno.' });
+        }
+
         const newSponsor = await Sponsor.addSponsor(name, logo_url || null, tier || 'bronze');
         res.status(201).json({ message: 'Sponzor uspješno dodan.', sponsor: newSponsor });
     } catch (err) {
