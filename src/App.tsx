@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -26,43 +25,49 @@ import AdminNews from "./pages/admin/AdminNews";
 import AdminLiveMatch from "./pages/admin/AdminLiveMatch";
 import AdminEditMatch from "./pages/admin/AdminEditMatch";
 import AdminBracket from "./pages/admin/AdminBracket";
+import { useKeepAlive } from './hooks/useKeepAlive';
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/top-scorers" element={<TopScorers />} />
-          <Route path="/teams" element={<Teams />} />
-          <Route path="/matches" element={<Matches />} />
-          <Route path="/bracket" element={<Bracket />} />
-          <Route path="/sponsors" element={<Sponsors />} />
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/winners" element={<PastWinners />} />
-          <Route path="/regulations" element={<Regulations />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/matches" element={<AdminMatches />} />
-          <Route path="/admin/teams" element={<AdminTeams />} />
-          <Route path="/admin/players" element={<AdminPlayers />} />
-          <Route path="/admin/categories" element={<AdminCategories />} />
-          <Route path="/admin/rounds" element={<AdminRounds />} />
-          <Route path="/admin/sponsors" element={<AdminSponsors />} />
-          <Route path="/admin/news" element={<AdminNews />} />
-          <Route path="/admin/bracket" element={<AdminBracket />} />
-          <Route path="/admin/match/:id/live" element={<AdminLiveMatch />} />
-          <Route path="/admin/match/:id/edit" element={<AdminEditMatch />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+function App() {
+  // Add keep-alive hook to prevent server from sleeping
+  useKeepAlive();
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/top-scorers" element={<TopScorers />} />
+            <Route path="/teams" element={<Teams />} />
+            <Route path="/matches" element={<Matches />} />
+            <Route path="/bracket" element={<Bracket />} />
+            <Route path="/sponsors" element={<Sponsors />} />
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/winners" element={<PastWinners />} />
+            <Route path="/regulations" element={<Regulations />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/matches" element={<AdminMatches />} />
+            <Route path="/admin/teams" element={<AdminTeams />} />
+            <Route path="/admin/players" element={<AdminPlayers />} />
+            <Route path="/admin/categories" element={<AdminCategories />} />
+            <Route path="/admin/rounds" element={<AdminRounds />} />
+            <Route path="/admin/sponsors" element={<AdminSponsors />} />
+            <Route path="/admin/news" element={<AdminNews />} />
+            <Route path="/admin/bracket" element={<AdminBracket />} />
+            <Route path="/admin/match/:id/live" element={<AdminLiveMatch />} />
+            <Route path="/admin/match/:id/edit" element={<AdminEditMatch />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
 
 export default App;
