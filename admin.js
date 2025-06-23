@@ -1,10 +1,17 @@
+
 const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
 const authenticateAdmin = require('../middleware/authenticateAdmin');
 const newsController = require('../controllers/newsController');
 
-// Zaštita ruta s autentikacijom
+// Public login route (no auth required)
+router.post('/login', adminController.adminLogin);
+
+// Add verify-token route
+router.get('/verify-token', authenticateAdmin, adminController.verifyToken);
+
+// Zaštićene rute s autentikacijom
 router.delete('/match/:id', authenticateAdmin, adminController.deleteMatch);
 router.get('/categories', authenticateAdmin, adminController.getCategories);
 router.post('/categories', authenticateAdmin, adminController.addCategory);
@@ -18,7 +25,6 @@ router.get('/sponsors', authenticateAdmin, adminController.getSponsors);
 router.post('/sponsors', authenticateAdmin, adminController.addSponsor);
 router.put('/sponsors/:id', authenticateAdmin, adminController.updateSponsor);
 router.delete('/sponsors/:id', authenticateAdmin, adminController.deleteSponsor);
-router.post('/login', adminController.adminLogin);
 router.post('/goals', authenticateAdmin, adminController.addGoal);
 router.get('/goals', authenticateAdmin, adminController.getGoals);
 router.post('/cards', authenticateAdmin, adminController.addCard);
@@ -34,7 +40,7 @@ router.put('/match/:id/status', authenticateAdmin, adminController.changeMatchSt
 router.put('/goals/:goal_id', authenticateAdmin, adminController.updateGoal);
 router.delete('/goals/:goal_id', authenticateAdmin, adminController.deleteGoal);
 router.put('/cards/:card_id', authenticateAdmin, adminController.updateCard);
-router.delete('/cards/:card_id', authenticateAdmin, adminController.deleteCard);
+router.delete('/cards/:card_id', adminController.deleteCard);
 router.post('/teams', authenticateAdmin, adminController.addTeam);
 router.put('/match/:id/current-minute', authenticateAdmin, adminController.updateMatchCurrentMinute);
 router.put('/teams/:id', authenticateAdmin, adminController.updateTeam);
