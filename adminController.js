@@ -293,11 +293,12 @@ exports.getSponsors = async (req, res) => {
 // Add a new sponsor
 exports.addSponsor = async (req, res) => {
     try {
-        const { name, image } = req.body;
-        const newSponsor = await Sponsor.addSponsor(name, image);
+        const { name, logo_url, tier } = req.body;
+        console.log('Adding sponsor with data:', { name, logo_url, tier });
+        const newSponsor = await Sponsor.addSponsor(name, logo_url || null, tier || 'bronze');
         res.status(201).json({ message: 'Sponzor uspješno dodan.', sponsor: newSponsor });
     } catch (err) {
-        console.error(err);
+        console.error('Error adding sponsor:', err);
         res.status(500).json({ error: 'Greška pri dodavanju sponzora.' });
     }
 };
@@ -306,14 +307,15 @@ exports.addSponsor = async (req, res) => {
 exports.updateSponsor = async (req, res) => {
     const sponsorId = req.params.id;
     try {
-        const { name, image } = req.body;
-        const updatedSponsor = await Sponsor.updateSponsor(sponsorId, name, image);
+        const { name, logo_url, tier } = req.body;
+        console.log('Updating sponsor with data:', { sponsorId, name, logo_url, tier });
+        const updatedSponsor = await Sponsor.updateSponsor(sponsorId, name, logo_url || null, tier || 'bronze');
         if (!updatedSponsor) {
             return res.status(404).json({ error: 'Sponzor nije pronađen.' });
         }
         res.json({ message: 'Sponzor uspješno ažuriran.', sponsor: updatedSponsor });
     } catch (err) {
-        console.error(err);
+        console.error('Error updating sponsor:', err);
         res.status(500).json({ error: 'Greška pri ažuriranju sponzora.' });
     }
 };
