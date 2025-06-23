@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Users, Edit, Save, X } from 'lucide-react';
-import { api, apiClient } from '@/lib/api';
+import { api, apiClient, getTeamImageUrl } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useCategories } from '@/hooks/useCategories';
 import ImageUpload from '@/components/admin/ImageUpload';
@@ -158,23 +158,7 @@ const AdminTeams = () => {
   };
 
   const getImageUrl = (teamPhoto: string) => {
-    if (!teamPhoto) return null;
-    
-    console.log('Admin - Processing team image path:', teamPhoto);
-    
-    // If it's already a full URL, use it as is
-    if (teamPhoto.startsWith('http')) return teamPhoto;
-    
-    // If it starts with /, it's the new format from backend
-    if (teamPhoto.startsWith('/')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public${teamPhoto}`;
-      console.log('Admin - Constructed team URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // Fallback for old format
-    return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public/team-photos/${teamPhoto}`;
+    return getTeamImageUrl(teamPhoto);
   };
 
   return (

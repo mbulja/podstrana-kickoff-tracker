@@ -198,7 +198,7 @@ export const apiClient = {
   }
 };
 
-// FIXED: Helper function to get image URLs dynamically - Updated for uploads2 folder
+// FIXED: Helper function to get image URLs dynamically - Updated for all image types
 export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
   console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
   console.log(`🔗 Using backend URL: ${FINAL_API_BASE_URL}`);
@@ -214,7 +214,7 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     return imagePath;
   }
   
-  // For paths that already start with folder (like /sponsors-photos/filename.jpg)
+  // For paths that already start with folder (like /team-photos/filename.jpg)
   let cleanPath = imagePath;
   
   // Ensure it starts with /
@@ -229,4 +229,25 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
   console.log('✅ Final constructed URL:', fullUrl);
   
   return fullUrl;
+};
+
+// Helper function specifically for team images
+export const getTeamImageUrl = (teamPhoto: string) => {
+  console.log('🏆 Processing team image path:', teamPhoto);
+  
+  if (!teamPhoto) return null;
+  
+  // If it's already a full URL, use it as is
+  if (teamPhoto.startsWith('http')) return teamPhoto;
+  
+  // If it starts with /, it's the new format from backend
+  if (teamPhoto.startsWith('/')) {
+    const backendUrl = FINAL_API_BASE_URL;
+    const fullUrl = `${backendUrl}/uploads2${teamPhoto}`;
+    console.log('🏆 Constructed team URL:', fullUrl);
+    return fullUrl;
+  }
+  
+  // Fallback for old format
+  return `${FINAL_API_BASE_URL}/uploads2/team-photos/${teamPhoto}`;
 };

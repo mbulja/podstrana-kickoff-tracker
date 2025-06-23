@@ -4,7 +4,7 @@ import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
-import { api, apiClient } from '../lib/api';
+import { api, apiClient, getTeamImageUrl } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 
 const Teams = () => {
@@ -95,25 +95,9 @@ const Teams = () => {
     }
   };
 
-  // Helper function to get the correct image URL
+  // Helper function to get the correct image URL - Updated to use new function
   const getImageUrl = (teamPhoto: string) => {
-    if (!teamPhoto) return null; // Return null instead of fallback
-    
-    console.log('Processing team image path:', teamPhoto);
-    
-    // If it's already a full URL, use it as is
-    if (teamPhoto.startsWith('http')) return teamPhoto;
-    
-    // If it starts with /, it's the new format from backend
-    if (teamPhoto.startsWith('/')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public${teamPhoto}`;
-      console.log('Constructed team URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // Fallback for old format
-    return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public/team-photos/${teamPhoto}`;
+    return getTeamImageUrl(teamPhoto);
   };
 
   const handleImageError = (teamId: string, originalPath: string) => {
