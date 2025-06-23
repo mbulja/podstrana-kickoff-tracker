@@ -1,4 +1,3 @@
-
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -68,7 +67,8 @@ export const api = {
     getNews: () => `${FINAL_API_BASE_URL}/api/public/news`,
     getCategories: () => `${FINAL_API_BASE_URL}/api/public/categories`,
     getBracket: (categoryId: number) => `${FINAL_API_BASE_URL}/api/public/bracket/${categoryId}`,
-    getServerTime: () => `${FINAL_API_BASE_URL}/api/public/server-time`
+    getServerTime: () => `${FINAL_API_BASE_URL}/api/public/server-time`,
+    getSponsors: () => `${FINAL_API_BASE_URL}/api/public/sponsors`
   },
   
   // Admin endpoints - Fixed to match your actual backend routes
