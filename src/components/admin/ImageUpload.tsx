@@ -8,11 +8,11 @@ import { useToast } from '@/hooks/use-toast';
 
 interface ImageUploadProps {
   label: string;
-  folder: 'team-photos' | 'sponsors-photos' | 'news-images'; // Stricter typing
+  folder: 'team-photos' | 'sponsors-photos' | 'news-images';
   onImageUploaded: (imagePath: string) => void;
   currentImage?: string;
   disabled?: boolean;
-  adminOnly?: boolean; // New prop to enforce admin-only uploads
+  adminOnly?: boolean;
 }
 
 const ImageUpload: React.FC<ImageUploadProps> = ({ 
@@ -21,21 +21,23 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   onImageUploaded, 
   currentImage,
   disabled = false,
-  adminOnly = true // Default to admin-only for security
+  adminOnly = true
 }) => {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Check if user has admin token when adminOnly is true
+  // Check if user has admin access - using adminAuth instead of adminToken
   const hasAdminAccess = () => {
     if (!adminOnly) return true;
-    return localStorage.getItem('adminToken') !== null;
+    return localStorage.getItem('adminAuth') !== null;
   };
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+
+    console.log('🚀 Frontend - Starting file upload for folder:', folder);
 
     // Security check
     if (!hasAdminAccess()) {
@@ -81,15 +83,24 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       formData.append('image', file);
       formData.append('folder', folder);
 
+      console.log('📤 Frontend - FormData contents:');
+      console.log('- image:', file.name);
+      console.log('- folder:', folder);
+
       const headers: HeadersInit = {};
       
-      // Only add admin token if adminOnly is true
+      // Use adminAuth token instead of adminToken
       if (adminOnly) {
-        const token = localStorage.getItem('adminToken');
+        const token = localStorage.getItem('adminAuth');
         if (token) {
           headers['Authorization'] = `Bearer ${token}`;
+          console.log('🔑 Frontend - Using admin token for upload');
+        } else {
+          console.log('❌ Frontend - No admin token found');
         }
       }
+
+      console.log('🌐 Frontend - Making upload request to:', `${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/upload-image`);
 
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/upload-image`, {
         method: 'POST',
@@ -97,11 +108,17 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         body: formData
       });
 
+      console.log('📡 Frontend - Upload response status:', response.status);
+
       if (!response.ok) {
-        throw new Error('Upload failed');
+        const errorText = await response.text();
+        console.log('❌ Frontend - Upload failed with response:', errorText);
+        throw new Error(`Upload failed: ${response.status} ${errorText}`);
       }
 
       const result = await response.json();
+      console.log('✅ Frontend - Upload success, result:', result);
+      
       onImageUploaded(result.imagePath);
       
       toast({
@@ -109,10 +126,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         description: "Image uploaded successfully"
       });
     } catch (error) {
-      console.error('Upload error:', error);
+      console.error('💥 Frontend - Upload error:', error);
       toast({
         title: "Error",
-        description: "Failed to upload image",
+        description: `Failed to upload image: ${error.message}`,
         variant: "destructive"
       });
       setPreview(null);
@@ -186,12 +203,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       )}
 
-      {/* Security info */}
-      {adminOnly && (
-        <p className="text-xs text-gray-500">
-          🔒 Admin-only upload to {folder} folder
-        </p>
-      )}
+      {/* Debug info */}
+      <p className="text-xs text-gray-500">
+        🔒 Upload to: {folder} | Auth: {hasAdminAccess() ? '✅' : '❌'}
+      </p>
     </div>
   );
 };
