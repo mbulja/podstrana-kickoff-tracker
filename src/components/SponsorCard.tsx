@@ -4,7 +4,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExternalLink, Building } from 'lucide-react';
-import { getImageUrl } from '@/lib/api';
 
 interface SponsorCardProps {
   sponsor: {
@@ -39,9 +38,13 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
       return null;
     }
     
-    // Use getImageUrl with sponsors-photos folder
-    // logoUrl is already in format /sponsors-photos/filename.jpg from backend
-    return getImageUrl(logoUrl, 'sponsors-photos');
+    // Backend already returns path like /sponsors-photos/filename.jpg
+    // We just need to add the base URL
+    const baseUrl = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
+    const fullUrl = `${baseUrl}${logoUrl}`;
+    
+    console.log('🔗 Final sponsor image URL:', fullUrl);
+    return fullUrl;
   };
 
   const getTierColor = (tier?: string) => {
