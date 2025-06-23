@@ -30,8 +30,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   // Check if user has admin access
   const hasAdminAccess = () => {
     if (!adminOnly) return true;
-    // Check both possible token storage keys
-    return localStorage.getItem('adminToken') !== null || localStorage.getItem('adminAuth') !== null;
+    // Only check for adminToken - that's where the actual JWT token is stored
+    return localStorage.getItem('adminToken') !== null;
   };
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,24 +90,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
       const headers: HeadersInit = {};
       
-      // Try to get token from both possible locations
+      // Get the JWT token from localStorage
       if (adminOnly) {
-        const token = localStorage.getItem('adminToken') || localStorage.getItem('adminAuth');
-        if (token && token !== 'true') {
-          // If token is not just 'true', use it as Bearer token
-          headers['Authorization'] = `Bearer ${token}`;
-          console.log('🔑 Frontend - Using token for upload');
-        } else if (localStorage.getItem('adminAuth') === 'true') {
-          // If adminAuth is 'true', try to get actual token from adminToken
-          const actualToken = localStorage.getItem('adminToken');
-          if (actualToken) {
-            headers['Authorization'] = `Bearer ${actualToken}`;
-            console.log('🔑 Frontend - Using adminToken for upload');
-          }
-        }
+        const token = localStorage.getItem('adminToken');
+        console.log('🔑 Frontend - Retrieved token:', token ? 'EXISTS' : 'NOT_FOUND');
         
-        if (!headers['Authorization']) {
-          console.log('❌ Frontend - No valid token found');
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+          console.log('🔑 Frontend - Using Bearer token for upload');
+        } else {
+          console.log('❌ Frontend - No token found');
           throw new Error('No authentication token found');
         }
       }
