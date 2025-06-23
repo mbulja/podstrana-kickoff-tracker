@@ -207,18 +207,6 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                 </div>
               )}
 
-              {/* Debug info only if no players found */}
-              {homeTeamPlayersFiltered.length === 0 && awayTeamPlayersFiltered.length === 0 && (
-                <div className="text-center py-4 text-gray-500 bg-gray-50 rounded">
-                  <p className="text-sm">Igrači nisu pronađeni za ovu utakmicu</p>
-                  <div className="text-xs mt-2">
-                    Debug: Total API players: {allPlayers.length} | 
-                    Home filtered: {homeTeamPlayersFiltered.length} | 
-                    Away filtered: {awayTeamPlayersFiltered.length}
-                  </div>
-                </div>
-              )}
-
               {/* No events message */}
               {timeline.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
