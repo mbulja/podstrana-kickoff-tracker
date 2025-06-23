@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExternalLink, Building } from 'lucide-react';
+import { getImageUrl } from '@/lib/api';
 
 interface SponsorCardProps {
   sponsor: {
@@ -28,17 +29,16 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
     console.log('✅ Sponsor image loaded successfully:', sponsor.logo_url);
   };
 
-  const getImageUrl = (logoUrl: string) => {
-    // If the logo_url already starts with /, it's the new format from backend
-    if (logoUrl && logoUrl.startsWith('/')) {
-      return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public${logoUrl}`;
+  const getSponsorImageUrl = (logoUrl: string) => {
+    console.log('🔍 Processing sponsor logo path:', logoUrl);
+    
+    if (!logoUrl) {
+      console.log('❌ No sponsor logo path provided');
+      return null;
     }
-    // Old format or external URL
-    if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('https'))) {
-      return logoUrl;
-    }
-    // Fallback for old format
-    return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public/sponsors-photos/${logoUrl}`;
+    
+    // Use the same getImageUrl function but for sponsors-photos folder
+    return getImageUrl(logoUrl, 'sponsors-photos');
   };
 
   const getTierColor = (tier?: string) => {
@@ -71,6 +71,8 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
     }
   };
 
+  const sponsorImageUrl = getSponsorImageUrl(sponsor.logo_url);
+
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
       <CardContent className="p-6">
@@ -83,10 +85,10 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
           )}
         </div>
 
-        {sponsor.logo_url && !imageError ? (
+        {sponsorImageUrl && !imageError ? (
           <div className={`mb-4 flex items-center justify-center bg-gray-50 rounded-lg ${getTierSize(sponsor.tier)}`}>
             <img 
-              src={getImageUrl(sponsor.logo_url)} 
+              src={sponsorImageUrl} 
               alt={sponsor.name}
               className="max-w-full max-h-full object-contain p-4"
               onError={handleImageError}
@@ -101,7 +103,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
               {sponsor.logo_url && imageError && (
                 <div className="mt-2 text-xs">
                   <p>Failed to load: {sponsor.logo_url}</p>
-                  <p>URL: {getImageUrl(sponsor.logo_url)}</p>
+                  <p>URL: {sponsorImageUrl}</p>
                 </div>
               )}
             </div>
