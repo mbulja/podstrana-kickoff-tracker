@@ -1,5 +1,3 @@
-
-
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -200,7 +198,7 @@ export const apiClient = {
   }
 };
 
-// Helper function to get image URLs dynamically - FIXED FOR REAL
+// Helper function to get image URLs dynamically - FINAL FIX
 export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
   console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
   
@@ -215,8 +213,15 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     return imagePath;
   }
   
+  // Handle paths that already contain '/public' - remove it to avoid duplication
+  if (imagePath.startsWith('/public/')) {
+    const cleanPath = imagePath.replace('/public', '');
+    const fullUrl = `${FINAL_API_BASE_URL}/public${cleanPath}`;
+    console.log('✅ Cleaned and constructed URL from /public path:', fullUrl);
+    return fullUrl;
+  }
+  
   // Backend returns paths like "/sponsors-photos/filename.jpeg" or "/news-images/filename.jpeg"
-  // These paths already include the folder, so we just need: baseURL + /public + path
   if (imagePath.startsWith('/')) {
     const fullUrl = `${FINAL_API_BASE_URL}/public${imagePath}`;
     console.log('✅ Constructed backend URL from path:', fullUrl);
@@ -229,4 +234,3 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
   
   return fullUrl;
 };
-
