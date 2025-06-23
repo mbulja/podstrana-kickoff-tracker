@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -156,6 +155,26 @@ const AdminTeams = () => {
       year: new Date().getFullYear(),
       team_photo: ''
     });
+  };
+
+  const getImageUrl = (teamPhoto: string) => {
+    if (!teamPhoto) return null;
+    
+    console.log('Admin - Processing team image path:', teamPhoto);
+    
+    // If it's already a full URL, use it as is
+    if (teamPhoto.startsWith('http')) return teamPhoto;
+    
+    // If it starts with /, it's the new format from backend
+    if (teamPhoto.startsWith('/')) {
+      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const fullUrl = `${backendUrl}/public${teamPhoto}`;
+      console.log('Admin - Constructed team URL:', fullUrl);
+      return fullUrl;
+    }
+    
+    // Fallback for old format
+    return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public/team-photos/${teamPhoto}`;
   };
 
   return (
@@ -341,9 +360,18 @@ const AdminTeams = () => {
                       <p className="text-sm text-gray-600">Year: {team.year}</p>
                       {team.team_photo && (
                         <img 
-                          src={team.team_photo} 
+                          src={getImageUrl(team.team_photo)} 
                           alt={team.team_name}
                           className="w-full h-32 object-cover rounded mt-2"
+                          onError={(e) => {
+                            console.log('❌ Admin - Team image failed to load:', team.team_photo);
+                            console.log('🔗 Admin - Attempted URL:', getImageUrl(team.team_photo));
+                            e.currentTarget.style.display = 'none';
+                          }}
+                          onLoad={() => {
+                            console.log('✅ Admin - Team image loaded successfully:', team.team_photo);
+                            console.log('🔗 Admin - Final URL used:', getImageUrl(team.team_photo));
+                          }}
                         />
                       )}
                       <Button 

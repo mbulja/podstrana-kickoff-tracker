@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -100,21 +99,21 @@ const Teams = () => {
   const getImageUrl = (teamPhoto: string) => {
     if (!teamPhoto) return null; // Return null instead of fallback
     
-    console.log('Processing image path:', teamPhoto);
+    console.log('Processing team image path:', teamPhoto);
     
     // If it's already a full URL, use it as is
     if (teamPhoto.startsWith('http')) return teamPhoto;
     
-    // If it starts with /public, we need to construct the backend URL
-    if (teamPhoto.startsWith('/public')) {
-      // Try multiple common backend ports
-      const backendUrl = 'http://localhost:5000'; // You may need to change this to 3000, 3001, 8000, etc.
-      const fullUrl = `${backendUrl}${teamPhoto}`;
-      console.log('Constructed URL:', fullUrl);
+    // If it starts with /, it's the new format from backend
+    if (teamPhoto.startsWith('/')) {
+      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const fullUrl = `${backendUrl}/public${teamPhoto}`;
+      console.log('Constructed team URL:', fullUrl);
       return fullUrl;
     }
     
-    return teamPhoto;
+    // Fallback for old format
+    return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public/team-photos/${teamPhoto}`;
   };
 
   const handleImageError = (teamId: string, originalPath: string) => {
