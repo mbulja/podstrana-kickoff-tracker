@@ -151,176 +151,161 @@ const AdminNews = () => {
     });
   };
 
-  if (isLoading) {
-    return (
-      <AuthGuard>
-        <div className="min-h-screen bg-gray-50">
-          <AdminNavigation />
-          <div className="container mx-auto px-4 py-8">
-            <div className="text-center">Loading news...</div>
-          </div>
-        </div>
-      </AuthGuard>
-    );
-  }
-
-  // Debug logging for news items
-  console.log('=== LOADED NEWS ITEMS ===');
-  console.log('News items from backend:', newsItems);
-  newsItems.forEach((item: any, index: number) => {
-    console.log(`News ${index + 1}: Image path = "${item.image}"`);
-  });
-  console.log('=== END NEWS ITEMS ===');
-
   return (
     <AuthGuard>
       <div className="min-h-screen bg-gray-50">
         <AdminNavigation />
         <div className="container mx-auto px-4 py-8">
-          <div className="flex justify-between items-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">News Management</h1>
-            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add News
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl">
-                <DialogHeader>
-                  <DialogTitle>Add New News Item</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <Label htmlFor="title">Title *</Label>
-                    <Input
-                      id="title"
-                      value={newNews.title}
-                      onChange={(e) => {
-                        console.log('Title changed to:', e.target.value);
-                        setNewNews(prev => ({ ...prev, title: e.target.value }));
-                      }}
-                      placeholder="Enter news title"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="author">Author *</Label>
-                    <Input
-                      id="author"
-                      value={newNews.author}
-                      onChange={(e) => {
-                        console.log('Author changed to:', e.target.value);
-                        setNewNews(prev => ({ ...prev, author: e.target.value }));
-                      }}
-                      placeholder="Enter author name"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="content">Content *</Label>
-                    <Textarea
-                      id="content"
-                      value={newNews.content}
-                      onChange={(e) => setNewNews(prev => ({ ...prev, content: e.target.value }))}
-                      placeholder="Enter news content"
-                      rows={4}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="description">Additional Description</Label>
-                    <Textarea
-                      id="description"
-                      value={newNews.description}
-                      onChange={(e) => setNewNews(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="Enter additional details (optional)"
-                      rows={2}
-                    />
-                  </div>
-
-                  <ImageUpload
-                    label="Upload News Image"
-                    folder="news-images"
-                    currentImage={newNews.image}
-                    onImageUploaded={handleImageUploaded}
-                  />
-
-                  <div className="flex justify-end space-x-2">
-                    <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-                      Cancel
+          {isLoading ? (
+            <div className="text-center">Loading news...</div>
+          ) : (
+            <>
+              <div className="flex justify-between items-center mb-8">
+                <h1 className="text-3xl font-bold text-gray-900">News Management</h1>
+                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add News
                     </Button>
-                    <Button type="submit" disabled={addNewsMutation.isPending}>
-                      {addNewsMutation.isPending ? 'Adding...' : 'Add News'}
-                    </Button>
-                  </div>
-                </form>
-              </DialogContent>
-            </Dialog>
-          </div>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Add New News Item</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                      <div>
+                        <Label htmlFor="title">Title *</Label>
+                        <Input
+                          id="title"
+                          value={newNews.title}
+                          onChange={(e) => {
+                            console.log('Title changed to:', e.target.value);
+                            setNewNews(prev => ({ ...prev, title: e.target.value }));
+                          }}
+                          placeholder="Enter news title"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="author">Author *</Label>
+                        <Input
+                          id="author"
+                          value={newNews.author}
+                          onChange={(e) => {
+                            console.log('Author changed to:', e.target.value);
+                            setNewNews(prev => ({ ...prev, author: e.target.value }));
+                          }}
+                          placeholder="Enter author name"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="content">Content *</Label>
+                        <Textarea
+                          id="content"
+                          value={newNews.content}
+                          onChange={(e) => setNewNews(prev => ({ ...prev, content: e.target.value }))}
+                          placeholder="Enter news content"
+                          rows={4}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="description">Additional Description</Label>
+                        <Textarea
+                          id="description"
+                          value={newNews.description}
+                          onChange={(e) => setNewNews(prev => ({ ...prev, description: e.target.value }))}
+                          placeholder="Enter additional details (optional)"
+                          rows={2}
+                        />
+                      </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {newsItems.map((news: NewsItem) => (
-              <Card key={news.id} className="overflow-hidden">
-                <div className="relative h-48">
-                  <img
-                    src={getImageUrl(news.image || '')}
-                    alt={news.title}
-                    className="w-full h-full object-cover"
-                    onLoad={() => {
-                      console.log('✅ Admin News - Image loaded successfully:', news.image);
-                    }}
-                    onError={(e) => {
-                      console.error('❌ Admin News - Image failed to load:', news.image);
-                      console.error('🔗 Admin News - Attempted URL:', e.currentTarget.src);
-                      e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
-                    }}
-                  />
+                      <ImageUpload
+                        label="Upload News Image"
+                        folder="news-images"
+                        currentImage={newNews.image}
+                        onImageUploaded={handleImageUploaded}
+                      />
+
+                      <div className="flex justify-end space-x-2">
+                        <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button type="submit" disabled={addNewsMutation.isPending}>
+                          {addNewsMutation.isPending ? 'Adding...' : 'Add News'}
+                        </Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {newsItems.map((news: NewsItem) => (
+                  <Card key={news.id} className="overflow-hidden">
+                    <div className="relative h-48">
+                      <img
+                        src={getImageUrl(news.image || '')}
+                        alt={news.title}
+                        className="w-full h-full object-cover"
+                        onLoad={() => {
+                          console.log('✅ Admin News - Image loaded successfully:', news.image);
+                        }}
+                        onError={(e) => {
+                          console.error('❌ Admin News - Image failed to load:', news.image);
+                          console.error('🔗 Admin News - Attempted URL:', e.currentTarget.src);
+                          e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
+                        }}
+                      />
+                    </div>
+                    <CardHeader>
+                      <CardTitle className="text-lg">{news.title}</CardTitle>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <div className="flex items-center gap-1">
+                          <User className="w-4 h-4" />
+                          <span>{news.author}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Calendar className="w-4 h-4" />
+                          <span>{formatCroatianDate(news.date)}</span>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-gray-600 mb-4 line-clamp-3">{news.content}</p>
+                      {news.description && (
+                        <p className="text-sm text-gray-500 mb-4 line-clamp-2">
+                          <strong>Additional details:</strong> {news.description}
+                        </p>
+                      )}
+                      <div className="flex justify-end space-x-2">
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => deleteNewsMutation.mutate(news.id)}
+                          disabled={deleteNewsMutation.isPending}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {newsItems.length === 0 && (
+                <div className="text-center py-12">
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No news items found</h3>
+                  <p className="text-gray-600 mb-4">Start by adding your first news item.</p>
+                  <Button onClick={() => setIsAddDialogOpen(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add First News
+                  </Button>
                 </div>
-                <CardHeader>
-                  <CardTitle className="text-lg">{news.title}</CardTitle>
-                  <div className="flex items-center gap-4 text-sm text-gray-600">
-                    <div className="flex items-center gap-1">
-                      <User className="w-4 h-4" />
-                      <span>{news.author}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      <span>{formatCroatianDate(news.date)}</span>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600 mb-4 line-clamp-3">{news.content}</p>
-                  {news.description && (
-                    <p className="text-sm text-gray-500 mb-4 line-clamp-2">
-                      <strong>Additional details:</strong> {news.description}
-                    </p>
-                  )}
-                  <div className="flex justify-end space-x-2">
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => deleteNewsMutation.mutate(news.id)}
-                      disabled={deleteNewsMutation.isPending}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          {newsItems.length === 0 && (
-            <div className="text-center py-12">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No news items found</h3>
-              <p className="text-gray-600 mb-4">Start by adding your first news item.</p>
-              <Button onClick={() => setIsAddDialogOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Add First News
-              </Button>
-            </div>
+              )}
+            </>
           )}
         </div>
       </div>
