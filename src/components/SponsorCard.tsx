@@ -21,8 +21,14 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   const [imageError, setImageError] = useState(false);
 
   const handleImageError = () => {
-    console.log('Sponsor image failed to load:', sponsor.logo_url);
+    console.log('❌ Sponsor image failed to load:', sponsor.logo_url);
+    console.log('🔗 Attempted URL:', getImageUrl(sponsor.logo_url, 'sponsors-photos'));
     setImageError(true);
+  };
+
+  const handleImageLoad = () => {
+    console.log('✅ Sponsor image loaded successfully:', sponsor.logo_url);
+    console.log('🔗 Final URL used:', getImageUrl(sponsor.logo_url, 'sponsors-photos'));
   };
 
   const getTierColor = (tier?: string) => {
@@ -74,9 +80,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
               alt={sponsor.name}
               className="max-w-full max-h-full object-contain p-4"
               onError={handleImageError}
-              onLoad={() => {
-                console.log('Sponsor image loaded successfully:', sponsor.logo_url);
-              }}
+              onLoad={handleImageLoad}
             />
           </div>
         ) : (
@@ -86,7 +90,8 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
               <p>No logo available</p>
               {sponsor.logo_url && imageError && (
                 <div className="mt-2 text-xs">
-                  <p>Failed to load image</p>
+                  <p>Failed to load: {sponsor.logo_url}</p>
+                  <p>URL: {getImageUrl(sponsor.logo_url, 'sponsors-photos')}</p>
                 </div>
               )}
             </div>

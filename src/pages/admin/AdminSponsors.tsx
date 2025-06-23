@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Edit, Trash2, Building } from 'lucide-react';
-import { apiClient } from '@/lib/api';
+import { apiClient, getImageUrl } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddSponsorDialog from '@/components/admin/AddSponsorDialog';
 import ImageUpload from '@/components/admin/ImageUpload';
@@ -32,38 +31,21 @@ const AdminSponsors = () => {
     queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
   });
 
-  // Helper function to get the correct image URL for sponsors
-  const getImageUrl = (logoUrl: string) => {
-    if (!logoUrl) return null;
-    
-    console.log('Processing sponsor image path:', logoUrl);
-    
-    // If it's already a full URL, use it as is
-    if (logoUrl.startsWith('http')) return logoUrl;
-    
-    // If it starts with /public, we need to construct the backend URL
-    if (logoUrl.startsWith('/public')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const fullUrl = `${backendUrl}${logoUrl}`;
-      console.log('Constructed sponsor URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // For relative paths, assume they are in public/sponsors-photos directory
-    if (!logoUrl.startsWith('/')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public/sponsors-photos/${logoUrl}`;
-      console.log('Constructed sponsor URL from relative path:', fullUrl);
-      return fullUrl;
-    }
-    
-    return logoUrl;
+  const handleImageError = (sponsorId: number, originalPath: string) => {
+    console.log('❌ Admin - Sponsor image failed to load:', originalPath);
+    console.log('🔗 Admin - Attempted URL:', getImageUrl(originalPath, 'sponsors-photos'));
+    setImageErrors(prev => ({ ...prev, [sponsorId]: true }));
   };
 
-  const handleImageError = (sponsorId: number, originalPath: string) => {
-    console.log('Sponsor image failed to load:', originalPath);
-    console.log('Attempted URL:', getImageUrl(originalPath));
-    setImageErrors(prev => ({ ...prev, [sponsorId]: true }));
+  const handleImageLoad = (sponsorId: number, originalPath: string) => {
+    console.log('✅ Admin - Sponsor image loaded successfully:', originalPath);
+    console.log('🔗 Admin - Final URL used:', getImageUrl(originalPath, 'sponsors-photos'));
+    // Remove from error state if it was there
+    setImageErrors(prev => {
+      const newErrors = { ...prev };
+      delete newErrors[sponsorId];
+      return newErrors;
+    });
   };
 
   const updateSponsorMutation = useMutation({
@@ -239,14 +221,11 @@ const AdminSponsors = () => {
                     {sponsor.logo_url && !imageErrors[sponsor.sponsor_id] ? (
                       <div className="mb-4">
                         <img 
-                          src={getImageUrl(sponsor.logo_url)} 
+                          src={getImageUrl(sponsor.logo_url, 'sponsors-photos')} 
                           alt={sponsor.name}
                           className="w-full h-32 object-contain bg-gray-50 rounded border"
                           onError={() => handleImageError(sponsor.sponsor_id, sponsor.logo_url)}
-                          onLoad={() => {
-                            console.log('Sponsor image loaded successfully:', sponsor.logo_url);
-                            console.log('Final URL used:', getImageUrl(sponsor.logo_url));
-                          }}
+                          onLoad={() => handleImageLoad(sponsor.sponsor_id, sponsor.logo_url)}
                         />
                       </div>
                     ) : (
@@ -254,6 +233,11 @@ const AdminSponsors = () => {
                         <div className="text-center text-gray-500">
                           <Building className="w-8 h-8 mx-auto mb-1" />
                           <p className="text-xs">No logo available</p>
+                          {sponsor.logo_url && imageErrors[sponsor.sponsor_id] && (
+                            <div className="mt-1 text-xs text-red-500">
+                              <p>Failed to load</p>
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
