@@ -27,10 +27,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Check if user has admin access - using adminAuth instead of adminToken
+  // Check if user has admin access - using adminToken instead of adminAuth
   const hasAdminAccess = () => {
     if (!adminOnly) return true;
-    return localStorage.getItem('adminAuth') !== null;
+    return localStorage.getItem('adminToken') !== null;
   };
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -89,9 +89,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
       const headers: HeadersInit = {};
       
-      // Use adminAuth token instead of adminToken
+      // Use adminToken instead of adminAuth
       if (adminOnly) {
-        const token = localStorage.getItem('adminAuth');
+        const token = localStorage.getItem('adminToken');
         if (token) {
           headers['Authorization'] = `Bearer ${token}`;
           console.log('🔑 Frontend - Using admin token for upload');

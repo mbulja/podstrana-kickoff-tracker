@@ -848,3 +848,24 @@ exports.updateBracketMatch = async (req, res) => {
     res.status(500).json({ error: 'Failed to update match' });
   }
 };
+
+// Add this function before the existing exports
+exports.verifyToken = async (req, res) => {
+  try {
+    // If we reach here, the authenticateAdmin middleware has already verified the token
+    // We can get admin info from the decoded token in req.admin (if the middleware sets it)
+    
+    // For now, return a simple valid response
+    // You may want to fetch actual admin details from database using req.admin.id
+    res.json({ 
+      valid: true, 
+      admin: { 
+        admin_id: req.admin?.id || 1, 
+        username: req.admin?.username || 'admin' 
+      } 
+    });
+  } catch (err) {
+    console.error('Token verification error:', err);
+    res.status(401).json({ valid: false, error: 'Invalid token' });
+  }
+};
