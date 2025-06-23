@@ -13,13 +13,18 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
   const { isAuthenticated, isLoading } = useAdminAuth();
   const navigate = useNavigate();
 
+  console.log('🛡️ AuthGuard render:', { isAuthenticated, isLoading });
+
   useEffect(() => {
+    console.log('🛡️ AuthGuard useEffect:', { isAuthenticated, isLoading });
     if (!isLoading && !isAuthenticated) {
+      console.log('🔄 Redirecting to admin login...');
       navigate('/admin/login');
     }
   }, [isAuthenticated, isLoading, navigate]);
 
   if (isLoading) {
+    console.log('⏳ AuthGuard: Showing loading state');
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Card className="w-full max-w-md">
@@ -33,6 +38,7 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
   }
 
   if (!isAuthenticated) {
+    console.log('❌ AuthGuard: User not authenticated, showing access denied');
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Card className="w-full max-w-md">
@@ -48,6 +54,7 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
     );
   }
 
+  console.log('✅ AuthGuard: User authenticated, rendering children');
   return <>{children}</>;
 };
 
