@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { api, apiClient, getImageUrl } from '@/lib/api';
+import { api, apiClient } from '@/lib/api';
 import NewsDetailModal from './NewsDetailModal';
 
 const NewsCarousel = () => {
@@ -14,6 +13,36 @@ const NewsCarousel = () => {
     queryFn: () => apiClient.get(api.public.getNews()),
     refetchInterval: 30000 // Refetch every 30 seconds
   });
+
+  // Fixed image URL function to match teams and sponsors pattern
+  const getImageUrl = (imagePath: string) => {
+    console.log('🔍 Carousel - Processing image path:', imagePath);
+    
+    if (!imagePath) {
+      console.log('❌ Carousel - No image path provided, using fallback');
+      return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
+    }
+    
+    // If it's already a full URL, use it
+    if (imagePath.startsWith('http')) {
+      console.log('✅ Carousel - Using full URL:', imagePath);
+      return imagePath;
+    }
+    
+    // If it starts with /, it's the new format from backend
+    if (imagePath.startsWith('/')) {
+      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const fullUrl = `${backendUrl}/public${imagePath}`;
+      console.log('✅ Carousel - Constructed backend URL:', fullUrl);
+      return fullUrl;
+    }
+    
+    // Fallback for old format - just filename
+    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
+    console.log('✅ Carousel - Constructed fallback URL:', fullUrl);
+    return fullUrl;
+  };
 
   useEffect(() => {
     if (newsItems.length === 0) return;
@@ -62,7 +91,7 @@ const NewsCarousel = () => {
             >
               <div className="relative h-full">
                 <img
-                  src={getImageUrl(item.image, 'news-images')}
+                  src={getImageUrl(item.image)}
                   alt={item.title}
                   className="w-full h-full object-cover"
                   onLoad={() => {

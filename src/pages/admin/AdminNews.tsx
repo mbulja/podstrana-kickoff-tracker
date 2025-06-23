@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Trash2, Edit, Plus, Calendar, User } from 'lucide-react';
-import { api, apiClient, getImageUrl } from '@/lib/api';
+import { api, apiClient } from '@/lib/api';
 import AdminNavigation from '@/components/admin/AdminNavigation';
 import { useToast } from '@/components/ui/use-toast';
 import ImageUpload from '@/components/admin/ImageUpload';
@@ -111,8 +111,8 @@ const AdminNews = () => {
     setNewNews(prev => ({ ...prev, image: imagePath }));
   };
 
-  // Fixed image URL function to match how teams and sponsors work
-  const getImageUrl = (imagePath: string, folder: string) => {
+  // Fixed image URL function to match teams and sponsors pattern
+  const getImageUrl = (imagePath: string) => {
     console.log('🔍 Admin - Processing image path:', imagePath);
     
     if (!imagePath) {
@@ -126,19 +126,18 @@ const AdminNews = () => {
       return imagePath;
     }
     
-    // If it starts with /public, construct backend URL like teams do
-    if (imagePath.startsWith('/public')) {
-      const backendUrl = 'http://localhost:5000';
-      const fullUrl = `${backendUrl}${imagePath}`;
-      console.log('✅ Admin - Backend URL:', fullUrl);
+    // If it starts with /, it's the new format from backend
+    if (imagePath.startsWith('/')) {
+      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const fullUrl = `${backendUrl}/public${imagePath}`;
+      console.log('✅ Admin - Constructed backend URL:', fullUrl);
       return fullUrl;
     }
     
-    // For just filename, construct the full backend path
-    const backendUrl = 'http://localhost:5000';
-    const fullUrl = `${backendUrl}/public/${folder}/${imagePath}`;
-    console.log('✅ Admin - Constructed backend URL:', fullUrl);
-    
+    // Fallback for old format - just filename
+    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
+    console.log('✅ Admin - Constructed fallback URL:', fullUrl);
     return fullUrl;
   };
 
@@ -252,7 +251,7 @@ const AdminNews = () => {
             <Card key={news.id} className="overflow-hidden">
               <div className="relative h-48">
                 <img
-                  src={getImageUrl(news.image || '', 'news-images')}
+                  src={getImageUrl(news.image || '')}
                   alt={news.title}
                   className="w-full h-full object-cover"
                   onLoad={() => {
