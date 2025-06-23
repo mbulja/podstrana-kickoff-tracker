@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +14,7 @@ const NewsCarousel = () => {
     refetchInterval: 30000 // Refetch every 30 seconds
   });
 
-  // Fixed image URL function to match teams and sponsors pattern
+  // Fixed and simplified image URL function
   const getImageUrl = (imagePath: string) => {
     console.log('🔍 Carousel - Processing image path:', imagePath);
     
@@ -30,18 +29,18 @@ const NewsCarousel = () => {
       return imagePath;
     }
     
-    // If it starts with /, it's the new format from backend
-    if (imagePath.startsWith('/')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public${imagePath}`;
-      console.log('✅ Carousel - Constructed backend URL:', fullUrl);
-      return fullUrl;
+    // Clean up the path to avoid double /public/
+    let cleanPath = imagePath;
+    if (cleanPath.startsWith('/public/')) {
+      cleanPath = cleanPath.substring(7); // Remove /public/
+    }
+    if (cleanPath.startsWith('/')) {
+      cleanPath = cleanPath.substring(1); // Remove leading /
     }
     
-    // Fallback for old format - just filename
-    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
-    console.log('✅ Carousel - Constructed fallback URL:', fullUrl);
+    const backendUrl = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
+    const fullUrl = `${backendUrl}/uploads2/${cleanPath}`;
+    console.log('✅ Carousel - Constructed URL:', fullUrl);
     return fullUrl;
   };
 

@@ -41,6 +41,7 @@ const AddNewsDialog = ({ open, onClose }: AddNewsDialogProps) => {
 
   const createNewsMutation = useMutation({
     mutationFn: (data: NewsFormData) => {
+      console.log('🚀 Frontend - Creating news with data:', data);
       return apiClient.post(api.admin.addNews(), data);
     },
     onSuccess: () => {
@@ -53,7 +54,8 @@ const AddNewsDialog = ({ open, onClose }: AddNewsDialogProps) => {
       reset();
       onClose();
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('💥 Frontend - News creation error:', error);
       toast({
         title: "Error",
         description: "Failed to create news article",
@@ -63,10 +65,12 @@ const AddNewsDialog = ({ open, onClose }: AddNewsDialogProps) => {
   });
 
   const onSubmit = (data: NewsFormData) => {
+    console.log('📤 Frontend - Submitting news form:', data);
     createNewsMutation.mutate(data);
   };
 
   const handleImageUploaded = (imagePath: string) => {
+    console.log('🖼️ Frontend - Image uploaded for news:', imagePath);
     setValue('image', imagePath);
   };
 
