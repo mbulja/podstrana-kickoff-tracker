@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Edit, Trash2, Building } from 'lucide-react';
-import { apiClient, getImageUrl } from '@/lib/api';
+import { apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddSponsorDialog from '@/components/admin/AddSponsorDialog';
 import ImageUpload from '@/components/admin/ImageUpload';
@@ -31,15 +31,28 @@ const AdminSponsors = () => {
     queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
   });
 
+  const getImageUrl = (logoUrl: string) => {
+    // If the logo_url already starts with /, it's the new format from backend
+    if (logoUrl && logoUrl.startsWith('/')) {
+      return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public${logoUrl}`;
+    }
+    // Old format or external URL
+    if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('https'))) {
+      return logoUrl;
+    }
+    // Fallback for old format
+    return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public/sponsors-photos/${logoUrl}`;
+  };
+
   const handleImageError = (sponsorId: number, originalPath: string) => {
     console.log('❌ Admin - Sponsor image failed to load:', originalPath);
-    console.log('🔗 Admin - Attempted URL:', getImageUrl(originalPath, 'sponsors-photos'));
+    console.log('🔗 Admin - Attempted URL:', getImageUrl(originalPath));
     setImageErrors(prev => ({ ...prev, [sponsorId]: true }));
   };
 
   const handleImageLoad = (sponsorId: number, originalPath: string) => {
     console.log('✅ Admin - Sponsor image loaded successfully:', originalPath);
-    console.log('🔗 Admin - Final URL used:', getImageUrl(originalPath, 'sponsors-photos'));
+    console.log('🔗 Admin - Final URL used:', getImageUrl(originalPath));
     // Remove from error state if it was there
     setImageErrors(prev => {
       const newErrors = { ...prev };
@@ -221,7 +234,7 @@ const AdminSponsors = () => {
                     {sponsor.logo_url && !imageErrors[sponsor.sponsor_id] ? (
                       <div className="mb-4">
                         <img 
-                          src={getImageUrl(sponsor.logo_url, 'sponsors-photos')} 
+                          src={getImageUrl(sponsor.logo_url)} 
                           alt={sponsor.name}
                           className="w-full h-32 object-contain bg-gray-50 rounded border"
                           onError={() => handleImageError(sponsor.sponsor_id, sponsor.logo_url)}
