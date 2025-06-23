@@ -300,7 +300,7 @@ exports.addSponsor = async (req, res) => {
             return res.status(400).json({ error: 'Ime sponzora je obavezno.' });
         }
 
-        const newSponsor = await Sponsor.addSponsor(name, logo_url || null, tier || 'bronze');
+        const newSponsor = await Sponsor.insertSponsor(name, logo_url || null, tier || 'bronze');
         res.status(201).json({ message: 'Sponzor uspješno dodan.', sponsor: newSponsor });
     } catch (err) {
         console.error('Error adding sponsor:', err);
