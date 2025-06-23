@@ -214,7 +214,7 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
   }
   
   // Backend returns paths like "/news-images/filename.jpeg" or "/sponsors-photos/filename.jpeg"
-  // We need to construct the full backend URL by adding the base URL
+  // We need to construct the full backend URL: baseURL + /public + path
   if (imagePath.startsWith('/')) {
     const fullUrl = `${FINAL_API_BASE_URL}/public${imagePath}`;
     console.log('✅ Constructed backend URL from path:', fullUrl);
