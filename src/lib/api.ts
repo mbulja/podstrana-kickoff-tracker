@@ -220,6 +220,13 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     return fullUrl;
   }
   
+  // If it already contains the folder path, don't add it again
+  if (imagePath.includes(`/${imageFolder}/`)) {
+    const fullUrl = `${FINAL_API_BASE_URL}/public${imagePath}`;
+    console.log('✅ Path already contains folder, constructing URL:', fullUrl);
+    return fullUrl;
+  }
+  
   // For just filename, construct the full backend path
   const fullUrl = `${FINAL_API_BASE_URL}/public/${imageFolder}/${imagePath}`;
   console.log('✅ Constructed backend URL from filename:', fullUrl);
