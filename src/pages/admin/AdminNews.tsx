@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -111,18 +110,18 @@ const AdminNews = () => {
     setNewNews(prev => ({ ...prev, image: imagePath }));
   };
 
-  // Fixed image URL function to match teams and sponsors pattern
+  // Updated image URL function to match other components
   const getImageUrl = (imagePath: string) => {
-    console.log('🔍 Admin - Processing image path:', imagePath);
+    console.log('🔍 Admin News - Processing image path:', imagePath);
     
     if (!imagePath) {
-      console.log('❌ Admin - No image path provided, using fallback');
+      console.log('❌ Admin News - No image path provided, using fallback');
       return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
     }
     
     // If it's already a full URL, use it
     if (imagePath.startsWith('http')) {
-      console.log('✅ Admin - Using full URL:', imagePath);
+      console.log('✅ Admin News - Using full URL:', imagePath);
       return imagePath;
     }
     
@@ -130,14 +129,14 @@ const AdminNews = () => {
     if (imagePath.startsWith('/')) {
       const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       const fullUrl = `${backendUrl}/public${imagePath}`;
-      console.log('✅ Admin - Constructed backend URL:', fullUrl);
+      console.log('✅ Admin News - Constructed backend URL:', fullUrl);
       return fullUrl;
     }
     
     // Fallback for old format - just filename
     const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
     const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
-    console.log('✅ Admin - Constructed fallback URL:', fullUrl);
+    console.log('✅ Admin News - Constructed fallback URL:', fullUrl);
     return fullUrl;
   };
 
@@ -255,11 +254,11 @@ const AdminNews = () => {
                   alt={news.title}
                   className="w-full h-full object-cover"
                   onLoad={() => {
-                    console.log('✅ Admin - Image loaded successfully:', news.image);
+                    console.log('✅ Admin News - Image loaded successfully:', news.image);
                   }}
                   onError={(e) => {
-                    console.error('❌ Admin - Image failed to load:', news.image);
-                    console.error('🔗 Admin - Attempted URL:', e.currentTarget.src);
+                    console.error('❌ Admin News - Image failed to load:', news.image);
+                    console.error('🔗 Admin News - Attempted URL:', e.currentTarget.src);
                     e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
                   }}
                 />

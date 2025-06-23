@@ -31,17 +31,34 @@ const AdminSponsors = () => {
     queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
   });
 
+  // Updated image URL function to match other components
   const getImageUrl = (logoUrl: string) => {
-    // If the logo_url already starts with /, it's the new format from backend
-    if (logoUrl && logoUrl.startsWith('/')) {
-      return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public${logoUrl}`;
+    console.log('🔍 Admin Sponsors - Processing image path:', logoUrl);
+    
+    if (!logoUrl) {
+      console.log('❌ Admin Sponsors - No image path provided');
+      return null;
     }
-    // Old format or external URL
-    if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('https'))) {
+    
+    // If it's already a full URL, use it
+    if (logoUrl.startsWith('http')) {
+      console.log('✅ Admin Sponsors - Using full URL:', logoUrl);
       return logoUrl;
     }
-    // Fallback for old format
-    return `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/public/sponsors-photos/${logoUrl}`;
+    
+    // If it starts with /, it's the new format from backend
+    if (logoUrl.startsWith('/')) {
+      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const fullUrl = `${backendUrl}/public${logoUrl}`;
+      console.log('✅ Admin Sponsors - Constructed backend URL:', fullUrl);
+      return fullUrl;
+    }
+    
+    // Fallback for old format - just filename
+    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const fullUrl = `${backendUrl}/public/sponsors-photos/${logoUrl}`;
+    console.log('✅ Admin Sponsors - Constructed fallback URL:', fullUrl);
+    return fullUrl;
   };
 
   const handleImageError = (sponsorId: number, originalPath: string) => {
