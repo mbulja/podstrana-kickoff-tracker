@@ -38,10 +38,19 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
       return null;
     }
     
-    // Backend already returns path like /sponsors-photos/filename.jpg
-    // We just need to add the base URL
+    // If logoUrl starts with http/https, use it as is
+    if (logoUrl.startsWith('http://') || logoUrl.startsWith('https://')) {
+      console.log('🌐 Using external URL:', logoUrl);
+      return logoUrl;
+    }
+    
+    // Backend returns path like /sponsors-photos/filename.jpg
+    // We need to add the base URL but avoid double slashes
     const baseUrl = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
-    const fullUrl = `${baseUrl}${logoUrl}`;
+    
+    // Remove leading slash from logoUrl if baseUrl doesn't end with slash
+    const cleanLogoUrl = logoUrl.startsWith('/') ? logoUrl.substring(1) : logoUrl;
+    const fullUrl = `${baseUrl}/${cleanLogoUrl}`;
     
     console.log('🔗 Final sponsor image URL:', fullUrl);
     return fullUrl;
