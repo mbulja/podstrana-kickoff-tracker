@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -42,6 +43,16 @@ const NewsCarousel = () => {
     const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
     console.log('✅ Carousel - Constructed fallback URL:', fullUrl);
     return fullUrl;
+  };
+
+  // Croatian date formatting function
+  const formatCroatianDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('hr-HR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
   };
 
   useEffect(() => {
@@ -122,7 +133,7 @@ const NewsCarousel = () => {
                     </div>
                     <div className="flex items-center gap-1">
                       <Calendar className="w-3 h-3 md:w-4 md:h-4 flex-shrink-0" />
-                      <span>{new Date(item.date).toLocaleDateString()}</span>
+                      <span>{formatCroatianDate(item.date)}</span>
                     </div>
                   </div>
                   

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -140,6 +141,16 @@ const AdminNews = () => {
     return fullUrl;
   };
 
+  // Croatian date formatting function
+  const formatCroatianDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('hr-HR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -272,7 +283,7 @@ const AdminNews = () => {
                   </div>
                   <div className="flex items-center gap-1">
                     <Calendar className="w-4 h-4" />
-                    <span>{new Date(news.date).toLocaleDateString()}</span>
+                    <span>{formatCroatianDate(news.date)}</span>
                   </div>
                 </div>
               </CardHeader>

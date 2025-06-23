@@ -44,6 +44,16 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
     return fullUrl;
   };
 
+  // Croatian date formatting function
+  const formatCroatianDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('hr-HR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] p-0" hideCloseButton>
@@ -90,7 +100,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
               </div>
               <div className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
-                <span>{new Date(news.date).toLocaleDateString()}</span>
+                <span>{formatCroatianDate(news.date)}</span>
               </div>
             </div>
 
