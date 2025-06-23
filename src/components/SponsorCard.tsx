@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExternalLink, Building } from 'lucide-react';
+import { getImageUrl } from '@/lib/api';
 
 interface SponsorCardProps {
   sponsor: {
@@ -21,39 +22,13 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
 
   const handleImageError = () => {
     console.log('❌ Sponsor image failed to load:', sponsor.logo_url);
-    console.log('🔗 Attempted URL:', getSponsorImageUrl(sponsor.logo_url));
+    console.log('🔗 Attempted URL:', getImageUrl(sponsor.logo_url, 'sponsors-photos'));
     setImageError(true);
   };
 
   const handleImageLoad = () => {
     console.log('✅ Sponsor image loaded successfully:', sponsor.logo_url);
-    console.log('🔗 Final URL used:', getSponsorImageUrl(sponsor.logo_url));
-  };
-
-  const getSponsorImageUrl = (logoUrl: string) => {
-    console.log('🔍 Processing sponsor logo path:', logoUrl);
-    
-    if (!logoUrl) {
-      console.log('❌ No sponsor logo path provided');
-      return null;
-    }
-    
-    // If logoUrl starts with http/https, use it as is
-    if (logoUrl.startsWith('http://') || logoUrl.startsWith('https://')) {
-      console.log('🌐 Using external URL:', logoUrl);
-      return logoUrl;
-    }
-    
-    // Backend returns path like /sponsors-photos/filename.jpg
-    // We need to add the base URL but avoid double slashes
-    const baseUrl = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
-    
-    // Remove leading slash from logoUrl if baseUrl doesn't end with slash
-    const cleanLogoUrl = logoUrl.startsWith('/') ? logoUrl.substring(1) : logoUrl;
-    const fullUrl = `${baseUrl}/${cleanLogoUrl}`;
-    
-    console.log('🔗 Final sponsor image URL:', fullUrl);
-    return fullUrl;
+    console.log('🔗 Final URL used:', getImageUrl(sponsor.logo_url, 'sponsors-photos'));
   };
 
   const getTierColor = (tier?: string) => {
@@ -86,7 +61,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
     }
   };
 
-  const sponsorImageUrl = getSponsorImageUrl(sponsor.logo_url);
+  const sponsorImageUrl = sponsor.logo_url ? getImageUrl(sponsor.logo_url, 'sponsors-photos') : null;
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
