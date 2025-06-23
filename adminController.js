@@ -1,4 +1,3 @@
-// Add these imports at the top of your adminController.js file
 const News = require('../models/newsModel');
 const multer = require('multer');
 const path = require('path');
@@ -165,6 +164,7 @@ exports.uploadMiddleware = upload.single('image');
 // Get all categories
 exports.getCategories = async (req, res) => {
   try {
+    const Category = require('../models/categoriesModel');
     const categories = await Category.getAllCategories();
     res.json(categories);
   } catch (err) {
@@ -176,6 +176,7 @@ exports.getCategories = async (req, res) => {
 // Add a new category
 exports.addCategory = async (req, res) => {
   try {
+    const Category = require('../models/categoriesModel');
     const { name } = req.body;
     const newCategory = await Category.addCategory(name);
     res.status(201).json({ message: 'Kategorija uspješno dodana.', category: newCategory });
@@ -189,6 +190,7 @@ exports.addCategory = async (req, res) => {
 exports.updateCategory = async (req, res) => {
   const categoryId = req.params.id;
   try {
+    const Category = require('../models/categoriesModel');
     const { name } = req.body;
     const updatedCategory = await Category.updateCategory(categoryId, name);
     if (!updatedCategory) {
@@ -205,6 +207,7 @@ exports.updateCategory = async (req, res) => {
 exports.deleteCategory = async (req, res) => {
   const categoryId = req.params.id;
   try {
+    const Category = require('../models/categoriesModel');
     const deletedCategory = await Category.deleteCategory(categoryId);
     if (!deletedCategory) {
       return res.status(404).json({ error: 'Kategorija nije pronađena.' });
@@ -219,6 +222,7 @@ exports.deleteCategory = async (req, res) => {
 // Get all rounds
 exports.getRounds = async (req, res) => {
   try {
+    const Round = require('../models/roundsModel');
     const rounds = await Round.getAllRounds();
     res.json(rounds);
   } catch (err) {
@@ -230,6 +234,7 @@ exports.getRounds = async (req, res) => {
 // Add a new round
 exports.addRound = async (req, res) => {
   try {
+    const Round = require('../models/roundsModel');
     const { name } = req.body;
     const newRound = await Round.addRound(name);
     res.status(201).json({ message: 'Kolo uspješno dodano.', round: newRound });
@@ -243,6 +248,7 @@ exports.addRound = async (req, res) => {
 exports.updateRound = async (req, res) => {
   const roundId = req.params.id;
   try {
+    const Round = require('../models/roundsModel');
     const { name } = req.body;
     const updatedRound = await Round.updateRound(roundId, name);
     if (!updatedRound) {
@@ -259,6 +265,7 @@ exports.updateRound = async (req, res) => {
 exports.deleteRound = async (req, res) => {
   const roundId = req.params.id;
   try {
+    const Round = require('../models/roundsModel');
     const deletedRound = await Round.deleteRound(roundId);
     if (!deletedRound) {
       return res.status(404).json({ error: 'Kolo nije pronađeno.' });
@@ -531,6 +538,7 @@ exports.deleteTeam = async (req, res) => {
 exports.getTeamsByCategory = async (req, res) => {
     const categoryId = req.query.category_id;
     try {
+        const Team = require('../models/teamModel');
         const teams = await Team.getTeamsByCategory(categoryId);
         res.json(teams);
     } catch (err) {
