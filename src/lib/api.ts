@@ -198,7 +198,7 @@ export const apiClient = {
   }
 };
 
-// Helper function to get image URLs dynamically - CORRECTED VERSION
+// Helper function to get image URLs dynamically - BACKEND COMPATIBLE VERSION
 export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
   console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
   
@@ -213,23 +213,16 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     return imagePath;
   }
   
-  // If it starts with /public, remove /public and construct backend URL  
-  if (imagePath.startsWith('/public')) {
-    const pathWithoutPublic = imagePath.replace('/public', '');
-    const fullUrl = `${FINAL_API_BASE_URL}${pathWithoutPublic}`;
-    console.log('✅ Removed /public prefix, constructed URL:', fullUrl);
-    return fullUrl;
-  }
-  
-  // If path starts with /, use it directly (this handles /sponsors-photos/, /news-images/ etc)
+  // Backend returns paths like "/news-images/filename.jpeg" or "/sponsors-photos/filename.jpeg"
+  // We need to construct the full backend URL by adding the base URL
   if (imagePath.startsWith('/')) {
-    const fullUrl = `${FINAL_API_BASE_URL}${imagePath}`;
-    console.log('✅ Using path directly:', fullUrl);
+    const fullUrl = `${FINAL_API_BASE_URL}/public${imagePath}`;
+    console.log('✅ Constructed backend URL from path:', fullUrl);
     return fullUrl;
   }
   
   // For just filename, construct the full backend path
-  const fullUrl = `${FINAL_API_BASE_URL}/${imageFolder}/${imagePath}`;
+  const fullUrl = `${FINAL_API_BASE_URL}/public/${imageFolder}/${imagePath}`;
   console.log('✅ Constructed backend URL from filename:', fullUrl);
   
   return fullUrl;
