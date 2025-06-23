@@ -1,3 +1,4 @@
+
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -214,16 +215,19 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     return imagePath;
   }
   
-  // Clean the path - this is the key fix
+  // Clean the path - handle different formats from backend
   let cleanPath = imagePath;
   
-  // If path starts with /, use it as is (it's already correct)
-  if (cleanPath.startsWith('/')) {
-    // Path je već u formatu /sponsors-photos/filename.jpg
-    console.log('🔧 Path already formatted correctly:', cleanPath);
+  // If path already includes the folder (like /sponsors-photos/filename.jpg), use it directly
+  if (cleanPath.startsWith(`/${imageFolder}/`) || cleanPath.startsWith(`${imageFolder}/`)) {
+    // Ensure it starts with /
+    if (!cleanPath.startsWith('/')) {
+      cleanPath = `/${cleanPath}`;
+    }
+    console.log('🔧 Path already contains folder:', cleanPath);
   } else {
-    // If it doesn't start with /, add the folder
-    cleanPath = `/${imageFolder}/${cleanPath}`;
+    // If it doesn't contain the folder, add it
+    cleanPath = `/${imageFolder}/${cleanPath.replace(/^\//, '')}`;
     console.log('🔧 Added folder to path:', cleanPath);
   }
   
