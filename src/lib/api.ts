@@ -198,9 +198,10 @@ export const apiClient = {
   }
 };
 
-// Helper function to get image URLs dynamically - COMPLETE REWRITE
+// Helper function to get image URLs dynamically - FIXED BACKEND URL
 export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
   console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
+  console.log(`🔗 Using backend URL: ${FINAL_API_BASE_URL}`);
   
   if (!imagePath) {
     console.log('❌ No image path provided, using fallback');
@@ -228,7 +229,7 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     console.log('🔧 Added folder and leading slash:', cleanPath);
   }
   
-  // Construct final URL: baseURL + /public + cleanPath
+  // Construct final URL: PRODUCTION baseURL + /public + cleanPath
   const fullUrl = `${FINAL_API_BASE_URL}/public${cleanPath}`;
   console.log('✅ Final constructed URL:', fullUrl);
   

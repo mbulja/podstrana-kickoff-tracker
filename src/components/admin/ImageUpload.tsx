@@ -51,7 +51,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       formData.append('image', file);
       formData.append('folder', folder);
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/upload-image`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/upload-image`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('adminToken')}`

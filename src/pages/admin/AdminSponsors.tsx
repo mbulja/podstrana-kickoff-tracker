@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Edit, Trash2, Building } from 'lucide-react';
-import { apiClient } from '@/lib/api';
+import { apiClient, getImageUrl } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddSponsorDialog from '@/components/admin/AddSponsorDialog';
 import ImageUpload from '@/components/admin/ImageUpload';
@@ -28,48 +28,18 @@ const AdminSponsors = () => {
 
   const { data: sponsors, isLoading } = useQuery({
     queryKey: ['admin-sponsors'],
-    queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/sponsors`)
+    queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/public/sponsors`)
   });
-
-  // Updated image URL function to match other components
-  const getImageUrl = (logoUrl: string) => {
-    console.log('🔍 Admin Sponsors - Processing image path:', logoUrl);
-    
-    if (!logoUrl) {
-      console.log('❌ Admin Sponsors - No image path provided');
-      return null;
-    }
-    
-    // If it's already a full URL, use it
-    if (logoUrl.startsWith('http')) {
-      console.log('✅ Admin Sponsors - Using full URL:', logoUrl);
-      return logoUrl;
-    }
-    
-    // If it starts with /, it's the new format from backend
-    if (logoUrl.startsWith('/')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public${logoUrl}`;
-      console.log('✅ Admin Sponsors - Constructed backend URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // Fallback for old format - just filename
-    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const fullUrl = `${backendUrl}/public/sponsors-photos/${logoUrl}`;
-    console.log('✅ Admin Sponsors - Constructed fallback URL:', fullUrl);
-    return fullUrl;
-  };
 
   const handleImageError = (sponsorId: number, originalPath: string) => {
     console.log('❌ Admin - Sponsor image failed to load:', originalPath);
-    console.log('🔗 Admin - Attempted URL:', getImageUrl(originalPath));
+    console.log('🔗 Admin - Attempted URL:', getImageUrl(originalPath, 'sponsors-photos'));
     setImageErrors(prev => ({ ...prev, [sponsorId]: true }));
   };
 
   const handleImageLoad = (sponsorId: number, originalPath: string) => {
     console.log('✅ Admin - Sponsor image loaded successfully:', originalPath);
-    console.log('🔗 Admin - Final URL used:', getImageUrl(originalPath));
+    console.log('🔗 Admin - Final URL used:', getImageUrl(originalPath, 'sponsors-photos'));
     // Remove from error state if it was there
     setImageErrors(prev => {
       const newErrors = { ...prev };
@@ -80,7 +50,7 @@ const AdminSponsors = () => {
 
   const updateSponsorMutation = useMutation({
     mutationFn: ({ sponsorId, data }: { sponsorId: number; data: any }) =>
-      apiClient.put(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors/${sponsorId}`, data),
+      apiClient.put(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/sponsors/${sponsorId}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
       toast({
@@ -100,7 +70,7 @@ const AdminSponsors = () => {
 
   const deleteSponsorMutation = useMutation({
     mutationFn: (sponsorId: number) =>
-      apiClient.delete(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/sponsors/${sponsorId}`),
+      apiClient.delete(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/sponsors/${sponsorId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
       toast({
@@ -251,7 +221,7 @@ const AdminSponsors = () => {
                     {sponsor.logo_url && !imageErrors[sponsor.sponsor_id] ? (
                       <div className="mb-4">
                         <img 
-                          src={getImageUrl(sponsor.logo_url)} 
+                          src={getImageUrl(sponsor.logo_url, 'sponsors-photos')} 
                           alt={sponsor.name}
                           className="w-full h-32 object-contain bg-gray-50 rounded border"
                           onError={() => handleImageError(sponsor.sponsor_id, sponsor.logo_url)}
