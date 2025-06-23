@@ -27,10 +27,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Check if user has admin access - using adminToken instead of adminAuth
+  // Check if user has admin access
   const hasAdminAccess = () => {
     if (!adminOnly) return true;
-    return localStorage.getItem('adminToken') !== null;
+    // Check both possible token storage keys
+    return localStorage.getItem('adminToken') !== null || localStorage.getItem('adminAuth') !== null;
   };
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -89,14 +90,25 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
       const headers: HeadersInit = {};
       
-      // Use adminToken instead of adminAuth
+      // Try to get token from both possible locations
       if (adminOnly) {
-        const token = localStorage.getItem('adminToken');
-        if (token) {
+        const token = localStorage.getItem('adminToken') || localStorage.getItem('adminAuth');
+        if (token && token !== 'true') {
+          // If token is not just 'true', use it as Bearer token
           headers['Authorization'] = `Bearer ${token}`;
-          console.log('🔑 Frontend - Using admin token for upload');
-        } else {
-          console.log('❌ Frontend - No admin token found');
+          console.log('🔑 Frontend - Using token for upload');
+        } else if (localStorage.getItem('adminAuth') === 'true') {
+          // If adminAuth is 'true', try to get actual token from adminToken
+          const actualToken = localStorage.getItem('adminToken');
+          if (actualToken) {
+            headers['Authorization'] = `Bearer ${actualToken}`;
+            console.log('🔑 Frontend - Using adminToken for upload');
+          }
+        }
+        
+        if (!headers['Authorization']) {
+          console.log('❌ Frontend - No valid token found');
+          throw new Error('No authentication token found');
         }
       }
 
@@ -205,7 +217,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
       {/* Debug info */}
       <p className="text-xs text-gray-500">
-        🔒 Upload to: {folder} | Auth: {hasAdminAccess() ? '✅' : '❌'}
+        🔒 Upload to: {folder} | Auth: {hasAdminAccess() ? '✅' : '❌'} | Token: {localStorage.getItem('adminToken') ? '✅' : '❌'}
       </p>
     </div>
   );
