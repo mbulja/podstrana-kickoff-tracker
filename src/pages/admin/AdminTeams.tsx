@@ -48,7 +48,10 @@ const AdminTeams = () => {
   });
 
   const addTeamMutation = useMutation({
-    mutationFn: (data: any) => apiClient.post(api.admin.addTeam(), data),
+    mutationFn: (data: any) => {
+      console.log('🚀 Frontend - Sending team data:', data);
+      return apiClient.post(api.admin.addTeam(), data);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['teams'] });
       toast({
@@ -63,7 +66,8 @@ const AdminTeams = () => {
         team_photo: ''
       });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('🔥 Frontend - Add team error:', error);
       toast({
         title: "Error",
         description: "Failed to add team",
@@ -73,8 +77,10 @@ const AdminTeams = () => {
   });
 
   const updateTeamMutation = useMutation({
-    mutationFn: ({ teamId, data }: { teamId: number; data: any }) => 
-      apiClient.put(api.admin.updateTeam(teamId), data),
+    mutationFn: ({ teamId, data }: { teamId: number; data: any }) => {
+      console.log('🚀 Frontend - Updating team data:', { teamId, data });
+      return apiClient.put(api.admin.updateTeam(teamId), data);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['teams'] });
       toast({
@@ -83,7 +89,8 @@ const AdminTeams = () => {
       });
       setEditingTeam(null);
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('🔥 Frontend - Update team error:', error);
       toast({
         title: "Error",
         description: "Failed to update team",
@@ -112,20 +119,26 @@ const AdminTeams = () => {
 
   const handleAddTeam = (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('📤 Frontend - Submitting new team:', newTeam);
     addTeamMutation.mutate({
-      ...newTeam,
-      category_id: parseInt(newTeam.category_id)
+      team_name: newTeam.team_name,
+      category_id: parseInt(newTeam.category_id),
+      year: newTeam.year,
+      team_photo: newTeam.team_photo
     });
   };
 
   const handleUpdateTeam = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingTeam) {
+      console.log('📤 Frontend - Submitting updated team:', editTeam);
       updateTeamMutation.mutate({
         teamId: editingTeam,
         data: {
-          ...editTeam,
-          category_id: parseInt(editTeam.category_id)
+          team_name: editTeam.team_name,
+          category_id: parseInt(editTeam.category_id),
+          year: editTeam.year,
+          team_photo: editTeam.team_photo
         }
       });
     }

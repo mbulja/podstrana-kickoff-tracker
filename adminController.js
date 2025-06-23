@@ -502,43 +502,79 @@ exports.endMatch = async (req, res) => {
 
 const Team = require('../models/teamModel');
 
+// Add a new team
 exports.addTeam = async (req, res) => {
     try {
-        const { name, category_id, logo } = req.body;
-        const newTeam = await Team.addTeam(name, category_id, logo);
-        res.status(201).json({ message: 'Team added successfully', team: newTeam });
+        const { team_name, category_id, year, team_photo } = req.body;
+        
+        console.log('=== ADMIN CONTROLLER - ADD TEAM DATA ===');
+        console.log('Team name:', team_name);
+        console.log('Category ID:', category_id);
+        console.log('Year:', year);
+        console.log('Team photo:', team_photo);
+        console.log('=== END ADD TEAM DATA ===');
+        
+        if (!team_name || !category_id) {
+            return res.status(400).json({ error: 'Ime tima i kategorija su obavezni.' });
+        }
+
+        const Team = require('../models/teamModel');
+        const newTeam = await Team.insertTeam(team_name, category_id, year || new Date().getFullYear(), team_photo || null);
+        
+        console.log('=== TEAM CREATED ===');
+        console.log('New team:', newTeam);
+        console.log('=== END TEAM CREATED ===');
+        
+        res.status(201).json({ message: 'Tim uspješno dodan.', team: newTeam });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to add team' });
+        console.error('Error in addTeam:', err);
+        res.status(500).json({ error: 'Greška pri dodavanju tima.' });
     }
 };
 
+// Update an existing team
 exports.updateTeam = async (req, res) => {
     const teamId = req.params.id;
     try {
-        const { name, category_id, logo } = req.body;
-        const updatedTeam = await Team.updateTeam(teamId, name, category_id, logo);
-        if (!updatedTeam) {
-            return res.status(404).json({ error: 'Team not found' });
+        const { team_name, category_id, year, team_photo } = req.body;
+        
+        console.log('=== ADMIN CONTROLLER - UPDATE TEAM DATA ===');
+        console.log('Team ID:', teamId);
+        console.log('Team name:', team_name);
+        console.log('Category ID:', category_id);
+        console.log('Year:', year);
+        console.log('Team photo:', team_photo);
+        console.log('=== END UPDATE TEAM DATA ===');
+        
+        if (!team_name || !category_id) {
+            return res.status(400).json({ error: 'Ime tima i kategorija su obavezni.' });
         }
-        res.json({ message: 'Team updated successfully', team: updatedTeam });
+
+        const Team = require('../models/teamModel');
+        const updatedTeam = await Team.updateTeam(teamId, team_name, category_id, year || new Date().getFullYear(), team_photo || null);
+        if (!updatedTeam) {
+            return res.status(404).json({ error: 'Tim nije pronađen.' });
+        }
+        res.json({ message: 'Tim uspješno ažuriran.', team: updatedTeam });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to update team' });
+        console.error('Error updating team:', err);
+        res.status(500).json({ error: 'Greška pri ažuriranju tima.' });
     }
 };
 
+// Delete a team
 exports.deleteTeam = async (req, res) => {
     const teamId = req.params.id;
     try {
+        const Team = require('../models/teamModel');
         const deletedTeam = await Team.deleteTeam(teamId);
         if (!deletedTeam) {
-            return res.status(404).json({ error: 'Team not found' });
+            return res.status(404).json({ error: 'Tim nije pronađen.' });
         }
-        res.json({ message: 'Team deleted successfully', team: deletedTeam });
+        res.json({ message: 'Tim uspješno obrisan.', team: deletedTeam });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to delete team' });
+        console.error('Error deleting team:', err);
+        res.status(500).json({ error: 'Greška pri brisanju tima.' });
     }
 };
 
