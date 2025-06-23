@@ -14,7 +14,7 @@ interface NewsDetailModalProps {
 const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose }) => {
   if (!news) return null;
 
-  // Fixed image URL function to match other components
+  // Fixed image URL function to match NewsCarousel
   const getImageUrl = (imagePath: string) => {
     console.log('🔍 Modal - Processing image path:', imagePath);
     
@@ -29,18 +29,18 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
       return imagePath;
     }
     
-    // If it starts with /, it's the new format from backend
-    if (imagePath.startsWith('/')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public${imagePath}`;
-      console.log('✅ Modal - Constructed backend URL:', fullUrl);
-      return fullUrl;
+    // Clean up the path to avoid double /public/
+    let cleanPath = imagePath;
+    if (cleanPath.startsWith('/public/')) {
+      cleanPath = cleanPath.substring(7); // Remove /public/
+    }
+    if (cleanPath.startsWith('/')) {
+      cleanPath = cleanPath.substring(1); // Remove leading /
     }
     
-    // Fallback for old format - just filename
-    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
-    console.log('✅ Modal - Constructed fallback URL:', fullUrl);
+    const backendUrl = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
+    const fullUrl = `${backendUrl}/uploads2/${cleanPath}`;
+    console.log('✅ Modal - Constructed URL:', fullUrl);
     return fullUrl;
   };
 
