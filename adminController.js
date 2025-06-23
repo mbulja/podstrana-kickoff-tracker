@@ -106,8 +106,8 @@ exports.uploadImage = async (req, res) => {
     console.log('Filename:', filename);
     console.log('__dirname:', __dirname);
     
-    // Create the target folder
-    const targetDir = path.join(__dirname, '../public', folder);
+    // Create the target folder in uploads2 instead of public
+    const targetDir = path.join(__dirname, '../uploads2', folder);
     console.log('Target directory:', targetDir);
     
     if (!fs.existsSync(targetDir)) {
@@ -139,7 +139,6 @@ exports.uploadImage = async (req, res) => {
       return res.status(500).json({ error: 'File move failed' });
     }
     
-    // Fixed: Remove the extra /public/ prefix since static middleware already handles /public route
     const imagePath = `/${folder}/${filename}`;
     console.log('Final image path:', imagePath);
     
