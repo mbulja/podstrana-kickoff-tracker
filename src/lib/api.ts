@@ -198,7 +198,7 @@ export const apiClient = {
   }
 };
 
-// Helper function to get image URLs dynamically - FINAL FIX
+// Helper function to get image URLs dynamically - COMPLETE REWRITE
 export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
   console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
   
@@ -213,24 +213,24 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
     return imagePath;
   }
   
-  // Handle paths that already contain '/public' - remove it to avoid duplication
-  if (imagePath.startsWith('/public/')) {
-    const cleanPath = imagePath.replace('/public', '');
-    const fullUrl = `${FINAL_API_BASE_URL}/public${cleanPath}`;
-    console.log('✅ Cleaned and constructed URL from /public path:', fullUrl);
-    return fullUrl;
+  // Clean up the path and construct URL properly
+  let cleanPath = imagePath;
+  
+  // Remove /public/ prefix if it exists to avoid duplication
+  if (cleanPath.startsWith('/public/')) {
+    cleanPath = cleanPath.replace('/public/', '/');
+    console.log('🧹 Removed /public/ prefix, new path:', cleanPath);
   }
   
-  // Backend returns paths like "/sponsors-photos/filename.jpeg" or "/news-images/filename.jpeg"
-  if (imagePath.startsWith('/')) {
-    const fullUrl = `${FINAL_API_BASE_URL}/public${imagePath}`;
-    console.log('✅ Constructed backend URL from path:', fullUrl);
-    return fullUrl;
+  // Ensure path starts with /
+  if (!cleanPath.startsWith('/')) {
+    cleanPath = `/${imageFolder}/${cleanPath}`;
+    console.log('🔧 Added folder and leading slash:', cleanPath);
   }
   
-  // For just filename (legacy), construct the full backend path
-  const fullUrl = `${FINAL_API_BASE_URL}/public/${imageFolder}/${imagePath}`;
-  console.log('✅ Constructed backend URL from filename:', fullUrl);
+  // Construct final URL: baseURL + /public + cleanPath
+  const fullUrl = `${FINAL_API_BASE_URL}/public${cleanPath}`;
+  console.log('✅ Final constructed URL:', fullUrl);
   
   return fullUrl;
 };
