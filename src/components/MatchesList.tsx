@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -174,7 +173,7 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
             {/* Hardcoded penalty score for specific match */}
             {isTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
-                {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(3)'}
+                {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
               </div>
             )}
           </div>
@@ -191,7 +190,7 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
             {/* Hardcoded penalty score for specific match */}
             {isTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
-                {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(3)'}
+                {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
               </div>
             )}
           </div>
