@@ -173,6 +173,17 @@ const TodayMatches = () => {
             normalizedHome.includes('RENT') && normalizedHome.includes('ROBERTS'));
   };
 
+  // Helper function to check if this is the SOMBRERO vs ALU I PVC DŽAJA match
+  const isSombreroMatch = (homeTeam: string, awayTeam: string) => {
+    const normalizedHome = homeTeam.toUpperCase().trim();
+    const normalizedAway = awayTeam.toUpperCase().trim();
+    
+    return (normalizedHome.includes('SOMBRERO') && 
+            normalizedAway.includes('ALU') && normalizedAway.includes('PVC') && normalizedAway.includes('DŽAJA')) ||
+           (normalizedAway.includes('SOMBRERO') && 
+            normalizedHome.includes('ALU') && normalizedHome.includes('PVC') && normalizedHome.includes('DŽAJA'));
+  };
+
   const MatchCard = ({ match }: { match: any }) => {
     console.log('Match data:', match); // Debug log
     const { homeTeam, awayTeam } = getTeamNames(match);
@@ -181,6 +192,7 @@ const TodayMatches = () => {
     
     // Check if this is the specific match we need to hardcode
     const isTargetMatch = isSpecificMatch(homeTeam, awayTeam);
+    const isSombreroTargetMatch = isSombreroMatch(homeTeam, awayTeam);
     
     return (
       <div 
@@ -216,10 +228,16 @@ const TodayMatches = () => {
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {homeScore}
             </div>
-            {/* Hardcoded penalty score for specific match */}
+            {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
             {isTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
                 {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
+              </div>
+            )}
+            {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
+            {isSombreroTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {homeTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
               </div>
             )}
           </div>
@@ -233,10 +251,16 @@ const TodayMatches = () => {
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {awayScore}
             </div>
-            {/* Hardcoded penalty score for specific match */}
+            {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
             {isTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
                 {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
+              </div>
+            )}
+            {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
+            {isSombreroTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {awayTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
               </div>
             )}
           </div>
