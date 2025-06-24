@@ -162,11 +162,25 @@ const TodayMatches = () => {
     };
   };
 
+  // Helper function to check if this is the specific Barbershop vs Rent A Roberts match
+  const isSpecificMatch = (homeTeam: string, awayTeam: string) => {
+    const normalizedHome = homeTeam.toUpperCase().trim();
+    const normalizedAway = awayTeam.toUpperCase().trim();
+    
+    return (normalizedHome.includes('BARBERSHOP') && normalizedHome.includes('MEŠTAR') && 
+            normalizedAway.includes('RENT') && normalizedAway.includes('ROBERTS')) ||
+           (normalizedAway.includes('BARBERSHOP') && normalizedAway.includes('MEŠTAR') && 
+            normalizedHome.includes('RENT') && normalizedHome.includes('ROBERTS'));
+  };
+
   const MatchCard = ({ match }: { match: any }) => {
     console.log('Match data:', match); // Debug log
     const { homeTeam, awayTeam } = getTeamNames(match);
     const { home: homeScore, away: awayScore } = getScores(match);
     const isLive = match.status === 'uživo' || match.status === 'live';
+    
+    // Check if this is the specific match we need to hardcode
+    const isTargetMatch = isSpecificMatch(homeTeam, awayTeam);
     
     return (
       <div 
@@ -202,6 +216,12 @@ const TodayMatches = () => {
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {homeScore}
             </div>
+            {/* Hardcoded penalty score for specific match */}
+            {isTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(3)'}
+              </div>
+            )}
           </div>
 
           <div className="mx-6 text-gray-400 text-2xl font-light">
@@ -213,6 +233,12 @@ const TodayMatches = () => {
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {awayScore}
             </div>
+            {/* Hardcoded penalty score for specific match */}
+            {isTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(3)'}
+              </div>
+            )}
           </div>
         </div>
 
