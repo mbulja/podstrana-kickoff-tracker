@@ -51,18 +51,18 @@ const Index = () => {
             <p className="text-xl max-w-2xl mx-auto mb-8 drop-shadow-md">
               Pratite svaki gol uživo i osjetite čaroliju turnira — čak i ako niste tu, iz udobnosti svoje fotelje!
             </p>
-            <div className="flex justify-center gap-8 mt-8">
-              <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
-                <Trophy className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">{categories.length} Kategorije</span>
+            <div className="flex justify-center gap-4 sm:gap-8 mt-8 flex-wrap">
+              <div className="text-center bg-gradient-to-br from-blue-500/20 to-blue-600/30 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-blue-300/30 min-w-[120px]">
+                <Trophy className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-3 drop-shadow-md" />
+                <span className="text-sm sm:text-lg font-semibold block">{categories.length} Kategorije</span>
               </div>
-              <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
-                <Users className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">{allTeams.length} {getTeamLabel(allTeams.length)}</span>
+              <div className="text-center bg-gradient-to-br from-green-500/20 to-green-600/30 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-green-300/30 min-w-[120px]">
+                <Users className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-3 drop-shadow-md" />
+                <span className="text-sm sm:text-lg font-semibold block">{allTeams.length} {getTeamLabel(allTeams.length)}</span>
               </div>
-              <div className="text-center bg-white/10 rounded-2xl p-4 backdrop-blur-sm shadow-lg">
-                <Target className="w-10 h-10 mx-auto mb-3 drop-shadow-md" />
-                <span className="text-lg font-semibold">Uživo rezultati</span>
+              <div className="text-center bg-gradient-to-br from-red-500/20 to-red-600/30 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-red-300/30 min-w-[120px]">
+                <Target className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-3 drop-shadow-md" />
+                <span className="text-sm sm:text-lg font-semibold block">Uživo rezultati</span>
               </div>
             </div>
           </div>
