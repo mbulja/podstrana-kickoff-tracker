@@ -219,7 +219,7 @@ const TodayMatches = () => {
             {/* Hardcoded penalty score for specific match */}
             {isTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
-                {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(3)'}
+                {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
               </div>
             )}
           </div>
@@ -236,7 +236,7 @@ const TodayMatches = () => {
             {/* Hardcoded penalty score for specific match */}
             {isTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
-                {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(3)'}
+                {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
               </div>
             )}
           </div>
