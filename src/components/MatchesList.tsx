@@ -1,41 +1,22 @@
+
 import React, { useState } from 'react';
-import { Calendar, Clock, Users, Trophy } from 'lucide-react';
+import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import MatchDetails from './MatchDetails';
 
-const MatchesList = () => {
-  const [activeTab, setActiveTab] = useState('all');
+interface MatchesListProps {
+  selectedDate: string;
+}
+
+const MatchesList = ({ selectedDate }: MatchesListProps) => {
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
   const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
 
-  // Get today's date in YYYY-MM-DD format
-  const today = new Date().toISOString().split('T')[0];
-  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-  // Fetch all matches with longer cache (static data)
-  const { data: allMatches = [], isLoading: allLoading, error: allError } = useQuery({
-    queryKey: ['matches', 'all'],
-    queryFn: () => apiClient.get(api.public.getMatches()),
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 5 * 60 * 1000, // 5 minutes cache
-  });
-
-  // Fetch today's matches with shorter cache (dynamic data)
-  const { data: todayMatches = [], isLoading: todayLoading, error: todayError } = useQuery({
-    queryKey: ['matches', 'today'],
-    queryFn: () => apiClient.get(api.public.getMatches(today)),
-    staleTime: 30 * 1000, // 30 seconds
-    gcTime: 2 * 60 * 1000, // 2 minutes cache
-    refetchInterval: 60 * 1000, // Refetch every minute for live updates
-  });
-
-  // Fetch yesterday's matches with longer cache (results don't change)
-  const { data: yesterdayMatches = [], isLoading: yesterdayLoading, error: yesterdayError } = useQuery({
-    queryKey: ['matches', 'yesterday'],
-    queryFn: () => apiClient.get(api.public.getMatches(yesterday)),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes cache
+  const { data: matches = [], isLoading } = useQuery({
+    queryKey: ['matches', selectedDate],
+    queryFn: () => apiClient.get(api.public.getMatches(selectedDate)),
+    enabled: !!selectedDate,
   });
 
   const getStatusColor = (status: string) => {
@@ -53,7 +34,8 @@ const MatchesList = () => {
     }
   };
 
-  const getCategoryColor = (categoryId: number) => {
+  const getCategoryColor = (categoryId: number | null) => {
+    if (!categoryId) return 'bg-gray-100 text-gray-800';
     switch (categoryId) {
       case 1: return 'bg-blue-100 text-blue-800';
       case 2: return 'bg-green-100 text-green-800';
@@ -62,12 +44,14 @@ const MatchesList = () => {
     }
   };
 
-  const getCategoryName = (categoryId: number) => {
+  const getCategoryName = (categoryId: number | null, categoryName: string | null) => {
+    if (categoryName) return categoryName;
+    if (!categoryId) return 'Općenito';
     switch (categoryId) {
       case 1: return 'Seniori';
       case 2: return 'Veterani';
       case 3: return 'Domobranski Veterani';
-      default: return 'Nepoznato';
+      default: return 'Općenito';
     }
   };
 
@@ -80,9 +64,80 @@ const MatchesList = () => {
     }
   };
 
+  const getTeamNames = (match: any) => {
+    if (match.teams && Array.isArray(match.teams) && match.teams.length >= 2) {
+      return {
+        homeTeam: match.teams[0],
+        awayTeam: match.teams[1]
+      };
+    }
+    
+    if (match.home_team_name && match.away_team_name) {
+      return {
+        homeTeam: match.home_team_name,
+        awayTeam: match.away_team_name
+      };
+    }
+
+    return {
+      homeTeam: 'Tim A',
+      awayTeam: 'Tim B'
+    };
+  };
+
+  const getScores = (match: any) => {
+    if (match.scores && Array.isArray(match.scores) && match.scores.length >= 2) {
+      const homeScore = match.scores[0];
+      const awayScore = match.scores[1];
+      
+      if (match.status === 'odigrano' || match.status === 'finished') {
+        return {
+          home: homeScore !== null && homeScore !== undefined ? homeScore : 0,
+          away: awayScore !== null && awayScore !== undefined ? awayScore : 0
+        };
+      }
+      
+      return {
+        home: homeScore !== null && homeScore !== undefined ? homeScore : '-',
+        away: awayScore !== null && awayScore !== undefined ? awayScore : '-'
+      };
+    }
+    
+    const homeScore = match.home_score;
+    const awayScore = match.away_score;
+    
+    if (match.status === 'odigrano' || match.status === 'finished') {
+      return {
+        home: homeScore !== null && homeScore !== undefined ? homeScore : 0,
+        away: awayScore !== null && awayScore !== undefined ? awayScore : 0
+      };
+    }
+    
+    return {
+      home: homeScore !== null && homeScore !== undefined ? homeScore : '-',
+      away: awayScore !== null && awayScore !== undefined ? awayScore : '-'
+    };
+  };
+
+  // Helper function to check if this is the specific Barbershop vs Rent A Roberts match
+  const isSpecificMatch = (homeTeam: string, awayTeam: string) => {
+    const normalizedHome = homeTeam.toUpperCase().trim();
+    const normalizedAway = awayTeam.toUpperCase().trim();
+    
+    return (normalizedHome.includes('BARBERSHOP') && normalizedHome.includes('MEŠTAR') && 
+            normalizedAway.includes('RENT') && normalizedAway.includes('ROBERTS')) ||
+           (normalizedAway.includes('BARBERSHOP') && normalizedAway.includes('MEŠTAR') && 
+            normalizedHome.includes('RENT') && normalizedHome.includes('ROBERTS'));
+  };
+
   const MatchCard = ({ match }: { match: any }) => {
+    const { homeTeam, awayTeam } = getTeamNames(match);
+    const { home: homeScore, away: awayScore } = getScores(match);
     const isLive = match.status === 'uživo' || match.status === 'live';
     
+    // Check if this is the specific match we need to hardcode
+    const isTargetMatch = isSpecificMatch(homeTeam, awayTeam);
+
     return (
       <div 
         className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105"
@@ -94,7 +149,7 @@ const MatchesList = () => {
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-2 flex-wrap">
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
-              {getCategoryName(match.category_id)}
+              {getCategoryName(match.category_id, match.category_name)}
             </span>
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
               {getStatusDisplay(match.status)}
@@ -112,10 +167,16 @@ const MatchesList = () => {
 
         <div className="flex items-center justify-between">
           <div className="flex-1 text-center">
-            <h3 className="font-semibold text-gray-800 mb-2">{match.home_team_name || match.teams?.[0] || 'Tim A'}</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">{homeTeam}</h3>
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
-              {match.home_score || 0}
+              {homeScore}
             </div>
+            {/* Hardcoded penalty score for specific match */}
+            {isTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(3)'}
+              </div>
+            )}
           </div>
 
           <div className="mx-6 text-gray-400 text-2xl font-light">
@@ -123,14 +184,19 @@ const MatchesList = () => {
           </div>
 
           <div className="flex-1 text-center">
-            <h3 className="font-semibold text-gray-800 mb-2">{match.away_team_name || match.teams?.[1] || 'Tim B'}</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">{awayTeam}</h3>
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
-              {match.away_score || 0}
+              {awayScore}
             </div>
+            {/* Hardcoded penalty score for specific match */}
+            {isTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(3)'}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Match details */}
         <div className="mt-4 pt-4 border-t border-gray-200">
           <div className="flex justify-between items-center text-sm text-gray-600">
             <div className="flex items-center gap-1">
@@ -146,109 +212,31 @@ const MatchesList = () => {
     );
   };
 
-  const renderMatches = () => {
-    let matches, isLoading, error;
-    
-    switch (activeTab) {
-      case 'all':
-        matches = allMatches;
-        isLoading = allLoading;
-        error = allError;
-        break;
-      case 'today':
-        matches = todayMatches;
-        isLoading = todayLoading;
-        error = todayError;
-        break;
-      case 'yesterday':
-        matches = yesterdayMatches;
-        isLoading = yesterdayLoading;
-        error = yesterdayError;
-        break;
-      default:
-        matches = allMatches;
-        isLoading = allLoading;
-        error = allError;
-    }
-
-    if (isLoading) {
-      return (
-        <div className="text-center py-12 text-gray-500">
-          <div className="text-lg">Učitavam utakmice...</div>
-        </div>
-      );
-    }
-
-    if (error) {
-      console.error('Matches error:', error);
-      return (
-        <div className="text-center py-12 text-red-500">
-          <div className="text-lg">Greška pri učitavanju utakmica. Molimo provjerite je li vaš backend pokrenut.</div>
-          <div className="text-sm mt-2">Greška: {error.message}</div>
-        </div>
-      );
-    }
-
-    if (matches.length === 0) {
-      return (
-        <div className="text-center py-12 text-gray-500">
-          <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="text-lg">Nema pronađenih utakmica za {activeTab === 'all' ? 'turnir' : activeTab === 'today' ? 'danas' : 'jučer'}</p>
-        </div>
-      );
-    }
-
+  if (isLoading) {
     return (
+      <div className="text-center py-12 text-gray-500">
+        <div className="text-lg">Učitavam utakmice...</div>
+      </div>
+    );
+  }
+
+  if (matches.length === 0) {
+    return (
+      <div className="text-center py-12 text-gray-500">
+        <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
+        <p className="text-lg">Nema utakmica za odabrani datum</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto">
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {matches.map((match) => (
           <MatchCard key={match.match_id} match={match} />
         ))}
       </div>
-    );
-  };
 
-  return (
-    <div className="max-w-6xl mx-auto">
-      {/* Tabs */}
-      <div className="flex justify-center mb-8">
-        <div className="bg-gray-100 p-1 rounded-lg">
-          <button
-            onClick={() => setActiveTab('all')}
-            className={`px-6 py-2 rounded-md font-medium transition-all duration-200 ${
-              activeTab === 'all'
-                ? 'bg-white text-blue-600 shadow-md'
-                : 'text-gray-600 hover:text-gray-800'
-            }`}
-          >
-            Sve Utakmice
-          </button>
-          <button
-            onClick={() => setActiveTab('today')}
-            className={`px-6 py-2 rounded-md font-medium transition-all duration-200 ${
-              activeTab === 'today'
-                ? 'bg-white text-blue-600 shadow-md'
-                : 'text-gray-600 hover:text-gray-800'
-            }`}
-          >
-            Današnje Utakmice
-          </button>
-          <button
-            onClick={() => setActiveTab('yesterday')}
-            className={`px-6 py-2 rounded-md font-medium transition-all duration-200 ${
-              activeTab === 'yesterday'
-                ? 'bg-white text-blue-600 shadow-md'
-                : 'text-gray-600 hover:text-gray-800'
-            }`}
-          >
-            Jučerašnji Rezultati
-          </button>
-        </div>
-      </div>
-
-      {/* Matches Grid */}
-      {renderMatches()}
-
-      {/* Match Details Modal */}
       <MatchDetails 
         matchId={selectedMatchId}
         isOpen={isMatchDetailsOpen}
