@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { apiClient } from '@/lib/api';
+import { apiClient, api } from '@/lib/api';
 import { MatchFormData } from '@/types/match';
 import { useCategories } from '@/hooks/useCategories';
 
@@ -20,24 +20,31 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
 
   const { data: categories = [] } = useCategories();
 
-  const { data: teams = [] } = useQuery({
+  const { data: teams = [], isError: teamsError, error: teamsErrorDetails } = useQuery({
     queryKey: ['teams', selectedCategoryId],
     queryFn: async () => {
       if (!selectedCategoryId) return [];
       try {
-        const response = await apiClient.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/public/teams?category_id=${selectedCategoryId}`);
-        console.log('Teams response:', response);
+        console.log('🔍 Fetching teams for category:', selectedCategoryId);
+        console.log('🔍 Using API endpoint:', api.public.getTeams(selectedCategoryId));
+        
+        const response = await apiClient.get(api.public.getTeams(selectedCategoryId));
+        console.log('✅ Teams response:', response);
         return response;
       } catch (error) {
-        console.error('Error fetching teams:', error);
-        return [];
+        console.error('❌ Error fetching teams:', error);
+        throw error;
       }
     },
     enabled: !!selectedCategoryId
   });
 
-  console.log('Teams data:', teams);
-  console.log('Selected category ID:', selectedCategoryId);
+  console.log('🎯 Teams debug info:');
+  console.log('🎯 Selected category ID:', selectedCategoryId);
+  console.log('🎯 Teams data:', teams);
+  console.log('🎯 Teams error:', teamsError);
+  console.log('🎯 Teams error details:', teamsErrorDetails);
+  console.log('🎯 Teams length:', teams?.length || 0);
 
   // Calculate half-time dynamically based on duration
   const calculateHalfTime = (duration: number) => {
@@ -50,6 +57,7 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
       <div>
         <Label htmlFor="category_id">Category</Label>
         <Select onValueChange={(value) => {
+          console.log('🔄 Category changed to:', value);
           setValue('category_id', parseInt(value));
           // Clear team selections when category changes
           setValue('team1_id', undefined);
@@ -72,12 +80,14 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
         <Label htmlFor="team1_id">Team 1</Label>
         <Select 
           onValueChange={(value) => setValue('team1_id', parseInt(value))}
-          disabled={!selectedCategoryId || teams.length === 0}
+          disabled={!selectedCategoryId}
         >
           <SelectTrigger>
             <SelectValue placeholder={
               !selectedCategoryId 
                 ? "Select category first" 
+                : teamsError
+                  ? "Error loading teams"
                 : teams.length === 0 
                   ? "No teams available" 
                   : "Select first team"
@@ -91,18 +101,25 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
             ))}
           </SelectContent>
         </Select>
+        {teamsError && (
+          <p className="text-sm text-red-500 mt-1">
+            Error loading teams: {teamsErrorDetails?.message || 'Unknown error'}
+          </p>
+        )}
       </div>
 
       <div>
         <Label htmlFor="team2_id">Team 2</Label>
         <Select 
           onValueChange={(value) => setValue('team2_id', parseInt(value))}
-          disabled={!selectedCategoryId || teams.length === 0}
+          disabled={!selectedCategoryId}
         >
           <SelectTrigger>
             <SelectValue placeholder={
               !selectedCategoryId 
                 ? "Select category first" 
+                : teamsError
+                  ? "Error loading teams"
                 : teams.length === 0 
                   ? "No teams available" 
                   : "Select second team"
