@@ -39,6 +39,19 @@ const Matches = () => {
             team1.includes('RENT') && team1.includes('ROBERTS'));
   };
 
+  // Helper function to check if this is the SOMBRERO vs ALU I PVC DŽAJA match
+  const isSombreroMatch = (teams: string[]) => {
+    if (!teams || teams.length < 2) return false;
+    
+    const team1 = teams[0].toUpperCase().trim();
+    const team2 = teams[1].toUpperCase().trim();
+    
+    return (team1.includes('SOMBRERO') && 
+            team2.includes('ALU') && team2.includes('PVC') && team2.includes('DŽAJA')) ||
+           (team2.includes('SOMBRERO') && 
+            team1.includes('ALU') && team1.includes('PVC') && team1.includes('DŽAJA'));
+  };
+
   // Fetch matches by category
   const { data: matchesData, isLoading: matchesLoading, error: matchesError } = useQuery({
     queryKey: ['matchesByCategory', activeCategory],
@@ -161,6 +174,7 @@ const Matches = () => {
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {matches.map((match: any) => {
                       const isTargetMatch = isSpecificMatch(match.teams);
+                      const isSombreroTargetMatch = isSombreroMatch(match.teams);
                       
                       return (
                         <Card 
@@ -191,10 +205,16 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[0]}
                                   </span>
-                                  {/* Hardcoded penalty score for specific match */}
+                                  {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
                                   {isTargetMatch && (
                                     <div className="text-sm text-gray-600 mt-1">
                                       {match.teams[0].toUpperCase().includes('RENT') && match.teams[0].toUpperCase().includes('ROBERTS') ? '(2)' : '(1)'}
+                                    </div>
+                                  )}
+                                  {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
+                                  {isSombreroTargetMatch && (
+                                    <div className="text-sm text-gray-600 mt-1">
+                                      {match.teams[0].toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
                                     </div>
                                   )}
                                 </div>
@@ -210,10 +230,16 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[1]}
                                   </span>
-                                  {/* Hardcoded penalty score for specific match */}
+                                  {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
                                   {isTargetMatch && (
                                     <div className="text-sm text-gray-600 mt-1">
                                       {match.teams[1].toUpperCase().includes('RENT') && match.teams[1].toUpperCase().includes('ROBERTS') ? '(2)' : '(1)'}
+                                    </div>
+                                  )}
+                                  {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
+                                  {isSombreroTargetMatch && (
+                                    <div className="text-sm text-gray-600 mt-1">
+                                      {match.teams[1].toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
                                     </div>
                                   )}
                                 </div>
