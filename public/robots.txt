@@ -1,3 +1,8 @@
+
+User-agent: *
+Allow: /
+
+# Specific user agents
 User-agent: Googlebot
 Allow: /
 
@@ -10,5 +15,11 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
-User-agent: *
-Allow: /
+# Sitemap location
+Sitemap: https://malonogometniturnirpodstrana.hr/sitemap.xml
+
+# Crawl-delay (optional, helps with server load)
+Crawl-delay: 1
+
+# Disallow admin pages from indexing (if they exist)
+Disallow: /admin/
