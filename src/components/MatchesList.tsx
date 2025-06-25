@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -140,6 +141,17 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
             normalizedHome.includes('ALU') && normalizedHome.includes('PVC') && normalizedHome.includes('DŽAJA'));
   };
 
+  // Helper function to check if this is the BARBERSHOP ALBA vs MULCI match
+  const isBarbershopAlbaMatch = (homeTeam: string, awayTeam: string) => {
+    const normalizedHome = homeTeam.toUpperCase().trim();
+    const normalizedAway = awayTeam.toUpperCase().trim();
+    
+    return (normalizedHome.includes('BARBERSHOP') && normalizedHome.includes('ALBA') && 
+            normalizedAway.includes('MULCI')) ||
+           (normalizedAway.includes('BARBERSHOP') && normalizedAway.includes('ALBA') && 
+            normalizedHome.includes('MULCI'));
+  };
+
   const MatchCard = ({ match }: { match: any }) => {
     const { homeTeam, awayTeam } = getTeamNames(match);
     const { home: homeScore, away: awayScore } = getScores(match);
@@ -148,6 +160,7 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
     // Check if this is the specific match we need to hardcode
     const isTargetMatch = isSpecificMatch(homeTeam, awayTeam);
     const isSombreroTargetMatch = isSombreroMatch(homeTeam, awayTeam);
+    const isBarbershopAlbaTargetMatch = isBarbershopAlbaMatch(homeTeam, awayTeam);
 
     return (
       <div 
@@ -194,6 +207,12 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
                 {homeTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
               </div>
             )}
+            {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
+            {isBarbershopAlbaTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {homeTeam.toUpperCase().includes('BARBERSHOP') && homeTeam.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
+              </div>
+            )}
           </div>
 
           <div className="mx-6 text-gray-400 text-2xl font-light">
@@ -215,6 +234,12 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
             {isSombreroTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
                 {awayTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
+              </div>
+            )}
+            {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
+            {isBarbershopAlbaTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {awayTeam.toUpperCase().includes('BARBERSHOP') && awayTeam.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
               </div>
             )}
           </div>

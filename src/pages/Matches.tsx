@@ -52,6 +52,19 @@ const Matches = () => {
             team1.includes('ALU') && team1.includes('PVC') && team1.includes('DŽAJA'));
   };
 
+  // Helper function to check if this is the BARBERSHOP ALBA vs MULCI match
+  const isBarbershopAlbaMatch = (teams: string[]) => {
+    if (!teams || teams.length < 2) return false;
+    
+    const team1 = teams[0].toUpperCase().trim();
+    const team2 = teams[1].toUpperCase().trim();
+    
+    return (team1.includes('BARBERSHOP') && team1.includes('ALBA') && 
+            team2.includes('MULCI')) ||
+           (team2.includes('BARBERSHOP') && team2.includes('ALBA') && 
+            team1.includes('MULCI'));
+  };
+
   // Fetch matches by category
   const { data: matchesData, isLoading: matchesLoading, error: matchesError } = useQuery({
     queryKey: ['matchesByCategory', activeCategory],
@@ -175,6 +188,7 @@ const Matches = () => {
                     {matches.map((match: any) => {
                       const isTargetMatch = isSpecificMatch(match.teams);
                       const isSombreroTargetMatch = isSombreroMatch(match.teams);
+                      const isBarbershopAlbaTargetMatch = isBarbershopAlbaMatch(match.teams);
                       
                       return (
                         <Card 
@@ -217,6 +231,12 @@ const Matches = () => {
                                       {match.teams[0].toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
                                     </div>
                                   )}
+                                  {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
+                                  {isBarbershopAlbaTargetMatch && (
+                                    <div className="text-sm text-gray-600 mt-1">
+                                      {match.teams[0].toUpperCase().includes('BARBERSHOP') && match.teams[0].toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                               
@@ -240,6 +260,12 @@ const Matches = () => {
                                   {isSombreroTargetMatch && (
                                     <div className="text-sm text-gray-600 mt-1">
                                       {match.teams[1].toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
+                                    </div>
+                                  )}
+                                  {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
+                                  {isBarbershopAlbaTargetMatch && (
+                                    <div className="text-sm text-gray-600 mt-1">
+                                      {match.teams[1].toUpperCase().includes('BARBERSHOP') && match.teams[1].toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
                                     </div>
                                   )}
                                 </div>

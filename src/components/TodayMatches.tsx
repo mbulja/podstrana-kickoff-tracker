@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -184,6 +185,17 @@ const TodayMatches = () => {
             normalizedHome.includes('ALU') && normalizedHome.includes('PVC') && normalizedHome.includes('DŽAJA'));
   };
 
+  // Helper function to check if this is the BARBERSHOP ALBA vs MULCI match
+  const isBarbershopAlbaMatch = (homeTeam: string, awayTeam: string) => {
+    const normalizedHome = homeTeam.toUpperCase().trim();
+    const normalizedAway = awayTeam.toUpperCase().trim();
+    
+    return (normalizedHome.includes('BARBERSHOP') && normalizedHome.includes('ALBA') && 
+            normalizedAway.includes('MULCI')) ||
+           (normalizedAway.includes('BARBERSHOP') && normalizedAway.includes('ALBA') && 
+            normalizedHome.includes('MULCI'));
+  };
+
   const MatchCard = ({ match }: { match: any }) => {
     console.log('Match data:', match); // Debug log
     const { homeTeam, awayTeam } = getTeamNames(match);
@@ -193,6 +205,7 @@ const TodayMatches = () => {
     // Check if this is the specific match we need to hardcode
     const isTargetMatch = isSpecificMatch(homeTeam, awayTeam);
     const isSombreroTargetMatch = isSombreroMatch(homeTeam, awayTeam);
+    const isBarbershopAlbaTargetMatch = isBarbershopAlbaMatch(homeTeam, awayTeam);
     
     return (
       <div 
@@ -240,6 +253,12 @@ const TodayMatches = () => {
                 {homeTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
               </div>
             )}
+            {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
+            {isBarbershopAlbaTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {homeTeam.toUpperCase().includes('BARBERSHOP') && homeTeam.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
+              </div>
+            )}
           </div>
 
           <div className="mx-6 text-gray-400 text-2xl font-light">
@@ -261,6 +280,12 @@ const TodayMatches = () => {
             {isSombreroTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
                 {awayTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
+              </div>
+            )}
+            {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
+            {isBarbershopAlbaTargetMatch && (
+              <div className="text-sm text-gray-600 mt-1">
+                {awayTeam.toUpperCase().includes('BARBERSHOP') && awayTeam.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
               </div>
             )}
           </div>
