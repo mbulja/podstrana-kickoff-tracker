@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import NewsCarousel from '../components/NewsCarousel';
 import TodayMatches from '../components/TodayMatches';
@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 
 const Index = () => {
+  const navigate = useNavigate();
   const { data: categories = [] } = useCategories();
 
   // Fetch all teams to get the total count
@@ -38,6 +39,23 @@ const Index = () => {
     return 'Ekipa'; // fallback
   };
 
+  // Navigation handlers
+  const handleCategoriesClick = () => {
+    navigate('/matches');
+  };
+
+  const handleTeamsClick = () => {
+    navigate('/teams');
+  };
+
+  const handleLiveResultsClick = () => {
+    // Scroll to "Nedavne utakmice" section on the current page
+    const element = document.querySelector('[data-section="recent-matches"]');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       <Navigation />
@@ -52,15 +70,24 @@ const Index = () => {
               Pratite svaki gol uživo i osjetite čaroliju turnira — čak i ako niste tu, iz udobnosti svoje fotelje!
             </p>
             <div className="flex justify-center gap-4 sm:gap-8 mt-8 flex-wrap">
-              <div className="text-center bg-gradient-to-br from-blue-600/50 to-blue-700/60 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-blue-400/50 min-w-[120px]">
+              <div 
+                onClick={handleCategoriesClick}
+                className="text-center bg-gradient-to-br from-blue-600/50 to-blue-700/60 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-blue-400/50 min-w-[120px] cursor-pointer hover:scale-105 transition-transform duration-200"
+              >
                 <Trophy className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-3 drop-shadow-md" />
                 <span className="text-sm sm:text-lg font-semibold block">{categories.length} Kategorije</span>
               </div>
-              <div className="text-center bg-gradient-to-br from-green-600/50 to-green-700/60 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-green-400/50 min-w-[120px]">
+              <div 
+                onClick={handleTeamsClick}
+                className="text-center bg-gradient-to-br from-green-600/50 to-green-700/60 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-green-400/50 min-w-[120px] cursor-pointer hover:scale-105 transition-transform duration-200"
+              >
                 <Users className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-3 drop-shadow-md" />
                 <span className="text-sm sm:text-lg font-semibold block">{allTeams.length} {getTeamLabel(allTeams.length)}</span>
               </div>
-              <div className="text-center bg-gradient-to-br from-red-600/50 to-red-700/60 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-red-400/50 min-w-[120px]">
+              <div 
+                onClick={handleLiveResultsClick}
+                className="text-center bg-gradient-to-br from-red-600/50 to-red-700/60 rounded-2xl p-4 backdrop-blur-sm shadow-lg border border-red-400/50 min-w-[120px] cursor-pointer hover:scale-105 transition-transform duration-200"
+              >
                 <Target className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-3 drop-shadow-md" />
                 <span className="text-sm sm:text-lg font-semibold block">Uživo rezultati</span>
               </div>
@@ -83,7 +110,7 @@ const Index = () => {
       </section>
 
       {/* Today's and Yesterday's Matches with enhanced styling */}
-      <section className="py-16 bg-gradient-to-br from-gray-50 to-blue-50 relative">
+      <section className="py-16 bg-gradient-to-br from-gray-50 to-blue-50 relative" data-section="recent-matches">
         <div className="absolute inset-0 bg-white/30"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-12">
