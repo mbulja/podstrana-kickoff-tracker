@@ -323,12 +323,6 @@ const Teams = () => {
                       <h3 className="text-lg md:text-xl font-bold text-gray-800 mb-2 leading-tight break-words">
                         {team.team_name}
                       </h3>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <div className="flex items-center gap-1">
-                          <Trophy className="w-4 h-4 flex-shrink-0" />
-                          <span>Team #{team.team_id}</span>
-                        </div>
-                      </div>
                     </div>
                     <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
                       {team.team_photo && !imageErrors[team.team_id] ? (
