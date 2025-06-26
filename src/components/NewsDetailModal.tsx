@@ -55,7 +55,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] p-0" hideCloseButton>
+      <DialogContent className="max-w-4xl max-h-[95vh] p-0" hideCloseButton>
         <DialogHeader className="p-6 pb-0">
           <div className="flex justify-between items-start">
             <DialogTitle className="text-2xl font-bold pr-8">
@@ -72,7 +72,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
           </div>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[calc(90vh-100px)]">
+        <ScrollArea className="max-h-[calc(95vh-80px)]">
           <div className="p-6 pt-0">
             {/* News Image - Much larger for desktop */}
             <div className="relative w-full h-64 md:h-96 lg:h-[800px] xl:h-[900px] 2xl:h-[1000px] mb-6 rounded-lg overflow-hidden">
