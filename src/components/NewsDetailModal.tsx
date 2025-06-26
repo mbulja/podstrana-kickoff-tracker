@@ -113,7 +113,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
               {/* Additional Description if available */}
               {news.description && news.description !== news.content && (
                 <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-semibold text-gray-900 mb-2">Additional Details:</h4>
+                  <h4 className="font-semibold text-gray-900 mb-2">Pogledajte opis:</h4>
                   <p className="text-gray-700">
                     {news.description}
                   </p>
