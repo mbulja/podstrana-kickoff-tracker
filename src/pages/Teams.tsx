@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -99,6 +98,15 @@ const Teams = () => {
   // Helper function to get the correct image URL - Updated to use new function
   const getImageUrl = (teamPhoto: string) => {
     return getTeamImageUrl(teamPhoto);
+  };
+
+  // Function to format date to dd.mm.yyyy
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}.${month}.${year}`;
   };
 
   const handleImageError = (teamId: string, originalPath: string) => {
@@ -216,7 +224,7 @@ const Teams = () => {
                 <div key={player.player_id} className="p-4 border rounded-lg hover:shadow-md transition-shadow">
                   <div className="font-medium">{player.first_name} {player.last_name}</div>
                   <div className="text-sm text-gray-600">
-                    Born: {new Date(player.birth_date).toLocaleDateString()}
+                    {formatDate(player.birth_date)}
                   </div>
                 </div>
               ))}
