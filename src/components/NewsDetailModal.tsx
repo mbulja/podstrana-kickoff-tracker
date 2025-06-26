@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -74,8 +75,8 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
 
         <ScrollArea className="max-h-[calc(95vh-80px)]">
           <div className="p-6 pt-0">
-            {/* News Image - Much larger for desktop */}
-            <div className="relative w-full h-64 md:h-96 lg:h-[800px] xl:h-[900px] 2xl:h-[1000px] mb-6 rounded-lg overflow-hidden">
+            {/* News Image - Much smaller and more reasonable */}
+            <div className="relative w-full h-48 md:h-64 lg:h-80 mb-6 rounded-lg overflow-hidden">
               <img
                 src={getImageUrl(news.image)}
                 alt={news.title}
