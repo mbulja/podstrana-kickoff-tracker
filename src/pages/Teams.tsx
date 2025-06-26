@@ -131,7 +131,7 @@ const Teams = () => {
                 <img
                   src={getImageUrl(selectedTeam.team_photo)}
                   alt={selectedTeam.team_name}
-                  className="w-full h-64 md:h-80 lg:h-96 object-cover rounded-lg"
+                  className="w-full h-64 md:h-96 lg:h-[450px] object-cover rounded-lg"
                   onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
                   onLoad={() => {
                     console.log('Image loaded successfully:', selectedTeam.team_photo);
@@ -139,7 +139,7 @@ const Teams = () => {
                   }}
                 />
               ) : (
-                <div className="w-full h-64 md:h-80 lg:h-96 bg-gray-200 rounded-lg flex items-center justify-center">
+                <div className="w-full h-64 md:h-96 lg:h-[450px] bg-gray-200 rounded-lg flex items-center justify-center">
                   <div className="text-center text-gray-500">
                     <Users className="w-12 h-12 mx-auto mb-2" />
                     <p>No team photo available</p>
