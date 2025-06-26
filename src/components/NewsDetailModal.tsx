@@ -75,8 +75,8 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
 
         <ScrollArea className="max-h-[calc(90vh-100px)]">
           <div className="p-6 pt-0">
-            {/* News Image */}
-            <div className="relative w-full h-64 md:h-80 mb-6 rounded-lg overflow-hidden">
+            {/* News Image - Expanded for desktop */}
+            <div className="relative w-full h-64 md:h-96 lg:h-[500px] mb-6 rounded-lg overflow-hidden">
               <img
                 src={getImageUrl(news.image)}
                 alt={news.title}
