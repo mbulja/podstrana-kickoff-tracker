@@ -1,5 +1,4 @@
 
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
@@ -119,7 +118,11 @@ const Teams = () => {
           <ArrowLeft className="w-4 h-4" />
           Back to Teams
         </Button>
-        <h2 className="text-3xl font-bold text-gray-800">{selectedTeam.team_name}</h2>
+        <div className="flex-1">
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
+            {selectedTeam.team_name}
+          </h2>
+        </div>
       </div>
 
       {/* Team Photo and Basic Info */}
@@ -148,14 +151,18 @@ const Teams = () => {
               )}
             </div>
             <div className="space-y-4">
-              <h3 className="text-2xl font-bold">{selectedTeam.team_name}</h3>
+              <h3 className="text-xl md:text-2xl font-bold text-gray-800 leading-tight break-words">
+                {selectedTeam.team_name}
+              </h3>
               <div className="flex items-center gap-2 text-gray-600">
-                <MapPin className="w-4 h-4" />
+                <MapPin className="w-4 h-4 flex-shrink-0" />
                 <span>Podstrana, Croatia</span>
               </div>
               <div className="flex items-center gap-2 text-gray-600">
-                <Trophy className="w-4 h-4" />
-                <span>Kategorija: {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}</span>
+                <Trophy className="w-4 h-4 flex-shrink-0" />
+                <span className="break-words">
+                  Kategorija: {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
+                </span>
               </div>
             </div>
           </div>
@@ -302,31 +309,33 @@ const Teams = () => {
           ) : teams.length > 0 ? (
             teams.map((team) => (
               <Card key={team.team_id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedTeam(team)}>
-                <CardContent className="p-6">
-                  <div className="flex justify-between items-center">
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-800 mb-2">{team.team_name}</h3>
+                <CardContent className="p-4 md:p-6">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-lg md:text-xl font-bold text-gray-800 mb-2 leading-tight break-words">
+                        {team.team_name}
+                      </h3>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
                         <div className="flex items-center gap-1">
-                          <Trophy className="w-4 h-4" />
+                          <Trophy className="w-4 h-4 flex-shrink-0" />
                           <span>Team #{team.team_id}</span>
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
                       {team.team_photo && !imageErrors[team.team_id] ? (
                         <img 
                           src={getImageUrl(team.team_photo)} 
                           alt={team.team_name}
-                          className="w-16 h-16 object-cover rounded"
+                          className="w-16 h-16 object-cover rounded flex-shrink-0"
                           onError={() => handleImageError(team.team_id, team.team_photo)}
                         />
                       ) : (
-                        <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center">
+                        <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
                           <Users className="w-8 h-8 text-gray-400" />
                         </div>
                       )}
-                      <Button variant="outline">
+                      <Button variant="outline" className="flex-shrink-0">
                         View Details
                       </Button>
                     </div>
@@ -363,4 +372,3 @@ const Teams = () => {
 };
 
 export default Teams;
-
