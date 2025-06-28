@@ -1,73 +1,109 @@
 
 import React from 'react';
-import { Clock } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Calendar, Clock, Trophy } from 'lucide-react';
 
 interface MatchHeaderProps {
   matchDetails: any;
 }
 
-// Helper function to format date in Croatian format (dd/mm/yyyy)
-const formatCroatianDate = (dateString: string) => {
-  if (!dateString) return '';
-  
-  try {
-    const date = new Date(dateString);
-    // Check if date is valid
-    if (isNaN(date.getTime())) {
-      console.error('Invalid date:', dateString);
-      return dateString; // Return original string if invalid
-    }
-    
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const year = date.getFullYear();
-    
-    return `${day}/${month}/${year}`;
-  } catch (error) {
-    console.error('Error formatting date:', error);
-    return dateString; // Return original string if error
-  }
-};
-
 const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
-  const isLive = matchDetails.status === 'uživo' || matchDetails.status === 'live';
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'završena': 
+      case 'odigrano': 
+        return 'bg-green-100 text-green-800';
+      case 'u_tijeku': 
+      case 'uživo': 
+        return 'bg-red-100 text-red-800';
+      case 'zakazana': 
+        return 'bg-blue-100 text-blue-800';
+      default: 
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'završena': 
+      case 'odigrano': 
+        return 'Završena';
+      case 'u_tijeku': 
+      case 'uživo': 
+        return 'Uživo';
+      case 'zakazana': 
+        return 'Zakazana';
+      default: 
+        return status;
+    }
+  };
+
+  // Check if penalties exist
+  const hasPenalties = matchDetails.penalty_home !== null || matchDetails.penalty_away !== null;
 
   return (
-    <div className="bg-gradient-to-r from-blue-50 via-gray-50 to-red-50 rounded-lg p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 sm:mb-2 gap-2 sm:gap-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2 sm:px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs sm:text-sm">
-            {matchDetails.category_name || 'General Category'}
-          </span>
-          <span className={`capitalize px-2 sm:px-3 py-1 rounded-full text-xs ${
-            isLive ? 'bg-red-500 text-white animate-pulse' : 'bg-green-100 text-green-700'
-          }`}>
-            {isLive ? 'UŽIVO' : matchDetails.status}
-          </span>
+    <Card>
+      <CardContent className="p-4 sm:p-6">
+        <div className="text-center space-y-4">
+          {/* Date and Time */}
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-4 text-sm text-gray-600 mb-4">
+            <div className="flex items-center gap-1">
+              <Calendar className="w-4 h-4" />
+              <span>{matchDetails.match_date}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <Clock className="w-4 h-4" />
+              <span>{matchDetails.match_time}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <Trophy className="w-4 h-4" />
+              <span>{matchDetails.round_name}</span>
+            </div>
+          </div>
+
+          {/* Teams and Score */}
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+              {/* Home Team */}
+              <div className="text-center sm:text-right">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-800 leading-tight break-words">
+                  {matchDetails.home_team_name}
+                </h2>
+              </div>
+
+              {/* Score */}
+              <div className="text-center">
+                <div className="text-3xl sm:text-4xl font-bold text-blue-600">
+                  {matchDetails.home_score} : {matchDetails.away_score}
+                </div>
+                
+                {/* Penalty Scores */}
+                {hasPenalties && (
+                  <div className="text-lg text-gray-600 mt-2">
+                    ({matchDetails.penalty_home || 0}:{matchDetails.penalty_away || 0})
+                  </div>
+                )}
+              </div>
+
+              {/* Away Team */}
+              <div className="text-center sm:text-left">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-800 leading-tight break-words">
+                  {matchDetails.away_team_name}
+                </h2>
+              </div>
+            </div>
+
+            {/* Status */}
+            <div className="flex justify-center">
+              <Badge className={getStatusColor(matchDetails.status)}>
+                {getStatusText(matchDetails.status)}
+              </Badge>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
-            {matchDetails.match_time}
-          </span>
-          <span>{formatCroatianDate(matchDetails.match_date)}</span>
-        </div>
-      </div>
-      
-      <h3 className="text-lg sm:text-2xl font-bold text-center mb-3 sm:mb-4 leading-tight">
-        {matchDetails.home_team_name || matchDetails.teams?.[0] || 'Team A'} vs {matchDetails.away_team_name || matchDetails.teams?.[1] || 'Team B'}
-      </h3>
-      
-      <div className="flex justify-center items-center gap-4 sm:gap-8">
-        <div className="text-2xl sm:text-4xl font-bold text-blue-600">
-          {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
-        </div>
-        <div className="text-lg sm:text-2xl font-bold text-gray-400">-</div>
-        <div className="text-2xl sm:text-4xl font-bold text-red-600">
-          {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
-        </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 };
 

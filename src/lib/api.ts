@@ -1,255 +1,103 @@
+import axios from 'axios';
 
-const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-// Koristimo environment varijablu ako postoji, inače fallback na production URL
-const API_BASE_URL = import.meta.env.VITE_API_URL || PRODUCTION_API_URL;
-
-// Za development, možete koristiti localhost
-const DEVELOPMENT_API_URL = 'http://localhost:5000';
-
-// Automatska detekcija environmenta - popravljena za production
-const getApiBaseUrl = () => {
-  // Ako je eksplicitno postavljena VITE_API_URL, koristi je
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
-  }
-  
-  // Provjeri jesmo li na production domeni
-  const hostname = window.location.hostname;
-  if (hostname === 'www.malonogometniturnirpodstrana.hr' || hostname === 'malonogometniturnirpodstrana.hr') {
-    return PRODUCTION_API_URL;
-  }
-  
-  // Za sve ostale domene (uključujući Lovable preview), koristi production URL
-  return PRODUCTION_API_URL;
-};
-
-const FINAL_API_BASE_URL = getApiBaseUrl();
-
-console.log('🌐 API Base URL:', FINAL_API_BASE_URL);
-console.log('🔧 Environment:', import.meta.env.DEV ? 'Development' : 'Production');
-console.log('🌍 Current hostname:', window.location.hostname);
-
-// API helper functions
-export const api = {
-  // Public endpoints - Fixed to match your backend routes exactly
-  public: {
-    getTeams: (categoryId?: number) => {
-      if (categoryId) {
-        return `${FINAL_API_BASE_URL}/api/public/teams?category_id=${categoryId}`;
-      }
-      return `${FINAL_API_BASE_URL}/api/public/teams`;
-    },
-    getPlayersByTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/players/${teamId}`,
-    getMatches: (date?: string, status?: string) => {
-      let url = `${FINAL_API_BASE_URL}/api/public/matches`;
-      const params = new URLSearchParams();
-      if (date) params.append('date', date);
-      if (status) params.append('status', status);
-      return params.toString() ? `${url}?${params}` : url;
-    },
-    getMatchDetails: (matchId: number) => `${FINAL_API_BASE_URL}/api/public/matches/${matchId}`,
-    getMatchesByCategory: (categoryId: number) => `${FINAL_API_BASE_URL}/api/public/matches/category/${categoryId}`,
-    getGoalsByMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/public/goals?match_id=${matchId}`,
-    getCardsByMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/public/cards?match_id=${matchId}`,
-    getTopScorers: () => `${FINAL_API_BASE_URL}/api/public/top-scorers`,
-    getTopScorersByCategory: (categoryId: number) => `${FINAL_API_BASE_URL}/api/public/top-scorers/category/${categoryId}`,
-    searchPlayers: (teamId: number, query: string) => `${FINAL_API_BASE_URL}/api/public/players/search?team_id=${teamId}&query=${query}`,
-    getMatchDetailsWithStats: (matchId: number) => `${FINAL_API_BASE_URL}/api/public/matches/${matchId}/details`,
-    getMatchFullDetails: (matchId: number) => `${FINAL_API_BASE_URL}/api/public/matches/${matchId}/full-details`,
-    getMatchesByTournament: (year: number, categoryId?: number) => {
-      let url = `${FINAL_API_BASE_URL}/api/public/matches-by-tournament?year=${year}`;
-      if (categoryId) url += `&category_id=${categoryId}`;
-      return url;
-    },
-    getTeamStatistics: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/statistics`,
-    getPlayedMatchesForTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/played-matches`,
-    getNextMatchForTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/next-match`,
-    getNews: () => `${FINAL_API_BASE_URL}/api/public/news`,
-    getCategories: () => `${FINAL_API_BASE_URL}/api/public/categories`,
-    getBracket: (categoryId: number) => `${FINAL_API_BASE_URL}/api/public/bracket/${categoryId}`,
-    getServerTime: () => `${FINAL_API_BASE_URL}/api/public/server-time`,
-    getSponsors: () => `${FINAL_API_BASE_URL}/api/public/sponsors`
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
   },
-  
-  // Admin endpoints - Fixed to match your actual backend routes
-  admin: {
-    login: () => `${FINAL_API_BASE_URL}/api/admin/login`,
-    verifyToken: () => `${FINAL_API_BASE_URL}/api/admin/verify-token`,
-    getAllMatches: () => `${FINAL_API_BASE_URL}/api/admin/matches`,
-    addMatch: () => `${FINAL_API_BASE_URL}/api/admin/match`,
-    createMatch: () => `${FINAL_API_BASE_URL}/api/admin/match`,
-    getTeamsByCategory: (categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
-    updateMatchStatus: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/status`,
-    updateCurrentMinute: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/current-minute`,
-    endMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/end`,
-    addTeam: () => `${FINAL_API_BASE_URL}/api/admin/teams`,
-    updateTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/admin/teams/${teamId}`,
-    deleteTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/admin/teams/${teamId}`,
-    addPlayer: () => `${FINAL_API_BASE_URL}/api/admin/players`,
-    updatePlayer: (playerId: number) => `${FINAL_API_BASE_URL}/api/admin/players/${playerId}`,
-    deletePlayer: (playerId: number) => `${FINAL_API_BASE_URL}/api/admin/players/${playerId}`,
-    getGoals: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/goals?match_id=${matchId}`,
-    addGoal: () => `${FINAL_API_BASE_URL}/api/admin/goals`,
-    updateGoal: (goalId: number) => `${FINAL_API_BASE_URL}/api/admin/goals/${goalId}`,
-    deleteGoal: (goalId: number) => `${FINAL_API_BASE_URL}/api/admin/goals/${goalId}`,
-    getCards: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/cards?match_id=${matchId}`,
-    addCard: () => `${FINAL_API_BASE_URL}/api/admin/cards`,
-    updateCard: (cardId: number) => `${FINAL_API_BASE_URL}/api/admin/cards/${cardId}`,
-    deleteCard: (cardId: number) => `${FINAL_API_BASE_URL}/api/admin/cards/${cardId}`,
-    addPlayerToMatch: () => `${FINAL_API_BASE_URL}/api/admin/match-players`,
-    removePlayerFromMatch: (matchPlayerId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchPlayerId}`,
-    getPlayersByMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchId}`,
-    addSponsor: () => `${FINAL_API_BASE_URL}/api/admin/sponsors`,
-    updateSponsor: (sponsorId: number) => `${FINAL_API_BASE_URL}/api/admin/sponsors/${sponsorId}`,
-    deleteSponsor: (sponsorId: number) => `${FINAL_API_BASE_URL}/api/admin/sponsors/${sponsorId}`,
-    getSponsors: () => `${FINAL_API_BASE_URL}/api/admin/sponsors`,
-    addTournament: () => `${FINAL_API_BASE_URL}/api/admin/tournaments`,
-    updateTournament: (tournamentId: number) => `${FINAL_API_BASE_URL}/api/admin/tournaments/${tournamentId}`,
-    deleteTournament: (tournamentId: number) => `${FINAL_API_BASE_URL}/api/admin/tournaments/${tournamentId}`,
-    getTournaments: () => `${FINAL_API_BASE_URL}/api/admin/tournaments`,
-    getCategories: () => `${FINAL_API_BASE_URL}/api/admin/categories`,
-    addCategory: () => `${FINAL_API_BASE_URL}/api/admin/categories`,
-    updateCategory: (categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/categories/${categoryId}`,
-    deleteCategory: (categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/categories/${categoryId}`,
-    getRounds: () => `${FINAL_API_BASE_URL}/api/admin/rounds`,
-    addRound: () => `${FINAL_API_BASE_URL}/api/admin/rounds`,
-    updateRound: (roundId: number) => `${FINAL_API_BASE_URL}/api/admin/rounds/${roundId}`,
-    deleteRound: (roundId: number) => `${FINAL_API_BASE_URL}/api/admin/rounds/${roundId}`,
-    getNews: () => `${FINAL_API_BASE_URL}/api/admin/news`,
-    addNews: () => `${FINAL_API_BASE_URL}/api/admin/news`,
-    updateNews: (newsId: number) => `${FINAL_API_BASE_URL}/api/admin/news/${newsId}`,
-    deleteNews: (newsId: number) => `${FINAL_API_BASE_URL}/api/admin/news/${newsId}`,
-    getBracket: (categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/bracket/${categoryId}`,
-    saveBracket: () => `${FINAL_API_BASE_URL}/api/admin/bracket`,
-    updateBracketMatch: () => `${FINAL_API_BASE_URL}/api/admin/bracket/match`
-  }
-};
+});
 
-// HTTP client with error handling and auth
-export const apiClient = {
-  get: async (url: string) => {
-    console.log('API GET:', url);
-    const headers: any = { 'Content-Type': 'application/json' };
-    const token = localStorage.getItem('adminToken');
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    
-    const response = await fetch(url, { headers });
-    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-    return response.json();
-  },
-  
-  post: async (url: string, data: any) => {
-    console.log('API POST:', url, data);
-    const token = localStorage.getItem('adminToken');
-    
-    // Handle FormData differently
-    if (data instanceof FormData) {
-      const headers: any = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      
-      const response = await fetch(url, {
-        method: 'POST',
-        headers,
-        body: data
-      });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      return response.json();
-    } else {
-      // Handle regular JSON data
-      const headers: any = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      
-      const response = await fetch(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(data)
-      });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      return response.json();
+apiClient.interceptors.request.use(
+  (config) => {
+    const adminAuth = localStorage.getItem('adminAuth');
+    if (adminAuth && config.headers) {
+      config.headers['Authorization'] = `Bearer ${adminAuth}`;
     }
+    return config;
   },
-  
-  put: async (url: string, data: any) => {
-    console.log('API PUT:', url, data);
-    const headers: any = { 'Content-Type': 'application/json' };
-    const token = localStorage.getItem('adminToken');
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(data)
-    });
-    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-    return response.json();
-  },
-  
-  delete: async (url: string) => {
-    console.log('API DELETE:', url);
-    const headers: any = { 'Content-Type': 'application/json' };
-    const token = localStorage.getItem('adminToken');
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    
-    const response = await fetch(url, { 
-      method: 'DELETE',
-      headers 
-    });
-    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-    return response.json();
+  (error) => {
+    return Promise.reject(error);
   }
-};
+);
 
-// FIXED: Helper function to get image URLs dynamically - Updated for all image types
-export const getImageUrl = (imagePath: string, imageFolder: string = 'news-images') => {
-  console.log(`🔍 Processing image path: ${imagePath} in folder: ${imageFolder}`);
-  console.log(`🔗 Using backend URL: ${FINAL_API_BASE_URL}`);
-  
-  if (!imagePath) {
-    console.log('❌ No image path provided, using fallback');
-    return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
-  }
-  
-  // If it's already a full URL, use it
-  if (imagePath.startsWith('http')) {
-    console.log('✅ Using full URL:', imagePath);
-    return imagePath;
-  }
-  
-  // For paths that already start with folder (like /team-photos/filename.jpg)
-  let cleanPath = imagePath;
-  
-  // Ensure it starts with /
-  if (!cleanPath.startsWith('/')) {
-    cleanPath = `/${cleanPath}`;
-  }
-  
-  console.log('🔧 Clean path:', cleanPath);
-  
-  // Construct final URL: backend URL + /uploads2 + path (using uploads2 folder)
-  const fullUrl = `${FINAL_API_BASE_URL}/uploads2${cleanPath}`;
-  console.log('✅ Final constructed URL:', fullUrl);
-  
-  return fullUrl;
-};
-
-// Helper function specifically for team images
 export const getTeamImageUrl = (teamPhoto: string) => {
-  console.log('🏆 Processing team image path:', teamPhoto);
-  
-  if (!teamPhoto) return null;
-  
-  // If it's already a full URL, use it as is
-  if (teamPhoto.startsWith('http')) return teamPhoto;
-  
-  // If it starts with /, it's the new format from backend
-  if (teamPhoto.startsWith('/')) {
-    const backendUrl = FINAL_API_BASE_URL;
-    const fullUrl = `${backendUrl}/uploads2${teamPhoto}`;
-    console.log('🏆 Constructed team URL:', fullUrl);
-    return fullUrl;
+  return `${API_BASE_URL}/uploads/team_photos/${teamPhoto}`;
+};
+
+export { apiClient };
+
+export const api = {
+  public: {
+    getMatches: () => `${API_BASE_URL}/api/public/matches`,
+    getMatchDetails: (id: number) => `${API_BASE_URL}/api/public/matches/${id}`,
+    getMatchesByTournament: () => `${API_BASE_URL}/api/public/matches-by-tournament`,
+    getPlayersByTeam: (team_id: number) => `${API_BASE_URL}/api/public/players/${team_id}`,
+    getMatchFullDetails: (id: number) => `${API_BASE_URL}/api/public/matches/${id}/full-details`,
+    getTopScorersByCategory: (category_id: number) => `${API_BASE_URL}/api/public/top-scorers/category/${category_id}`,
+    getPlayedMatchesForTeam: (team_id: number) => `${API_BASE_URL}/api/public/teams/${team_id}/played-matches`,
+    getNextMatchForTeam: (team_id: number) => `${API_BASE_URL}/api/public/teams/${team_id}/next-match`,
+    getTeamStatistics: (team_id: number) => `${API_BASE_URL}/api/public/teams/${team_id}/statistics`,
+    getTeams: (category_id: number) => `${API_BASE_URL}/api/public/teams?category_id=${category_id}`,
+    searchPlayers: (query: string) => `${API_BASE_URL}/api/public/players/search?q=${query}`,
+    getGoalsByMatch: (match_id: number) => `${API_BASE_URL}/api/public/goals?match_id=${match_id}`,
+    getTopScorers: () => `${API_BASE_URL}/api/public/top-scorers`,
+    getCardsByMatch: (match_id: number) => `${API_BASE_URL}/api/public/cards?match_id=${match_id}`,
+    getSponsors: () => `${API_BASE_URL}/api/public/sponsors`,
+    getAllNews: () => `${API_BASE_URL}/api/public/news`,
+    getCategories: () => `${API_BASE_URL}/api/public/categories`,
+    getBracket: (categoryId: number) => `${API_BASE_URL}/api/public/bracket/${categoryId}`,
+    getMatchesByCategory: (category_id: number) => `${API_BASE_URL}/api/public/matches/category/${category_id}`,
+    getMatchDetailsOld: (id: number) => `${API_BASE_URL}/api/public/match/${id}`,
+    getServerTime: () => `${API_BASE_URL}/api/public/server-time`,
+  },
+  admin: {
+    adminLogin: () => `${API_BASE_URL}/api/admin/login`,
+    verifyToken: () => `${API_BASE_URL}/api/admin/verify-token`,
+    deleteMatch: (id: number) => `${API_BASE_URL}/api/admin/match/${id}`,
+    getCategories: () => `${API_BASE_URL}/api/admin/categories`,
+    addCategory: () => `${API_BASE_URL}/api/admin/categories`,
+    updateCategory: (id: number) => `${API_BASE_URL}/api/admin/categories/${id}`,
+    deleteCategory: (id: number) => `${API_BASE_URL}/api/admin/categories/${id}`,
+    getRounds: () => `${API_BASE_URL}/api/admin/rounds`,
+    addRound: () => `${API_BASE_URL}/api/admin/rounds`,
+    updateRound: (id: number) => `${API_BASE_URL}/api/admin/rounds/${id}`,
+    deleteRound: (id: number) => `${API_BASE_URL}/api/admin/rounds/${id}`,
+    getSponsors: () => `${API_BASE_URL}/api/admin/sponsors`,
+    addSponsor: () => `${API_BASE_URL}/api/admin/sponsors`,
+    updateSponsor: (id: number) => `${API_BASE_URL}/api/admin/sponsors/${id}`,
+    deleteSponsor: (id: number) => `${API_BASE_URL}/api/admin/sponsors/${id}`,
+    addGoal: () => `${API_BASE_URL}/api/admin/goals`,
+    getGoals: () => `${API_BASE_URL}/api/admin/goals`,
+    addCard: () => `${API_BASE_URL}/api/admin/cards`,
+    getCards: () => `${API_BASE_URL}/api/admin/cards`,
+    addMatch: () => `${API_BASE_URL}/api/admin/match`,
+    addPlayer: () => `${API_BASE_URL}/api/admin/players`,
+    getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
+    endMatch: (id: number) => `${API_BASE_URL}/api/admin/match/${id}/end`,
+    addPlayerToMatch: () => `${API_BASE_URL}/api/admin/match-players`,
+    getPlayersByMatch: (match_id: number) => `${API_BASE_URL}/api/admin/match-players/${match_id}`,
+    removePlayerFromMatch: (match_player_id: number) => `${API_BASE_URL}/api/admin/match-players/${match_player_id}`,
+    updateMatchStatus: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/status`,
+    updateGoal: (goal_id: number) => `${API_BASE_URL}/api/admin/goals/${goal_id}`,
+    deleteGoal: (goal_id: number) => `${API_BASE_URL}/api/admin/goals/${goal_id}`,
+    updateCard: (card_id: number) => `${API_BASE_URL}/api/admin/cards/${card_id}`,
+    deleteCard: (card_id: number) => `${API_BASE_URL}/api/admin/cards/${card_id}`,
+    addTeam: () => `${API_BASE_URL}/api/admin/teams`,
+    updateMatchCurrentMinute: (id: number) => `${API_BASE_URL}/api/admin/match/${id}/current-minute`,
+    updateTeam: (id: number) => `${API_BASE_URL}/api/admin/teams/${id}`,
+    deleteTeam: (id: number) => `${API_BASE_URL}/api/admin/teams/${id}`,
+    getNews: () => `${API_BASE_URL}/api/admin/news`,
+    addNews: () => `${API_BASE_URL}/api/admin/news`,
+    deleteNews: (id: number) => `${API_BASE_URL}/api/admin/news/${id}`,
+    uploadImage: () => `${API_BASE_URL}/api/admin/upload-image`,
+    getBracket: (categoryId: number) => `${API_BASE_URL}/api/admin/bracket/${categoryId}`,
+    saveBracket: () => `${API_BASE_URL}/api/admin/bracket`,
+    updateBracketMatch: () => `${API_BASE_URL}/api/admin/bracket/match`,
+    updatePlayer: (id: number) => `${API_BASE_URL}/api/admin/players/${id}`,
+    deletePlayer: (id: number) => `${API_BASE_URL}/api/admin/players/${id}`,
+    addPenaltyScores: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/penalties`,
+    clearPenaltyScores: (matchId: number) => `${API_BASE_URL}/api/admin/match/${matchId}/penalties`,
   }
-  
-  // Fallback for old format
-  return `${FINAL_API_BASE_URL}/uploads2/team-photos/${teamPhoto}`;
 };

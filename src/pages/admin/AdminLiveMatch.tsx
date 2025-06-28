@@ -26,7 +26,8 @@ import {
   Target,
   AlertTriangle,
   CheckCircle,
-  Square
+  Square,
+  Zap
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -39,6 +40,7 @@ const AdminLiveMatch = () => {
   
   const [goalForm, setGoalForm] = useState({ player_id: '', goal_minute: '' });
   const [cardForm, setCardForm] = useState({ player_id: '', card_type_id: '1', minute: '' });
+  const [penaltyForm, setPenaltyForm] = useState({ penalty_home: '', penalty_away: '' });
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -231,6 +233,35 @@ const AdminLiveMatch = () => {
     }
   });
 
+  // Add penalty scores mutation
+  const addPenaltyMutation = useMutation({
+    mutationFn: (data: { penalty_home: number, penalty_away: number }) => 
+      apiClient.put(api.admin.addPenaltyScores(matchId), data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
+      toast({ title: "Penalty scores added successfully" });
+      setPenaltyForm({ penalty_home: '', penalty_away: '' });
+    },
+    onError: (error) => {
+      console.error('Error adding penalty scores:', error);
+      toast({ title: "Error adding penalty scores", variant: "destructive" });
+    }
+  });
+
+  // Clear penalty scores mutation
+  const clearPenaltyMutation = useMutation({
+    mutationFn: () => apiClient.delete(api.admin.clearPenaltyScores(matchId)),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
+      toast({ title: "Penalty scores cleared successfully" });
+    },
+    onError: (error) => {
+      console.error('Error clearing penalty scores:', error);
+      toast({ title: "Error clearing penalty scores", variant: "destructive" });
+    }
+  });
+
+  // Handle adding goal
   const handleAddGoal = (e: React.FormEvent) => {
     e.preventDefault();
     if (!matchId) return;
@@ -246,6 +277,7 @@ const AdminLiveMatch = () => {
     });
   };
 
+  // Handle adding card
   const handleAddCard = (e: React.FormEvent) => {
     e.preventDefault();
     if (!matchId) return;
@@ -261,6 +293,30 @@ const AdminLiveMatch = () => {
       card_type_id: parseInt(cardForm.card_type_id),
       minute: parseInt(cardForm.minute)
     });
+  };
+
+  // Handle adding penalty
+  const handleAddPenalty = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!matchId) return;
+    
+    const penaltyHome = parseInt(penaltyForm.penalty_home);
+    const penaltyAway = parseInt(penaltyForm.penalty_away);
+    
+    if (isNaN(penaltyHome) || isNaN(penaltyAway)) {
+      toast({ title: "Please enter valid penalty scores", variant: "destructive" });
+      return;
+    }
+    
+    addPenaltyMutation.mutate({
+      penalty_home: penaltyHome,
+      penalty_away: penaltyAway
+    });
+  };
+
+  // Handle clearing penalty
+  const handleClearPenalty = () => {
+    clearPenaltyMutation.mutate();
   };
 
   // Force refresh functions
@@ -494,6 +550,69 @@ const AdminLiveMatch = () => {
                   Add Card
                 </Button>
               </form>
+            </CardContent>
+          </Card>
+
+          {/* Add Penalty Form */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Zap className="w-5 h-5" />
+                Add Penalties
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleAddPenalty} className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Home Team Penalties</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="20"
+                    value={penaltyForm.penalty_home}
+                    onChange={(e) => setPenaltyForm(prev => ({ ...prev, penalty_home: e.target.value }))}
+                    placeholder="Home penalties"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Away Team Penalties</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="20"
+                    value={penaltyForm.penalty_away}
+                    onChange={(e) => setPenaltyForm(prev => ({ ...prev, penalty_away: e.target.value }))}
+                    placeholder="Away penalties"
+                  />
+                </div>
+                
+                <div className="flex gap-2">
+                  <Button type="submit" className="flex-1" disabled={addPenaltyMutation.isPending}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Penalties
+                  </Button>
+                  {(match?.penalty_home !== null || match?.penalty_away !== null) && (
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={handleClearPenalty}
+                      disabled={clearPenaltyMutation.isPending}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+              </form>
+              
+              {/* Show current penalty scores */}
+              {(match?.penalty_home !== null || match?.penalty_away !== null) && (
+                <div className="mt-4 p-3 bg-blue-50 rounded">
+                  <div className="text-sm font-medium text-blue-800">
+                    Current Penalties: ({match?.penalty_home || 0}:{match?.penalty_away || 0})
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

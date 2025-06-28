@@ -219,6 +219,12 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[0]}
                                   </span>
+                                  {/* Show penalty scores if they exist */}
+                                  {match.penalty_home !== null && match.penalty_home !== undefined && (
+                                    <div className="text-sm text-gray-600 mt-1">
+                                      ({match.penalty_home})
+                                    </div>
+                                  )}
                                   {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
                                   {isTargetMatch && (
                                     <div className="text-sm text-gray-600 mt-1">
@@ -250,6 +256,12 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[1]}
                                   </span>
+                                  {/* Show penalty scores if they exist */}
+                                  {match.penalty_away !== null && match.penalty_away !== undefined && (
+                                    <div className="text-sm text-gray-600 mt-1">
+                                      ({match.penalty_away})
+                                    </div>
+                                  )}
                                   {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
                                   {isTargetMatch && (
                                     <div className="text-sm text-gray-600 mt-1">
