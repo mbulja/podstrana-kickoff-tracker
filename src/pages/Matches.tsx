@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Calendar, Clock, Trophy, Users } from 'lucide-react';
