@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Calendar, Clock, Trophy, Users } from 'lucide-react';
@@ -25,45 +26,6 @@ const Matches = () => {
       setActiveCategory(defaultCategory.category_id.toString());
     }
   }, [categories, activeCategory]);
-
-  // Helper function to check if this is the specific Barbershop vs Rent A Roberts match
-  const isSpecificMatch = (teams: string[]) => {
-    if (!teams || teams.length < 2) return false;
-    
-    const team1 = teams[0].toUpperCase().trim();
-    const team2 = teams[1].toUpperCase().trim();
-    
-    return (team1.includes('BARBERSHOP') && team1.includes('MEŠTAR') && 
-            team2.includes('RENT') && team2.includes('ROBERTS')) ||
-           (team2.includes('BARBERSHOP') && team2.includes('MEŠTAR') && 
-            team1.includes('RENT') && team1.includes('ROBERTS'));
-  };
-
-  // Helper function to check if this is the SOMBRERO vs ALU I PVC DŽAJA match
-  const isSombreroMatch = (teams: string[]) => {
-    if (!teams || teams.length < 2) return false;
-    
-    const team1 = teams[0].toUpperCase().trim();
-    const team2 = teams[1].toUpperCase().trim();
-    
-    return (team1.includes('SOMBRERO') && 
-            team2.includes('ALU') && team2.includes('PVC') && team2.includes('DŽAJA')) ||
-           (team2.includes('SOMBRERO') && 
-            team1.includes('ALU') && team1.includes('PVC') && team1.includes('DŽAJA'));
-  };
-
-  // Helper function to check if this is the BARBERSHOP ALBA vs MULCI match
-  const isBarbershopAlbaMatch = (teams: string[]) => {
-    if (!teams || teams.length < 2) return false;
-    
-    const team1 = teams[0].toUpperCase().trim();
-    const team2 = teams[1].toUpperCase().trim();
-    
-    return (team1.includes('BARBERSHOP') && team1.includes('ALBA') && 
-            team2.includes('MULCI')) ||
-           (team2.includes('BARBERSHOP') && team2.includes('ALBA') && 
-            team1.includes('MULCI'));
-  };
 
   // Fetch matches by category
   const { data: matchesData, isLoading: matchesLoading, error: matchesError } = useQuery({
@@ -186,10 +148,6 @@ const Matches = () => {
                 <CardContent>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {matches.map((match: any) => {
-                      const isTargetMatch = isSpecificMatch(match.teams);
-                      const isSombreroTargetMatch = isSombreroMatch(match.teams);
-                      const isBarbershopAlbaTargetMatch = isBarbershopAlbaMatch(match.teams);
-                      
                       return (
                         <Card 
                           key={match.match_id} 
@@ -219,22 +177,10 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[0]}
                                   </span>
-                                  {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
-                                  {isTargetMatch && (
+                                  {/* Display penalty score if available */}
+                                  {match.penalty_home !== null && match.penalty_home !== undefined && (
                                     <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[0].toUpperCase().includes('RENT') && match.teams[0].toUpperCase().includes('ROBERTS') ? '(2)' : '(1)'}
-                                    </div>
-                                  )}
-                                  {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
-                                  {isSombreroTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[0].toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
-                                    </div>
-                                  )}
-                                  {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
-                                  {isBarbershopAlbaTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[0].toUpperCase().includes('BARBERSHOP') && match.teams[0].toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
+                                      ({match.penalty_home})
                                     </div>
                                   )}
                                 </div>
@@ -250,22 +196,10 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[1]}
                                   </span>
-                                  {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
-                                  {isTargetMatch && (
+                                  {/* Display penalty score if available */}
+                                  {match.penalty_away !== null && match.penalty_away !== undefined && (
                                     <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[1].toUpperCase().includes('RENT') && match.teams[1].toUpperCase().includes('ROBERTS') ? '(2)' : '(1)'}
-                                    </div>
-                                  )}
-                                  {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
-                                  {isSombreroTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[1].toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
-                                    </div>
-                                  )}
-                                  {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
-                                  {isBarbershopAlbaTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[1].toUpperCase().includes('BARBERSHOP') && match.teams[1].toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
+                                      ({match.penalty_away})
                                     </div>
                                   )}
                                 </div>
