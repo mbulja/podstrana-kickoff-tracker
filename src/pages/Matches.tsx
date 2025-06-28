@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Calendar, Clock, Trophy, Users } from 'lucide-react';
@@ -68,7 +69,10 @@ const Matches = () => {
   // Fetch matches by category
   const { data: matchesData, isLoading: matchesLoading, error: matchesError } = useQuery({
     queryKey: ['matchesByCategory', activeCategory],
-    queryFn: () => apiClient.get(api.public.getMatchesByCategory(parseInt(activeCategory))),
+    queryFn: async () => {
+      const response = await apiClient.get(api.public.getMatchesByCategory(parseInt(activeCategory)));
+      return response.data;
+    },
     enabled: !!activeCategory && !categoriesLoading,
     staleTime: 2 * 60 * 1000, // 2 minutes
     gcTime: 5 * 60 * 1000, // 5 minutes cache

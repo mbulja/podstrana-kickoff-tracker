@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '@/lib/api';
@@ -8,7 +7,10 @@ import { Building } from 'lucide-react';
 const SponsorsSection = () => {
   const { data: sponsors, isLoading } = useQuery({
     queryKey: ['sponsors'],
-    queryFn: () => apiClient.get(api.public.getSponsors())
+    queryFn: async () => {
+      const response = await apiClient.get(api.public.getSponsors());
+      return response.data;
+    }
   });
 
   if (isLoading) {

@@ -15,7 +15,10 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
 
   const { data: matches = [], isLoading } = useQuery({
     queryKey: ['matches', selectedDate],
-    queryFn: () => apiClient.get(api.public.getMatches(selectedDate)),
+    queryFn: async () => {
+      const response = await apiClient.get(api.public.getMatches(selectedDate));
+      return response.data;
+    },
     enabled: !!selectedDate,
   });
 
