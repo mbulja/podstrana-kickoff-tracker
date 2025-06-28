@@ -53,9 +53,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         // Try the full details endpoint first
         console.log('🔍 Trying full details endpoint...');
         const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
-        console.log('✅ Full details response received:', fullDetails);
-        console.log('🎯 DURATION DEBUG - API Response duration:', fullDetails.duration, 'type:', typeof fullDetails.duration);
-        return fullDetails;
+        console.log('✅ Full details response received:', fullDetails.data);
+        console.log('🎯 DURATION DEBUG - API Response duration:', fullDetails.data.duration, 'type:', typeof fullDetails.data.duration);
+        return fullDetails.data;
       } catch (error) {
         console.log('❌ Full details endpoint failed:', error);
         console.log('🔄 Trying fallback approach...');
@@ -64,18 +64,18 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
         try {
           const [matchData, goals, cards] = await Promise.all([
             apiClient.get(api.public.getMatchDetails(matchId)),
-            apiClient.get(api.public.getGoalsByMatch(matchId)).catch(() => []),
-            apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => [])
+            apiClient.get(api.public.getGoalsByMatch(matchId)).catch(() => ({ data: [] })),
+            apiClient.get(api.public.getCardsByMatch(matchId)).catch(() => ({ data: [] }))
           ]);
           
-          console.log('🔄 Fallback match data:', matchData);
-          console.log('🔄 Fallback goals:', goals);
-          console.log('🔄 Fallback cards:', cards);
+          console.log('🔄 Fallback match data:', matchData.data);
+          console.log('🔄 Fallback goals:', goals.data);
+          console.log('🔄 Fallback cards:', cards.data);
           
           return {
-            ...matchData,
-            goals: goals || [],
-            cards: cards || [],
+            ...matchData.data,
+            goals: goals.data || [],
+            cards: cards.data || [],
             players: [] // Will be empty but prevents errors
           };
         } catch (fallbackError) {
