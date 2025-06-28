@@ -15,8 +15,8 @@ export interface BracketMatch {
   winner_position?: string;
   team_1_name?: string;
   team_2_name?: string;
-  team_1_score?: number;
-  team_2_score?: number;
+  team_1_score?: number | string; // Changed to allow string
+  team_2_score?: number | string; // Changed to allow string
   status: 'empty' | 'scheduled' | 'finished';
   round: number;
   match_details?: any;

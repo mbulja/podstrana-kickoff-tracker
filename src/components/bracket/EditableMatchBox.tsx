@@ -17,6 +17,32 @@ interface EditableMatchBoxProps {
   isAdmin: boolean;
 }
 
+// Function to parse score and determine winner
+const parseScore = (scoreStr: string | number): { displayScore: string; numericScore: number } => {
+  if (typeof scoreStr === 'number') {
+    return { displayScore: scoreStr.toString(), numericScore: scoreStr };
+  }
+  
+  const str = scoreStr.toString().trim();
+  if (!str) return { displayScore: '0', numericScore: 0 };
+  
+  // Handle penalty format like "5 (2)" - extract the first number
+  const match = str.match(/^(\d+)/);
+  const numericScore = match ? parseInt(match[1], 10) : 0;
+  
+  return { displayScore: str, numericScore };
+};
+
+// Function to determine winner based on scores
+const determineWinner = (score1: string | number, score2: string | number): 'team1' | 'team2' | 'tie' => {
+  const parsed1 = parseScore(score1);
+  const parsed2 = parseScore(score2);
+  
+  if (parsed1.numericScore > parsed2.numericScore) return 'team1';
+  if (parsed2.numericScore > parsed1.numericScore) return 'team2';
+  return 'tie';
+};
+
 const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, isAdmin }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState(match);
@@ -71,6 +97,9 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
   };
 
   const isEmpty = match.status === 'empty';
+  
+  // Determine winner for styling
+  const winner = match.status === 'finished' ? determineWinner(match.team_1_score || 0, match.team_2_score || 0) : 'tie';
 
   if (isEmpty && !isAdmin) return null;
 
@@ -90,13 +119,17 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
         ) : (
           <>
             <div className="space-y-2">
-              <div className="flex justify-between items-center p-2 bg-blue-50 rounded">
+              <div className={`flex justify-between items-center p-2 rounded ${
+                winner === 'team1' ? 'bg-green-100 border-2 border-green-500' : 'bg-blue-50'
+              }`}>
                 <span className="text-sm font-medium truncate">{match.team_1_name || 'TBD'}</span>
-                <span className="text-sm font-bold">{match.team_1_score || 0}</span>
+                <span className="text-sm font-bold">{parseScore(match.team_1_score || 0).displayScore}</span>
               </div>
-              <div className="flex justify-between items-center p-2 bg-red-50 rounded">
+              <div className={`flex justify-between items-center p-2 rounded ${
+                winner === 'team2' ? 'bg-green-100 border-2 border-green-500' : 'bg-red-50'
+              }`}>
                 <span className="text-sm font-medium truncate">{match.team_2_name || 'TBD'}</span>
-                <span className="text-sm font-bold">{match.team_2_score || 0}</span>
+                <span className="text-sm font-bold">{parseScore(match.team_2_score || 0).displayScore}</span>
               </div>
             </div>
             
@@ -136,7 +169,7 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
               <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
               <div className="text-sm text-blue-800">
                 <p className="font-medium mb-1">Bracket Display Only</p>
-                <p>These scores are for bracket visualization only and won't affect your live match management. Use the Live Match feature to control actual match scores.</p>
+                <p>These scores are for bracket visualization only and won't affect your live match management. Use the Live Match feature to control actual match scores. You can now enter penalty scores like "5 (2)" for matches that went to penalties.</p>
               </div>
             </div>
 
@@ -168,11 +201,11 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
                 />
               </div>
               <div>
-                <Label>Team 1 Score (Display)</Label>
+                <Label>Team 1 Score (Display) - e.g. "5 (2)" for penalties</Label>
                 <Input 
-                  type="number" 
-                  value={editData.team_1_score || 0} 
-                  onChange={(e) => setEditData({...editData, team_1_score: parseInt(e.target.value) || 0})}
+                  value={editData.team_1_score || ''} 
+                  onChange={(e) => setEditData({...editData, team_1_score: e.target.value})}
+                  placeholder="e.g. 2 or 5 (2)"
                 />
               </div>
             </div>
@@ -187,11 +220,11 @@ const EditableMatchBox: React.FC<EditableMatchBoxProps> = ({ match, onUpdate, is
                 />
               </div>
               <div>
-                <Label>Team 2 Score (Display)</Label>
+                <Label>Team 2 Score (Display) - e.g. "3 (4)" for penalties</Label>
                 <Input 
-                  type="number" 
-                  value={editData.team_2_score || 0} 
-                  onChange={(e) => setEditData({...editData, team_2_score: parseInt(e.target.value) || 0})}
+                  value={editData.team_2_score || ''} 
+                  onChange={(e) => setEditData({...editData, team_2_score: e.target.value})}
+                  placeholder="e.g. 1 or 3 (4)"
                 />
               </div>
             </div>
