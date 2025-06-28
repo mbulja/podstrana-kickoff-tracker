@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Calendar, Clock, Trophy, Users } from 'lucide-react';
@@ -69,10 +68,7 @@ const Matches = () => {
   // Fetch matches by category
   const { data: matchesData, isLoading: matchesLoading, error: matchesError } = useQuery({
     queryKey: ['matchesByCategory', activeCategory],
-    queryFn: async () => {
-      const response = await apiClient.get(api.public.getMatchesByCategory(parseInt(activeCategory)));
-      return response.data;
-    },
+    queryFn: () => apiClient.get(api.public.getMatchesByCategory(parseInt(activeCategory))),
     enabled: !!activeCategory && !categoriesLoading,
     staleTime: 2 * 60 * 1000, // 2 minutes
     gcTime: 5 * 60 * 1000, // 5 minutes cache
@@ -223,12 +219,6 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[0]}
                                   </span>
-                                  {/* Show penalty scores if they exist */}
-                                  {match.penalty_home !== null && match.penalty_home !== undefined && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      ({match.penalty_home})
-                                    </div>
-                                  )}
                                   {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
                                   {isTargetMatch && (
                                     <div className="text-sm text-gray-600 mt-1">
@@ -260,12 +250,6 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[1]}
                                   </span>
-                                  {/* Show penalty scores if they exist */}
-                                  {match.penalty_away !== null && match.penalty_away !== undefined && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      ({match.penalty_away})
-                                    </div>
-                                  )}
                                   {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
                                   {isTargetMatch && (
                                     <div className="text-sm text-gray-600 mt-1">

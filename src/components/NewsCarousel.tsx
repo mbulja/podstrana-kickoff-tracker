@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -11,10 +10,7 @@ const NewsCarousel = () => {
 
   const { data: newsItems = [] } = useQuery({
     queryKey: ['news'],
-    queryFn: async () => {
-      const response = await apiClient.get(api.public.getNews());
-      return response.data;
-    },
+    queryFn: () => apiClient.get(api.public.getNews()),
     refetchInterval: 30000 // Refetch every 30 seconds
   });
 
