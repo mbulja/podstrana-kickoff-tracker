@@ -194,29 +194,32 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {homeScore}
             </div>
-            {/* Display penalty score if available */}
-            {match.penalty_home !== null && match.penalty_home !== undefined && (
+            {/* Display penalty score from database first, then hardcoded as fallback */}
+            {match.penalty_home !== null && match.penalty_home !== undefined ? (
               <div className="text-sm text-gray-600 mt-1">
                 ({match.penalty_home})
               </div>
-            )}
-            {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
-            {isTargetMatch && (
-              <div className="text-sm text-gray-600 mt-1">
-                {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
-              </div>
-            )}
-            {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
-            {isSombreroTargetMatch && (
-              <div className="text-sm text-gray-600 mt-1">
-                {homeTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
-              </div>
-            )}
-            {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
-            {isBarbershopAlbaTargetMatch && (
-              <div className="text-sm text-gray-600 mt-1">
-                {homeTeam.toUpperCase().includes('BARBERSHOP') && homeTeam.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
-              </div>
+            ) : (
+              <>
+                {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
+                {isTargetMatch && (
+                  <div className="text-sm text-gray-600 mt-1">
+                    {homeTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
+                  </div>
+                )}
+                {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
+                {isSombreroTargetMatch && (
+                  <div className="text-sm text-gray-600 mt-1">
+                    {homeTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
+                  </div>
+                )}
+                {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
+                {isBarbershopAlbaTargetMatch && (
+                  <div className="text-sm text-gray-600 mt-1">
+                    {homeTeam.toUpperCase().includes('BARBERSHOP') && homeTeam.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -229,29 +232,32 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {awayScore}
             </div>
-            {/* Display penalty score if available */}
-            {match.penalty_away !== null && match.penalty_away !== undefined && (
+            {/* Display penalty score from database first, then hardcoded as fallback */}
+            {match.penalty_away !== null && match.penalty_away !== undefined ? (
               <div className="text-sm text-gray-600 mt-1">
                 ({match.penalty_away})
               </div>
-            )}
-            {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
-            {isTargetMatch && (
-              <div className="text-sm text-gray-600 mt-1">
-                {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
-              </div>
-            )}
-            {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
-            {isSombreroTargetMatch && (
-              <div className="text-sm text-gray-600 mt-1">
-                {awayTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
-              </div>
-            )}
-            {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
-            {isBarbershopAlbaTargetMatch && (
-              <div className="text-sm text-gray-600 mt-1">
-                {awayTeam.toUpperCase().includes('BARBERSHOP') && awayTeam.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
-              </div>
+            ) : (
+              <>
+                {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
+                {isTargetMatch && (
+                  <div className="text-sm text-gray-600 mt-1">
+                    {awayTeam.toUpperCase().includes('BARBERSHOP') ? '(1)' : '(2)'}
+                  </div>
+                )}
+                {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
+                {isSombreroTargetMatch && (
+                  <div className="text-sm text-gray-600 mt-1">
+                    {awayTeam.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
+                  </div>
+                )}
+                {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
+                {isBarbershopAlbaTargetMatch && (
+                  <div className="text-sm text-gray-600 mt-1">
+                    {awayTeam.toUpperCase().includes('BARBERSHOP') && awayTeam.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
