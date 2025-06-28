@@ -59,24 +59,30 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
       </h3>
       
       <div className="flex justify-center items-center gap-4 sm:gap-8">
-        <div className="text-2xl sm:text-4xl font-bold text-blue-600">
-          {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
+        <div className="text-center">
+          <div className="text-2xl sm:text-4xl font-bold text-blue-600">
+            {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
+          </div>
+          {/* Display penalty score if available */}
+          {matchDetails.penalty_home !== null && matchDetails.penalty_home !== undefined && (
+            <div className="text-sm text-gray-600 mt-1">
+              ({matchDetails.penalty_home})
+            </div>
+          )}
         </div>
         <div className="text-lg sm:text-2xl font-bold text-gray-400">-</div>
-        <div className="text-2xl sm:text-4xl font-bold text-red-600">
-          {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
+        <div className="text-center">
+          <div className="text-2xl sm:text-4xl font-bold text-red-600">
+            {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
+          </div>
+          {/* Display penalty score if available */}
+          {matchDetails.penalty_away !== null && matchDetails.penalty_away !== undefined && (
+            <div className="text-sm text-gray-600 mt-1">
+              ({matchDetails.penalty_away})
+            </div>
+          )}
         </div>
       </div>
-      
-      {/* Show penalty scores if they exist */}
-      {(matchDetails.penalty_home !== null && matchDetails.penalty_home !== undefined) || 
-       (matchDetails.penalty_away !== null && matchDetails.penalty_away !== undefined) ? (
-        <div className="flex justify-center items-center gap-4 sm:gap-8 mt-2">
-          <div className="text-sm text-gray-600">
-            Penalties: {matchDetails.penalty_home || 0} - {matchDetails.penalty_away || 0}
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 };
