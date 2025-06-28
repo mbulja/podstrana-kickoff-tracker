@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
 import { Calendar, Clock, Trophy, Users } from 'lucide-react';
@@ -25,45 +26,6 @@ const Matches = () => {
       setActiveCategory(defaultCategory.category_id.toString());
     }
   }, [categories, activeCategory]);
-
-  // Helper function to check if this is the specific Barbershop vs Rent A Roberts match
-  const isSpecificMatch = (teams: string[]) => {
-    if (!teams || teams.length < 2) return false;
-    
-    const team1 = teams[0].toUpperCase().trim();
-    const team2 = teams[1].toUpperCase().trim();
-    
-    return (team1.includes('BARBERSHOP') && team1.includes('MEŠTAR') && 
-            team2.includes('RENT') && team2.includes('ROBERTS')) ||
-           (team2.includes('BARBERSHOP') && team2.includes('MEŠTAR') && 
-            team1.includes('RENT') && team1.includes('ROBERTS'));
-  };
-
-  // Helper function to check if this is the SOMBRERO vs ALU I PVC DŽAJA match
-  const isSombreroMatch = (teams: string[]) => {
-    if (!teams || teams.length < 2) return false;
-    
-    const team1 = teams[0].toUpperCase().trim();
-    const team2 = teams[1].toUpperCase().trim();
-    
-    return (team1.includes('SOMBRERO') && 
-            team2.includes('ALU') && team2.includes('PVC') && team2.includes('DŽAJA')) ||
-           (team2.includes('SOMBRERO') && 
-            team1.includes('ALU') && team1.includes('PVC') && team1.includes('DŽAJA'));
-  };
-
-  // Helper function to check if this is the BARBERSHOP ALBA vs MULCI match
-  const isBarbershopAlbaMatch = (teams: string[]) => {
-    if (!teams || teams.length < 2) return false;
-    
-    const team1 = teams[0].toUpperCase().trim();
-    const team2 = teams[1].toUpperCase().trim();
-    
-    return (team1.includes('BARBERSHOP') && team1.includes('ALBA') && 
-            team2.includes('MULCI')) ||
-           (team2.includes('BARBERSHOP') && team2.includes('ALBA') && 
-            team1.includes('MULCI'));
-  };
 
   // Fetch matches by category
   const { data: matchesData, isLoading: matchesLoading, error: matchesError } = useQuery({
@@ -185,103 +147,73 @@ const Matches = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {matches.map((match: any) => {
-                      const isTargetMatch = isSpecificMatch(match.teams);
-                      const isSombreroTargetMatch = isSombreroMatch(match.teams);
-                      const isBarbershopAlbaTargetMatch = isBarbershopAlbaMatch(match.teams);
-                      
-                      return (
-                        <Card 
-                          key={match.match_id} 
-                          className="hover:shadow-md transition-shadow cursor-pointer border-2 hover:border-blue-200"
-                          onClick={() => handleMatchClick(match.match_id)}
-                        >
-                          <CardContent className="p-4">
-                            {/* Match Header */}
-                            <div className="flex justify-between items-center mb-3">
-                              <div className="flex items-center gap-2 text-sm text-gray-600">
-                                <Calendar className="w-4 h-4" />
-                                <span>{formatDate(match.match_date)}</span>
-                              </div>
-                              <div className="flex items-center gap-2 text-sm text-gray-600">
-                                <Clock className="w-4 h-4" />
-                                <span>{formatTime(match.match_time)}</span>
-                              </div>
+                    {matches.map((match: any) => (
+                      <Card 
+                        key={match.match_id} 
+                        className="hover:shadow-md transition-shadow cursor-pointer border-2 hover:border-blue-200"
+                        onClick={() => handleMatchClick(match.match_id)}
+                      >
+                        <CardContent className="p-4">
+                          {/* Match Header */}
+                          <div className="flex justify-between items-center mb-3">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Calendar className="w-4 h-4" />
+                              <span>{formatDate(match.match_date)}</span>
                             </div>
-
-                            {/* Teams and Score */}
-                            <div className="space-y-3">
-                              <div className="flex justify-between items-center">
-                                <span className="font-medium text-gray-800 flex-1 truncate">
-                                  {match.teams[0]}
-                                </span>
-                                <div className="text-center mx-4">
-                                  <span className="text-2xl font-bold text-blue-600">
-                                    {match.scores[0]}
-                                  </span>
-                                  {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
-                                  {isTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[0].toUpperCase().includes('RENT') && match.teams[0].toUpperCase().includes('ROBERTS') ? '(2)' : '(1)'}
-                                    </div>
-                                  )}
-                                  {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
-                                  {isSombreroTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[0].toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
-                                    </div>
-                                  )}
-                                  {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
-                                  {isBarbershopAlbaTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[0].toUpperCase().includes('BARBERSHOP') && match.teams[0].toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                              
-                              <div className="text-center text-gray-400 text-sm">VS</div>
-                              
-                              <div className="flex justify-between items-center">
-                                <span className="font-medium text-gray-800 flex-1 truncate">
-                                  {match.teams[1]}
-                                </span>
-                                <div className="text-center mx-4">
-                                  <span className="text-2xl font-bold text-blue-600">
-                                    {match.scores[1]}
-                                  </span>
-                                  {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
-                                  {isTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[1].toUpperCase().includes('RENT') && match.teams[1].toUpperCase().includes('ROBERTS') ? '(2)' : '(1)'}
-                                    </div>
-                                  )}
-                                  {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
-                                  {isSombreroTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[1].toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
-                                    </div>
-                                  )}
-                                  {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
-                                  {isBarbershopAlbaTargetMatch && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      {match.teams[1].toUpperCase().includes('BARBERSHOP') && match.teams[1].toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Clock className="w-4 h-4" />
+                              <span>{formatTime(match.match_time)}</span>
                             </div>
+                          </div>
 
-                            {/* Match Status */}
-                            <div className="mt-4 flex justify-center">
-                              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
-                                {getStatusText(match.status, match.current_minute)}
+                          {/* Teams and Score */}
+                          <div className="space-y-3">
+                            <div className="flex justify-between items-center">
+                              <span className="font-medium text-gray-800 flex-1 truncate">
+                                {match.teams[0]}
                               </span>
+                              <div className="text-center mx-4">
+                                <span className="text-2xl font-bold text-blue-600">
+                                  {match.scores[0]}
+                                </span>
+                                {/* Show penalty scores if they exist */}
+                                {(match.penalty_home !== null && match.penalty_home !== undefined) && (
+                                  <div className="text-sm text-gray-600 mt-1">
+                                    ({match.penalty_home})
+                                  </div>
+                                )}
+                              </div>
                             </div>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
+                            
+                            <div className="text-center text-gray-400 text-sm">VS</div>
+                            
+                            <div className="flex justify-between items-center">
+                              <span className="font-medium text-gray-800 flex-1 truncate">
+                                {match.teams[1]}
+                              </span>
+                              <div className="text-center mx-4">
+                                <span className="text-2xl font-bold text-blue-600">
+                                  {match.scores[1]}
+                                </span>
+                                {/* Show penalty scores if they exist */}
+                                {(match.penalty_away !== null && match.penalty_away !== undefined) && (
+                                  <div className="text-sm text-gray-600 mt-1">
+                                    ({match.penalty_away})
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Match Status */}
+                          <div className="mt-4 flex justify-center">
+                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
+                              {getStatusText(match.status, match.current_minute)}
+                            </span>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
