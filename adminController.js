@@ -869,3 +869,57 @@ exports.verifyToken = async (req, res) => {
     res.status(401).json({ valid: false, error: 'Invalid token' });
   }
 };
+
+// Add penalty scores to match
+exports.addPenaltyScores = async (req, res) => {
+  const matchId = req.params.id;
+  const { penalty_home, penalty_away } = req.body;
+
+  // Validate that penalty scores are provided and are numbers
+  if (penalty_home === undefined || penalty_away === undefined) {
+    return res.status(400).json({ error: 'penalty_home and penalty_away are required' });
+  }
+
+  if (isNaN(penalty_home) || isNaN(penalty_away)) {
+    return res.status(400).json({ error: 'Penalty scores must be numbers' });
+  }
+
+  try {
+    const Matches = require('../models/matchesModel');
+    const updatedMatch = await Matches.updatePenaltyScores(matchId, penalty_home, penalty_away);
+    
+    if (!updatedMatch) {
+      return res.status(404).json({ error: 'Match not found' });
+    }
+    
+    res.json({ 
+      message: 'Penalty scores updated successfully', 
+      match: updatedMatch 
+    });
+  } catch (err) {
+    console.error('Error updating penalty scores:', err);
+    res.status(500).json({ error: 'Failed to update penalty scores' });
+  }
+};
+
+// Clear penalty scores from match
+exports.clearPenaltyScores = async (req, res) => {
+  const matchId = req.params.id;
+
+  try {
+    const Matches = require('../models/matchesModel');
+    const updatedMatch = await Matches.clearPenaltyScores(matchId);
+    
+    if (!updatedMatch) {
+      return res.status(404).json({ error: 'Match not found' });
+    }
+    
+    res.json({ 
+      message: 'Penalty scores cleared successfully', 
+      match: updatedMatch 
+    });
+  } catch (err) {
+    console.error('Error clearing penalty scores:', err);
+    res.status(500).json({ error: 'Failed to clear penalty scores' });
+  }
+};

@@ -67,6 +67,16 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
           {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
         </div>
       </div>
+      
+      {/* Show penalty scores if they exist */}
+      {(matchDetails.penalty_home !== null && matchDetails.penalty_home !== undefined) || 
+       (matchDetails.penalty_away !== null && matchDetails.penalty_away !== undefined) ? (
+        <div className="flex justify-center items-center gap-4 sm:gap-8 mt-2">
+          <div className="text-sm text-gray-600">
+            Penalties: {matchDetails.penalty_home || 0} - {matchDetails.penalty_away || 0}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

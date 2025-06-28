@@ -1,4 +1,3 @@
-
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -82,6 +81,7 @@ export const api = {
     getTeamsByCategory: (categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
     updateMatchStatus: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/status`,
     updateCurrentMinute: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/current-minute`,
+    updateMatchCurrentMinute: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/current-minute`,
     endMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/end`,
     addTeam: () => `${FINAL_API_BASE_URL}/api/admin/teams`,
     updateTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/admin/teams/${teamId}`,
@@ -122,7 +122,11 @@ export const api = {
     deleteNews: (newsId: number) => `${FINAL_API_BASE_URL}/api/admin/news/${newsId}`,
     getBracket: (categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/bracket/${categoryId}`,
     saveBracket: () => `${FINAL_API_BASE_URL}/api/admin/bracket`,
-    updateBracketMatch: () => `${FINAL_API_BASE_URL}/api/admin/bracket/match`
+    updateBracketMatch: () => `${FINAL_API_BASE_URL}/api/admin/bracket/match`,
+    deleteMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}`,
+    // Add penalty management endpoints
+    addPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`,
+    clearPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`
   }
 };
 
