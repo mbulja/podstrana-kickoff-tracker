@@ -225,6 +225,8 @@ exports.getMatchesByDateAndStatus = async (date, status) => {
         m.match_time,
         m.status,
         m.category_id,
+        m.penalty_home,
+        m.penalty_away,
         r.round_name,
         c.name AS category_name,
         ARRAY_AGG(t.team_name ORDER BY mt.team_order) as teams,
@@ -272,6 +274,8 @@ exports.getMatchesByDateAndStatus = async (date, status) => {
         m.match_time, 
         m.status, 
         m.category_id,
+        m.penalty_home,
+        m.penalty_away,
         r.round_name, 
         c.category_id,
         c.name
