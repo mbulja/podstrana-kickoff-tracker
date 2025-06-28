@@ -1,3 +1,4 @@
+
 import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -26,11 +27,15 @@ export const getTeamImageUrl = (teamPhoto: string) => {
   return `${API_BASE_URL}/uploads/team_photos/${teamPhoto}`;
 };
 
+export const getImageUrl = (imagePath: string) => {
+  return `${API_BASE_URL}/uploads/${imagePath}`;
+};
+
 export { apiClient };
 
 export const api = {
   public: {
-    getMatches: () => `${API_BASE_URL}/api/public/matches`,
+    getMatches: (date?: string) => `${API_BASE_URL}/api/public/matches${date ? `?date=${date}` : ''}`,
     getMatchDetails: (id: number) => `${API_BASE_URL}/api/public/matches/${id}`,
     getMatchesByTournament: () => `${API_BASE_URL}/api/public/matches-by-tournament`,
     getPlayersByTeam: (team_id: number) => `${API_BASE_URL}/api/public/players/${team_id}`,
@@ -46,6 +51,7 @@ export const api = {
     getCardsByMatch: (match_id: number) => `${API_BASE_URL}/api/public/cards?match_id=${match_id}`,
     getSponsors: () => `${API_BASE_URL}/api/public/sponsors`,
     getAllNews: () => `${API_BASE_URL}/api/public/news`,
+    getNews: () => `${API_BASE_URL}/api/public/news`,
     getCategories: () => `${API_BASE_URL}/api/public/categories`,
     getBracket: (categoryId: number) => `${API_BASE_URL}/api/public/bracket/${categoryId}`,
     getMatchesByCategory: (category_id: number) => `${API_BASE_URL}/api/public/matches/category/${category_id}`,
@@ -53,6 +59,7 @@ export const api = {
     getServerTime: () => `${API_BASE_URL}/api/public/server-time`,
   },
   admin: {
+    login: () => `${API_BASE_URL}/api/admin/login`,
     adminLogin: () => `${API_BASE_URL}/api/admin/login`,
     verifyToken: () => `${API_BASE_URL}/api/admin/verify-token`,
     deleteMatch: (id: number) => `${API_BASE_URL}/api/admin/match/${id}`,
@@ -73,8 +80,9 @@ export const api = {
     addCard: () => `${API_BASE_URL}/api/admin/cards`,
     getCards: () => `${API_BASE_URL}/api/admin/cards`,
     addMatch: () => `${API_BASE_URL}/api/admin/match`,
+    createMatch: () => `${API_BASE_URL}/api/admin/match`,
     addPlayer: () => `${API_BASE_URL}/api/admin/players`,
-    getAllMatches: () => `${API_BASE_URL}/api/admin/matches`,
+    getAllMatches: (date?: string) => `${API_BASE_URL}/api/admin/matches${date ? `?date=${date}` : ''}`,
     endMatch: (id: number) => `${API_BASE_URL}/api/admin/match/${id}/end`,
     addPlayerToMatch: () => `${API_BASE_URL}/api/admin/match-players`,
     getPlayersByMatch: (match_id: number) => `${API_BASE_URL}/api/admin/match-players/${match_id}`,
@@ -86,6 +94,7 @@ export const api = {
     deleteCard: (card_id: number) => `${API_BASE_URL}/api/admin/cards/${card_id}`,
     addTeam: () => `${API_BASE_URL}/api/admin/teams`,
     updateMatchCurrentMinute: (id: number) => `${API_BASE_URL}/api/admin/match/${id}/current-minute`,
+    updateCurrentMinute: (id: number) => `${API_BASE_URL}/api/admin/match/${id}/current-minute`,
     updateTeam: (id: number) => `${API_BASE_URL}/api/admin/teams/${id}`,
     deleteTeam: (id: number) => `${API_BASE_URL}/api/admin/teams/${id}`,
     getNews: () => `${API_BASE_URL}/api/admin/news`,
