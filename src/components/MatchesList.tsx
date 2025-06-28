@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -195,6 +194,12 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {homeScore}
             </div>
+            {/* Display penalty score if available */}
+            {match.penalty_home !== null && match.penalty_home !== undefined && (
+              <div className="text-sm text-gray-600 mt-1">
+                ({match.penalty_home})
+              </div>
+            )}
             {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
             {isTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
@@ -224,6 +229,12 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {awayScore}
             </div>
+            {/* Display penalty score if available */}
+            {match.penalty_away !== null && match.penalty_away !== undefined && (
+              <div className="text-sm text-gray-600 mt-1">
+                ({match.penalty_away})
+              </div>
+            )}
             {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
             {isTargetMatch && (
               <div className="text-sm text-gray-600 mt-1">
