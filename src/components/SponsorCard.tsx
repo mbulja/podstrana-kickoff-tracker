@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ExternalLink, Building } from 'lucide-react';
-import { getSponsorImageUrl } from '@/lib/api';
+
+import React from 'react';
+import { getSponsorImageUrl } from '../lib/api';
+import { ExternalLink } from 'lucide-react';
 
 interface SponsorCardProps {
   sponsor: {
@@ -12,128 +10,96 @@ interface SponsorCardProps {
     description?: string;
     logo_url: string;
     website_url?: string;
-    tier?: string;
+    tier: string;
   };
 }
 
 const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
-  const [imageError, setImageError] = useState(false);
-  const [imageLoading, setImageLoading] = useState(true);
-
-  const handleImageError = (e: any) => {
-    console.log('❌ Sponsor image failed to load:', sponsor.logo_url);
-    console.log('🔗 Attempted URL:', getSponsorImageUrl(sponsor.logo_url));
-    console.log('📱 User agent:', navigator.userAgent);
-    console.log('🌐 Current URL:', window.location.href);
-    console.log('📋 Error details:', e);
-    setImageError(true);
-    setImageLoading(false);
-  };
-
-  const handleImageLoad = () => {
-    console.log('✅ Sponsor image loaded successfully:', sponsor.logo_url);
-    console.log('🔗 Final URL used:', getSponsorImageUrl(sponsor.logo_url));
-    console.log('📱 User agent:', navigator.userAgent);
-    setImageError(false);
-    setImageLoading(false);
-  };
-
-  const getTierColor = (tier?: string) => {
-    if (!tier) return 'bg-gray-200 text-gray-800';
-    
+  const logoUrl = getSponsorImageUrl(sponsor.logo_url);
+  
+  const getTierColor = (tier: string) => {
     switch (tier.toLowerCase()) {
       case 'gold':
-        return 'bg-yellow-500 text-white';
+        return 'from-yellow-400 to-yellow-600';
       case 'silver':
-        return 'bg-gray-400 text-white';
+        return 'from-gray-300 to-gray-500';
       case 'bronze':
-        return 'bg-orange-600 text-white';
+        return 'from-orange-400 to-orange-600';
       default:
-        return 'bg-gray-200 text-gray-800';
+        return 'from-blue-400 to-blue-600';
     }
   };
 
-  const getTierSize = (tier?: string) => {
-    if (!tier) return 'h-80 text-sm';
-    
-    switch (tier.toLowerCase()) {
-      case 'gold':
-        return 'h-96 text-xl';
-      case 'silver':
-        return 'h-88 text-lg';
-      case 'bronze':
-        return 'h-84 text-base';
-      default:
-        return 'h-80 text-sm';
+  const handleVisitWebsite = () => {
+    if (sponsor.website_url) {
+      window.open(sponsor.website_url, '_blank', 'noopener,noreferrer');
     }
   };
-
-  const sponsorImageUrl = sponsor.logo_url ? getSponsorImageUrl(sponsor.logo_url) : null;
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
-      <CardContent className="p-6">
-        <div className="flex justify-between items-start mb-4">
-          <h3 className="text-xl font-bold text-gray-900">{sponsor.name}</h3>
-          {sponsor.tier && (
-            <Badge className={getTierColor(sponsor.tier)}>
-              {sponsor.tier}
-            </Badge>
-          )}
+    <div className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-blue-200">
+      {/* Tier Badge */}
+      <div className={`inline-block px-3 py-1 rounded-full text-white text-sm font-medium mb-4 bg-gradient-to-r ${getTierColor(sponsor.tier)}`}>
+        {sponsor.tier.charAt(0).toUpperCase() + sponsor.tier.slice(1)}
+      </div>
+
+      {/* Logo */}
+      <div className="flex justify-center mb-4">
+        {logoUrl ? (
+          <img 
+            src={logoUrl} 
+            alt={`${sponsor.name} logo`}
+            className="h-24 w-auto object-contain rounded-lg"
+            onError={(e) => {
+              console.error('Error loading sponsor image:', logoUrl);
+              e.currentTarget.style.display = 'none';
+              e.currentTarget.nextElementSibling.style.display = 'flex';
+            }}
+          />
+        ) : null}
+        <div className="h-24 w-24 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400" style={{ display: logoUrl ? 'none' : 'flex' }}>
+          <img 
+            src="/lovable-uploads/68b732a7-d46d-49b9-832c-d97d546214d3.png" 
+            alt="Turnir logo" 
+            className="h-16 w-16 object-contain"
+          />
         </div>
+      </div>
 
-        {sponsorImageUrl && !imageError ? (
-          <div className={`mb-4 flex items-center justify-center bg-gray-50 rounded-lg ${getTierSize(sponsor.tier)}`}>
-            {imageLoading && (
-              <div className="text-center text-gray-500">
-                <Building className="w-12 h-12 mx-auto mb-2 animate-pulse" />
-                <p>Loading...</p>
-              </div>
-            )}
-            <img 
-              src={sponsorImageUrl} 
-              alt={sponsor.name}
-              className={`max-w-full max-h-full object-contain p-4 ${imageLoading ? 'hidden' : 'block'}`}
-              onError={handleImageError}
-              onLoad={handleImageLoad}
-              loading="lazy"
-            />
-          </div>
-        ) : (
-          <div className={`mb-4 flex items-center justify-center bg-gray-200 rounded-lg ${getTierSize(sponsor.tier)}`}>
-            <div className="text-center text-gray-500">
-              <Building className="w-12 h-12 mx-auto mb-2" />
-              <p>No logo available</p>
-              {sponsor.logo_url && imageError && (
-                <div className="mt-2 text-xs text-red-500">
-                  <p>Failed to load: {sponsor.logo_url}</p>
-                  <p>URL: {sponsorImageUrl}</p>
-                  <p>Check console for details</p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+      {/* Sponsor Name */}
+      <h3 className="text-xl font-bold text-gray-800 mb-3 text-center">
+        {sponsor.name}
+      </h3>
 
-        {sponsor.description && (
-          <p className="text-gray-600 mb-4 text-sm leading-relaxed">
-            {sponsor.description}
-          </p>
-        )}
+      {/* Description */}
+      {sponsor.description && (
+        <p className="text-gray-600 text-center mb-4">
+          {sponsor.description}
+        </p>
+      )}
 
+      {/* Footer with website link */}
+      <div className="flex items-center justify-center pt-4 border-t border-gray-100">
+        <div className="flex items-center space-x-2 text-blue-600">
+          <img 
+            src="/lovable-uploads/68b732a7-d46d-49b9-832c-d97d546214d3.png" 
+            alt="Turnir logo" 
+            className="h-5 w-5 object-contain"
+          />
+          <span className="text-sm font-medium">Podrška kostur</span>
+        </div>
+        
         {sponsor.website_url && (
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => window.open(sponsor.website_url, '_blank')}
-            className="w-full"
+          <button
+            onClick={handleVisitWebsite}
+            className="ml-auto flex items-center space-x-1 text-blue-600 hover:text-blue-800 transition-colors"
           >
-            <ExternalLink className="w-4 h-4 mr-2" />
-            Visit Website
-          </Button>
+            <ExternalLink className="w-4 h-4" />
+            <span className="text-sm">Posjeti</span>
+          </button>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 
