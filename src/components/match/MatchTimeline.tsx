@@ -35,21 +35,23 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
 
   // Helper function to get the team that benefits from the goal (including own goals)
   const getBeneficiaryTeam = (event: TimelineEvent) => {
-    // FIXED: If it's an own goal, the team_name from database should already be the beneficiary team
-    // (the team that gets the point), not the team that scored the own goal
+    if (event.is_own_goal) {
+      // For own goals, find the opposite team
+      return allTeams.find(team => team !== event.team_name) || 'Suprotna ekipa';
+    }
     return event.team_name;
   };
 
-  // Helper function to get scoring explanation - FIXED
+  // Helper function to get scoring explanation - CORRECTED
   const getScoringExplanation = (event: TimelineEvent) => {
     if (event.is_own_goal) {
-      // For own goals, team_name is the team that gets the point
-      return `${event.team_name} dobija gol autogolom`;
+      const beneficiaryTeam = getBeneficiaryTeam(event);
+      return `${beneficiaryTeam} zabija autogolom`;
     }
     return `${event.player_name} zabija gol`;
   };
 
-  // Calculate running score for each goal - SIMPLIFIED logic
+  // Calculate running score for each goal with FIXED autogol logic
   const timelineWithScores = sortedTimeline.map((event, index) => {
     if (event.type === 'goal') {
       let homeScore = 0;
@@ -60,8 +62,15 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
         if (sortedTimeline[i].type === 'goal') {
           const goalEvent = sortedTimeline[i];
           
-          // SIMPLIFIED: team_name from database should already represent the team that gets the point
-          const scoringTeam = goalEvent.team_name;
+          // FIXED: Determine which team actually gets the point
+          let scoringTeam;
+          if (goalEvent.is_own_goal) {
+            // For own goals, the OPPOSITE team gets the point
+            scoringTeam = allTeams.find(team => team !== goalEvent.team_name);
+          } else {
+            // For regular goals, the scoring team gets the point
+            scoringTeam = goalEvent.team_name;
+          }
           
           // Add point to correct team
           if (scoringTeam === homeTeam) {
@@ -211,7 +220,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                   </div>
                 </div>
                 <div className="text-xs sm:text-sm text-gray-600 truncate">
-                  {event.is_own_goal ? `Autogol - ${event.team_name} dobija bod` : event.team_name}
+                  {event.is_own_goal ? `${event.team_name} - autogol` : event.team_name}
                 </div>
               </div>
 
@@ -223,7 +232,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                     ? 'bg-yellow-600'
                     : 'bg-red-600'
               }`}>
-                {event.type === 'goal' ? (event.is_own_goal ? 'AUTOGOL' : 'GOL') : 'KARTON'}
+                {event.type === 'goal' ? 'GOL' : 'KARTON'}
               </div>
             </div>
           ))}
@@ -273,7 +282,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                 {getScoringExplanation(selectedEvent)}
               </div>
               <div className="text-xs text-gray-600 mb-2">
-                {selectedEvent.is_own_goal ? `Autogol - ${selectedEvent.team_name} dobija bod` : selectedEvent.team_name}
+                {selectedEvent.is_own_goal ? `${selectedEvent.team_name} - autogol` : selectedEvent.team_name}
               </div>
               
               {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
