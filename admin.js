@@ -55,4 +55,8 @@ router.put('/bracket/match', authenticateAdmin, adminController.updateBracketMat
 router.put('/players/:id', authenticateAdmin, adminController.updatePlayer);
 router.delete('/players/:id', authenticateAdmin, adminController.deletePlayer);
 
+// Penalty routes
+router.put('/match/:id/penalties', authenticateAdmin, adminController.addPenaltyScores);
+router.delete('/match/:id/penalties', authenticateAdmin, adminController.clearPenaltyScores);
+
 module.exports = router;
