@@ -3,7 +3,7 @@ const pool = require('../db');
 
 exports.getAllSponsors = async () => {
   const result = await pool.query(
-    `SELECT * FROM sponsors ORDER BY name`
+    `SELECT sponsor_id, name, description, logo_url, website_url, tier FROM sponsors ORDER BY name`
   );
   return result.rows;
 };
