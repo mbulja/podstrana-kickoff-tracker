@@ -1,10 +1,47 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExternalLink, Building } from 'lucide-react';
-import { getImageUrl } from '@/lib/api';
+
+// Helper function specifically for sponsor images - using same logic as teams
+const getSponsorImageUrl = (logoUrl: string) => {
+  console.log('🏢 Processing sponsor image path:', logoUrl);
+  
+  if (!logoUrl) return null;
+  
+  // If it's already a full URL, use it as is
+  if (logoUrl.startsWith('http')) return logoUrl;
+  
+  // Use the same backend URL as defined in api.ts
+  const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com';
+  const getApiBaseUrl = () => {
+    if (import.meta.env.VITE_API_URL) {
+      return import.meta.env.VITE_API_URL;
+    }
+    
+    const hostname = window.location.hostname;
+    if (hostname === 'www.malonogometniturnirpodstrana.hr' || hostname === 'malonogometniturnirpodstrana.hr') {
+      return PRODUCTION_API_URL;
+    }
+    
+    return PRODUCTION_API_URL;
+  };
+  
+  const FINAL_API_BASE_URL = getApiBaseUrl();
+  
+  // If it starts with /, it's the new format from backend
+  if (logoUrl.startsWith('/')) {
+    const fullUrl = `${FINAL_API_BASE_URL}/uploads2${logoUrl}`;
+    console.log('🏢 Constructed sponsor URL:', fullUrl);
+    return fullUrl;
+  }
+  
+  // Fallback for old format - just filename
+  const fullUrl = `${FINAL_API_BASE_URL}/uploads2/sponsors-photos/${logoUrl}`;
+  console.log('🏢 Constructed fallback sponsor URL:', fullUrl);
+  return fullUrl;
+};
 
 interface SponsorCardProps {
   sponsor: {
@@ -23,7 +60,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
 
   const handleImageError = (e: any) => {
     console.log('❌ Sponsor image failed to load:', sponsor.logo_url);
-    console.log('🔗 Attempted URL:', getImageUrl(sponsor.logo_url, 'sponsors-photos'));
+    console.log('🔗 Attempted URL:', getSponsorImageUrl(sponsor.logo_url));
     console.log('📱 User agent:', navigator.userAgent);
     console.log('🌐 Current URL:', window.location.href);
     console.log('📋 Error details:', e);
@@ -33,7 +70,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
 
   const handleImageLoad = () => {
     console.log('✅ Sponsor image loaded successfully:', sponsor.logo_url);
-    console.log('🔗 Final URL used:', getImageUrl(sponsor.logo_url, 'sponsors-photos'));
+    console.log('🔗 Final URL used:', getSponsorImageUrl(sponsor.logo_url));
     console.log('📱 User agent:', navigator.userAgent);
     setImageError(false);
     setImageLoading(false);
@@ -69,7 +106,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
     }
   };
 
-  const sponsorImageUrl = sponsor.logo_url ? getImageUrl(sponsor.logo_url, 'sponsors-photos') : null;
+  const sponsorImageUrl = sponsor.logo_url ? getSponsorImageUrl(sponsor.logo_url) : null;
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
@@ -97,7 +134,6 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
               className={`max-w-full max-h-full object-contain p-4 ${imageLoading ? 'hidden' : 'block'}`}
               onError={handleImageError}
               onLoad={handleImageLoad}
-              crossOrigin="anonymous"
               loading="lazy"
             />
           </div>
