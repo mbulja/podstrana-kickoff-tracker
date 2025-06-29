@@ -33,6 +33,24 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
   const homeTeam = allTeams[0]; // First team is considered home
   const awayTeam = allTeams[1]; // Second team is considered away
 
+  // Helper function to get the team that benefits from the goal (including own goals)
+  const getBeneficiaryTeam = (event: TimelineEvent) => {
+    if (event.is_own_goal) {
+      // For own goals, find the opposite team
+      return allTeams.find(team => team !== event.team_name) || 'Suprotna ekipa';
+    }
+    return event.team_name;
+  };
+
+  // Helper function to get scoring explanation
+  const getScoringExplanation = (event: TimelineEvent) => {
+    if (event.is_own_goal) {
+      const beneficiaryTeam = getBeneficiaryTeam(event);
+      return `${beneficiaryTeam} zabija autogolom`;
+    }
+    return `${event.player_name} zabija gol`;
+  };
+
   // Calculate running score for each goal with correct autogol logic
   const timelineWithScores = sortedTimeline.map((event, index) => {
     if (event.type === 'goal') {
@@ -43,20 +61,13 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
         if (sortedTimeline[i].type === 'goal') {
           const goalEvent = sortedTimeline[i];
           
-          if (goalEvent.is_own_goal) {
-            // For own goals, the OPPOSITE team gets the point
-            if (goalEvent.team_name === homeTeam) {
-              awayScore++; // Home team scored own goal, away team gets point
-            } else {
-              homeScore++; // Away team scored own goal, home team gets point
-            }
-          } else {
-            // For regular goals, the scoring team gets the point
-            if (goalEvent.team_name === homeTeam) {
-              homeScore++;
-            } else {
-              awayScore++;
-            }
+          // Determine which team actually gets the point
+          const beneficiaryTeam = getBeneficiaryTeam(goalEvent);
+          
+          if (beneficiaryTeam === homeTeam) {
+            homeScore++;
+          } else if (beneficiaryTeam === awayTeam) {
+            awayScore++;
           }
         }
       }
@@ -87,24 +98,6 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
       events
     };
   });
-
-  // Helper function to get the team that benefits from the goal (including own goals)
-  const getBeneficiaryTeam = (event: TimelineEvent) => {
-    if (event.is_own_goal) {
-      // For own goals, find the opposite team
-      return allTeams.find(team => team !== event.team_name) || 'Suprotna ekipa';
-    }
-    return event.team_name;
-  };
-
-  // Helper function to get scoring explanation
-  const getScoringExplanation = (event: TimelineEvent) => {
-    if (event.is_own_goal) {
-      const beneficiaryTeam = getBeneficiaryTeam(event);
-      return `${beneficiaryTeam} zabija autogolom`;
-    }
-    return `${event.player_name} zabija gol`;
-  };
 
   const handleEventClick = (event: TimelineEvent) => {
     setSelectedEvent(event);
@@ -218,7 +211,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                   </div>
                 </div>
                 <div className="text-xs sm:text-sm text-gray-600 truncate">
-                  {event.is_own_goal ? `Autogol od ${event.team_name}` : event.team_name}
+                  {event.is_own_goal ? `${event.team_name} (autogol)` : event.team_name}
                 </div>
               </div>
 
@@ -280,7 +273,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                 {getScoringExplanation(selectedEvent)}
               </div>
               <div className="text-xs text-gray-600 mb-2">
-                {selectedEvent.is_own_goal ? `Autogol od ${selectedEvent.team_name}` : selectedEvent.team_name}
+                {selectedEvent.is_own_goal ? `${selectedEvent.team_name} (autogol)` : selectedEvent.team_name}
               </div>
               
               {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
