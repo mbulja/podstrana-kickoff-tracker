@@ -1,3 +1,4 @@
+
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -100,6 +101,8 @@ export const api = {
     addPlayerToMatch: () => `${FINAL_API_BASE_URL}/api/admin/match-players`,
     removePlayerFromMatch: (matchPlayerId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchPlayerId}`,
     getPlayersByMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchId}`,
+    getMatchPlayers: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchId}`,
+    getMatchDetails: (matchId: number) => `${FINAL_API_BASE_URL}/api/public/matches/${matchId}/full-details`,
     addSponsor: () => `${FINAL_API_BASE_URL}/api/admin/sponsors`,
     updateSponsor: (sponsorId: number) => `${FINAL_API_BASE_URL}/api/admin/sponsors/${sponsorId}`,
     deleteSponsor: (sponsorId: number) => `${FINAL_API_BASE_URL}/api/admin/sponsors/${sponsorId}`,
