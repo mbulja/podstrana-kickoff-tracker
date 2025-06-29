@@ -51,22 +51,31 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     return `${event.player_name} zabija gol`;
   };
 
-  // Calculate running score for each goal with correct autogol logic
+  // Calculate running score for each goal with FIXED autogol logic
   const timelineWithScores = sortedTimeline.map((event, index) => {
     if (event.type === 'goal') {
       let homeScore = 0;
       let awayScore = 0;
       
+      // Go through all goals up to current position and count correctly
       for (let i = 0; i <= index; i++) {
         if (sortedTimeline[i].type === 'goal') {
           const goalEvent = sortedTimeline[i];
           
-          // Determine which team actually gets the point
-          const beneficiaryTeam = getBeneficiaryTeam(goalEvent);
+          // FIXED: Determine which team actually gets the point
+          let scoringTeam;
+          if (goalEvent.is_own_goal) {
+            // For own goals, the OPPOSITE team gets the point
+            scoringTeam = allTeams.find(team => team !== goalEvent.team_name);
+          } else {
+            // For regular goals, the scoring team gets the point
+            scoringTeam = goalEvent.team_name;
+          }
           
-          if (beneficiaryTeam === homeTeam) {
+          // Add point to correct team
+          if (scoringTeam === homeTeam) {
             homeScore++;
-          } else if (beneficiaryTeam === awayTeam) {
+          } else if (scoringTeam === awayTeam) {
             awayScore++;
           }
         }
