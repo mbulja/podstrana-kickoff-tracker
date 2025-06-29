@@ -12,7 +12,6 @@ router.post('/login', adminController.adminLogin);
 router.get('/verify-token', authenticateAdmin, adminController.verifyToken);
 
 // Zaštićene rute s autentikacijom
-router.delete('/match/:id', authenticateAdmin, adminController.deleteMatch);
 router.get('/categories', authenticateAdmin, adminController.getCategories);
 router.post('/categories', authenticateAdmin, adminController.addCategory);
 router.put('/categories/:id', authenticateAdmin, adminController.updateCategory);
