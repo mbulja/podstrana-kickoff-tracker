@@ -40,7 +40,7 @@ router.put('/match/:id/status', authenticateAdmin, adminController.changeMatchSt
 router.put('/goals/:goal_id', authenticateAdmin, adminController.updateGoal);
 router.delete('/goals/:goal_id', authenticateAdmin, adminController.deleteGoal);
 router.put('/cards/:card_id', authenticateAdmin, adminController.updateCard);
-router.delete('/cards/:card_id', adminController.deleteCard);
+router.delete('/cards/:card_id', authenticateAdmin, adminController.deleteCard);
 router.post('/teams', authenticateAdmin, adminController.addTeam);
 router.put('/match/:id/current-minute', authenticateAdmin, adminController.updateMatchCurrentMinute);
 router.put('/teams/:id', authenticateAdmin, adminController.updateTeam);
