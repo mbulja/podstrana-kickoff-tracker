@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
 
-  const handleImageError = (e: any) => {
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
     console.log('❌ Sponsor image failed to load:', sponsor.logo_url);
     console.log('🔗 Attempted URL:', getSponsorImageUrl(sponsor.logo_url));
     console.log('📱 User agent:', navigator.userAgent);
