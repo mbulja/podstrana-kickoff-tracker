@@ -1,5 +1,3 @@
-
-
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -298,11 +296,15 @@ export const getSponsorImageUrl = (logoUrl: string) => {
   if (!logoUrl) return null;
   
   // If it's already a full URL, use it as is
-  if (logoUrl.startsWith('http')) return logoUrl;
+  if (logoUrl.startsWith('http')) {
+    console.log('✅ Using full sponsor URL:', logoUrl);
+    return logoUrl;
+  }
   
-  // If it starts with /, it's the new format from backend
+  // If it starts with /, it's the new format from backend (like /sponsors-photos/filename.jpg)
   if (logoUrl.startsWith('/')) {
-    const fullUrl = `${FINAL_API_BASE_URL}/uploads2${logoUrl}`;
+    const backendUrl = FINAL_API_BASE_URL;
+    const fullUrl = `${backendUrl}/uploads2${logoUrl}`;
     console.log('🏢 Constructed sponsor URL:', fullUrl);
     return fullUrl;
   }
@@ -312,4 +314,3 @@ export const getSponsorImageUrl = (logoUrl: string) => {
   console.log('🏢 Constructed fallback sponsor URL:', fullUrl);
   return fullUrl;
 };
-
