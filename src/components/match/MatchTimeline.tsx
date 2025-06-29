@@ -10,6 +10,7 @@ interface TimelineEvent {
   team_name: string;
   card_type?: string;
   scoreAfter?: string;
+  is_own_goal?: boolean;
 }
 
 interface MatchTimelineProps {
@@ -42,11 +43,22 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
       
       for (let i = 0; i <= index; i++) {
         if (sortedTimeline[i].type === 'goal') {
-          const goalTeamPosition = getTeamPosition(sortedTimeline[i].team_name);
-          if (goalTeamPosition === 'home') {
-            homeScore++;
+          const goalEvent = sortedTimeline[i];
+          const goalTeamPosition = getTeamPosition(goalEvent.team_name);
+          
+          // For own goals, the opposite team gets the point
+          if (goalEvent.is_own_goal) {
+            if (goalTeamPosition === 'home') {
+              awayScore++;
+            } else {
+              homeScore++;
+            }
           } else {
-            awayScore++;
+            if (goalTeamPosition === 'home') {
+              homeScore++;
+            } else {
+              awayScore++;
+            }
           }
         }
       }
@@ -78,6 +90,17 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     };
   });
 
+  // Helper function to get scoring explanation for own goals
+  const getScoringExplanation = (event: TimelineEvent) => {
+    if (event.is_own_goal) {
+      // Get all unique team names from timeline to determine the opposite team
+      const allTeams = [...new Set(timeline.map(e => e.team_name))];
+      const oppositeTeam = allTeams.find(team => team !== event.team_name);
+      return `${oppositeTeam || 'Suprotna ekipa'} zabija autogolom`;
+    }
+    return `${event.player_name} zabija gol`;
+  };
+
   const handleEventClick = (event: TimelineEvent) => {
     setSelectedEvent(event);
   };
@@ -90,7 +113,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     <div className="bg-white rounded-lg border p-6 relative">
       <h3 className="text-lg font-bold text-center mb-8 flex items-center justify-center gap-2">
         <Clock className="w-5 h-5" />
-        Match Timeline
+        Tijek utakmice
       </h3>
       
       <div className="space-y-6">
@@ -126,7 +149,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                     onClick={() => handleEventClick(event)}
                     onMouseEnter={() => setSelectedEvent(event)}
                     onMouseLeave={() => setSelectedEvent(null)}
-                    title={`${event.minute}' - ${event.player_name}`}
+                    title={`${event.minute}' - ${event.is_own_goal ? 'Autogol' : event.player_name}`}
                   />
                 ))}
               </div>
@@ -170,7 +193,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               <div className="flex-grow min-w-0">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 mb-1">
                   <span className="font-semibold text-gray-900 text-sm sm:text-base truncate">
-                    {event.player_name}
+                    {event.is_own_goal ? getScoringExplanation(event) : event.player_name}
                   </span>
                   <div className="flex items-center gap-2 mt-1 sm:mt-0">
                     {event.type === 'goal' && event.scoreAfter && (
@@ -190,7 +213,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                   </div>
                 </div>
                 <div className="text-xs sm:text-sm text-gray-600 truncate">
-                  {event.team_name}
+                  {event.is_own_goal ? `${event.team_name} (autogol)` : event.team_name}
                 </div>
               </div>
 
@@ -213,7 +236,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
       {selectedEvent && (
         <div className="absolute top-40 left-1/2 transform -translate-x-1/2 bg-white rounded-lg shadow-xl border p-4 z-10 min-w-64">
           <div className="flex justify-between items-start mb-3">
-            <h4 className="text-sm font-bold text-gray-900">Event Details</h4>
+            <h4 className="text-sm font-bold text-gray-900">Detalji događaja</h4>
             <button
               onClick={closePopup}
               className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -239,25 +262,25 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               </div>
               <div>
                 <div className="font-medium text-gray-900 text-sm">
-                  {selectedEvent.type === 'goal' ? 'Gol' : 'karton'}
+                  {selectedEvent.type === 'goal' ? (selectedEvent.is_own_goal ? 'Autogol' : 'Gol') : 'Karton'}
                 </div>
                 <div className="text-xs text-gray-600">
-                  {selectedEvent.minute}' minute
+                  {selectedEvent.minute}. minuta
                 </div>
               </div>
             </div>
             
             <div className="border-t pt-2">
               <div className="font-medium text-gray-900 text-sm mb-1">
-                {selectedEvent.player_name}
+                {selectedEvent.is_own_goal ? getScoringExplanation(selectedEvent) : selectedEvent.player_name}
               </div>
               <div className="text-xs text-gray-600 mb-2">
-                {selectedEvent.team_name}
+                {selectedEvent.is_own_goal ? `${selectedEvent.team_name} (autogol)` : selectedEvent.team_name}
               </div>
               
               {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
                 <div className="inline-block px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
-                  Score: {selectedEvent.scoreAfter}
+                  Rezultat: {selectedEvent.scoreAfter}
                 </div>
               )}
               
@@ -267,7 +290,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                     ? 'bg-yellow-100 text-yellow-800'
                     : 'bg-red-100 text-red-800'
                 }`}>
-                  {selectedEvent.card_type} Karton
+                  {selectedEvent.card_type} karton
                 </div>
               )}
             </div>
