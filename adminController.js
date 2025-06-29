@@ -654,18 +654,30 @@ exports.addGoal = async (req, res) => {
             return res.status(400).json({ error: 'match_id i minute su obavezni.' });
         }
 
+        // For regular goals, player_id is required
         if (!is_own_goal && !player_id) {
             return res.status(400).json({ error: 'player_id je obavezan za regularne golove.' });
         }
 
+        // For own goals, team_id is required
         if (is_own_goal && !team_id) {
             return res.status(400).json({ error: 'team_id je obavezan za autogolove.' });
         }
 
-        const newGoal = await Goal.insertGoal(match_id, player_id, minute, is_own_goal || false, team_id);
+        // Call insertGoal with proper parameters for own goals
+        const newGoal = await Goal.insertGoal(
+            match_id, 
+            is_own_goal ? null : player_id,  // player_id should be null for own goals
+            minute, 
+            is_own_goal || false, 
+            is_own_goal ? team_id : null     // team_id should be set for own goals
+        );
+        
+        console.log('Goal inserted successfully:', newGoal);
+        
         res.status(201).json({ message: 'Goal added successfully', goal: newGoal });
     } catch (err) {
-        console.error(err);
+        console.error('Error in addGoal:', err);
         res.status(500).json({ error: 'Failed to add goal' });
     }
 };
