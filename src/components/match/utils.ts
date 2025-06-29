@@ -13,6 +13,7 @@ export const createTimeline = (matchDetails: any) => {
       minute: goal.minute || goal.goal_minute,
       player_name: goal.player_name || `${goal.first_name} ${goal.last_name}`,
       team_name: goal.team_name,
+      is_own_goal: goal.is_own_goal || false,
       id: goal.goal_id
     });
   });
