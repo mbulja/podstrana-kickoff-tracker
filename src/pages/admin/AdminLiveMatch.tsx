@@ -298,6 +298,30 @@ const AdminLiveMatch = () => {
     
     const isOwnGoal = goalForm.goal_type === 'own_goal';
     
+    console.log('=== GOAL FORM DEBUG ===');
+    console.log('Goal form state:', goalForm);
+    console.log('Is own goal:', isOwnGoal);
+    console.log('Player ID:', goalForm.player_id);
+    console.log('Team ID:', goalForm.team_id);
+    console.log('Goal minute:', goalForm.goal_minute);
+    console.log('=== END GOAL FORM DEBUG ===');
+    
+    // Enhanced validation
+    if (!goalForm.goal_minute) {
+      toast({ title: "Minute je obavezan", variant: "destructive" });
+      return;
+    }
+    
+    if (isOwnGoal && !goalForm.team_id) {
+      toast({ title: "Tim je obavezan za autogol", variant: "destructive" });
+      return;
+    }
+    
+    if (!isOwnGoal && !goalForm.player_id) {
+      toast({ title: "Igrač je obavezan za regularni gol", variant: "destructive" });
+      return;
+    }
+    
     // Send the correct data structure to backend
     const goalData = {
       match_id: matchId,
@@ -307,7 +331,11 @@ const AdminLiveMatch = () => {
       team_id: isOwnGoal ? parseInt(goalForm.team_id) : null
     };
     
-    console.log('Adding goal with data:', goalData);
+    console.log('=== SENDING TO BACKEND ===');
+    console.log('Final goal data:', goalData);
+    console.log('API endpoint:', api.admin.addGoal());
+    console.log('=== END SENDING TO BACKEND ===');
+    
     addGoalMutation.mutate(goalData);
   };
 
