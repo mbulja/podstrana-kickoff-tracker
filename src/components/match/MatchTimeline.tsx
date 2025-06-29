@@ -42,7 +42,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     return event.team_name;
   };
 
-  // Helper function to get scoring explanation - FIXED
+  // Helper function to get scoring explanation - CORRECTED
   const getScoringExplanation = (event: TimelineEvent) => {
     if (event.is_own_goal) {
       const beneficiaryTeam = getBeneficiaryTeam(event);
@@ -211,7 +211,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                   </div>
                 </div>
                 <div className="text-xs sm:text-sm text-gray-600 truncate">
-                  {event.is_own_goal ? `${event.team_name} (autogol)` : event.team_name}
+                  {event.is_own_goal ? `${event.team_name} - autogol` : event.team_name}
                 </div>
               </div>
 
@@ -273,7 +273,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                 {getScoringExplanation(selectedEvent)}
               </div>
               <div className="text-xs text-gray-600 mb-2">
-                {selectedEvent.is_own_goal ? `${selectedEvent.team_name} (autogol)` : selectedEvent.team_name}
+                {selectedEvent.is_own_goal ? `${selectedEvent.team_name} - autogol` : selectedEvent.team_name}
               </div>
               
               {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
