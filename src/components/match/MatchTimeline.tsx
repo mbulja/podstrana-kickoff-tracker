@@ -28,14 +28,12 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
   // Sort events by minute
   const sortedTimeline = [...timeline].sort((a, b) => a.minute - b.minute);
 
-  // Get team information from match details
-  const getTeamPosition = (teamName: string) => {
-    const firstGoal = sortedTimeline.find(event => event.type === 'goal');
-    if (!firstGoal) return 'home';
-    return teamName === firstGoal.team_name ? 'home' : 'away';
-  };
+  // Get all unique team names to determine home/away positioning
+  const allTeams = [...new Set(timeline.map(e => e.team_name))];
+  const homeTeam = allTeams[0]; // First team is considered home
+  const awayTeam = allTeams[1]; // Second team is considered away
 
-  // Calculate running score for each goal with correct team positioning
+  // Calculate running score for each goal with correct autogol logic
   const timelineWithScores = sortedTimeline.map((event, index) => {
     if (event.type === 'goal') {
       let homeScore = 0;
@@ -44,17 +42,17 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
       for (let i = 0; i <= index; i++) {
         if (sortedTimeline[i].type === 'goal') {
           const goalEvent = sortedTimeline[i];
-          const goalTeamPosition = getTeamPosition(goalEvent.team_name);
           
-          // For own goals, the opposite team gets the point
           if (goalEvent.is_own_goal) {
-            if (goalTeamPosition === 'home') {
-              awayScore++;
+            // For own goals, the OPPOSITE team gets the point
+            if (goalEvent.team_name === homeTeam) {
+              awayScore++; // Home team scored own goal, away team gets point
             } else {
-              homeScore++;
+              homeScore++; // Away team scored own goal, home team gets point
             }
           } else {
-            if (goalTeamPosition === 'home') {
+            // For regular goals, the scoring team gets the point
+            if (goalEvent.team_name === homeTeam) {
               homeScore++;
             } else {
               awayScore++;
@@ -90,13 +88,20 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     };
   });
 
-  // Helper function to get scoring explanation for own goals
+  // Helper function to get the team that benefits from the goal (including own goals)
+  const getBeneficiaryTeam = (event: TimelineEvent) => {
+    if (event.is_own_goal) {
+      // For own goals, find the opposite team
+      return allTeams.find(team => team !== event.team_name) || 'Suprotna ekipa';
+    }
+    return event.team_name;
+  };
+
+  // Helper function to get scoring explanation
   const getScoringExplanation = (event: TimelineEvent) => {
     if (event.is_own_goal) {
-      // Get all unique team names from timeline to determine the opposite team
-      const allTeams = [...new Set(timeline.map(e => e.team_name))];
-      const oppositeTeam = allTeams.find(team => team !== event.team_name);
-      return `${oppositeTeam || 'Suprotna ekipa'} zabija autogolom`;
+      const beneficiaryTeam = getBeneficiaryTeam(event);
+      return `${beneficiaryTeam} zabija autogolom`;
     }
     return `${event.player_name} zabija gol`;
   };
@@ -149,7 +154,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                     onClick={() => handleEventClick(event)}
                     onMouseEnter={() => setSelectedEvent(event)}
                     onMouseLeave={() => setSelectedEvent(null)}
-                    title={`${event.minute}' - ${event.is_own_goal ? 'Autogol' : event.player_name}`}
+                    title={`${event.minute}' - ${getScoringExplanation(event)}`}
                   />
                 ))}
               </div>
@@ -193,7 +198,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               <div className="flex-grow min-w-0">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 mb-1">
                   <span className="font-semibold text-gray-900 text-sm sm:text-base truncate">
-                    {event.is_own_goal ? getScoringExplanation(event) : event.player_name}
+                    {getScoringExplanation(event)}
                   </span>
                   <div className="flex items-center gap-2 mt-1 sm:mt-0">
                     {event.type === 'goal' && event.scoreAfter && (
@@ -213,7 +218,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                   </div>
                 </div>
                 <div className="text-xs sm:text-sm text-gray-600 truncate">
-                  {event.is_own_goal ? `${event.team_name} (autogol)` : event.team_name}
+                  {event.is_own_goal ? `Autogol od ${event.team_name}` : event.team_name}
                 </div>
               </div>
 
@@ -272,10 +277,10 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
             
             <div className="border-t pt-2">
               <div className="font-medium text-gray-900 text-sm mb-1">
-                {selectedEvent.is_own_goal ? getScoringExplanation(selectedEvent) : selectedEvent.player_name}
+                {getScoringExplanation(selectedEvent)}
               </div>
               <div className="text-xs text-gray-600 mb-2">
-                {selectedEvent.is_own_goal ? `${selectedEvent.team_name} (autogol)` : selectedEvent.team_name}
+                {selectedEvent.is_own_goal ? `Autogol od ${selectedEvent.team_name}` : selectedEvent.team_name}
               </div>
               
               {selectedEvent.type === 'goal' && selectedEvent.scoreAfter && (
