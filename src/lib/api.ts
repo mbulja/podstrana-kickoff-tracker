@@ -291,3 +291,25 @@ export const getNewsImageUrl = (imagePath: string) => {
   return fullUrl;
 };
 
+// NEW: Helper function specifically for sponsor images - using same logic as teams
+export const getSponsorImageUrl = (logoUrl: string) => {
+  console.log('🏢 Processing sponsor image path:', logoUrl);
+  
+  if (!logoUrl) return null;
+  
+  // If it's already a full URL, use it as is
+  if (logoUrl.startsWith('http')) return logoUrl;
+  
+  // If it starts with /, it's the new format from backend
+  if (logoUrl.startsWith('/')) {
+    const fullUrl = `${FINAL_API_BASE_URL}/uploads2${logoUrl}`;
+    console.log('🏢 Constructed sponsor URL:', fullUrl);
+    return fullUrl;
+  }
+  
+  // Fallback for old format - just filename
+  const fullUrl = `${FINAL_API_BASE_URL}/uploads2/sponsors-photos/${logoUrl}`;
+  console.log('🏢 Constructed fallback sponsor URL:', fullUrl);
+  return fullUrl;
+};
+
