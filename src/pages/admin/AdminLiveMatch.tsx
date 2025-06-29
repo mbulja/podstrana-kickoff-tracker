@@ -298,15 +298,16 @@ const AdminLiveMatch = () => {
     
     const isOwnGoal = goalForm.goal_type === 'own_goal';
     
+    // Fix the data structure - backend expects 'minute' not 'goal_minute'
     const goalData = {
       match_id: matchId,
-      goal_minute: parseInt(goalForm.goal_minute),
+      minute: parseInt(goalForm.goal_minute), // Changed from goal_minute to minute
       is_own_goal: isOwnGoal,
       player_id: isOwnGoal ? null : parseInt(goalForm.player_id),
       team_id: isOwnGoal ? parseInt(goalForm.team_id) : null
     };
     
-    console.log('Adding goal with data:', goalData);
+    console.log('Adding goal with corrected data:', goalData);
     addGoalMutation.mutate(goalData);
   };
 
