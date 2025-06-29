@@ -1,9 +1,11 @@
 
+
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Calendar, User, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getNewsImageUrl } from '@/lib/api';
 
 interface NewsDetailModalProps {
   news: any;
@@ -13,36 +15,6 @@ interface NewsDetailModalProps {
 
 const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose }) => {
   if (!news) return null;
-
-  // Fixed image URL function to match NewsCarousel
-  const getImageUrl = (imagePath: string) => {
-    console.log('🔍 Modal - Processing image path:', imagePath);
-    
-    if (!imagePath) {
-      console.log('❌ Modal - No image path provided, using fallback');
-      return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
-    }
-    
-    // If it's already a full URL, use it
-    if (imagePath.startsWith('http')) {
-      console.log('✅ Modal - Using full URL:', imagePath);
-      return imagePath;
-    }
-    
-    // Clean up the path to avoid double /public/
-    let cleanPath = imagePath;
-    if (cleanPath.startsWith('/public/')) {
-      cleanPath = cleanPath.substring(7); // Remove /public/
-    }
-    if (cleanPath.startsWith('/')) {
-      cleanPath = cleanPath.substring(1); // Remove leading /
-    }
-    
-    const backendUrl = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
-    const fullUrl = `${backendUrl}/uploads2/${cleanPath}`;
-    console.log('✅ Modal - Constructed URL:', fullUrl);
-    return fullUrl;
-  };
 
   // Croatian date formatting function
   const formatCroatianDate = (dateString: string) => {
@@ -78,7 +50,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
             {/* News Image - Much smaller and more reasonable */}
             <div className="relative w-full h-48 md:h-64 lg:h-80 mb-6 rounded-lg overflow-hidden">
               <img
-                src={getImageUrl(news.image)}
+                src={getNewsImageUrl(news.image)}
                 alt={news.title}
                 className="w-full h-full object-cover"
                 onLoad={() => {
@@ -128,3 +100,4 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
 };
 
 export default NewsDetailModal;
+

@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { api, apiClient } from '@/lib/api';
+import { api, apiClient, getNewsImageUrl } from '@/lib/api';
 import NewsDetailModal from './NewsDetailModal';
 
 const NewsCarousel = () => {
@@ -13,36 +14,6 @@ const NewsCarousel = () => {
     queryFn: () => apiClient.get(api.public.getNews()),
     refetchInterval: 30000 // Refetch every 30 seconds
   });
-
-  // Fixed and simplified image URL function
-  const getImageUrl = (imagePath: string) => {
-    console.log('🔍 Carousel - Processing image path:', imagePath);
-    
-    if (!imagePath) {
-      console.log('❌ Carousel - No image path provided, using fallback');
-      return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
-    }
-    
-    // If it's already a full URL, use it
-    if (imagePath.startsWith('http')) {
-      console.log('✅ Carousel - Using full URL:', imagePath);
-      return imagePath;
-    }
-    
-    // Clean up the path to avoid double /public/
-    let cleanPath = imagePath;
-    if (cleanPath.startsWith('/public/')) {
-      cleanPath = cleanPath.substring(7); // Remove /public/
-    }
-    if (cleanPath.startsWith('/')) {
-      cleanPath = cleanPath.substring(1); // Remove leading /
-    }
-    
-    const backendUrl = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
-    const fullUrl = `${backendUrl}/uploads2/${cleanPath}`;
-    console.log('✅ Carousel - Constructed URL:', fullUrl);
-    return fullUrl;
-  };
 
   // Croatian date formatting function
   const formatCroatianDate = (dateString: string) => {
@@ -101,7 +72,7 @@ const NewsCarousel = () => {
             >
               <div className="relative h-full">
                 <img
-                  src={getImageUrl(item.image)}
+                  src={getNewsImageUrl(item.image)}
                   alt={item.title}
                   className="w-full h-full object-cover"
                   onLoad={() => {
@@ -185,3 +156,4 @@ const NewsCarousel = () => {
 };
 
 export default NewsCarousel;
+

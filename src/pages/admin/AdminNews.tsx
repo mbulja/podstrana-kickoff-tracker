@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -7,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Trash2, Edit, Plus, Calendar, User } from 'lucide-react';
-import { api, apiClient } from '@/lib/api';
+import { api, apiClient, getNewsImageUrl } from '@/lib/api';
 import AdminNavigation from '@/components/admin/AdminNavigation';
 import AuthGuard from '@/components/admin/AuthGuard';
 import { useToast } from '@/components/ui/use-toast';
@@ -109,36 +110,6 @@ const AdminNews = () => {
 
   const handleImageUploaded = (imagePath: string) => {
     setNewNews(prev => ({ ...prev, image: imagePath }));
-  };
-
-  // Updated image URL function to match other components
-  const getImageUrl = (imagePath: string) => {
-    console.log('🔍 Admin News - Processing image path:', imagePath);
-    
-    if (!imagePath) {
-      console.log('❌ Admin News - No image path provided, using fallback');
-      return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
-    }
-    
-    // If it's already a full URL, use it
-    if (imagePath.startsWith('http')) {
-      console.log('✅ Admin News - Using full URL:', imagePath);
-      return imagePath;
-    }
-    
-    // If it starts with /, it's the new format from backend
-    if (imagePath.startsWith('/')) {
-      const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      const fullUrl = `${backendUrl}/public${imagePath}`;
-      console.log('✅ Admin News - Constructed backend URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // Fallback for old format - just filename
-    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const fullUrl = `${backendUrl}/public/news-images/${imagePath}`;
-    console.log('✅ Admin News - Constructed fallback URL:', fullUrl);
-    return fullUrl;
   };
 
   // Croatian date formatting function
@@ -247,7 +218,7 @@ const AdminNews = () => {
                   <Card key={news.id} className="overflow-hidden">
                     <div className="relative h-48">
                       <img
-                        src={getImageUrl(news.image || '')}
+                        src={getNewsImageUrl(news.image || '')}
                         alt={news.title}
                         className="w-full h-full object-cover"
                         onLoad={() => {
@@ -314,3 +285,4 @@ const AdminNews = () => {
 };
 
 export default AdminNews;
+

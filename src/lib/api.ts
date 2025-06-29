@@ -1,4 +1,5 @@
 
+
 const PRODUCTION_API_URL = 'https://turnir-backend.onrender.com'; // Zamijenite s vašim stvarnim Render URL-om
 
 // Koristimo environment varijablu ako postoji, inače fallback na production URL
@@ -260,3 +261,33 @@ export const getTeamImageUrl = (teamPhoto: string) => {
   // Fallback for old format
   return `${FINAL_API_BASE_URL}/uploads2/team-photos/${teamPhoto}`;
 };
+
+// NEW: Helper function specifically for news images - using same logic as teams
+export const getNewsImageUrl = (imagePath: string) => {
+  console.log('📰 Processing news image path:', imagePath);
+  
+  if (!imagePath) {
+    console.log('❌ No news image path provided, using fallback');
+    return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
+  }
+  
+  // If it's already a full URL, use it as is
+  if (imagePath.startsWith('http')) {
+    console.log('✅ Using full news URL:', imagePath);
+    return imagePath;
+  }
+  
+  // If it starts with /, it's the new format from backend
+  if (imagePath.startsWith('/')) {
+    const backendUrl = FINAL_API_BASE_URL;
+    const fullUrl = `${backendUrl}/uploads2${imagePath}`;
+    console.log('📰 Constructed news URL:', fullUrl);
+    return fullUrl;
+  }
+  
+  // Fallback for old format - just filename
+  const fullUrl = `${FINAL_API_BASE_URL}/uploads2/news-images/${imagePath}`;
+  console.log('📰 Constructed fallback news URL:', fullUrl);
+  return fullUrl;
+};
+
