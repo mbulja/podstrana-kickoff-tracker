@@ -42,7 +42,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     return event.team_name;
   };
 
-  // Helper function to get scoring explanation
+  // Helper function to get scoring explanation - FIXED
   const getScoringExplanation = (event: TimelineEvent) => {
     if (event.is_own_goal) {
       const beneficiaryTeam = getBeneficiaryTeam(event);
