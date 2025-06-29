@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Badge } from '@/components/ui/badge';
 import { 
   AlertDialog,
@@ -37,7 +38,12 @@ const AdminLiveMatch = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const [goalForm, setGoalForm] = useState({ player_id: '', goal_minute: '' });
+  const [goalForm, setGoalForm] = useState({ 
+    player_id: '', 
+    goal_minute: '', 
+    goal_type: 'regular', // 'regular' or 'own_goal'
+    team_id: '' 
+  });
   const [cardForm, setCardForm] = useState({ player_id: '', card_type_id: '1', minute: '' });
   const [penaltyForm, setPenaltyForm] = useState({ penalty_home: '', penalty_away: '' });
 
@@ -87,6 +93,33 @@ const AdminLiveMatch = () => {
     },
     refetchInterval: 2000,
     enabled: !!matchId && !isNaN(matchId)
+  });
+
+  // Fetch teams for this match
+  const { data: matchTeams = [] } = useQuery({
+    queryKey: ['match-teams', matchId],
+    queryFn: async () => {
+      if (!matchDetails) return [];
+      
+      // Get team IDs from match details
+      const homeTeamId = matchDetails.home_team_id;
+      const awayTeamId = matchDetails.away_team_id;
+      
+      if (!homeTeamId || !awayTeamId) return [];
+      
+      // Return team data we already have from match details
+      return [
+        {
+          team_id: homeTeamId,
+          team_name: matchDetails.home_team_name || matchDetails.teams?.[0] || 'Home Team'
+        },
+        {
+          team_id: awayTeamId,
+          team_name: matchDetails.away_team_name || matchDetails.teams?.[1] || 'Away Team'
+        }
+      ];
+    },
+    enabled: !!matchDetails
   });
 
   // Fetch goals for this match from PUBLIC endpoint (same as goals work)
@@ -163,7 +196,7 @@ const AdminLiveMatch = () => {
     }
   });
 
-  // Add goal mutation with immediate refetch and cache invalidation
+  // Updated add goal mutation to handle own goals
   const addGoalMutation = useMutation({
     mutationFn: (data: any) => apiClient.post(api.admin.addGoal(), data),
     onSuccess: async () => {
@@ -176,7 +209,7 @@ const AdminLiveMatch = () => {
       queryClient.invalidateQueries({ queryKey: ['public-match-goals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal added successfully" });
-      setGoalForm({ player_id: '', goal_minute: '' });
+      setGoalForm({ player_id: '', goal_minute: '', goal_type: 'regular', team_id: '' });
     },
     onError: (error) => {
       console.error('Error adding goal:', error);
@@ -262,16 +295,19 @@ const AdminLiveMatch = () => {
   const handleAddGoal = (e: React.FormEvent) => {
     e.preventDefault();
     if (!matchId) return;
-    console.log('Adding goal with data:', {
+    
+    const isOwnGoal = goalForm.goal_type === 'own_goal';
+    
+    const goalData = {
       match_id: matchId,
-      player_id: parseInt(goalForm.player_id),
-      goal_minute: parseInt(goalForm.goal_minute)
-    });
-    addGoalMutation.mutate({
-      match_id: matchId,
-      player_id: parseInt(goalForm.player_id),
-      goal_minute: parseInt(goalForm.goal_minute)
-    });
+      goal_minute: parseInt(goalForm.goal_minute),
+      is_own_goal: isOwnGoal,
+      player_id: isOwnGoal ? null : parseInt(goalForm.player_id),
+      team_id: isOwnGoal ? parseInt(goalForm.team_id) : null
+    };
+    
+    console.log('Adding goal with data:', goalData);
+    addGoalMutation.mutate(goalData);
   };
 
   const handleAddCard = (e: React.FormEvent) => {
@@ -335,6 +371,7 @@ const AdminLiveMatch = () => {
   console.log('Goals data:', goals);
   console.log('Cards data:', cards);
   console.log('Match players:', matchPlayers);
+  console.log('Match teams:', matchTeams);
   console.log('Current API base URL:', api.admin.getGoals(1).split('/api/')[0]);
   console.log('=== END DEBUG ===');
 
@@ -437,7 +474,7 @@ const AdminLiveMatch = () => {
             </Card>
           )}
 
-          {/* Add Goal Form */}
+          {/* Updated Add Goal Form with Own Goal Support */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -447,24 +484,69 @@ const AdminLiveMatch = () => {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleAddGoal} className="space-y-4">
+                {/* Goal Type Selection */}
                 <div className="space-y-2">
-                  <Label>Player</Label>
-                  <Select 
-                    value={goalForm.player_id} 
-                    onValueChange={(value) => setGoalForm(prev => ({ ...prev, player_id: value }))}
+                  <Label>Goal Type</Label>
+                  <RadioGroup 
+                    value={goalForm.goal_type} 
+                    onValueChange={(value) => setGoalForm(prev => ({ 
+                      ...prev, 
+                      goal_type: value,
+                      player_id: '', // Reset selections when changing type
+                      team_id: ''
+                    }))}
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select player" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {matchPlayers?.map((player: any) => (
-                        <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                          {player.first_name} {player.last_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="regular" id="regular" />
+                      <Label htmlFor="regular">Regular Goal</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="own_goal" id="own_goal" />
+                      <Label htmlFor="own_goal">Own Goal (Autogol)</Label>
+                    </div>
+                  </RadioGroup>
                 </div>
+
+                {/* Conditional Player/Team Selection */}
+                {goalForm.goal_type === 'regular' ? (
+                  <div className="space-y-2">
+                    <Label>Player</Label>
+                    <Select 
+                      value={goalForm.player_id} 
+                      onValueChange={(value) => setGoalForm(prev => ({ ...prev, player_id: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select player" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {matchPlayers?.map((player: any) => (
+                          <SelectItem key={player.player_id} value={player.player_id.toString()}>
+                            {player.first_name} {player.last_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Label>Team (that scored the own goal)</Label>
+                    <Select 
+                      value={goalForm.team_id} 
+                      onValueChange={(value) => setGoalForm(prev => ({ ...prev, team_id: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select team" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {matchTeams?.map((team: any) => (
+                          <SelectItem key={team.team_id} value={team.team_id.toString()}>
+                            {team.team_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
                 
                 <div className="space-y-2">
                   <Label>Minute</Label>
@@ -480,7 +562,7 @@ const AdminLiveMatch = () => {
                 
                 <Button type="submit" className="w-full" disabled={addGoalMutation.isPending}>
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Goal
+                  Add {goalForm.goal_type === 'own_goal' ? 'Own Goal' : 'Goal'}
                 </Button>
               </form>
             </CardContent>
@@ -630,11 +712,23 @@ const AdminLiveMatch = () => {
                   goals.map((goal: any, index: number) => (
                     <div key={goal.goal_id || index} className="flex justify-between items-center p-3 bg-green-50 rounded">
                       <div>
-                        <div className="font-medium">{goal.player_name || `${goal.first_name} ${goal.last_name}` || 'Unknown Player'}</div>
+                        <div className="font-medium">
+                          {goal.player_name || `${goal.first_name} ${goal.last_name}` || 'Unknown Player'}
+                          {goal.is_own_goal && (
+                            <Badge variant="outline" className="ml-2 text-xs">
+                              Own Goal
+                            </Badge>
+                          )}
+                        </div>
                         <div className="text-sm text-gray-600 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {goal.minute || goal.goal_minute || 'N/A'}'
                         </div>
+                        {goal.scoring_team_name && (
+                          <div className="text-xs text-gray-500">
+                            Team: {goal.scoring_team_name}
+                          </div>
+                        )}
                         <div className="text-xs text-gray-400">
                           Goal ID: {goal.goal_id || 'N/A'}
                         </div>
