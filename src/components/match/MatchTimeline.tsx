@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Clock, Target, Square, X } from 'lucide-react';
 
@@ -94,7 +93,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     return event;
   });
 
-  // Group events by minute for positioning with better mobile handling
+  // Group events by minute for positioning
   const eventsByMinute = timelineWithScores.reduce((acc, event) => {
     if (!acc[event.minute]) {
       acc[event.minute] = [];
@@ -103,36 +102,13 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
     return acc;
   }, {} as Record<number, TimelineEvent[]>);
 
-  // Create positioned events for timeline markers with mobile-friendly spacing
+  // Create positioned events for timeline markers
   const positionedEvents = Object.entries(eventsByMinute).map(([minute, events]) => {
     const position = Math.min((parseInt(minute) / duration) * 100, 100);
     return {
       minute: parseInt(minute),
       position,
       events
-    };
-  });
-
-  // Check for overlapping events on mobile and adjust positioning
-  const adjustedPositionedEvents = positionedEvents.map((eventGroup, index) => {
-    const prevEvent = positionedEvents[index - 1];
-    const nextEvent = positionedEvents[index + 1];
-    
-    // Calculate minimum distance needed on mobile (5% of timeline width)
-    const minMobileDistance = 5;
-    let adjustedPosition = eventGroup.position;
-    
-    // If too close to previous event, adjust position slightly
-    if (prevEvent && Math.abs(eventGroup.position - prevEvent.position) < minMobileDistance) {
-      adjustedPosition = Math.min(prevEvent.position + minMobileDistance, 100);
-    }
-    
-    return {
-      ...eventGroup,
-      position: adjustedPosition,
-      hasOverlap: eventGroup.events.length > 1 || 
-        (prevEvent && Math.abs(eventGroup.position - prevEvent.position) < minMobileDistance) ||
-        (nextEvent && Math.abs(eventGroup.position - nextEvent.position) < minMobileDistance)
     };
   });
 
@@ -163,23 +139,18 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
             <span className="bg-white px-2 py-1 rounded shadow-sm">{duration}'</span>
           </div>
           
-          {/* Event markers on timeline - Improved mobile layout */}
-          {adjustedPositionedEvents.map((minuteGroup, groupIndex) => (
+          {/* Event markers on timeline */}
+          {positionedEvents.map((minuteGroup, groupIndex) => (
             <div
               key={`minute-${minuteGroup.minute}`}
               className="absolute transform -translate-x-1/2"
               style={{ left: `${minuteGroup.position}%`, top: '-12px' }}
             >
-              {/* Events Container - Better mobile stacking */}
-              <div className={`flex items-center justify-center ${
-                minuteGroup.events.length > 1 
-                  ? 'flex-col gap-1 sm:flex-row sm:gap-1' 
-                  : 'gap-1'
-              }`}>
+              <div className="flex items-center gap-1">
                 {minuteGroup.events.map((event, eventIndex) => (
                   <div
                     key={`event-${event.type}-${event.id}-${eventIndex}`}
-                    className={`relative w-3 h-3 sm:w-4 sm:h-4 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform ${
+                    className={`w-4 h-4 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform ${
                       event.type === 'goal' 
                         ? 'bg-green-500 hover:bg-green-600' 
                         : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
@@ -193,10 +164,8 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                   />
                 ))}
               </div>
-              {/* Minute label below events - Better mobile positioning */}
-              <div className={`text-xs font-medium text-gray-600 text-center bg-white px-1 rounded shadow-sm ${
-                minuteGroup.events.length > 1 ? 'mt-2 sm:mt-1' : 'mt-1'
-              }`}>
+              {/* Minute label below events */}
+              <div className="text-xs font-medium text-gray-600 text-center mt-1 bg-white px-1 rounded shadow-sm">
                 {minuteGroup.minute}'
               </div>
             </div>
