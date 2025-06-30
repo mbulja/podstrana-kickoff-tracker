@@ -48,6 +48,21 @@ const TodayMatches = () => {
     gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
+  // Sort matches to prioritize live matches first
+  const sortMatchesByPriority = (matches: any[]) => {
+    return [...matches].sort((a, b) => {
+      const aIsLive = a.status === 'uživo' || a.status === 'live';
+      const bIsLive = b.status === 'uživo' || b.status === 'live';
+      
+      // If one is live and other is not, prioritize live
+      if (aIsLive && !bIsLive) return -1;
+      if (!aIsLive && bIsLive) return 1;
+      
+      // If both are live or both are not live, maintain original order
+      return 0;
+    });
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'live': 
@@ -170,7 +185,9 @@ const TodayMatches = () => {
     
     return (
       <div 
-        className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105"
+        className={`bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-6 cursor-pointer transform hover:scale-105 ${
+          isLive ? 'ring-2 ring-red-500 ring-opacity-50' : ''
+        }`}
         onClick={() => {
           console.log('Opening match details for match ID:', match.match_id);
           setSelectedMatchId(match.match_id);
@@ -256,17 +273,21 @@ const TodayMatches = () => {
   console.log('Today matches:', todayMatches); // Debug log
   console.log('Yesterday matches:', yesterdayMatches); // Debug log
 
+  // Sort matches to prioritize live matches
+  const sortedTodayMatches = sortMatchesByPriority(todayMatches);
+  const sortedYesterdayMatches = sortMatchesByPriority(yesterdayMatches);
+
   return (
     <div className="max-w-6xl mx-auto">
       {/* Today's Matches */}
-      {todayMatches.length > 0 && (
+      {sortedTodayMatches.length > 0 && (
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <Calendar className="w-6 h-6 text-blue-600" />
             Današnje utakmice
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {todayMatches.map((match) => (
+            {sortedTodayMatches.map((match) => (
               <MatchCard key={match.match_id} match={match} />
             ))}
           </div>
@@ -274,14 +295,14 @@ const TodayMatches = () => {
       )}
 
       {/* Yesterday's Results */}
-      {yesterdayMatches.length > 0 && (
+      {sortedYesterdayMatches.length > 0 && (
         <div className="mb-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <Users className="w-6 h-6 text-green-600" />
             Jučerašnji rezultati
           </h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {yesterdayMatches.map((match) => (
+            {sortedYesterdayMatches.map((match) => (
               <MatchCard key={match.match_id} match={match} />
             ))}
           </div>
