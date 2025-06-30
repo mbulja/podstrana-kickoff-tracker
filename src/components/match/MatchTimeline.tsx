@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Clock, Target, Square, X } from 'lucide-react';
 
@@ -49,6 +48,11 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
       return `${beneficiaryTeam} zabija autogolom`;
     }
     return `${event.player_name} zabija gol`;
+  };
+
+  // Helper function to get event description - show just player name for both goals and cards
+  const getEventDescription = (event: TimelineEvent) => {
+    return event.player_name;
   };
 
   // Calculate running score for each goal with FIXED autogol logic
@@ -156,7 +160,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
                     onClick={() => handleEventClick(event)}
                     onMouseEnter={() => setSelectedEvent(event)}
                     onMouseLeave={() => setSelectedEvent(null)}
-                    title={`${event.minute}' - ${getScoringExplanation(event)}`}
+                    title={`${event.minute}' - ${getEventDescription(event)}`}
                   />
                 ))}
               </div>
@@ -200,7 +204,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
               <div className="flex-grow min-w-0">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 mb-1">
                   <span className="font-semibold text-gray-900 text-sm sm:text-base truncate">
-                    {getScoringExplanation(event)}
+                    {getEventDescription(event)}
                   </span>
                   <div className="flex items-center gap-2 mt-1 sm:mt-0">
                     {event.type === 'goal' && event.scoreAfter && (
@@ -279,7 +283,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
             
             <div className="border-t pt-2">
               <div className="font-medium text-gray-900 text-sm mb-1">
-                {getScoringExplanation(selectedEvent)}
+                {getEventDescription(selectedEvent)}
               </div>
               <div className="text-xs text-gray-600 mb-2">
                 {selectedEvent.is_own_goal ? `${selectedEvent.team_name} - autogol` : selectedEvent.team_name}
