@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,9 +24,6 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   const handleImageError = (e: any) => {
     console.log('❌ Sponsor image failed to load:', sponsor.logo_url);
     console.log('🔗 Attempted URL:', getSponsorImageUrl(sponsor.logo_url));
-    console.log('📱 User agent:', navigator.userAgent);
-    console.log('🌐 Current URL:', window.location.href);
-    console.log('📋 Error details:', e);
     setImageError(true);
     setImageLoading(false);
   };
@@ -33,10 +31,31 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   const handleImageLoad = () => {
     console.log('✅ Sponsor image loaded successfully:', sponsor.logo_url);
     console.log('🔗 Final URL used:', getSponsorImageUrl(sponsor.logo_url));
-    console.log('📱 User agent:', navigator.userAgent);
     setImageError(false);
     setImageLoading(false);
   };
+
+  // Preload image to improve loading experience
+  React.useEffect(() => {
+    if (sponsor.logo_url) {
+      const sponsorImageUrl = getSponsorImageUrl(sponsor.logo_url);
+      if (sponsorImageUrl) {
+        const img = new Image();
+        img.onload = () => {
+          console.log('🚀 Preloaded sponsor image:', sponsor.name);
+          setImageLoading(false);
+        };
+        img.onerror = () => {
+          console.log('❌ Failed to preload sponsor image:', sponsor.name);
+          setImageError(true);
+          setImageLoading(false);
+        };
+        img.src = sponsorImageUrl;
+      }
+    } else {
+      setImageLoading(false);
+    }
+  }, [sponsor.logo_url, sponsor.name]);
 
   const getTierColor = (tier?: string) => {
     if (!tier) return 'bg-gray-200 text-gray-800';
@@ -82,38 +101,46 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
           )}
         </div>
 
-        {sponsorImageUrl && !imageError ? (
-          <div className={`mb-4 flex items-center justify-center bg-gray-50 rounded-lg ${getTierSize(sponsor.tier)}`}>
-            {imageLoading && (
+        {/* Image container with loading state */}
+        <div className={`mb-4 flex items-center justify-center bg-gray-50 rounded-lg ${getTierSize(sponsor.tier)} relative overflow-hidden`}>
+          {imageLoading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
               <div className="text-center text-gray-500">
                 <Building className="w-12 h-12 mx-auto mb-2 animate-pulse" />
-                <p>Loading...</p>
+                <p className="text-sm">Loading...</p>
               </div>
-            )}
+            </div>
+          )}
+          
+          {sponsorImageUrl && !imageError ? (
             <img 
               src={sponsorImageUrl} 
               alt={sponsor.name}
-              className={`max-w-full max-h-full object-contain p-4 ${imageLoading ? 'hidden' : 'block'}`}
+              className={`max-w-full max-h-full object-contain p-4 transition-opacity duration-300 ${
+                imageLoading ? 'opacity-0' : 'opacity-100'
+              }`}
               onError={handleImageError}
               onLoad={handleImageLoad}
-              loading="lazy"
+              loading="eager"
+              style={{ 
+                minHeight: imageLoading ? '0' : 'auto',
+                display: imageLoading ? 'none' : 'block'
+              }}
             />
-          </div>
-        ) : (
-          <div className={`mb-4 flex items-center justify-center bg-gray-200 rounded-lg ${getTierSize(sponsor.tier)}`}>
-            <div className="text-center text-gray-500">
-              <Building className="w-12 h-12 mx-auto mb-2" />
-              <p>No logo available</p>
-              {sponsor.logo_url && imageError && (
-                <div className="mt-2 text-xs text-red-500">
-                  <p>Failed to load: {sponsor.logo_url}</p>
-                  <p>URL: {sponsorImageUrl}</p>
-                  <p>Check console for details</p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+          ) : (
+            !imageLoading && (
+              <div className="text-center text-gray-500">
+                <Building className="w-12 h-12 mx-auto mb-2" />
+                <p>No logo available</p>
+                {sponsor.logo_url && imageError && (
+                  <div className="mt-2 text-xs text-red-500">
+                    <p>Failed to load logo</p>
+                  </div>
+                )}
+              </div>
+            )
+          )}
+        </div>
 
         {sponsor.description && (
           <p className="text-gray-600 mb-4 text-sm leading-relaxed">
