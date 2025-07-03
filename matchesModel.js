@@ -295,7 +295,7 @@ exports.getMatchesByDateAndStatus = async (date, status) => {
 exports.getMatchFullDetails = async (matchId) => {
   console.log('Fetching match details for ID:', matchId);
   
-  // Get basic match info with category
+  // Get basic match info with category - FIXED to respect team_order
   const matchResult = await pool.query(`
     SELECT 
       m.match_id,
@@ -310,19 +310,26 @@ exports.getMatchFullDetails = async (matchId) => {
       c.name AS category_name,
       r.round_name,
       m.year,
-      t1.team_name as home_team_name,
-      t1.team_id as home_team_id,
-      t2.team_name as away_team_name,
-      t2.team_id as away_team_id
+      home_team.team_name as home_team_name,
+      home_team.team_id as home_team_id,
+      away_team.team_name as away_team_name,
+      away_team.team_id as away_team_id
     FROM matches m
     JOIN categories c ON m.category_id = c.category_id
     JOIN rounds r ON m.round_id = r.round_id
-    JOIN match_teams mt1 ON m.match_id = mt1.match_id
-    JOIN match_teams mt2 ON m.match_id = mt2.match_id AND mt2.team_id != mt1.team_id
-    JOIN teams t1 ON mt1.team_id = t1.team_id
-    JOIN teams t2 ON mt2.team_id = t2.team_id
+    JOIN (
+      SELECT mt.match_id, t.team_name, t.team_id
+      FROM match_teams mt
+      JOIN teams t ON mt.team_id = t.team_id
+      WHERE mt.team_order = 1
+    ) home_team ON m.match_id = home_team.match_id
+    JOIN (
+      SELECT mt.match_id, t.team_name, t.team_id
+      FROM match_teams mt
+      JOIN teams t ON mt.team_id = t.team_id
+      WHERE mt.team_order = 2
+    ) away_team ON m.match_id = away_team.match_id
     WHERE m.match_id = $1
-    LIMIT 1
   `, [matchId]);
 
   if (matchResult.rows.length === 0) {
