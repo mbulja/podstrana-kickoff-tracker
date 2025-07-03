@@ -167,6 +167,18 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
             </div>
           ) : formattedMatchDetails ? (
             <div className="space-y-4 sm:space-y-6">
+              {/* Debug log for team order */}
+              {(() => {
+                console.log('🔍 TEAM ORDER DEBUG:', {
+                  home_team_name: formattedMatchDetails.home_team_name,
+                  away_team_name: formattedMatchDetails.away_team_name,
+                  teams: formattedMatchDetails.teams,
+                  home_score: formattedMatchDetails.home_score,
+                  away_score: formattedMatchDetails.away_score,
+                  scores: formattedMatchDetails.scores
+                });
+                return null;
+              })()}
               {/* Match Header */}
               <MatchHeader matchDetails={formattedMatchDetails} />
 
