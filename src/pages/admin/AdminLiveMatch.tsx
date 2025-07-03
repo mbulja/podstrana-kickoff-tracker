@@ -673,26 +673,26 @@ const AdminLiveMatch = () => {
             <CardContent>
               <form onSubmit={handleAddPenalty} className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Home Team Penalties</Label>
+                  <Label>Home Team Penalties ({match?.home_team_name || 'Home'})</Label>
                   <Input
                     type="number"
                     min="0"
                     max="10"
                     value={penaltyForm.penalty_home}
                     onChange={(e) => setPenaltyForm(prev => ({ ...prev, penalty_home: e.target.value }))}
-                    placeholder="Home penalties"
+                    placeholder={`${match?.home_team_name || 'Home'} penalties`}
                   />
                 </div>
                 
                 <div className="space-y-2">
-                  <Label>Away Team Penalties</Label>
+                  <Label>Away Team Penalties ({match?.away_team_name || 'Away'})</Label>
                   <Input
                     type="number"
                     min="0"
                     max="10"
                     value={penaltyForm.penalty_away}
                     onChange={(e) => setPenaltyForm(prev => ({ ...prev, penalty_away: e.target.value }))}
-                    placeholder="Away penalties"
+                    placeholder={`${match?.away_team_name || 'Away'} penalties`}
                   />
                 </div>
                 
