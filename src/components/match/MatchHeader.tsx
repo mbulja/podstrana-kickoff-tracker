@@ -65,7 +65,6 @@ const isBarbershopAlbaMatch = (homeTeam: string, awayTeam: string) => {
 const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
   const isLive = matchDetails.status === 'uživo' || matchDetails.status === 'live';
   
-  // Use consistent team order - home_team_name and away_team_name first, then teams array
   const homeTeamName = matchDetails.home_team_name || matchDetails.teams?.[0] || 'Team A';
   const awayTeamName = matchDetails.away_team_name || matchDetails.teams?.[1] || 'Team B';
   
