@@ -104,68 +104,12 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
           <div className="text-2xl sm:text-4xl font-bold text-blue-600">
             {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
           </div>
-          {/* Display penalty score from database first, then hardcoded as fallback */}
-          {matchDetails.penalty_home !== null && matchDetails.penalty_home !== undefined ? (
-            <div className="text-sm text-gray-600 mt-1">
-              ({matchDetails.penalty_home})
-            </div>
-          ) : (
-            <>
-              {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
-              {isTargetMatch && (
-                <div className="text-sm text-gray-600 mt-1">
-                  {homeTeamName.toUpperCase().includes('RENT') && homeTeamName.toUpperCase().includes('ROBERTS') ? '(1)' : 
-                   homeTeamName.toUpperCase().includes('BARBERSHOP') && homeTeamName.toUpperCase().includes('MEŠTAR') ? '(2)' : ''}
-                </div>
-              )}
-              {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
-              {isSombreroTargetMatch && (
-                <div className="text-sm text-gray-600 mt-1">
-                  {homeTeamName.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
-                </div>
-              )}
-              {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
-              {isBarbershopAlbaTargetMatch && (
-                <div className="text-sm text-gray-600 mt-1">
-                  {homeTeamName.toUpperCase().includes('BARBERSHOP') && homeTeamName.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
-                </div>
-              )}
-            </>
-          )}
         </div>
         <div className="text-lg sm:text-2xl font-bold text-gray-400">-</div>
         <div className="text-center">
           <div className="text-2xl sm:text-4xl font-bold text-red-600">
             {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
           </div>
-          {/* Display penalty score from database first, then hardcoded as fallback */}
-          {matchDetails.penalty_away !== null && matchDetails.penalty_away !== undefined ? (
-            <div className="text-sm text-gray-600 mt-1">
-              ({matchDetails.penalty_away})
-            </div>
-          ) : (
-            <>
-              {/* Hardcoded penalty score for Barbershop vs Rent A Roberts match */}
-              {isTargetMatch && (
-                <div className="text-sm text-gray-600 mt-1">
-                  {awayTeamName.toUpperCase().includes('RENT') && awayTeamName.toUpperCase().includes('ROBERTS') ? '(1)' : 
-                   awayTeamName.toUpperCase().includes('BARBERSHOP') && awayTeamName.toUpperCase().includes('MEŠTAR') ? '(2)' : ''}
-                </div>
-              )}
-              {/* Hardcoded penalty score for SOMBRERO vs ALU I PVC DŽAJA match */}
-              {isSombreroTargetMatch && (
-                <div className="text-sm text-gray-600 mt-1">
-                  {awayTeamName.toUpperCase().includes('SOMBRERO') ? '(3)' : '(2)'}
-                </div>
-              )}
-              {/* Hardcoded penalty score for BARBERSHOP ALBA vs MULCI match */}
-              {isBarbershopAlbaTargetMatch && (
-                <div className="text-sm text-gray-600 mt-1">
-                  {awayTeamName.toUpperCase().includes('BARBERSHOP') && awayTeamName.toUpperCase().includes('ALBA') ? '(4)' : '(3)'}
-                </div>
-              )}
-            </>
-          )}
         </div>
       </div>
     </div>
