@@ -111,17 +111,19 @@ const Teams = () => {
   };
 
   const handleImageError = (teamId: string, originalPath: string) => {
-    console.log('🖼️ Image failed to load for team:', teamId);
-    console.log('📸 Original path:', originalPath);
-    console.log('🔗 Attempted URL:', getImageUrl(originalPath));
-    console.log('📱 User agent:', navigator.userAgent);
+    console.log('🖼️ MOBILE/DESKTOP - Image failed to load for team:', teamId);
+    console.log('📸 MOBILE/DESKTOP - Original path:', originalPath);
+    console.log('🔗 MOBILE/DESKTOP - Attempted URL:', getImageUrl(originalPath));
+    console.log('📱 MOBILE/DESKTOP - User agent:', navigator.userAgent);
+    console.log('📱 MOBILE/DESKTOP - Is mobile:', /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
     setImageErrors(prev => ({ ...prev, [teamId]: true }));
     setImageLoading(prev => ({ ...prev, [teamId]: false }));
   };
 
   const handleImageLoad = (teamId: string, originalPath: string) => {
-    console.log('✅ Team image loaded successfully:', originalPath);
-    console.log('🔗 Final URL used:', getImageUrl(originalPath));
+    console.log('✅ MOBILE/DESKTOP - Team image loaded successfully:', originalPath);
+    console.log('🔗 MOBILE/DESKTOP - Final URL used:', getImageUrl(originalPath));
+    console.log('📱 MOBILE/DESKTOP - Is mobile:', /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
     setImageErrors(prev => ({ ...prev, [teamId]: false }));
     setImageLoading(prev => ({ ...prev, [teamId]: false }));
   };
