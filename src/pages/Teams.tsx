@@ -12,6 +12,7 @@ const Teams = () => {
   const [activeCategory, setActiveCategory] = useState<string>('');
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
+  const [imageLoading, setImageLoading] = useState<Record<string, boolean>>({});
 
   // Fetch categories dynamically
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
@@ -115,7 +116,40 @@ const Teams = () => {
     console.log('🔗 Attempted URL:', getImageUrl(originalPath));
     console.log('📱 User agent:', navigator.userAgent);
     setImageErrors(prev => ({ ...prev, [teamId]: true }));
+    setImageLoading(prev => ({ ...prev, [teamId]: false }));
   };
+
+  const handleImageLoad = (teamId: string, originalPath: string) => {
+    console.log('✅ Team image loaded successfully:', originalPath);
+    console.log('🔗 Final URL used:', getImageUrl(originalPath));
+    setImageErrors(prev => ({ ...prev, [teamId]: false }));
+    setImageLoading(prev => ({ ...prev, [teamId]: false }));
+  };
+
+  // Preload team images to improve loading experience
+  useEffect(() => {
+    if (teams.length > 0) {
+      teams.forEach((team: any) => {
+        if (team.team_photo && !imageLoading[team.team_id]) {
+          setImageLoading(prev => ({ ...prev, [team.team_id]: true }));
+          const teamImageUrl = getImageUrl(team.team_photo);
+          if (teamImageUrl) {
+            const img = new Image();
+            img.onload = () => {
+              console.log('🚀 Preloaded team image:', team.team_name);
+              setImageLoading(prev => ({ ...prev, [team.team_id]: false }));
+            };
+            img.onerror = () => {
+              console.log('❌ Failed to preload team image:', team.team_name);
+              setImageErrors(prev => ({ ...prev, [team.team_id]: true }));
+              setImageLoading(prev => ({ ...prev, [team.team_id]: false }));
+            };
+            img.src = teamImageUrl;
+          }
+        }
+      });
+    }
+  }, [teams]);
 
   const TeamDetails = () => (
     <div className="space-y-6">
@@ -140,25 +174,47 @@ const Teams = () => {
         <CardContent className="p-6">
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              {selectedTeam.team_photo && !imageErrors[selectedTeam.team_id] ? (
-                <img
-                  src={getImageUrl(selectedTeam.team_photo)}
-                  alt={selectedTeam.team_name}
-                  className="w-full h-64 md:h-96 lg:h-[450px] object-cover rounded-lg"
-                  onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
-                  onLoad={() => {
-                    console.log('Image loaded successfully:', selectedTeam.team_photo);
-                    console.log('Final URL used:', getImageUrl(selectedTeam.team_photo));
-                  }}
-                />
-              ) : (
-                <div className="w-full h-64 md:h-96 lg:h-[450px] bg-gray-200 rounded-lg flex items-center justify-center">
-                  <div className="text-center text-gray-500">
-                    <Users className="w-12 h-12 mx-auto mb-2" />
-                    <p>No team photo available</p>
+              <div className="w-full h-64 md:h-96 lg:h-[450px] bg-gray-50 rounded-lg relative overflow-hidden">
+                {imageLoading[selectedTeam.team_id] && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
+                    <div className="text-center text-gray-500">
+                      <Users className="w-12 h-12 mx-auto mb-2 animate-pulse" />
+                      <p className="text-sm">Loading...</p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+                
+                {selectedTeam.team_photo && !imageErrors[selectedTeam.team_id] ? (
+                  <img
+                    src={getImageUrl(selectedTeam.team_photo)}
+                    alt={selectedTeam.team_name}
+                    className={`w-full h-full object-cover rounded-lg transition-opacity duration-300 ${
+                      imageLoading[selectedTeam.team_id] ? 'opacity-0' : 'opacity-100'
+                    }`}
+                    onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
+                    onLoad={() => handleImageLoad(selectedTeam.team_id, selectedTeam.team_photo)}
+                    loading="eager"
+                    style={{ 
+                      minHeight: imageLoading[selectedTeam.team_id] ? '0' : 'auto',
+                      display: imageLoading[selectedTeam.team_id] ? 'none' : 'block'
+                    }}
+                  />
+                ) : (
+                  !imageLoading[selectedTeam.team_id] && (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <div className="text-center text-gray-500">
+                        <Users className="w-12 h-12 mx-auto mb-2" />
+                        <p>No team photo available</p>
+                        {selectedTeam.team_photo && imageErrors[selectedTeam.team_id] && (
+                          <div className="mt-2 text-xs text-red-500">
+                            <p>Failed to load photo</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
             </div>
             <div className="space-y-4">
               <h3 className="text-xl md:text-2xl font-bold text-gray-800 leading-tight break-words">
@@ -327,18 +383,36 @@ const Teams = () => {
                       </h3>
                     </div>
                     <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
-                      {team.team_photo && !imageErrors[team.team_id] ? (
-                        <img 
-                          src={getImageUrl(team.team_photo)} 
-                          alt={team.team_name}
-                          className="w-16 h-16 object-cover rounded flex-shrink-0"
-                          onError={() => handleImageError(team.team_id, team.team_photo)}
-                        />
-                      ) : (
-                        <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
-                          <Users className="w-8 h-8 text-gray-400" />
-                        </div>
-                      )}
+                      <div className="w-16 h-16 bg-gray-50 rounded flex-shrink-0 relative overflow-hidden">
+                        {imageLoading[team.team_id] && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
+                            <Users className="w-6 h-6 text-gray-400 animate-pulse" />
+                          </div>
+                        )}
+                        
+                        {team.team_photo && !imageErrors[team.team_id] ? (
+                          <img 
+                            src={getImageUrl(team.team_photo)} 
+                            alt={team.team_name}
+                            className={`w-full h-full object-cover rounded transition-opacity duration-300 ${
+                              imageLoading[team.team_id] ? 'opacity-0' : 'opacity-100'
+                            }`}
+                            onError={() => handleImageError(team.team_id, team.team_photo)}
+                            onLoad={() => handleImageLoad(team.team_id, team.team_photo)}
+                            loading="eager"
+                            style={{ 
+                              minHeight: imageLoading[team.team_id] ? '0' : 'auto',
+                              display: imageLoading[team.team_id] ? 'none' : 'block'
+                            }}
+                          />
+                        ) : (
+                          !imageLoading[team.team_id] && (
+                            <div className="w-full h-full flex items-center justify-center">
+                              <Users className="w-8 h-8 text-gray-400" />
+                            </div>
+                          )
+                        )}
+                      </div>
                       <Button variant="outline" className="flex-shrink-0">
                         View Details
                       </Button>
