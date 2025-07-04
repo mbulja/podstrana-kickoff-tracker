@@ -147,15 +147,22 @@ const Teams = () => {
                   className="w-full h-64 md:h-96 lg:h-[450px] object-cover rounded-lg"
                   onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
                   onLoad={() => {
-                    console.log('Image loaded successfully:', selectedTeam.team_photo);
-                    console.log('Final URL used:', getImageUrl(selectedTeam.team_photo));
+                    console.log('✅ Team image loaded successfully:', selectedTeam.team_photo);
+                    console.log('🔗 Final URL used:', getImageUrl(selectedTeam.team_photo));
                   }}
+                  loading="eager"
                 />
               ) : (
                 <div className="w-full h-64 md:h-96 lg:h-[450px] bg-gray-200 rounded-lg flex items-center justify-center">
                   <div className="text-center text-gray-500">
                     <Users className="w-12 h-12 mx-auto mb-2" />
                     <p>No team photo available</p>
+                    {selectedTeam.team_photo && imageErrors[selectedTeam.team_id] && (
+                      <div className="mt-2 text-xs text-red-500">
+                        <p>Failed to load: {selectedTeam.team_photo}</p>
+                        <p>URL: {getImageUrl(selectedTeam.team_photo)}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
