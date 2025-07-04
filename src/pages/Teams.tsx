@@ -96,9 +96,30 @@ const Teams = () => {
     }
   };
 
-  // Helper function to get the correct image URL - Updated to use new function
+  // Helper function to get the correct image URL - Fixed to match sponsor logic
   const getImageUrl = (teamPhoto: string) => {
-    return getTeamImageUrl(teamPhoto);
+    console.log('🏆 TEAMS - Processing team image path:', teamPhoto);
+    
+    if (!teamPhoto) return null;
+    
+    // If it's already a full URL, use it as is
+    if (teamPhoto.startsWith('http')) {
+      console.log('✅ TEAMS - Using full URL:', teamPhoto);
+      return teamPhoto;
+    }
+    
+    // If it starts with /, it's the new format from backend
+    if (teamPhoto.startsWith('/')) {
+      const backendUrl = 'https://turnir-backend.onrender.com';
+      const fullUrl = `${backendUrl}/uploads2${teamPhoto}`;
+      console.log('🏆 TEAMS - Constructed team URL:', fullUrl);
+      return fullUrl;
+    }
+    
+    // Fallback for old format
+    const fullUrl = `https://turnir-backend.onrender.com/uploads2/team-photos/${teamPhoto}`;
+    console.log('🏆 TEAMS - Fallback team URL:', fullUrl);
+    return fullUrl;
   };
 
   // Function to format date to dd.mm.yyyy
