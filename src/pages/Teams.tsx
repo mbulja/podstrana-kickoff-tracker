@@ -339,11 +339,26 @@ const Teams = () => {
                           src={getImageUrl(team.team_photo)} 
                           alt={team.team_name}
                           className="w-16 h-16 object-cover rounded flex-shrink-0"
-                          onError={() => handleImageError(team.team_id, team.team_photo)}
+                          onError={() => {
+                            console.log(`❌ Team image failed: ${team.team_name}`);
+                            console.log(`📸 Original path: ${team.team_photo}`);
+                            console.log(`🔗 Constructed URL: ${getImageUrl(team.team_photo)}`);
+                            handleImageError(team.team_id, team.team_photo);
+                          }}
+                          onLoad={() => {
+                            console.log(`✅ Team image loaded: ${team.team_name}`);
+                            console.log(`🔗 URL: ${getImageUrl(team.team_photo)}`);
+                          }}
+                          loading="eager"
                         />
                       ) : (
                         <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
                           <Users className="w-8 h-8 text-gray-400" />
+                          {team.team_photo && imageErrors[team.team_id] && (
+                            <div className="absolute bottom-0 left-0 text-xs text-red-500 p-1 bg-white rounded">
+                              Error
+                            </div>
+                          )}
                         </div>
                       )}
                       <Button variant="outline" className="flex-shrink-0">
