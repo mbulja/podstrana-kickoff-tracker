@@ -243,21 +243,29 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
 export const getTeamImageUrl = (teamPhoto: string) => {
   console.log('🏆 Processing team image path:', teamPhoto);
   
-  if (!teamPhoto) return null;
+  if (!teamPhoto) {
+    console.log('🏆 No team photo provided');
+    return null;
+  }
   
   // If it's already a full URL, use it as is
-  if (teamPhoto.startsWith('http')) return teamPhoto;
+  if (teamPhoto.startsWith('http')) {
+    console.log('🏆 Using full URL:', teamPhoto);
+    return teamPhoto;
+  }
   
   // If it starts with /, it's the new format from backend
   if (teamPhoto.startsWith('/')) {
     const backendUrl = FINAL_API_BASE_URL;
     const fullUrl = `${backendUrl}/uploads2${teamPhoto}`;
-    console.log('🏆 Constructed team URL:', fullUrl);
+    console.log('🏆 Constructed team URL from slash path:', fullUrl);
     return fullUrl;
   }
   
-  // Fallback for old format
-  return `${FINAL_API_BASE_URL}/uploads2/team-photos/${teamPhoto}`;
+  // Fallback for old format - just filename
+  const fallbackUrl = `${FINAL_API_BASE_URL}/uploads2/team-photos/${teamPhoto}`;
+  console.log('🏆 Using fallback team URL:', fallbackUrl);
+  return fallbackUrl;
 };
 
 // NEW: Helper function specifically for news images - using same logic as teams
