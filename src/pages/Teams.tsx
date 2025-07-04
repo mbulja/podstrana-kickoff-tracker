@@ -33,8 +33,9 @@ const Teams = () => {
     queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
     enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
-    staleTime: 5 * 60 * 1000, // 5 minutes - teams don't change often
-    gcTime: 10 * 60 * 1000, // 10 minutes cache
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 30 * 1000, // 30 seconds cache
+    refetchOnWindowFocus: true, // Refetch when user returns to tab
   });
 
   // Fetch actual player count for the category
