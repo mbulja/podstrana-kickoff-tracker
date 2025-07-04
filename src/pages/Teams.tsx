@@ -340,7 +340,6 @@ const Teams = () => {
                           alt={team.team_name}
                           className="w-16 h-16 object-cover rounded flex-shrink-0"
                           onError={() => handleImageError(team.team_id, team.team_photo)}
-                          loading="eager"
                         />
                       ) : (
                         <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
