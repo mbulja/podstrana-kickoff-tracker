@@ -28,14 +28,16 @@ const Teams = () => {
     }
   }, [categories, activeCategory]);
 
-  // NEW VERSION - Only fetch when we have a valid category
+  // NEW VERSION - Force fresh data every time
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
     queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
-    enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
-    staleTime: 0, // Always fetch fresh data
-    gcTime: 30 * 1000, // 30 seconds cache
+    enabled: !!activeCategory && !categoriesLoading,
+    staleTime: 0, // Always consider data stale
+    gcTime: 0, // Don't cache at all
     refetchOnWindowFocus: true, // Refetch when user returns to tab
+    refetchOnMount: 'always', // Always refetch on component mount
+    refetchInterval: 30000, // Refetch every 30 seconds
   });
 
   // Fetch actual player count for the category
