@@ -28,16 +28,13 @@ const Teams = () => {
     }
   }, [categories, activeCategory]);
 
-  // NEW VERSION - Force fresh data every time
+  // NEW VERSION - Only fetch when we have a valid category
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
     queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
-    enabled: !!activeCategory && !categoriesLoading,
-    staleTime: 0, // Always consider data stale
-    gcTime: 0, // Don't cache at all
-    refetchOnWindowFocus: true, // Refetch when user returns to tab
-    refetchOnMount: 'always', // Always refetch on component mount
-    refetchInterval: 30000, // Refetch every 30 seconds
+    enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
+    staleTime: 5 * 60 * 1000, // 5 minutes - teams don't change often
+    gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
   // Fetch actual player count for the category
@@ -150,10 +147,9 @@ const Teams = () => {
                   className="w-full h-64 md:h-96 lg:h-[450px] object-cover rounded-lg"
                   onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
                   onLoad={() => {
-                    console.log('✅ Team image loaded successfully:', selectedTeam.team_photo);
-                    console.log('🔗 Final URL used:', getImageUrl(selectedTeam.team_photo));
+                    console.log('Image loaded successfully:', selectedTeam.team_photo);
+                    console.log('Final URL used:', getImageUrl(selectedTeam.team_photo));
                   }}
-                  loading="eager"
                 />
               ) : (
                 <div className="w-full h-64 md:h-96 lg:h-[450px] bg-gray-200 rounded-lg flex items-center justify-center">
