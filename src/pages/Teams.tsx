@@ -335,28 +335,36 @@ const Teams = () => {
                     </div>
                     <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
                       {team.team_photo && !imageErrors[team.team_id] ? (
-                        <img 
-                          src={getImageUrl(team.team_photo)} 
-                          alt={team.team_name}
-                          className="w-16 h-16 object-cover rounded flex-shrink-0"
-                          onError={() => {
-                            console.log(`❌ Team image failed: ${team.team_name}`);
-                            console.log(`📸 Original path: ${team.team_photo}`);
-                            console.log(`🔗 Constructed URL: ${getImageUrl(team.team_photo)}`);
-                            handleImageError(team.team_id, team.team_photo);
-                          }}
-                          onLoad={() => {
-                            console.log(`✅ Team image loaded: ${team.team_name}`);
-                            console.log(`🔗 URL: ${getImageUrl(team.team_photo)}`);
-                          }}
-                          loading="eager"
-                        />
+                        <div className="relative">
+                          <img 
+                            src={getImageUrl(team.team_photo)} 
+                            alt={team.team_name}
+                            className="w-16 h-16 object-cover rounded flex-shrink-0"
+                            onError={() => {
+                              console.log(`❌ Team image failed: ${team.team_name}`);
+                              console.log(`📸 Original path: ${team.team_photo}`);
+                              console.log(`🔗 Constructed URL: ${getImageUrl(team.team_photo)}`);
+                              handleImageError(team.team_id, team.team_photo);
+                            }}
+                            onLoad={() => {
+                              console.log(`✅ Team image loaded: ${team.team_name}`);
+                              console.log(`🔗 URL: ${getImageUrl(team.team_photo)}`);
+                            }}
+                            loading="eager"
+                          />
+                          {/* Debug info - visible on mobile */}
+                          <div className="absolute -bottom-8 left-0 text-xs bg-blue-100 p-1 rounded text-blue-800 max-w-32 truncate">
+                            {team.team_photo}
+                          </div>
+                        </div>
                       ) : (
-                        <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
+                        <div className="relative w-16 h-16 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
                           <Users className="w-8 h-8 text-gray-400" />
                           {team.team_photo && imageErrors[team.team_id] && (
-                            <div className="absolute bottom-0 left-0 text-xs text-red-500 p-1 bg-white rounded">
-                              Error
+                            <div className="absolute -bottom-8 left-0 text-xs bg-red-100 p-1 rounded text-red-800 max-w-32">
+                              <div>FAILED</div>
+                              <div className="truncate">{team.team_photo}</div>
+                              <div className="truncate text-[10px]">{getImageUrl(team.team_photo)}</div>
                             </div>
                           )}
                         </div>
