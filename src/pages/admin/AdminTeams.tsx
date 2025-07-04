@@ -45,7 +45,7 @@ const AdminTeams = () => {
 
   const { data: teams, isLoading } = useQuery({
     queryKey: ['teams', selectedCategory],
-    queryFn: () => apiClient.get(api.public.getTeams(parseInt(selectedCategory)))
+    queryFn: () => apiClient.get(api.admin.getTeams(parseInt(selectedCategory)))
   });
 
   const addTeamMutation = useMutation({

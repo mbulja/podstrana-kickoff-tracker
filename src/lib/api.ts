@@ -78,6 +78,12 @@ export const api = {
     getAllMatches: () => `${FINAL_API_BASE_URL}/api/admin/matches`,
     addMatch: () => `${FINAL_API_BASE_URL}/api/admin/match`,
     createMatch: () => `${FINAL_API_BASE_URL}/api/admin/match`,
+    getTeams: (categoryId?: number) => {
+      if (categoryId) {
+        return `${FINAL_API_BASE_URL}/api/admin/teams?category_id=${categoryId}`;
+      }
+      return `${FINAL_API_BASE_URL}/api/admin/teams`;
+    },
     getTeamsByCategory: (categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
     updateMatchStatus: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/status`,
     updateCurrentMinute: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/current-minute`,
