@@ -78,12 +78,6 @@ export const api = {
     getAllMatches: () => `${FINAL_API_BASE_URL}/api/admin/matches`,
     addMatch: () => `${FINAL_API_BASE_URL}/api/admin/match`,
     createMatch: () => `${FINAL_API_BASE_URL}/api/admin/match`,
-    getTeams: (categoryId?: number) => {
-      if (categoryId) {
-        return `${FINAL_API_BASE_URL}/api/admin/teams?category_id=${categoryId}`;
-      }
-      return `${FINAL_API_BASE_URL}/api/admin/teams`;
-    },
     getTeamsByCategory: (categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/teams?category_id=${categoryId}`,
     updateMatchStatus: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/status`,
     updateCurrentMinute: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/current-minute`,
@@ -245,7 +239,7 @@ export const getImageUrl = (imagePath: string, imageFolder: string = 'news-image
   return fullUrl;
 };
 
-// Helper function specifically for team images - FIXED to match news/sponsor logic
+// Helper function specifically for team images
 export const getTeamImageUrl = (teamPhoto: string) => {
   console.log('🏆 Processing team image path:', teamPhoto);
   
@@ -260,7 +254,7 @@ export const getTeamImageUrl = (teamPhoto: string) => {
     return teamPhoto;
   }
   
-  // If it starts with /, it's the new format from backend (like /team-photos/filename.jpg)
+  // If it starts with /, it's the new format from backend
   if (teamPhoto.startsWith('/')) {
     const backendUrl = FINAL_API_BASE_URL;
     const fullUrl = `${backendUrl}/uploads2${teamPhoto}`;
@@ -269,9 +263,9 @@ export const getTeamImageUrl = (teamPhoto: string) => {
   }
   
   // Fallback for old format - just filename
-  const fullUrl = `${FINAL_API_BASE_URL}/uploads2/team-photos/${teamPhoto}`;
-  console.log('🏆 Constructed fallback team URL:', fullUrl);
-  return fullUrl;
+  const fallbackUrl = `${FINAL_API_BASE_URL}/uploads2/team-photos/${teamPhoto}`;
+  console.log('🏆 Using fallback team URL:', fallbackUrl);
+  return fallbackUrl;
 };
 
 // NEW: Helper function specifically for news images - using same logic as teams

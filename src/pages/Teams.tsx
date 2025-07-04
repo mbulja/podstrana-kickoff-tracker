@@ -28,17 +28,16 @@ const Teams = () => {
     }
   }, [categories, activeCategory]);
 
-  // ULTIMATE FRESH DATA - No caching whatsoever
+  // NEW VERSION - Force fresh data every time
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
-    queryKey: ['teams', activeCategory, Date.now()], // Add timestamp to force fresh query
+    queryKey: ['teams', activeCategory],
     queryFn: () => apiClient.get(api.public.getTeams(parseInt(activeCategory))),
     enabled: !!activeCategory && !categoriesLoading,
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnWindowFocus: true,
-    refetchOnMount: 'always',
-    refetchInterval: 10000, // Every 10 seconds
-    retry: false, // Don't retry failed requests
+    staleTime: 0, // Always consider data stale
+    gcTime: 0, // Don't cache at all
+    refetchOnWindowFocus: true, // Refetch when user returns to tab
+    refetchOnMount: 'always', // Always refetch on component mount
+    refetchInterval: 30000, // Refetch every 30 seconds
   });
 
   // Fetch actual player count for the category
