@@ -157,12 +157,6 @@ const Teams = () => {
                   <div className="text-center text-gray-500">
                     <Users className="w-12 h-12 mx-auto mb-2" />
                     <p>No team photo available</p>
-                    {selectedTeam.team_photo && imageErrors[selectedTeam.team_id] && (
-                      <div className="mt-2 text-xs text-red-500">
-                        <p>Failed to load: {selectedTeam.team_photo}</p>
-                        <p>URL: {getImageUrl(selectedTeam.team_photo)}</p>
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
