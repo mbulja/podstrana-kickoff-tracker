@@ -108,6 +108,13 @@ const Teams = () => {
       return teamPhoto;
     }
     
+    // Check for local Lovable uploads (like sponsors)
+    if (teamPhoto.startsWith('/lovable-uploads/') || teamPhoto.includes('lovable-uploads')) {
+      const localUrl = teamPhoto.startsWith('/') ? teamPhoto : `/${teamPhoto}`;
+      console.log('📁 TEAMS - Using local upload:', localUrl);
+      return localUrl;
+    }
+    
     // If it starts with /, it's the new format from backend
     if (teamPhoto.startsWith('/')) {
       const backendUrl = 'https://turnir-backend.onrender.com';
