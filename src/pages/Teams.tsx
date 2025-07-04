@@ -110,8 +110,10 @@ const Teams = () => {
   };
 
   const handleImageError = (teamId: string, originalPath: string) => {
-    console.log('Image failed to load:', originalPath);
-    console.log('Attempted URL:', getImageUrl(originalPath));
+    console.log('🖼️ Image failed to load for team:', teamId);
+    console.log('📸 Original path:', originalPath);
+    console.log('🔗 Attempted URL:', getImageUrl(originalPath));
+    console.log('📱 User agent:', navigator.userAgent);
     setImageErrors(prev => ({ ...prev, [teamId]: true }));
   };
 
