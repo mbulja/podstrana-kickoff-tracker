@@ -301,6 +301,13 @@ export const getSponsorImageUrl = (logoUrl: string) => {
     return logoUrl;
   }
   
+  // Check for local Lovable uploads (like teams)
+  if (logoUrl.startsWith('/lovable-uploads/') || logoUrl.includes('lovable-uploads')) {
+    const localUrl = logoUrl.startsWith('/') ? logoUrl : `/${logoUrl}`;
+    console.log('📁 SPONSORS - Using local upload:', localUrl);
+    return localUrl;
+  }
+  
   // If it starts with /, it's the new format from backend (like /sponsors-photos/filename.jpg)
   if (logoUrl.startsWith('/')) {
     const backendUrl = FINAL_API_BASE_URL;
