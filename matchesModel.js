@@ -465,13 +465,13 @@ exports.updateMatchScores = async (matchId) => {
   try {
     await client.query('BEGIN');
 
-    // Prebroji regularne golove po timu u utakmici
+    // Prebroji golove po timu u utakmici
     const goalsRes = await client.query(`
       SELECT pt.team_id, COUNT(*) AS goal_count
       FROM goals g
       JOIN players p ON g.player_id = p.player_id
       JOIN player_teams pt ON p.player_id = pt.player_id
-      WHERE g.match_id = $1 AND (g.is_own_goal = FALSE OR g.is_own_goal IS NULL)
+      WHERE g.match_id = $1
       GROUP BY pt.team_id
     `, [matchId]);
 
@@ -487,25 +487,8 @@ exports.updateMatchScores = async (matchId) => {
     const scores = {};
     matchTeams.forEach(teamId => scores[teamId] = 0);
 
-    // Dodaj regularne golove
     goalsRes.rows.forEach(row => {
       scores[row.team_id] = parseInt(row.goal_count, 10);
-    });
-
-    // Dodaj autogolove - dodijeli ih protivničkom timu
-    const ownGoalsRes = await client.query(`
-      SELECT team_id, COUNT(*) AS own_goal_count
-      FROM goals
-      WHERE match_id = $1 AND is_own_goal = TRUE
-      GROUP BY team_id
-    `, [matchId]);
-
-    ownGoalsRes.rows.forEach(row => {
-      const ownGoalTeamId = row.team_id;
-      const opposingTeamId = matchTeams.find(teamId => teamId !== ownGoalTeamId);
-      if (opposingTeamId) {
-        scores[opposingTeamId] += parseInt(row.own_goal_count, 10);
-      }
     });
 
     // Updateaj score za svaki tim u match_teams

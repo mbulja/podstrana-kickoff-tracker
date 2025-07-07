@@ -58,7 +58,4 @@ router.delete('/players/:id', authenticateAdmin, adminController.deletePlayer);
 router.put('/match/:id/penalties', authenticateAdmin, adminController.addPenaltyScores);
 router.delete('/match/:id/penalties', authenticateAdmin, adminController.clearPenaltyScores);
 
-// Add admin players endpoint for autogol functionality
-router.get('/teams/:teamId/players', authenticateAdmin, adminController.getPlayersByTeamAdmin);
-
 module.exports = router;

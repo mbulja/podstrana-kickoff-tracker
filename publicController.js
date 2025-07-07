@@ -1,6 +1,5 @@
 
 const { Pool } = require('pg');
-const Players = require('../models/playersModel');
 
 // Database connection
 const pool = new Pool({
@@ -75,13 +74,14 @@ exports.getMatchesByTournament = async (req, res) => {
 exports.getPlayersByTeam = async (req, res) => {
     const { team_id } = req.params;
     try {
-      const players = await Players.getPlayersByTeamPublic(team_id);
-      res.json(players);
+      const query = 'SELECT * FROM players WHERE team_id = $1';
+      const result = await pool.query(query, [team_id]);
+      res.json(result.rows);
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: 'Failed to retrieve players by team' });
     }
-};
+  };
 
 exports.getMatchFullDetails = async (req, res) => {
   const { id } = req.params;
@@ -407,48 +407,6 @@ exports.getBracket = async (req, res) => {
   } catch (err) {
     console.error('Error fetching bracket:', err);
     res.status(500).json({ error: 'Failed to fetch bracket' });
-  }
-};
-
-exports.getMatchesByCategory = async (req, res) => {
-  const categoryId = req.params.category_id;
-
-  if (!categoryId) {
-    return res.status(400).json({ error: 'category_id je obavezan parametar.' });
-  }
-
-  try {
-    const query = `
-      SELECT 
-        m.*,
-        r.round_name,
-        c.category_name
-      FROM matches m
-      JOIN rounds r ON m.round_id = r.round_id
-      JOIN categories c ON m.category_id = c.category_id
-      WHERE m.category_id = $1
-      ORDER BY r.round_order, m.match_date
-    `;
-    const result = await pool.query(query, [categoryId]);
-    
-    // Group matches by round
-    const groupedMatches = result.rows.reduce((acc, match) => {
-      const roundName = match.round_name;
-      if (!acc[roundName]) {
-        acc[roundName] = [];
-      }
-      acc[roundName].push(match);
-      return acc;
-    }, {});
-
-    res.json({
-      category_id: categoryId,
-      category_name: result.rows[0]?.category_name || 'Unknown',
-      rounds: groupedMatches
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Greška pri dohvaćanju utakmica po kategoriji.' });
   }
 };
 

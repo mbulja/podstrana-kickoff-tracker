@@ -35,18 +35,6 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
     queryFn: () => apiClient.get(api.admin.getMatchDetails(matchId))
   });
 
-  // Get teams for this match
-  const matchTeams = matchDetails ? [
-    {
-      team_id: matchDetails.home_team_id,
-      team_name: matchDetails.home_team_name || matchDetails.teams?.[0] || 'Home Team'
-    },
-    {
-      team_id: matchDetails.away_team_id,
-      team_name: matchDetails.away_team_name || matchDetails.teams?.[1] || 'Away Team'
-    }
-  ] : [];
-
   const addGoalMutation = useMutation({
     mutationFn: async (goalData: any) => {
       console.log('Adding goal with data:', goalData);
@@ -79,36 +67,10 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('=== DODAVANJE GOLA DEBUG ===');
-    console.log('isOwnGoal:', isOwnGoal);
-    console.log('selectedTeamId:', selectedTeamId);
-    console.log('selectedPlayerId:', selectedPlayerId);
-    console.log('minute:', minute);
-    
     if (!minute) {
       toast({
         title: "Error",
         description: "Minute is required",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (isOwnGoal && !selectedTeamId) {
-      console.log('ERROR: Autogol bez team_id');
-      toast({
-        title: "Error",
-        description: "Team is required for own goal",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (!isOwnGoal && !selectedPlayerId) {
-      console.log('ERROR: Regularni gol bez player_id');
-      toast({
-        title: "Error", 
-        description: "Player is required for regular goal",
         variant: "destructive"
       });
       return;
@@ -127,7 +89,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
   };
 
   // Get unique teams from players
-  const teams = matchTeams || [];
+  const teams = matchDetails?.teams || [];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -172,7 +134,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
         </div>
       ) : (
         <div>
-          <Label htmlFor="team">Tim (Autogol)</Label>
+          <Label htmlFor="team">Team (Own Goal)</Label>
           <Select onValueChange={setSelectedTeamId} value={selectedTeamId}>
             <SelectTrigger>
               <SelectValue placeholder="Select team that scored own goal" />
@@ -180,7 +142,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
             <SelectContent>
               {teams.map((team: any) => (
                 <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                  AUTOGOL {team.team_name}
+                  {team.team_name}
                 </SelectItem>
               ))}
             </SelectContent>
