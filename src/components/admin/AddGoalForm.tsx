@@ -79,10 +79,36 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log('=== DODAVANJE GOLA DEBUG ===');
+    console.log('isOwnGoal:', isOwnGoal);
+    console.log('selectedTeamId:', selectedTeamId);
+    console.log('selectedPlayerId:', selectedPlayerId);
+    console.log('minute:', minute);
+    
     if (!minute) {
       toast({
         title: "Error",
         description: "Minute is required",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (isOwnGoal && !selectedTeamId) {
+      console.log('ERROR: Autogol bez team_id');
+      toast({
+        title: "Error",
+        description: "Team is required for own goal",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!isOwnGoal && !selectedPlayerId) {
+      console.log('ERROR: Regularni gol bez player_id');
+      toast({
+        title: "Error", 
+        description: "Player is required for regular goal",
         variant: "destructive"
       });
       return;
