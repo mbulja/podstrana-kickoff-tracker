@@ -56,6 +56,8 @@ const TopScorers = () => {
   }));
 
   console.log('Top scorers data:', topScorers);
+  console.log('Active category:', activeCategory);
+  console.log('API URL being called:', api.public.getTopScorersByCategory(parseInt(activeCategory)));
   console.log('Processed scorers with rank:', scorersWithRank);
 
   if (categoriesLoading) {
