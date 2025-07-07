@@ -467,12 +467,21 @@ exports.updateMatchScores = async (matchId) => {
 
     // Prebroji golove po timu u utakmici
     const goalsRes = await client.query(`
-      SELECT pt.team_id, COUNT(*) AS goal_count
+      SELECT 
+        CASE 
+          WHEN g.is_own_goal = true THEN g.team_id
+          ELSE pt.team_id
+        END as team_id, 
+        COUNT(*) AS goal_count
       FROM goals g
-      JOIN players p ON g.player_id = p.player_id
-      JOIN player_teams pt ON p.player_id = pt.player_id
+      LEFT JOIN players p ON g.player_id = p.player_id
+      LEFT JOIN player_teams pt ON p.player_id = pt.player_id
       WHERE g.match_id = $1
-      GROUP BY pt.team_id
+      GROUP BY 
+        CASE 
+          WHEN g.is_own_goal = true THEN g.team_id
+          ELSE pt.team_id
+        END
     `, [matchId]);
 
     // Dohvati timove iz utakmice
