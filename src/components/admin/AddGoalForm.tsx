@@ -35,6 +35,20 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
     queryFn: () => apiClient.get(api.admin.getMatchDetails(matchId))
   });
 
+  // Fetch team 1 players with dummy players (for autogols)
+  const { data: team1Players = [] } = useQuery({
+    queryKey: ['team1-players-admin', matchDetails?.team1_id],
+    queryFn: () => apiClient.get(api.admin.getPlayersByTeamAdmin(matchDetails?.team1_id)),
+    enabled: !!matchDetails?.team1_id
+  });
+
+  // Fetch team 2 players with dummy players (for autogols)
+  const { data: team2Players = [] } = useQuery({
+    queryKey: ['team2-players-admin', matchDetails?.team2_id],
+    queryFn: () => apiClient.get(api.admin.getPlayersByTeamAdmin(matchDetails?.team2_id)),
+    enabled: !!matchDetails?.team2_id
+  });
+
   const addGoalMutation = useMutation({
     mutationFn: async (goalData: any) => {
       console.log('Adding goal with data:', goalData);
@@ -80,8 +94,8 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
       match_id: matchId,
       minute: parseInt(minute),
       is_own_goal: isOwnGoal,
-      player_id: isOwnGoal ? null : (selectedPlayerId ? parseInt(selectedPlayerId) : null),
-      team_id: isOwnGoal ? (selectedTeamId ? parseInt(selectedTeamId) : null) : null
+      player_id: selectedPlayerId ? parseInt(selectedPlayerId) : null,
+      team_id: null // We don't need team_id anymore since we use dummy players
     };
 
     console.log('Submitting goal data:', goalData);
@@ -134,15 +148,21 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
         </div>
       ) : (
         <div>
-          <Label htmlFor="team">Team (Own Goal)</Label>
-          <Select onValueChange={setSelectedTeamId} value={selectedTeamId}>
+          <Label htmlFor="player">Player (Autogol)</Label>
+          <Select onValueChange={setSelectedPlayerId} value={selectedPlayerId}>
             <SelectTrigger>
-              <SelectValue placeholder="Select team that scored own goal" />
+              <SelectValue placeholder="Select player who scored own goal" />
             </SelectTrigger>
             <SelectContent>
-              {teams.map((team: any) => (
-                <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                  {team.team_name}
+              {/* Show dummy players from both teams for autogol selection */}
+              {team1Players.filter((player: any) => player.is_dummy_player).map((player: any) => (
+                <SelectItem key={player.player_id} value={player.player_id.toString()}>
+                  {player.first_name} {player.last_name} (Autogol)
+                </SelectItem>
+              ))}
+              {team2Players.filter((player: any) => player.is_dummy_player).map((player: any) => (
+                <SelectItem key={player.player_id} value={player.player_id.toString()}>
+                  {player.first_name} {player.last_name} (Autogol)
                 </SelectItem>
               ))}
             </SelectContent>
