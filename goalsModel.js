@@ -29,7 +29,7 @@ exports.getTopScorersByCategory = async (categoryId) => {
     JOIN goals g ON p.player_id = g.player_id
     JOIN player_teams pt ON p.player_id = pt.player_id
     JOIN teams t ON pt.team_id = t.team_id
-    WHERE t.category_id = $1 AND p.first_name NOT ILIKE '%autogol%'
+    WHERE t.category_id = $1 AND (g.is_own_goal IS FALSE OR g.is_own_goal IS NULL)
     GROUP BY p.player_id, p.first_name, p.last_name, t.team_name
     ORDER BY goals_scored DESC
     `,
