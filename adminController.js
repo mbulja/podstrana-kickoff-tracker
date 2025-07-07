@@ -963,3 +963,17 @@ exports.clearPenaltyScores = async (req, res) => {
     res.status(500).json({ error: 'Failed to clear penalty scores' });
   }
 };
+
+// Get players by team for admin (includes dummy players for autogols)
+exports.getPlayersByTeamAdmin = async (req, res) => {
+  const { teamId } = req.params;
+
+  try {
+    const Players = require('../models/playersModel');
+    const players = await Players.getPlayersByTeamAdmin(teamId);
+    res.json(players);
+  } catch (err) {
+    console.error('Error fetching players by team admin:', err);
+    res.status(500).json({ error: 'Failed to retrieve players by team' });
+  }
+};

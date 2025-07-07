@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { 
   AlertDialog,
@@ -41,8 +41,7 @@ const AdminLiveMatch = () => {
   const [goalForm, setGoalForm] = useState({ 
     player_id: '', 
     goal_minute: '', 
-    goal_type: 'regular', // 'regular' or 'own_goal'
-    team_id: '' 
+    is_own_goal: false
   });
   const [cardForm, setCardForm] = useState({ player_id: '', card_type_id: '1', minute: '' });
   const [penaltyForm, setPenaltyForm] = useState({ penalty_home: '', penalty_away: '' });
@@ -95,31 +94,18 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch teams for this match
-  const { data: matchTeams = [] } = useQuery({
-    queryKey: ['match-teams', matchId],
-    queryFn: async () => {
-      if (!matchDetails) return [];
-      
-      // Get team IDs from match details
-      const homeTeamId = matchDetails.home_team_id;
-      const awayTeamId = matchDetails.away_team_id;
-      
-      if (!homeTeamId || !awayTeamId) return [];
-      
-      // Return team data we already have from match details
-      return [
-        {
-          team_id: homeTeamId,
-          team_name: matchDetails.home_team_name || matchDetails.teams?.[0] || 'Home Team'
-        },
-        {
-          team_id: awayTeamId,
-          team_name: matchDetails.away_team_name || matchDetails.teams?.[1] || 'Away Team'
-        }
-      ];
-    },
-    enabled: !!matchDetails
+  // Fetch team 1 players with dummy players (for autogols)
+  const { data: team1Players = [] } = useQuery({
+    queryKey: ['team1-players-admin', matchDetails?.home_team_id],
+    queryFn: () => apiClient.get(api.admin.getPlayersByTeamAdmin(matchDetails?.home_team_id)),
+    enabled: !!matchDetails?.home_team_id
+  });
+
+  // Fetch team 2 players with dummy players (for autogols)
+  const { data: team2Players = [] } = useQuery({
+    queryKey: ['team2-players-admin', matchDetails?.away_team_id],
+    queryFn: () => apiClient.get(api.admin.getPlayersByTeamAdmin(matchDetails?.away_team_id)),
+    enabled: !!matchDetails?.away_team_id
   });
 
   // Fetch goals for this match from PUBLIC endpoint (same as goals work)
@@ -209,7 +195,7 @@ const AdminLiveMatch = () => {
       queryClient.invalidateQueries({ queryKey: ['public-match-goals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal added successfully" });
-      setGoalForm({ player_id: '', goal_minute: '', goal_type: 'regular', team_id: '' });
+      setGoalForm({ player_id: '', goal_minute: '', is_own_goal: false });
     },
     onError: (error) => {
       console.error('Error adding goal:', error);
@@ -296,13 +282,10 @@ const AdminLiveMatch = () => {
     e.preventDefault();
     if (!matchId) return;
     
-    const isOwnGoal = goalForm.goal_type === 'own_goal';
-    
     console.log('=== GOAL FORM DEBUG ===');
     console.log('Goal form state:', goalForm);
-    console.log('Is own goal:', isOwnGoal);
+    console.log('Is own goal:', goalForm.is_own_goal);
     console.log('Player ID:', goalForm.player_id);
-    console.log('Team ID:', goalForm.team_id);
     console.log('Goal minute:', goalForm.goal_minute);
     console.log('=== END GOAL FORM DEBUG ===');
     
@@ -312,23 +295,18 @@ const AdminLiveMatch = () => {
       return;
     }
     
-    if (isOwnGoal && !goalForm.team_id) {
-      toast({ title: "Tim je obavezan za autogol", variant: "destructive" });
-      return;
-    }
-    
-    if (!isOwnGoal && !goalForm.player_id) {
-      toast({ title: "Igrač je obavezan za regularni gol", variant: "destructive" });
+    if (!goalForm.player_id) {
+      toast({ title: "Igrač je obavezan", variant: "destructive" });
       return;
     }
     
     // Send the correct data structure to backend
     const goalData = {
       match_id: matchId,
-      goal_minute: parseInt(goalForm.goal_minute),
-      is_own_goal: isOwnGoal,
-      player_id: isOwnGoal ? null : parseInt(goalForm.player_id),
-      team_id: isOwnGoal ? parseInt(goalForm.team_id) : null
+      minute: parseInt(goalForm.goal_minute),
+      is_own_goal: goalForm.is_own_goal,
+      player_id: parseInt(goalForm.player_id),
+      team_id: null // We don't need team_id anymore since we use dummy players
     };
     
     console.log('=== SENDING TO BACKEND ===');
@@ -400,7 +378,8 @@ const AdminLiveMatch = () => {
   console.log('Goals data:', goals);
   console.log('Cards data:', cards);
   console.log('Match players:', matchPlayers);
-  console.log('Match teams:', matchTeams);
+  console.log('Team 1 players:', team1Players);
+  console.log('Team 2 players:', team2Players);
   console.log('Current API base URL:', api.admin.getGoals(1).split('/api/')[0]);
   console.log('=== END DEBUG ===');
 
@@ -513,31 +492,22 @@ const AdminLiveMatch = () => {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleAddGoal} className="space-y-4">
-                {/* Goal Type Selection */}
-                <div className="space-y-2">
-                  <Label>Goal Type</Label>
-                  <RadioGroup 
-                    value={goalForm.goal_type} 
-                    onValueChange={(value) => setGoalForm(prev => ({ 
+                {/* Own Goal Checkbox */}
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="is_own_goal"
+                    checked={goalForm.is_own_goal}
+                    onCheckedChange={(checked) => setGoalForm(prev => ({ 
                       ...prev, 
-                      goal_type: value,
-                      player_id: '', // Reset selections when changing type
-                      team_id: ''
+                      is_own_goal: checked as boolean,
+                      player_id: '' // Reset player selection when changing type
                     }))}
-                  >
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="regular" id="regular" />
-                      <Label htmlFor="regular">Regular Goal</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="own_goal" id="own_goal" />
-                      <Label htmlFor="own_goal">Own Goal (Autogol)</Label>
-                    </div>
-                  </RadioGroup>
+                  />
+                  <Label htmlFor="is_own_goal">Own Goal</Label>
                 </div>
 
-                {/* Conditional Player/Team Selection */}
-                {goalForm.goal_type === 'regular' ? (
+                {/* Player Selection */}
+                {!goalForm.is_own_goal ? (
                   <div className="space-y-2">
                     <Label>Player</Label>
                     <Select 
@@ -558,18 +528,24 @@ const AdminLiveMatch = () => {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <Label>Team (that scored the own goal)</Label>
+                    <Label>Player (Autogol)</Label>
                     <Select 
-                      value={goalForm.team_id} 
-                      onValueChange={(value) => setGoalForm(prev => ({ ...prev, team_id: value }))}
+                      value={goalForm.player_id} 
+                      onValueChange={(value) => setGoalForm(prev => ({ ...prev, player_id: value }))}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select team" />
+                        <SelectValue placeholder="Select player who scored own goal" />
                       </SelectTrigger>
                       <SelectContent>
-                        {matchTeams?.map((team: any) => (
-                          <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                            {team.team_name}
+                        {/* Show dummy players from both teams for autogol selection */}
+                        {team1Players.filter((player: any) => player.is_dummy_player).map((player: any) => (
+                          <SelectItem key={player.player_id} value={player.player_id.toString()}>
+                            {player.first_name} {player.last_name} (Autogol)
+                          </SelectItem>
+                        ))}
+                        {team2Players.filter((player: any) => player.is_dummy_player).map((player: any) => (
+                          <SelectItem key={player.player_id} value={player.player_id.toString()}>
+                            {player.first_name} {player.last_name} (Autogol)
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -591,7 +567,7 @@ const AdminLiveMatch = () => {
                 
                 <Button type="submit" className="w-full" disabled={addGoalMutation.isPending}>
                   <Plus className="w-4 h-4 mr-2" />
-                  Add {goalForm.goal_type === 'own_goal' ? 'Own Goal' : 'Goal'}
+                  Add {goalForm.is_own_goal ? 'Own Goal' : 'Goal'}
                 </Button>
               </form>
             </CardContent>
