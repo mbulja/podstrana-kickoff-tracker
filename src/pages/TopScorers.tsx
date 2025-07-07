@@ -48,11 +48,12 @@ const TopScorers = () => {
     }
   };
 
-  // Add rank to scorers data and handle the goals_scored field
+  // Add rank to scorers data and handle the goals field
   const scorersWithRank = topScorers.map((scorer, index) => ({
     ...scorer,
     rank: index + 1,
-    total_goals: parseInt(scorer.goals_scored) || 0
+    total_goals: parseInt(scorer.goals) || parseInt(scorer.goals_scored) || 0,
+    team_name: scorer.team_name || 'Tim TBD'
   }));
 
   console.log('Top scorers data:', topScorers);
