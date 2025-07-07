@@ -128,9 +128,7 @@ export const api = {
     deleteMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}`,
     // Add penalty management endpoints
     addPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`,
-    clearPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`,
-    // Add admin players endpoint for autogol functionality
-    getPlayersByTeamAdmin: (teamId: number) => `${FINAL_API_BASE_URL}/api/admin/teams/${teamId}/players`
+    clearPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`
   }
 };
 

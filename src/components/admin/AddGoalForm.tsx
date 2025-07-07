@@ -35,19 +35,17 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
     queryFn: () => apiClient.get(api.admin.getMatchDetails(matchId))
   });
 
-  // Fetch team 1 players with dummy players (for autogols)
-  const { data: team1Players = [] } = useQuery({
-    queryKey: ['team1-players-admin', matchDetails?.team1_id],
-    queryFn: () => apiClient.get(api.admin.getPlayersByTeamAdmin(matchDetails?.team1_id)),
-    enabled: !!matchDetails?.team1_id
-  });
-
-  // Fetch team 2 players with dummy players (for autogols)
-  const { data: team2Players = [] } = useQuery({
-    queryKey: ['team2-players-admin', matchDetails?.team2_id],
-    queryFn: () => apiClient.get(api.admin.getPlayersByTeamAdmin(matchDetails?.team2_id)),
-    enabled: !!matchDetails?.team2_id
-  });
+  // Get teams for this match
+  const matchTeams = matchDetails ? [
+    {
+      team_id: matchDetails.home_team_id,
+      team_name: matchDetails.home_team_name || matchDetails.teams?.[0] || 'Home Team'
+    },
+    {
+      team_id: matchDetails.away_team_id,
+      team_name: matchDetails.away_team_name || matchDetails.teams?.[1] || 'Away Team'
+    }
+  ] : [];
 
   const addGoalMutation = useMutation({
     mutationFn: async (goalData: any) => {
@@ -94,8 +92,8 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
       match_id: matchId,
       minute: parseInt(minute),
       is_own_goal: isOwnGoal,
-      player_id: selectedPlayerId ? parseInt(selectedPlayerId) : null,
-      team_id: null // We don't need team_id anymore since we use dummy players
+      player_id: isOwnGoal ? null : (selectedPlayerId ? parseInt(selectedPlayerId) : null),
+      team_id: isOwnGoal ? (selectedTeamId ? parseInt(selectedTeamId) : null) : null
     };
 
     console.log('Submitting goal data:', goalData);
@@ -103,7 +101,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
   };
 
   // Get unique teams from players
-  const teams = matchDetails?.teams || [];
+  const teams = matchTeams || [];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -148,21 +146,15 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({ matchId, onSuccess }) => {
         </div>
       ) : (
         <div>
-          <Label htmlFor="player">Player (Autogol)</Label>
-          <Select onValueChange={setSelectedPlayerId} value={selectedPlayerId}>
+          <Label htmlFor="team">Tim (Autogol)</Label>
+          <Select onValueChange={setSelectedTeamId} value={selectedTeamId}>
             <SelectTrigger>
-              <SelectValue placeholder="Select player who scored own goal" />
+              <SelectValue placeholder="Select team that scored own goal" />
             </SelectTrigger>
             <SelectContent>
-              {/* Show dummy players from both teams for autogol selection */}
-              {team1Players.filter((player: any) => player.is_dummy_player).map((player: any) => (
-                <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                  {player.first_name} {player.last_name} (Autogol)
-                </SelectItem>
-              ))}
-              {team2Players.filter((player: any) => player.is_dummy_player).map((player: any) => (
-                <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                  {player.first_name} {player.last_name} (Autogol)
+              {teams.map((team: any) => (
+                <SelectItem key={team.team_id} value={team.team_id.toString()}>
+                  AUTOGOL {team.team_name}
                 </SelectItem>
               ))}
             </SelectContent>

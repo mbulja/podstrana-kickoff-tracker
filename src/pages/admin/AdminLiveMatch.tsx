@@ -41,7 +41,8 @@ const AdminLiveMatch = () => {
   const [goalForm, setGoalForm] = useState({ 
     player_id: '', 
     goal_minute: '', 
-    is_own_goal: false
+    is_own_goal: false,
+    team_id: ''
   });
   const [cardForm, setCardForm] = useState({ player_id: '', card_type_id: '1', minute: '' });
   const [penaltyForm, setPenaltyForm] = useState({ penalty_home: '', penalty_away: '' });
@@ -94,19 +95,17 @@ const AdminLiveMatch = () => {
     enabled: !!matchId && !isNaN(matchId)
   });
 
-  // Fetch team 1 players with dummy players (for autogols)
-  const { data: team1Players = [] } = useQuery({
-    queryKey: ['team1-players-admin', matchDetails?.home_team_id],
-    queryFn: () => apiClient.get(api.admin.getPlayersByTeamAdmin(matchDetails?.home_team_id)),
-    enabled: !!matchDetails?.home_team_id
-  });
-
-  // Fetch team 2 players with dummy players (for autogols)
-  const { data: team2Players = [] } = useQuery({
-    queryKey: ['team2-players-admin', matchDetails?.away_team_id],
-    queryFn: () => apiClient.get(api.admin.getPlayersByTeamAdmin(matchDetails?.away_team_id)),
-    enabled: !!matchDetails?.away_team_id
-  });
+  // Get teams for this match
+  const matchTeams = matchDetails ? [
+    {
+      team_id: matchDetails.home_team_id,
+      team_name: matchDetails.home_team_name || matchDetails.teams?.[0] || 'Home Team'
+    },
+    {
+      team_id: matchDetails.away_team_id,
+      team_name: matchDetails.away_team_name || matchDetails.teams?.[1] || 'Away Team'
+    }
+  ] : [];
 
   // Fetch goals for this match from PUBLIC endpoint (same as goals work)
   const { data: goals = [], refetch: refetchGoals } = useQuery({
@@ -195,7 +194,7 @@ const AdminLiveMatch = () => {
       queryClient.invalidateQueries({ queryKey: ['public-match-goals'] });
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Goal added successfully" });
-      setGoalForm({ player_id: '', goal_minute: '', is_own_goal: false });
+      setGoalForm({ player_id: '', goal_minute: '', is_own_goal: false, team_id: '' });
     },
     onError: (error) => {
       console.error('Error adding goal:', error);
@@ -286,6 +285,7 @@ const AdminLiveMatch = () => {
     console.log('Goal form state:', goalForm);
     console.log('Is own goal:', goalForm.is_own_goal);
     console.log('Player ID:', goalForm.player_id);
+    console.log('Team ID:', goalForm.team_id);
     console.log('Goal minute:', goalForm.goal_minute);
     console.log('=== END GOAL FORM DEBUG ===');
     
@@ -295,8 +295,13 @@ const AdminLiveMatch = () => {
       return;
     }
     
-    if (!goalForm.player_id) {
-      toast({ title: "Igrač je obavezan", variant: "destructive" });
+    if (goalForm.is_own_goal && !goalForm.team_id) {
+      toast({ title: "Tim je obavezan za autogol", variant: "destructive" });
+      return;
+    }
+    
+    if (!goalForm.is_own_goal && !goalForm.player_id) {
+      toast({ title: "Igrač je obavezan za regularni gol", variant: "destructive" });
       return;
     }
     
@@ -305,8 +310,8 @@ const AdminLiveMatch = () => {
       match_id: matchId,
       minute: parseInt(goalForm.goal_minute),
       is_own_goal: goalForm.is_own_goal,
-      player_id: parseInt(goalForm.player_id),
-      team_id: null // We don't need team_id anymore since we use dummy players
+      player_id: goalForm.is_own_goal ? null : parseInt(goalForm.player_id),
+      team_id: goalForm.is_own_goal ? parseInt(goalForm.team_id) : null
     };
     
     console.log('=== SENDING TO BACKEND ===');
@@ -378,8 +383,8 @@ const AdminLiveMatch = () => {
   console.log('Goals data:', goals);
   console.log('Cards data:', cards);
   console.log('Match players:', matchPlayers);
-  console.log('Team 1 players:', team1Players);
-  console.log('Team 2 players:', team2Players);
+  console.log('Match teams:', matchTeams);
+  console.log('Match players:', matchPlayers);
   console.log('Current API base URL:', api.admin.getGoals(1).split('/api/')[0]);
   console.log('=== END DEBUG ===');
 
@@ -500,7 +505,8 @@ const AdminLiveMatch = () => {
                     onCheckedChange={(checked) => setGoalForm(prev => ({ 
                       ...prev, 
                       is_own_goal: checked as boolean,
-                      player_id: '' // Reset player selection when changing type
+                      player_id: '', // Reset player selection when changing type
+                      team_id: ''    // Reset team selection when changing type
                     }))}
                   />
                   <Label htmlFor="is_own_goal">Own Goal</Label>
@@ -528,24 +534,18 @@ const AdminLiveMatch = () => {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <Label>Player (Autogol)</Label>
+                    <Label>Tim (Autogol)</Label>
                     <Select 
-                      value={goalForm.player_id} 
-                      onValueChange={(value) => setGoalForm(prev => ({ ...prev, player_id: value }))}
+                      value={goalForm.team_id} 
+                      onValueChange={(value) => setGoalForm(prev => ({ ...prev, team_id: value }))}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select player who scored own goal" />
+                        <SelectValue placeholder="Select team that scored own goal" />
                       </SelectTrigger>
                       <SelectContent>
-                        {/* Show dummy players from both teams for autogol selection */}
-                        {team1Players.filter((player: any) => player.is_dummy_player).map((player: any) => (
-                          <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                            {player.first_name} {player.last_name} (Autogol)
-                          </SelectItem>
-                        ))}
-                        {team2Players.filter((player: any) => player.is_dummy_player).map((player: any) => (
-                          <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                            {player.first_name} {player.last_name} (Autogol)
+                        {matchTeams.map((team: any) => (
+                          <SelectItem key={team.team_id} value={team.team_id.toString()}>
+                            AUTOGOL {team.team_name}
                           </SelectItem>
                         ))}
                       </SelectContent>
