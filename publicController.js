@@ -160,6 +160,7 @@ exports.getTopScorersByCategory = async (req, res) => {
       JOIN
           teams t ON p.team_id = t.team_id
       WHERE
+          p.first_name != 'Autogol' AND
           p.player_id IN (
               SELECT player_id
               FROM goals
@@ -343,6 +344,7 @@ exports.getTopScorers = async (req, res) => {
     JOIN
         teams t ON p.team_id = t.team_id
     WHERE
+        p.first_name != 'Autogol' AND
         p.player_id IN (
             SELECT player_id
             FROM goals

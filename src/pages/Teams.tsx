@@ -306,9 +306,9 @@ const Teams = () => {
         <CardContent>
           {playersLoading ? (
             <div className="text-center py-8">Loading players...</div>
-          ) : players.length > 0 ? (
+          ) : players.filter(player => player.first_name !== 'Autogol').length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {players.map((player) => (
+              {players.filter(player => player.first_name !== 'Autogol').map((player) => (
                 <div key={player.player_id} className="p-4 border rounded-lg hover:shadow-md transition-shadow">
                   <div className="font-medium">{player.first_name} {player.last_name}</div>
                   <div className="text-sm text-gray-600">
