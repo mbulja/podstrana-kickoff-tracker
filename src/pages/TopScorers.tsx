@@ -52,7 +52,7 @@ const TopScorers = () => {
   const scorersWithRank = topScorers.map((scorer, index) => ({
     ...scorer,
     rank: index + 1,
-    total_goals: scorer.goals_scored || scorer.total_goals || 0
+    total_goals: parseInt(scorer.goals_scored) || 0
   }));
 
   console.log('Top scorers data:', topScorers);
