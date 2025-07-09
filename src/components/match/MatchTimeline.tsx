@@ -15,9 +15,16 @@ interface TimelineEvent {
 interface MatchTimelineProps {
   timeline: TimelineEvent[];
   duration?: number;
+  homeTeamName?: string;
+  awayTeamName?: string;
 }
 
-const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }) => {
+const MatchTimeline: React.FC<MatchTimelineProps> = ({ 
+  timeline, 
+  duration = 40, 
+  homeTeamName, 
+  awayTeamName 
+}) => {
   const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
 
   if (!timeline || timeline.length === 0) return null;
@@ -29,8 +36,10 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({ timeline, duration = 40 }
 
   // Get all unique team names to determine home/away positioning
   const allTeams = [...new Set(timeline.map(e => e.team_name))];
-  const homeTeam = allTeams[0]; // First team is considered home
-  const awayTeam = allTeams[1]; // Second team is considered away
+  
+  // Use provided team names if available, otherwise fallback to timeline order
+  const homeTeam = homeTeamName || allTeams[0]; // Use provided home team
+  const awayTeam = awayTeamName || allTeams[1]; // Use provided away team
 
   // Helper function to get the team that benefits from the goal (including own goals)
   const getBeneficiaryTeam = (event: TimelineEvent) => {

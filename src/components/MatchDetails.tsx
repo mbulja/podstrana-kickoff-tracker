@@ -174,6 +174,8 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               <MatchTimeline 
                 timeline={timeline} 
                 duration={matchDuration}
+                homeTeamName={formattedMatchDetails.home_team_name}
+                awayTeamName={formattedMatchDetails.away_team_name}
               />
 
               {/* Goals and Cards Summary */}
