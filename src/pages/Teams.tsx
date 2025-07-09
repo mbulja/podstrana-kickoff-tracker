@@ -185,12 +185,7 @@ const Teams = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
         <button 
-          onClick={() => {
-            console.log('🔴 BUTTON CLICKED - Going back to teams list');
-            console.log('🔴 Current selectedTeam:', selectedTeam);
-            setSelectedTeam(null);
-            console.log('🔴 setSelectedTeam(null) called');
-          }}
+          onClick={() => setSelectedTeam(null)}
           className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -417,7 +412,7 @@ const Teams = () => {
                       </h3>
                     </div>
                     <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
-                      <div className="w-16 h-16 bg-gray-50 rounded flex-shrink-0 relative overflow-hidden">
+                      <div className="w-16 h-16 bg-gray-50 rounded flex-shrink-0 relative overflow-hidden pointer-events-none">
                         {imageLoading[team.team_id] && (
                           <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
                             <Users className="w-6 h-6 text-gray-400 animate-pulse" />
@@ -436,7 +431,8 @@ const Teams = () => {
                             loading="eager"
                             style={{ 
                               minHeight: imageLoading[team.team_id] ? '0' : 'auto',
-                              display: imageLoading[team.team_id] ? 'none' : 'block'
+                              display: imageLoading[team.team_id] ? 'none' : 'block',
+                              pointerEvents: 'none'
                             }}
                           />
                         ) : (
@@ -447,7 +443,14 @@ const Teams = () => {
                           )
                         )}
                       </div>
-                      <Button variant="outline" className="flex-shrink-0">
+                      <Button 
+                        variant="outline" 
+                        className="flex-shrink-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedTeam(team);
+                        }}
+                      >
                         View Details
                       </Button>
                     </div>
