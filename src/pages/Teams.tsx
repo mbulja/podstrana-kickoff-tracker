@@ -366,6 +366,20 @@ const Teams = () => {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
+          {/* Move button to the very top, outside any other components */}
+          <div className="mb-6">
+            <Button 
+              onClick={() => {
+                console.log('🔙 STANDALONE Button clicked - clearing selectedTeam');
+                setSelectedTeam(null);
+              }}
+              variant="outline"
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Povratak na ekipe
+            </Button>
+          </div>
           <TeamDetails />
         </div>
       </div>
