@@ -186,9 +186,16 @@ const Teams = () => {
       {/* Move button outside of any potential conflict zones */}
       <div className="bg-white p-4 rounded-lg shadow-sm border">
         <Button 
-          onClick={() => {
-            console.log('🔙 Back to teams button clicked - should go back now');
+          onClick={(e) => {
+            console.log('🔙 BEFORE - selectedTeam:', selectedTeam?.team_name);
+            console.log('🔙 Button clicked - stopping propagation');
+            e.stopPropagation();
+            e.preventDefault();
             setSelectedTeam(null);
+            console.log('🔙 AFTER - should be null now');
+            setTimeout(() => {
+              console.log('🔙 DELAYED CHECK - selectedTeam:', selectedTeam?.team_name);
+            }, 100);
           }}
           className="flex items-center gap-2"
         >
