@@ -6,17 +6,20 @@ const db = require('../db'); // Assuming you have a database connection
 const pool = require('../db'); // Assuming you have a database connection
 const Goal = require('../models/goalsModel'); // Add this missing import
 
-// Cloudinary konfiguracija
-const cloudinary = require('cloudinary').v2;
-
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const uploadPath = path.join(__dirname, '../uploads2');
+    if (!fs.existsSync(uploadPath)) {
+      fs.mkdirSync(uploadPath, { recursive: true });
+    }
+    cb(null, uploadPath);
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1E9) + path.extname(file.originalname);
+    cb(null, uniqueName);
+  }
 });
-
-// Configure multer for file uploads with memory storage for Cloudinary
-const storage = multer.memoryStorage();
 
 const upload = multer({
   storage: storage,
@@ -88,53 +91,67 @@ exports.deleteNews = async (req, res) => {
   }
 };
 
-// Upload endpoint with Cloudinary
+// Upload endpoint with enhanced debugging
 exports.uploadImage = async (req, res) => {
   try {
-    console.log('=== CLOUDINARY UPLOAD DEBUG START ===');
+    console.log('=== UPLOAD DEBUG START ===');
+    console.log('Request body:', req.body);
+    console.log('Request file:', req.file);
     
     const folder = req.body.folder || 'general';
+    const originalPath = req.file.path;
+    const filename = req.file.filename;
     
-    // Map folder names for better organization
-    const folderMapping = {
-      'team-photos': 'team_photos',
-      'sponsors-photos': 'sponsor_photos', 
-      'news-images': 'news_images',
-      'general': 'general'
-    };
+    console.log('Folder:', folder);
+    console.log('Original path:', originalPath);
+    console.log('Filename:', filename);
+    console.log('__dirname:', __dirname);
     
-    const cloudinaryFolder = `turnir_podstrana/${folderMapping[folder] || 'general'}`;
+    // Create the target folder in uploads2 instead of public
+    const targetDir = path.join(__dirname, '../uploads2', folder);
+    console.log('Target directory:', targetDir);
     
-    console.log('Uploading to folder:', cloudinaryFolder);
+    if (!fs.existsSync(targetDir)) {
+      console.log('Creating target directory...');
+      fs.mkdirSync(targetDir, { recursive: true });
+      console.log('Target directory created');
+    } else {
+      console.log('Target directory already exists');
+    }
     
-    // Upload to Cloudinary using buffer
-    const uploadResult = await new Promise((resolve, reject) => {
-      cloudinary.uploader.upload_stream(
-        {
-          folder: cloudinaryFolder,
-          resource_type: 'image',
-          transformation: [
-            { quality: 'auto' },
-            { fetch_format: 'auto' }
-          ]
-        },
-        (error, result) => {
-          if (error) {
-            console.error('Cloudinary upload error:', error);
-            reject(error);
-          } else {
-            resolve(result);
-          }
-        }
-      ).end(req.file.buffer);
-    });
+    // Move file to correct folder
+    const targetPath = path.join(targetDir, filename);
+    console.log('Target path:', targetPath);
     
-    console.log('Cloudinary upload successful:', uploadResult.secure_url);
-    console.log('=== CLOUDINARY UPLOAD DEBUG END ===');
+    // Check if original file exists before moving
+    if (!fs.existsSync(originalPath)) {
+      console.error('Original file does not exist:', originalPath);
+      return res.status(500).json({ error: 'Original file not found' });
+    }
+    
+    console.log('Moving file from', originalPath, 'to', targetPath);
+    fs.renameSync(originalPath, targetPath);
+    
+    // Verify the file was moved successfully
+    if (fs.existsSync(targetPath)) {
+      console.log('File moved successfully');
+    } else {
+      console.error('File was not moved successfully');
+      return res.status(500).json({ error: 'File move failed' });
+    }
+    
+    const imagePath = `/${folder}/${filename}`;
+    console.log('Final image path:', imagePath);
+    
+    // List files in target directory for debugging
+    const filesInDir = fs.readdirSync(targetDir);
+    console.log('Files in target directory:', filesInDir);
+    
+    console.log('=== UPLOAD DEBUG END ===');
     
     res.json({ 
       message: 'Image uploaded successfully',
-      imagePath: uploadResult.secure_url
+      imagePath: imagePath 
     });
   } catch (error) {
     console.error('Upload error:', error);

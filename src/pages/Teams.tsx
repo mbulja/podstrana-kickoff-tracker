@@ -181,26 +181,16 @@ const Teams = () => {
     }
   }, [teams]);
 
-  const TeamDetails = () => {
-    console.log('🏆 TeamDetails rendering, selectedTeam:', selectedTeam?.team_name);
-    
-    return (
+  const TeamDetails = () => (
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
         <Button 
-          onClick={() => {
-            console.log('🔄 Button clicked - forcing back to teams');
-            // Force immediate state reset
-            setSelectedTeam(null);
-            // Also force component re-render 
-            setTimeout(() => setSelectedTeam(null), 10);
-          }}
+          onClick={() => setSelectedTeam(null)}
           variant="outline"
           className="flex items-center gap-2"
-          type="button"
         >
           <ArrowLeft className="w-4 h-4" />
-          Povratak na ekipe
+          Back to Teams
         </Button>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
@@ -333,8 +323,7 @@ const Teams = () => {
         </CardContent>
       </Card>
     </div>
-    );
-  };
+  );
 
   if (categoriesLoading) {
     return (
