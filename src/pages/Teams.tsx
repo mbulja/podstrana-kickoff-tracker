@@ -181,37 +181,72 @@ const Teams = () => {
     }
   }, [teams]);
 
-  const TeamDetails = () => (
-    <div className="space-y-6">
-      {/* Move button outside of any potential conflict zones */}
-      <div className="bg-white p-4 rounded-lg shadow-sm border">
-        <button 
-          onClick={(e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            console.log('🔙 Back to teams button clicked - should go back now');
-            setSelectedTeam(null);
-          }}
-          className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium touch-manipulation border-0 outline-none"
-          style={{ 
-            touchAction: 'manipulation',
-            WebkitTapHighlightColor: 'transparent',
-            zIndex: 1000
-          }}
-          type="button"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Povratak na ekipe
-        </button>
-      </div>
-      
-      <div className="flex items-center gap-4 mb-6">
-        <div className="flex-1">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
-            {selectedTeam.team_name}
-          </h2>
+  const TeamDetails = () => {
+    // Add ESC key handler
+    useEffect(() => {
+      const handleEsc = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          console.log('🔄 ESC pressed - going back');
+          setSelectedTeam(null);
+        }
+      };
+      document.addEventListener('keydown', handleEsc);
+      return () => document.removeEventListener('keydown', handleEsc);
+    }, []);
+
+    return (
+      <div className="space-y-6">
+        {/* Multiple ways to go back */}
+        <div className="flex justify-between items-center bg-white p-4 rounded-lg shadow-sm border">
+          <button 
+            onClick={() => {
+              console.log('🔙 Primary back button clicked');
+              setSelectedTeam(null);
+            }}
+            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Povratak na ekipe
+          </button>
+          
+          {/* Alternative X button */}
+          <button 
+            onClick={() => {
+              console.log('❌ X button clicked');
+              setSelectedTeam(null);
+            }}
+            className="p-2 bg-gray-200 hover:bg-gray-300 rounded-full transition-colors"
+            title="Zatvorit"
+          >
+            <span className="text-gray-600 text-xl">×</span>
+          </button>
         </div>
-      </div>
+        
+        {/* Breadcrumb navigation */}
+        <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+          <span 
+            className="cursor-pointer hover:text-blue-600 underline"
+            onClick={() => {
+              console.log('🍞 Breadcrumb clicked');
+              setSelectedTeam(null);
+            }}
+          >
+            Sve ekipe
+          </span>
+          <span className="mx-2">›</span>
+          <span className="font-medium">{selectedTeam.team_name}</span>
+          <div className="text-xs mt-1 text-gray-500">
+            Pritisnite ESC ili kliknite "Sve ekipe" za povratak
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-4 mb-6">
+          <div className="flex-1">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
+              {selectedTeam.team_name}
+            </h2>
+          </div>
+        </div>
 
       {/* Team Photo and Basic Info */}
       <Card>
@@ -337,7 +372,8 @@ const Teams = () => {
         </CardContent>
       </Card>
     </div>
-  );
+    );
+  };
 
   if (categoriesLoading) {
     return (
