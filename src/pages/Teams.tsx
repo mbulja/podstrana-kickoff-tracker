@@ -191,15 +191,18 @@ const Teams = () => {
     console.log('🔍 TeamDetails rendering for team:', selectedTeam?.team_name, 'category:', activeCategory);
     
     return (
-      <div className="space-y-6">
+      <div className="space-y-6" key={`team-details-${activeCategory}-${selectedTeam?.team_id}`}>
         <div className="flex items-center gap-4 mb-6">
-          <button 
+          <Button 
+            key={`back-btn-${activeCategory}-${selectedTeam?.team_id}`}
             onClick={handleBackToTeams}
-            className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 gap-2"
+            variant="outline"
+            className="flex items-center gap-2"
+            type="button"
           >
             <ArrowLeft className="w-4 h-4" />
             Povratak na ekipe
-          </button>
+          </Button>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
             {selectedTeam.team_name}
