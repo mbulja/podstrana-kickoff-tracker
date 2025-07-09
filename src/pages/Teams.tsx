@@ -185,12 +185,15 @@ const Teams = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
         <Button 
-          onClick={() => setSelectedTeam(null)}
+          onClick={() => {
+            console.log('🔄 Going back to teams list');
+            setSelectedTeam(null);
+          }}
           variant="outline"
           className="flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Teams
+          Povratak na ekipe
         </Button>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
