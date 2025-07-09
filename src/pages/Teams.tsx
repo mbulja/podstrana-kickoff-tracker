@@ -403,7 +403,7 @@ const Teams = () => {
             </div>
           ) : teams.length > 0 ? (
             teams.map((team) => (
-              <Card key={team.team_id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedTeam(team)}>
+              <Card key={team.team_id} className="hover:shadow-lg transition-shadow">
                 <CardContent className="p-4 md:p-6">
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
                     <div className="flex-1 min-w-0">
@@ -412,7 +412,7 @@ const Teams = () => {
                       </h3>
                     </div>
                     <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
-                      <div className="w-16 h-16 bg-gray-50 rounded flex-shrink-0 relative overflow-hidden pointer-events-none">
+                      <div className="w-16 h-16 bg-gray-50 rounded flex-shrink-0 relative overflow-hidden">
                         {imageLoading[team.team_id] && (
                           <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
                             <Users className="w-6 h-6 text-gray-400 animate-pulse" />
