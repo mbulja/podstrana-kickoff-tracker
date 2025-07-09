@@ -181,20 +181,25 @@ const Teams = () => {
     }
   }, [teams]);
 
-  const TeamDetails = () => (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4 mb-6">
-        <Button 
-          onClick={() => {
-            console.log('🔙 Back button clicked for category:', activeCategory);
-            setSelectedTeam(null);
-          }}
-          variant="outline"
-          className="flex items-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Povratak na ekipe
-        </Button>
+  const TeamDetails = () => {
+    console.log('🔍 TeamDetails rendering for team:', selectedTeam?.team_name, 'category:', activeCategory);
+    
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-4 mb-6">
+          <Button 
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              console.log('🔙 Back button clicked for category:', activeCategory, 'team:', selectedTeam?.team_name);
+              setSelectedTeam(null);
+            }}
+            variant="outline"
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Povratak na ekipe
+          </Button>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
             {selectedTeam.team_name}
@@ -327,6 +332,7 @@ const Teams = () => {
       </Card>
     </div>
   );
+};
 
   if (categoriesLoading) {
     return (
