@@ -185,8 +185,14 @@ const Teams = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
         <button 
-          onClick={() => setSelectedTeam(null)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            console.log('🔙 Back to teams button clicked');
+            setSelectedTeam(null);
+          }}
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium touch-manipulation"
+          style={{ touchAction: 'manipulation' }}
         >
           <ArrowLeft className="w-4 h-4" />
           Povratak na ekipe
@@ -403,7 +409,14 @@ const Teams = () => {
             </div>
           ) : teams.length > 0 ? (
             teams.map((team) => (
-              <Card key={team.team_id} className="hover:shadow-lg transition-shadow">
+              <Card 
+                key={team.team_id} 
+                className="hover:shadow-lg transition-shadow cursor-pointer" 
+                onClick={(e) => {
+                  console.log('🖱️ Card clicked for team:', team.team_name);
+                  setSelectedTeam(team);
+                }}
+              >
                 <CardContent className="p-4 md:p-6">
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
                     <div className="flex-1 min-w-0">
