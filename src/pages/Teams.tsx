@@ -184,36 +184,23 @@ const Teams = () => {
   const TeamDetails = () => {
     console.log('🏆 TeamDetails rendering, selectedTeam:', selectedTeam?.team_name);
     
-    const handleBackClick = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      console.log('🔄 Back button clicked! Current selectedTeam:', selectedTeam?.team_name);
-      console.log('🔄 Setting selectedTeam to null...');
-      setSelectedTeam(null);
-      console.log('🔄 selectedTeam should now be null');
-    };
-
     return (
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
         <Button 
-          onClick={handleBackClick}
+          onClick={() => {
+            console.log('🔄 Button clicked - forcing back to teams');
+            // Force immediate state reset
+            setSelectedTeam(null);
+            // Also force component re-render 
+            setTimeout(() => setSelectedTeam(null), 10);
+          }}
           variant="outline"
           className="flex items-center gap-2"
           type="button"
         >
           <ArrowLeft className="w-4 h-4" />
           Povratak na ekipe
-        </Button>
-        {/* Novi backup button */}
-        <Button 
-          onClick={() => window.location.reload()}
-          variant="secondary"
-          className="flex items-center gap-2"
-          type="button"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          ← Sve ekipe
         </Button>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
