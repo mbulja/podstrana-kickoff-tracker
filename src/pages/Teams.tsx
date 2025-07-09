@@ -185,7 +185,7 @@ const Teams = () => {
     console.log('🔍 TeamDetails rendering for team:', selectedTeam?.team_name, 'category:', activeCategory);
     
     return (
-      <div className="space-y-6">
+      <div className="space-y-6" key={`team-details-${activeCategory}-${selectedTeam?.team_id}`}>
         <div className="flex items-center gap-4 mb-6">
           <Button 
             onClick={(e) => {
@@ -193,6 +193,8 @@ const Teams = () => {
               e.stopPropagation();
               console.log('🔙 Back button clicked for category:', activeCategory, 'team:', selectedTeam?.team_name);
               setSelectedTeam(null);
+              // Force re-render by updating state
+              setActiveCategory(prev => prev);
             }}
             variant="outline"
             className="flex items-center gap-2"
