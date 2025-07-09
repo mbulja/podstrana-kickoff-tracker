@@ -158,158 +158,144 @@ const Teams = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
-        <div className="container mx-auto px-4 py-8">
-          
-          {/* Back Button */}
-          <div className="mb-6">
-            <Button 
-              onClick={goBackToTeams}
-              variant="outline"
-              className="flex items-center gap-2 hover:bg-gray-50 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Povratak na ekipe
-            </Button>
-          </div>
-
-          {/* Team Header */}
-          <div className="mb-8 text-center">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
-              {selectedTeam.team_name}
-            </h1>
-            <p className="text-gray-600 flex items-center justify-center gap-2">
-              <Trophy className="w-5 h-5" />
-              {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
-            </p>
-          </div>
-
-          {/* Team Photo - Large and centered */}
-          <div className="mb-8">
-            <Card className="overflow-hidden">
-              <div className="aspect-video w-full max-w-2xl mx-auto bg-gray-100 relative">
-                {imageLoading[selectedTeam.team_id] && (
-                  <div className="absolute inset-0 flex items-center justify-center animate-pulse">
-                    <div className="text-center text-gray-500">
-                      <Users className="w-16 h-16 mx-auto mb-3" />
-                      <p>Učitava se slika...</p>
-                    </div>
-                  </div>
-                )}
-                
-                {selectedTeam.team_photo && !imageErrors[selectedTeam.team_id] ? (
-                  <img
-                    src={getImageUrl(selectedTeam.team_photo)}
-                    alt={selectedTeam.team_name}
-                    className={`w-full h-full object-cover transition-opacity duration-300 ${
-                      imageLoading[selectedTeam.team_id] ? 'opacity-0' : 'opacity-100'
-                    }`}
-                    onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
-                    onLoad={() => handleImageLoad(selectedTeam.team_id, selectedTeam.team_photo)}
-                    loading="eager"
-                  />
-                ) : (
-                  !imageLoading[selectedTeam.team_id] && (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <div className="text-center text-gray-500">
-                        <Users className="w-16 h-16 mx-auto mb-3" />
-                        <p className="text-lg">Nema dostupne slike ekipe</p>
-                      </div>
-                    </div>
-                  )
-                )}
+        <div className="container mx-auto px-4 py-12">
+          <div className="space-y-6">
+            <div className="flex items-center gap-4 mb-6">
+              <Button 
+                onClick={goBackToTeams}
+                variant="outline"
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Povratak na ekipe
+              </Button>
+              <div className="flex-1">
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
+                  {selectedTeam.team_name}
+                </h2>
               </div>
-            </Card>
-          </div>
+            </div>
 
-          {/* Statistics Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {/* Goals Scored */}
-            <Card className="text-center border-green-200 bg-green-50">
+            {/* Team Photo and Basic Info */}
+            <Card>
               <CardContent className="p-6">
-                <div className="flex items-center justify-center mb-3">
-                  <Target className="w-8 h-8 text-green-600" />
-                </div>
-                <div className="text-4xl font-bold text-green-600 mb-2">
-                  {statsLoading ? '...' : teamStats?.goals_scored || 0}
-                </div>
-                <p className="text-green-700 font-medium">Postignuti golovi</p>
-              </CardContent>
-            </Card>
-
-            {/* Goals Conceded */}
-            <Card className="text-center border-red-200 bg-red-50">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-center mb-3">
-                  <Target className="w-8 h-8 text-red-600 rotate-180" />
-                </div>
-                <div className="text-4xl font-bold text-red-600 mb-2">
-                  {statsLoading ? '...' : teamStats?.goals_conceded || 0}
-                </div>
-                <p className="text-red-700 font-medium">Primljeni golovi</p>
-              </CardContent>
-            </Card>
-
-            {/* Average Age */}
-            <Card className="text-center border-blue-200 bg-blue-50">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-center mb-3">
-                  <Users className="w-8 h-8 text-blue-600" />
-                </div>
-                <div className="text-4xl font-bold text-blue-600 mb-2">
-                  {statsLoading ? '...' : teamStats?.average_age || 'N/A'}
-                </div>
-                <p className="text-blue-700 font-medium">Prosječna dob</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Players Section */}
-          <Card>
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-gray-800 flex items-center justify-center gap-2">
-                <Users className="w-6 h-6" />
-                Igrači ekipe
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {playersLoading ? (
-                <div className="text-center py-8">
-                  <div className="animate-pulse">
-                    <Users className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-                    <p className="text-gray-500">Učitavaju se igrači...</p>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <div className="w-full h-64 md:h-96 lg:h-[450px] bg-gray-50 rounded-lg relative overflow-hidden">
+                      {imageLoading[selectedTeam.team_id] && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
+                          <div className="text-center text-gray-500">
+                            <Users className="w-12 h-12 mx-auto mb-2 animate-pulse" />
+                            <p className="text-sm">Loading...</p>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {selectedTeam.team_photo && !imageErrors[selectedTeam.team_id] ? (
+                        <img
+                          src={getImageUrl(selectedTeam.team_photo)}
+                          alt={selectedTeam.team_name}
+                          className={`w-full h-full object-cover rounded-lg transition-opacity duration-300 ${
+                            imageLoading[selectedTeam.team_id] ? 'opacity-0' : 'opacity-100'
+                          }`}
+                          onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
+                          onLoad={() => handleImageLoad(selectedTeam.team_id, selectedTeam.team_photo)}
+                          loading="eager"
+                        />
+                      ) : (
+                        !imageLoading[selectedTeam.team_id] && (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <div className="text-center text-gray-500">
+                              <Users className="w-12 h-12 mx-auto mb-2" />
+                              <p>No team photo available</p>
+                              {selectedTeam.team_photo && imageErrors[selectedTeam.team_id] && (
+                                <div className="mt-2 text-xs text-red-500">
+                                  <p>Failed to load photo</p>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <h3 className="text-xl md:text-2xl font-bold text-gray-800 leading-tight break-words">
+                      {selectedTeam.team_name}
+                    </h3>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <MapPin className="w-4 h-4 flex-shrink-0" />
+                      <span>Podstrana, Croatia</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Trophy className="w-4 h-4 flex-shrink-0" />
+                      <span className="break-words">
+                        Kategorija: {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              ) : players.filter(player => player.first_name !== 'Autogol').length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {players.filter(player => player.first_name !== 'Autogol').map((player, index) => (
-                    <div 
-                      key={player.player_id} 
-                      className="p-4 border rounded-lg hover:shadow-lg transition-all duration-200 hover:border-blue-300 bg-white"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
-                          {index + 1}
-                        </div>
-                        <div>
-                          <div className="font-semibold text-gray-800">
-                            {player.first_name} {player.last_name}
-                          </div>
-                          <div className="text-sm text-gray-500">
-                            Rođen: {formatDate(player.birth_date)}
-                          </div>
+              </CardContent>
+            </Card>
+
+            {/* Team Statistics */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Statistike ekipe</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {statsLoading ? (
+                  <div className="text-center py-8">Loading statistics...</div>
+                ) : (
+                  <div className="grid md:grid-cols-3 gap-6 text-center">
+                    <div>
+                      <div className="text-3xl font-bold text-blue-600 mb-2">
+                        {teamStats?.average_age || 'N/A'}
+                      </div>
+                      <div className="text-gray-600">Prosječna dob</div>
+                    </div>
+                    <div>
+                      <div className="text-3xl font-bold text-green-600 mb-2">
+                        {teamStats?.goals_scored || 0}
+                      </div>
+                      <div className="text-gray-600">Postignuti golovi</div>
+                    </div>
+                    <div>
+                      <div className="text-3xl font-bold text-red-600 mb-2">
+                        {teamStats?.goals_conceded || 0}
+                      </div>
+                      <div className="text-gray-600">Primljeni golovi</div>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Players List */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Igrači ekipe</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {playersLoading ? (
+                  <div className="text-center py-8">Loading players...</div>
+                ) : players.filter(player => player.first_name !== 'Autogol').length > 0 ? (
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {players.filter(player => player.first_name !== 'Autogol').map((player) => (
+                      <div key={player.player_id} className="p-4 border rounded-lg hover:shadow-md transition-shadow">
+                        <div className="font-medium">{player.first_name} {player.last_name}</div>
+                        <div className="text-sm text-gray-600">
+                          {formatDate(player.birth_date)}
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <Users className="w-16 h-16 mx-auto mb-3 text-gray-400" />
-                  <p className="text-gray-500 text-lg">Nema registriranih igrača za ovu ekipu</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-gray-500">No players found for this team</div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     );
