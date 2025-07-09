@@ -181,28 +181,37 @@ const Teams = () => {
     }
   }, [teams]);
   
-  // Create a memoized callback for back button
-  const handleBackToTeams = useCallback(() => {
-    console.log('🔙 BACK BUTTON CLICKED - Category:', activeCategory, 'Team:', selectedTeam?.team_name);
+  // Simplest possible back button function
+  const goBackToTeams = () => {
+    console.log('GOING BACK - CATEGORY:', activeCategory);
     setSelectedTeam(null);
-  }, [activeCategory, selectedTeam]);
+  };
 
-  const TeamDetails = () => {
-    console.log('🔍 TeamDetails rendering for team:', selectedTeam?.team_name, 'category:', activeCategory);
-    
+  if (selectedTeam) {
     return (
-      <div className="space-y-6" key={`team-details-${activeCategory}-${selectedTeam?.team_id}`}>
-        <div className="flex items-center gap-4 mb-6">
-          <Button 
-            key={`back-btn-${activeCategory}-${selectedTeam?.team_id}`}
-            onClick={handleBackToTeams}
-            variant="outline"
-            className="flex items-center gap-2"
-            type="button"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Povratak na ekipe
-          </Button>
+      <div className="min-h-screen bg-gray-50">
+        <Navigation />
+        <div className="container mx-auto px-4 py-8">
+          {/* SIMPLE BACK BUTTON */}
+          <div style={{marginBottom: '20px'}}>
+            <button 
+              onClick={goBackToTeams}
+              style={{
+                padding: '10px 20px',
+                border: '1px solid #ccc',
+                backgroundColor: 'white',
+                borderRadius: '5px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+              onMouseEnter={(e) => (e.target as HTMLElement).style.backgroundColor = '#f0f0f0'}
+              onMouseLeave={(e) => (e.target as HTMLElement).style.backgroundColor = 'white'}
+            >
+              ← Povratak na ekipe
+            </button>
+          </div>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
             {selectedTeam.team_name}
@@ -365,7 +374,7 @@ const Teams = () => {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
-          <TeamDetails />
+          {/* Team details content will be rendered here */}
         </div>
       </div>
     );
