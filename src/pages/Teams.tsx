@@ -185,24 +185,16 @@ const Teams = () => {
     <div className="space-y-6">
       {/* Move button outside of any potential conflict zones */}
       <div className="bg-white p-4 rounded-lg shadow-sm border">
-        <button 
-          onClick={(e) => {
-            e.stopPropagation();
-            e.preventDefault();
+        <Button 
+          onClick={() => {
             console.log('🔙 Back to teams button clicked - should go back now');
             setSelectedTeam(null);
           }}
-          className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium touch-manipulation border-0 outline-none"
-          style={{ 
-            touchAction: 'manipulation',
-            WebkitTapHighlightColor: 'transparent',
-            zIndex: 1000
-          }}
-          type="button"
+          className="flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" />
           Povratak na ekipe
-        </button>
+        </Button>
       </div>
       
       <div className="flex items-center gap-4 mb-6">
