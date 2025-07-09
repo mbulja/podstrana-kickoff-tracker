@@ -49,187 +49,149 @@ const Teams = () => {
         apiClient.get(api.public.getPlayersByTeam(team.team_id))
       );
       
-      const playersArrays = await Promise.all(playerPromises);
-      return playersArrays.flat();
+      const playerResults = await Promise.all(playerPromises);
+      return playerResults.flat();
     },
-    enabled: !!activeCategory && teams.length > 0,
+    enabled: teams.length > 0,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
-  // Fetch team statistics when a team is selected with optimized caching
-  const { data: teamStats, isLoading: statsLoading } = useQuery({
-    queryKey: ['teamStats', selectedTeam?.team_id],
-    queryFn: () => apiClient.get(api.public.getTeamStatistics(selectedTeam.team_id)),
-    enabled: !!selectedTeam,
-    staleTime: 3 * 60 * 1000, // 3 minutes
-    gcTime: 5 * 60 * 1000, // 5 minutes cache
-  });
-
-  // Fetch players for selected team with optimized caching
+  // Fetch players for selected team
   const { data: players = [], isLoading: playersLoading } = useQuery({
     queryKey: ['players', selectedTeam?.team_id],
-    queryFn: () => apiClient.get(api.public.getPlayersByTeam(selectedTeam.team_id)),
+    queryFn: () => selectedTeam ? apiClient.get(api.public.getPlayersByTeam(selectedTeam.team_id)) : [],
     enabled: !!selectedTeam,
-    staleTime: 5 * 60 * 1000, // 5 minutes - players don't change often
-    gcTime: 10 * 60 * 1000, // 10 minutes cache
+    staleTime: 5 * 60 * 1000,
   });
 
-  // Function to determine if we should use "Ekipa" or "Ekipe" based on the last digit
-  const getTeamLabel = (count: number) => {
-    const lastDigit = count % 10;
-    if ([1, 5, 6, 7, 8, 9, 0].includes(lastDigit)) {
-      return 'Ekipa';
-    } else if ([2, 3, 4].includes(lastDigit)) {
-      return 'Ekipe';
+  // Calculate team statistics
+  const { data: teamStats, isLoading: statsLoading } = useQuery({
+    queryKey: ['teamStats', selectedTeam?.team_id],
+    queryFn: async () => {
+      if (!selectedTeam || !players.length) return null;
+
+      // Calculate average age from players
+      const validPlayers = players.filter(p => p.birth_date && p.first_name !== 'Autogol');
+      const averageAge = validPlayers.length > 0 
+        ? Math.round(validPlayers.reduce((sum, player) => {
+            const age = new Date().getFullYear() - new Date(player.birth_date).getFullYear();
+            return sum + age;
+          }, 0) / validPlayers.length)
+        : null;
+
+      return {
+        average_age: averageAge,
+        goals_scored: 0, // Placeholder - will need proper goals API
+        goals_conceded: 0 // Placeholder - will need proper goals API
+      };
+    },
+    enabled: !!selectedTeam && players.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Helper function to get image URL - check for direct URLs first
+  const getImageUrl = (imagePath: string): string => {
+    if (!imagePath) return '';
+    
+    // If it's already a full URL (starts with http), use it directly
+    if (imagePath.startsWith('http')) {
+      return imagePath;
     }
-    return 'Ekipa'; // fallback
+    
+    // Otherwise, use the old API function
+    return getTeamImageUrl(imagePath);
   };
 
-  // Function to determine if we should use "Igrač" or "Igrača" based on the last digit
-  const getPlayerLabel = (count: number) => {
-    const lastDigit = count % 10;
-    if (lastDigit === 1) {
-      return 'Igrač';
-    } else {
-      return 'Igrača';
-    }
-  };
-
-  // Helper function to get the correct image URL - Fixed to match sponsor logic
-  const getImageUrl = (teamPhoto: string) => {
-    console.log('🏆 TEAMS - Processing team image path:', teamPhoto);
-    
-    if (!teamPhoto) return null;
-    
-    // If it's already a full URL, use it as is
-    if (teamPhoto.startsWith('http')) {
-      console.log('✅ TEAMS - Using full URL:', teamPhoto);
-      return teamPhoto;
-    }
-    
-    // Check for local Lovable uploads (like sponsors)
-    if (teamPhoto.startsWith('/lovable-uploads/') || teamPhoto.includes('lovable-uploads')) {
-      const localUrl = teamPhoto.startsWith('/') ? teamPhoto : `/${teamPhoto}`;
-      console.log('📁 TEAMS - Using local upload:', localUrl);
-      return localUrl;
-    }
-    
-    // If it starts with /, it's the new format from backend
-    if (teamPhoto.startsWith('/')) {
-      const backendUrl = 'https://turnir-backend.onrender.com';
-      const fullUrl = `${backendUrl}/uploads2${teamPhoto}`;
-      console.log('🏆 TEAMS - Constructed team URL:', fullUrl);
-      return fullUrl;
-    }
-    
-    // Fallback for old format
-    const fullUrl = `https://turnir-backend.onrender.com/uploads2/team-photos/${teamPhoto}`;
-    console.log('🏆 TEAMS - Fallback team URL:', fullUrl);
-    return fullUrl;
-  };
-
-  // Function to format date to dd.mm.yyyy
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}.${month}.${year}`;
-  };
-
-  const handleImageError = (teamId: string, originalPath: string) => {
-    console.log('🖼️ MOBILE/DESKTOP - Image failed to load for team:', teamId);
-    console.log('📸 MOBILE/DESKTOP - Original path:', originalPath);
-    console.log('🔗 MOBILE/DESKTOP - Attempted URL:', getImageUrl(originalPath));
-    console.log('📱 MOBILE/DESKTOP - User agent:', navigator.userAgent);
-    console.log('📱 MOBILE/DESKTOP - Is mobile:', /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
+  // Image error handling
+  const handleImageError = (teamId: string, imagePath: string) => {
+    console.log(`Image failed to load for team ${teamId}, path: ${imagePath}`);
     setImageErrors(prev => ({ ...prev, [teamId]: true }));
     setImageLoading(prev => ({ ...prev, [teamId]: false }));
   };
 
-  const handleImageLoad = (teamId: string, originalPath: string) => {
-    console.log('✅ MOBILE/DESKTOP - Team image loaded successfully:', originalPath);
-    console.log('🔗 MOBILE/DESKTOP - Final URL used:', getImageUrl(originalPath));
-    console.log('📱 MOBILE/DESKTOP - Is mobile:', /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
-    setImageErrors(prev => ({ ...prev, [teamId]: false }));
+  const handleImageLoad = (teamId: string, imagePath: string) => {
+    console.log(`Image loaded successfully for team ${teamId}, path: ${imagePath}`);
     setImageLoading(prev => ({ ...prev, [teamId]: false }));
   };
 
-  // Preload team images to improve loading experience
+  // Image loading initialization
   useEffect(() => {
     if (teams.length > 0) {
+      const loadingState: Record<string, boolean> = {};
       teams.forEach((team: any) => {
-        if (team.team_photo && !imageLoading[team.team_id]) {
-          setImageLoading(prev => ({ ...prev, [team.team_id]: true }));
-          const teamImageUrl = getImageUrl(team.team_photo);
-          if (teamImageUrl) {
-            const img = new Image();
-            img.onload = () => {
-              console.log('🚀 Preloaded team image:', team.team_name);
-              setImageLoading(prev => ({ ...prev, [team.team_id]: false }));
-            };
-            img.onerror = () => {
-              console.log('❌ Failed to preload team image:', team.team_name);
-              setImageErrors(prev => ({ ...prev, [team.team_id]: true }));
-              setImageLoading(prev => ({ ...prev, [team.team_id]: false }));
-            };
-            img.src = teamImageUrl;
-          }
+        if (team.team_photo) {
+          loadingState[team.team_id] = true;
         }
       });
+      setImageLoading(loadingState);
     }
   }, [teams]);
-  
+
+  // Date formatting
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('hr-HR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  };
+
+  // Determine player counts for stats
+  const getPlayerCountForCategory = (categoryId: string) => {
+    return allPlayers.filter(player => 
+      player.team_id && 
+      teams.some((team: any) => team.team_id === player.team_id) &&
+      player.first_name !== 'Autogol'
+    ).length;
+  };
+
   // Simplest possible back button function
   const goBackToTeams = () => {
     console.log('GOING BACK - CATEGORY:', activeCategory);
     setSelectedTeam(null);
   };
 
+  // Team details view
   if (selectedTeam) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-8">
-          {/* SIMPLE BACK BUTTON */}
-          <div style={{marginBottom: '20px'}}>
-            <button 
+          
+          {/* Back Button */}
+          <div className="mb-6">
+            <Button 
               onClick={goBackToTeams}
-              style={{
-                padding: '10px 20px',
-                border: '1px solid #ccc',
-                backgroundColor: 'white',
-                borderRadius: '5px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-              onMouseEnter={(e) => (e.target as HTMLElement).style.backgroundColor = '#f0f0f0'}
-              onMouseLeave={(e) => (e.target as HTMLElement).style.backgroundColor = 'white'}
+              variant="outline"
+              className="flex items-center gap-2 hover:bg-gray-50 transition-colors"
             >
-              ← Povratak na ekipe
-            </button>
+              <ArrowLeft className="w-4 h-4" />
+              Povratak na ekipe
+            </Button>
           </div>
-        <div className="flex-1">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
-            {selectedTeam.team_name}
-          </h2>
-        </div>
-      </div>
 
-      {/* Team Photo and Basic Info */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <div className="w-full h-64 md:h-96 lg:h-[450px] bg-gray-50 rounded-lg relative overflow-hidden">
+          {/* Team Header */}
+          <div className="mb-8 text-center">
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
+              {selectedTeam.team_name}
+            </h1>
+            <p className="text-gray-600 flex items-center justify-center gap-2">
+              <Trophy className="w-5 h-5" />
+              {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
+            </p>
+          </div>
+
+          {/* Team Photo - Large and centered */}
+          <div className="mb-8">
+            <Card className="overflow-hidden">
+              <div className="aspect-video w-full max-w-2xl mx-auto bg-gray-100 relative">
                 {imageLoading[selectedTeam.team_id] && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
+                  <div className="absolute inset-0 flex items-center justify-center animate-pulse">
                     <div className="text-center text-gray-500">
-                      <Users className="w-12 h-12 mx-auto mb-2 animate-pulse" />
-                      <p className="text-sm">Loading...</p>
+                      <Users className="w-16 h-16 mx-auto mb-3" />
+                      <p>Učitava se slika...</p>
                     </div>
                   </div>
                 )}
@@ -238,143 +200,180 @@ const Teams = () => {
                   <img
                     src={getImageUrl(selectedTeam.team_photo)}
                     alt={selectedTeam.team_name}
-                    className={`w-full h-full object-cover rounded-lg transition-opacity duration-300 ${
+                    className={`w-full h-full object-cover transition-opacity duration-300 ${
                       imageLoading[selectedTeam.team_id] ? 'opacity-0' : 'opacity-100'
                     }`}
                     onError={() => handleImageError(selectedTeam.team_id, selectedTeam.team_photo)}
                     onLoad={() => handleImageLoad(selectedTeam.team_id, selectedTeam.team_photo)}
                     loading="eager"
-                    style={{ 
-                      minHeight: imageLoading[selectedTeam.team_id] ? '0' : 'auto',
-                      display: imageLoading[selectedTeam.team_id] ? 'none' : 'block'
-                    }}
                   />
                 ) : (
                   !imageLoading[selectedTeam.team_id] && (
                     <div className="w-full h-full flex items-center justify-center">
                       <div className="text-center text-gray-500">
-                        <Users className="w-12 h-12 mx-auto mb-2" />
-                        <p>No team photo available</p>
-                        {selectedTeam.team_photo && imageErrors[selectedTeam.team_id] && (
-                          <div className="mt-2 text-xs text-red-500">
-                            <p>Failed to load photo</p>
-                          </div>
-                        )}
+                        <Users className="w-16 h-16 mx-auto mb-3" />
+                        <p className="text-lg">Nema dostupne slike ekipe</p>
                       </div>
                     </div>
                   )
                 )}
               </div>
-            </div>
-            <div className="space-y-4">
-              <h3 className="text-xl md:text-2xl font-bold text-gray-800 leading-tight break-words">
-                {selectedTeam.team_name}
-              </h3>
-              <div className="flex items-center gap-2 text-gray-600">
-                <MapPin className="w-4 h-4 flex-shrink-0" />
-                <span>Podstrana, Croatia</span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600">
-                <Trophy className="w-4 h-4 flex-shrink-0" />
-                <span className="break-words">
-                  Kategorija: {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
-                </span>
-              </div>
-            </div>
+            </Card>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Team Statistics */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Statistike ekipe</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {statsLoading ? (
-            <div className="text-center py-8">Loading statistics...</div>
-          ) : (
-            <div className="grid md:grid-cols-3 gap-6 text-center">
-              <div>
-                <div className="text-3xl font-bold text-blue-600 mb-2">
-                  {teamStats?.average_age || 'N/A'}
+          {/* Statistics Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            {/* Goals Scored */}
+            <Card className="text-center border-green-200 bg-green-50">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-center mb-3">
+                  <Target className="w-8 h-8 text-green-600" />
                 </div>
-                <div className="text-gray-600">Prosječna dob</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-green-600 mb-2">
-                  {teamStats?.goals_scored || 0}
+                <div className="text-4xl font-bold text-green-600 mb-2">
+                  {statsLoading ? '...' : teamStats?.goals_scored || 0}
                 </div>
-                <div className="text-gray-600">Postignuti golovi</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-red-600 mb-2">
-                  {teamStats?.goals_conceded || 0}
-                </div>
-                <div className="text-gray-600">Primljeni golovi</div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                <p className="text-green-700 font-medium">Postignuti golovi</p>
+              </CardContent>
+            </Card>
 
-      {/* Players List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Igrači ekipe</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {playersLoading ? (
-            <div className="text-center py-8">Loading players...</div>
-          ) : players.filter(player => player.first_name !== 'Autogol').length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {players.filter(player => player.first_name !== 'Autogol').map((player) => (
-                <div key={player.player_id} className="p-4 border rounded-lg hover:shadow-md transition-shadow">
-                  <div className="font-medium">{player.first_name} {player.last_name}</div>
-                  <div className="text-sm text-gray-600">
-                    {formatDate(player.birth_date)}
+            {/* Goals Conceded */}
+            <Card className="text-center border-red-200 bg-red-50">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-center mb-3">
+                  <Target className="w-8 h-8 text-red-600 rotate-180" />
+                </div>
+                <div className="text-4xl font-bold text-red-600 mb-2">
+                  {statsLoading ? '...' : teamStats?.goals_conceded || 0}
+                </div>
+                <p className="text-red-700 font-medium">Primljeni golovi</p>
+              </CardContent>
+            </Card>
+
+            {/* Average Age */}
+            <Card className="text-center border-blue-200 bg-blue-50">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-center mb-3">
+                  <Users className="w-8 h-8 text-blue-600" />
+                </div>
+                <div className="text-4xl font-bold text-blue-600 mb-2">
+                  {statsLoading ? '...' : teamStats?.average_age || 'N/A'}
+                </div>
+                <p className="text-blue-700 font-medium">Prosječna dob</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Players Section */}
+          <Card>
+            <CardHeader className="text-center">
+              <CardTitle className="text-2xl text-gray-800 flex items-center justify-center gap-2">
+                <Users className="w-6 h-6" />
+                Igrači ekipe
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {playersLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-pulse">
+                    <Users className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+                    <p className="text-gray-500">Učitavaju se igrači...</p>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8 text-gray-500">No players found for this team</div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
-};
+              ) : players.filter(player => player.first_name !== 'Autogol').length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {players.filter(player => player.first_name !== 'Autogol').map((player, index) => (
+                    <div 
+                      key={player.player_id} 
+                      className="p-4 border rounded-lg hover:shadow-lg transition-all duration-200 hover:border-blue-300 bg-white"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                          {index + 1}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-gray-800">
+                            {player.first_name} {player.last_name}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            Rođen: {formatDate(player.birth_date)}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <Users className="w-16 h-16 mx-auto mb-3 text-gray-400" />
+                  <p className="text-gray-500 text-lg">Nema registriranih igrača za ovu ekipu</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   if (categoriesLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Loading categories...</div>
+          <div className="text-center py-8">
+            <div className="animate-pulse">
+              <Users className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+              <p className="text-xl text-gray-600">Loading categories...</p>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
-  // NEW VERSION - Don't render content until we have categories and active category
-  if (!activeCategory) {
+  if (teamsLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Preparing teams...</div>
+          {/* Category Tabs */}
+          <div className="flex justify-center mb-8">
+            <div className="flex gap-2 bg-white p-2 rounded-lg shadow-sm">
+              {categories.map((category: any) => (
+                <button
+                  key={category.category_id}
+                  onClick={() => setActiveCategory(category.category_id.toString())}
+                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                    activeCategory === category.category_id.toString()
+                      ? 'bg-blue-500 text-white'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  {category.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          
+          <div className="text-center py-8">
+            <div className="animate-pulse">
+              <Users className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+              <p className="text-xl text-gray-600">Loading teams...</p>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
-  if (selectedTeam) {
+  if (teamsError) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
         <div className="container mx-auto px-4 py-12">
-          {/* Team details content will be rendered here */}
+          <div className="text-center py-8">
+            <p className="text-xl text-red-600">Error loading teams: {teamsError.message}</p>
+          </div>
         </div>
       </div>
     );
@@ -383,118 +382,129 @@ const Teams = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
       <Navigation />
-      
       <div className="container mx-auto px-4 py-12">
+        {/* Header */}
         <div className="text-center mb-12">
-          <Users className="w-16 h-16 mx-auto text-blue-600 mb-4" />
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Prijavljene ekipe</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Pregledajte sve ekipe koje sudjeluju u turniru u različitim kategorijama
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+            Ekipe
+          </h1>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Upoznajte se s našim ekipama i igračima koji sudjeluju u turniru.
           </p>
         </div>
 
         {/* Category Tabs */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-gray-100 p-1 rounded-lg">
+        <div className="flex justify-center mb-8">
+          <div className="flex gap-2 bg-white p-2 rounded-lg shadow-sm">
             {categories.map((category: any) => (
               <button
                 key={category.category_id}
                 onClick={() => setActiveCategory(category.category_id.toString())}
-                className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition-all duration-200 ${
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   activeCategory === category.category_id.toString()
-                    ? 'bg-white text-blue-600 shadow-md'
-                    : 'text-gray-600 hover:text-gray-800'
+                    ? 'bg-blue-500 text-white'
+                    : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                <Trophy className="w-4 h-4" />
                 {category.name}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Teams List */}
-        <div className="space-y-4">
-          {teamsLoading ? (
-            <div className="text-center py-12">
-              <div className="text-lg text-gray-600">Loading teams...</div>
-            </div>
-          ) : teamsError ? (
-            <div className="text-center py-12">
-              <div className="text-lg text-red-600">Error loading teams. Please check if your backend is running.</div>
-            </div>
-          ) : teams.length > 0 ? (
-            teams.map((team) => (
-              <Card key={team.team_id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedTeam(team)}>
-                <CardContent className="p-4 md:p-6">
-                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg md:text-xl font-bold text-gray-800 mb-2 leading-tight break-words">
-                        {team.team_name}
-                      </h3>
-                    </div>
-                    <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
-                      <div className="w-16 h-16 bg-gray-50 rounded flex-shrink-0 relative overflow-hidden">
-                        {imageLoading[team.team_id] && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
-                            <Users className="w-6 h-6 text-gray-400 animate-pulse" />
-                          </div>
-                        )}
-                        
-                        {team.team_photo && !imageErrors[team.team_id] ? (
-                          <img 
-                            src={getImageUrl(team.team_photo)} 
-                            alt={team.team_name}
-                            className={`w-full h-full object-cover rounded transition-opacity duration-300 ${
-                              imageLoading[team.team_id] ? 'opacity-0' : 'opacity-100'
-                            }`}
-                            onError={() => handleImageError(team.team_id, team.team_photo)}
-                            onLoad={() => handleImageLoad(team.team_id, team.team_photo)}
-                            loading="eager"
-                            style={{ 
-                              minHeight: imageLoading[team.team_id] ? '0' : 'auto',
-                              display: imageLoading[team.team_id] ? 'none' : 'block'
-                            }}
-                          />
-                        ) : (
-                          !imageLoading[team.team_id] && (
-                            <div className="w-full h-full flex items-center justify-center">
-                              <Users className="w-8 h-8 text-gray-400" />
-                            </div>
-                          )
-                        )}
-                      </div>
-                      <Button variant="outline" className="flex-shrink-0">
-                        View Details
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          ) : (
-            <div className="text-center py-12">
-              <div className="text-lg text-gray-600">No teams found for this category</div>
-            </div>
-          )}
-        </div>
-
         {/* Category Stats */}
-        <div className="mt-12 bg-white rounded-xl shadow-lg p-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-            {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name} - statistike
-          </h2>
-          <div className="grid md:grid-cols-2 gap-6 text-center">
-            <div>
-              <div className="text-3xl font-bold text-blue-600 mb-2">{teams.length}</div>
-              <div className="text-gray-600">{getTeamLabel(teams.length)}</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-green-600 mb-2">{allPlayers.length}</div>
-              <div className="text-gray-600">{getPlayerLabel(allPlayers.length)}</div>
+        <div className="mb-8">
+          <div className="bg-white rounded-lg p-6 shadow-sm">
+            <div className="grid md:grid-cols-3 gap-6 text-center">
+              <div>
+                <div className="text-3xl font-bold text-blue-600 mb-2">
+                  {teams.length}
+                </div>
+                <div className="text-gray-600">Ekipa</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-green-600 mb-2">
+                  {getPlayerCountForCategory(activeCategory)}
+                </div>
+                <div className="text-gray-600">Igrača</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-purple-600 mb-2">
+                  {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name || 'N/A'}
+                </div>
+                <div className="text-gray-600">Kategorija</div>
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Teams Grid */}
+        {teams.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="bg-white rounded-lg p-8 shadow-sm">
+              <Users className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+              <h3 className="text-xl font-semibold text-gray-700 mb-2">No Teams Found</h3>
+              <p className="text-gray-500">
+                No teams are available for the selected category.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {teams.map((team: any) => (
+              <Card 
+                key={team.team_id} 
+                className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer group"
+                onClick={() => setSelectedTeam(team)}
+              >
+                <div className="aspect-video bg-gray-100 relative overflow-hidden">
+                  {imageLoading[team.team_id] && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
+                      <div className="text-center text-gray-500">
+                        <Users className="w-12 h-12 mx-auto mb-2 animate-pulse" />
+                        <p className="text-sm">Loading...</p>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {team.team_photo && !imageErrors[team.team_id] ? (
+                    <img
+                      src={getImageUrl(team.team_photo)}
+                      alt={team.team_name}
+                      className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${
+                        imageLoading[team.team_id] ? 'opacity-0' : 'opacity-100'
+                      }`}
+                      onError={() => handleImageError(team.team_id, team.team_photo)}
+                      onLoad={() => handleImageLoad(team.team_id, team.team_photo)}
+                      loading="lazy"
+                    />
+                  ) : (
+                    !imageLoading[team.team_id] && (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <div className="text-center text-gray-500">
+                          <Users className="w-12 h-12 mx-auto mb-2" />
+                          <p>No photo</p>
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+                <CardContent className="p-6">
+                  <h3 className="text-xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors">
+                    {team.team_name}
+                  </h3>
+                  <div className="flex items-center gap-2 text-gray-600 mb-4">
+                    <MapPin className="w-4 h-4 flex-shrink-0" />
+                    <span>Podstrana, Croatia</span>
+                  </div>
+                  <Button className="w-full" variant="outline">
+                    View Details
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
