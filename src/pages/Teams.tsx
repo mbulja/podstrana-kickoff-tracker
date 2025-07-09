@@ -185,7 +185,12 @@ const Teams = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
         <button 
-          onClick={() => setSelectedTeam(null)}
+          onClick={() => {
+            console.log('🔴 BUTTON CLICKED - Going back to teams list');
+            console.log('🔴 Current selectedTeam:', selectedTeam);
+            setSelectedTeam(null);
+            console.log('🔴 setSelectedTeam(null) called');
+          }}
           className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
