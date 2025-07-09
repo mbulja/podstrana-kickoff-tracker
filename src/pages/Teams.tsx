@@ -183,20 +183,29 @@ const Teams = () => {
 
   const TeamDetails = () => (
     <div className="space-y-6">
-      <div className="flex items-center gap-4 mb-6">
+      {/* Move button outside of any potential conflict zones */}
+      <div className="bg-white p-4 rounded-lg shadow-sm border">
         <button 
           onClick={(e) => {
             e.stopPropagation();
             e.preventDefault();
-            console.log('🔙 Back to teams button clicked');
+            console.log('🔙 Back to teams button clicked - should go back now');
             setSelectedTeam(null);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium touch-manipulation"
-          style={{ touchAction: 'manipulation' }}
+          className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium touch-manipulation border-0 outline-none"
+          style={{ 
+            touchAction: 'manipulation',
+            WebkitTapHighlightColor: 'transparent',
+            zIndex: 1000
+          }}
+          type="button"
         >
           <ArrowLeft className="w-4 h-4" />
           Povratak na ekipe
         </button>
+      </div>
+      
+      <div className="flex items-center gap-4 mb-6">
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
             {selectedTeam.team_name}
