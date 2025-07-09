@@ -423,6 +423,8 @@ const Teams = () => {
                 className="hover:shadow-lg transition-shadow cursor-pointer" 
                 onClick={(e) => {
                   console.log('🖱️ Card clicked for team:', team.team_name);
+                  console.log('🖼️ Team has photo:', !!team.team_photo);
+                  console.log('📱 Current selectedTeam:', selectedTeam?.team_name || 'none');
                   setSelectedTeam(team);
                 }}
               >
