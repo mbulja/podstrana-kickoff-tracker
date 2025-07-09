@@ -183,27 +183,6 @@ const Teams = () => {
 
   const TeamDetails = () => (
     <div className="space-y-6">
-      {/* Move button outside of any potential conflict zones */}
-      <div className="bg-white p-4 rounded-lg shadow-sm border">
-        <Button 
-          onClick={(e) => {
-            console.log('🔙 BEFORE - selectedTeam:', selectedTeam?.team_name);
-            console.log('🔙 Button clicked - stopping propagation');
-            e.stopPropagation();
-            e.preventDefault();
-            setSelectedTeam(null);
-            console.log('🔙 AFTER - should be null now');
-            setTimeout(() => {
-              console.log('🔙 DELAYED CHECK - selectedTeam:', selectedTeam?.team_name);
-            }, 100);
-          }}
-          className="flex items-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Povratak na ekipe
-        </Button>
-      </div>
-      
       <div className="flex items-center gap-4 mb-6">
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
