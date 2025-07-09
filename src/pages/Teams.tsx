@@ -181,18 +181,26 @@ const Teams = () => {
     }
   }, [teams]);
 
-  const TeamDetails = () => (
+  const TeamDetails = () => {
+    console.log('🏆 TeamDetails rendering, selectedTeam:', selectedTeam?.team_name);
+    
+    const handleBackClick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🔄 Back button clicked! Current selectedTeam:', selectedTeam?.team_name);
+      console.log('🔄 Setting selectedTeam to null...');
+      setSelectedTeam(null);
+      console.log('🔄 selectedTeam should now be null');
+    };
+
+    return (
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
         <Button 
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('🔄 Going back to teams list');
-            setSelectedTeam(null);
-          }}
+          onClick={handleBackClick}
           variant="outline"
           className="flex items-center gap-2"
+          type="button"
         >
           <ArrowLeft className="w-4 h-4" />
           Povratak na ekipe
@@ -328,7 +336,8 @@ const Teams = () => {
         </CardContent>
       </Card>
     </div>
-  );
+    );
+  };
 
   if (categoriesLoading) {
     return (
