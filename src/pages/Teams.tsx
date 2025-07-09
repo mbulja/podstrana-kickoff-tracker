@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Navigation from '../components/Navigation';
 import { Users, Trophy, Target, Calendar, ArrowLeft, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -180,28 +180,26 @@ const Teams = () => {
       });
     }
   }, [teams]);
+  
+  // Create a memoized callback for back button
+  const handleBackToTeams = useCallback(() => {
+    console.log('🔙 BACK BUTTON CLICKED - Category:', activeCategory, 'Team:', selectedTeam?.team_name);
+    setSelectedTeam(null);
+  }, [activeCategory, selectedTeam]);
 
   const TeamDetails = () => {
     console.log('🔍 TeamDetails rendering for team:', selectedTeam?.team_name, 'category:', activeCategory);
     
     return (
-      <div className="space-y-6" key={`team-details-${activeCategory}-${selectedTeam?.team_id}`}>
+      <div className="space-y-6">
         <div className="flex items-center gap-4 mb-6">
-          <Button 
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              console.log('🔙 Back button clicked for category:', activeCategory, 'team:', selectedTeam?.team_name);
-              setSelectedTeam(null);
-              // Force re-render by updating state
-              setActiveCategory(prev => prev);
-            }}
-            variant="outline"
-            className="flex items-center gap-2"
+          <button 
+            onClick={handleBackToTeams}
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             Povratak na ekipe
-          </Button>
+          </button>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
             {selectedTeam.team_name}
