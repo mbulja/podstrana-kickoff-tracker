@@ -403,7 +403,7 @@ const Teams = () => {
             </div>
           ) : teams.length > 0 ? (
             teams.map((team) => (
-              <Card key={team.team_id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedTeam(team)}>
+              <Card key={team.team_id} className="hover:shadow-lg transition-shadow">
                 <CardContent className="p-4 md:p-6">
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
                     <div className="flex-1 min-w-0">
