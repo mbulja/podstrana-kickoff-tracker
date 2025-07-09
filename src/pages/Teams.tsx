@@ -205,6 +205,16 @@ const Teams = () => {
           <ArrowLeft className="w-4 h-4" />
           Povratak na ekipe
         </Button>
+        {/* Novi backup button */}
+        <Button 
+          onClick={() => window.location.reload()}
+          variant="secondary"
+          className="flex items-center gap-2"
+          type="button"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          ← Sve ekipe
+        </Button>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
             {selectedTeam.team_name}
