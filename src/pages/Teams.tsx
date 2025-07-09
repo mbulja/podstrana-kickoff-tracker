@@ -184,14 +184,13 @@ const Teams = () => {
   const TeamDetails = () => (
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-6">
-        <Button 
+        <button 
           onClick={() => setSelectedTeam(null)}
-          variant="outline"
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Teams
-        </Button>
+          Povratak na ekipe
+        </button>
         <div className="flex-1">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight break-words">
             {selectedTeam.team_name}
