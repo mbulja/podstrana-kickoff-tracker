@@ -176,11 +176,11 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[0]}
                                   </span>
-                                  {/* Display penalty score - check if first team is home team */}
+                                  {/* Display penalty score for first team */}
                                   {match.penalty_home !== null && match.penalty_home !== undefined && 
                                    match.penalty_away !== null && match.penalty_away !== undefined && (
                                     <div className="text-sm text-gray-600 mt-1">
-                                      ({match.home_team_name === match.teams[0] ? match.penalty_home : match.penalty_away})
+                                      ({match.penalty_home})
                                     </div>
                                   )}
                                 </div>
@@ -196,11 +196,11 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[1]}
                                   </span>
-                                  {/* Display penalty score - check if second team is home team */}
+                                  {/* Display penalty score for second team */}
                                   {match.penalty_home !== null && match.penalty_home !== undefined && 
                                    match.penalty_away !== null && match.penalty_away !== undefined && (
                                     <div className="text-sm text-gray-600 mt-1">
-                                      ({match.home_team_name === match.teams[1] ? match.penalty_home : match.penalty_away})
+                                      ({match.penalty_away})
                                     </div>
                                   )}
                                 </div>
