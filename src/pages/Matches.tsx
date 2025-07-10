@@ -147,6 +147,17 @@ const Matches = () => {
                 <CardContent>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {matches.map((match: any) => {
+                      // Debug log for penalty data
+                      if (match.penalty_home !== null || match.penalty_away !== null) {
+                        console.log('Match with penalties:', {
+                          teams: match.teams,
+                          home_team_name: match.home_team_name,
+                          away_team_name: match.away_team_name,
+                          penalty_home: match.penalty_home,
+                          penalty_away: match.penalty_away,
+                          scores: match.scores
+                        });
+                      }
                       return (
                         <Card 
                           key={match.match_id} 
