@@ -173,16 +173,9 @@ const Matches = () => {
                                   {match.teams[0]}
                                 </span>
                                 <div className="text-center mx-4">
-                                  <span className="text-2xl font-bold text-blue-600">
-                                    {match.scores[0]}
-                                  </span>
-                                  {/* Display penalty score for first team */}
-                                  {match.penalty_home !== null && match.penalty_home !== undefined && 
-                                   match.penalty_away !== null && match.penalty_away !== undefined && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      ({match.penalty_home})
-                                    </div>
-                                  )}
+                                   <span className="text-2xl font-bold text-blue-600">
+                                     {match.scores[0]}
+                                   </span>
                                 </div>
                               </div>
                               
@@ -192,18 +185,11 @@ const Matches = () => {
                                 <span className="font-medium text-gray-800 flex-1 truncate">
                                   {match.teams[1]}
                                 </span>
-                                <div className="text-center mx-4">
-                                  <span className="text-2xl font-bold text-blue-600">
-                                    {match.scores[1]}
-                                  </span>
-                                  {/* Display penalty score for second team */}
-                                  {match.penalty_home !== null && match.penalty_home !== undefined && 
-                                   match.penalty_away !== null && match.penalty_away !== undefined && (
-                                    <div className="text-sm text-gray-600 mt-1">
-                                      ({match.penalty_away})
-                                    </div>
-                                  )}
-                                </div>
+                                 <div className="text-center mx-4">
+                                   <span className="text-2xl font-bold text-blue-600">
+                                     {match.scores[1]}
+                                   </span>
+                                 </div>
                               </div>
                             </div>
 
