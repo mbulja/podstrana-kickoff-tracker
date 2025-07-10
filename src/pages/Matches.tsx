@@ -176,10 +176,11 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[0]}
                                   </span>
-                                  {/* Display penalty score if available */}
-                                  {match.penalty_home !== null && match.penalty_home !== undefined && (
+                                  {/* Display penalty score - check if first team is home team */}
+                                  {match.penalty_home !== null && match.penalty_home !== undefined && 
+                                   match.penalty_away !== null && match.penalty_away !== undefined && (
                                     <div className="text-sm text-gray-600 mt-1">
-                                      ({match.penalty_home})
+                                      ({match.home_team_name === match.teams[0] ? match.penalty_home : match.penalty_away})
                                     </div>
                                   )}
                                 </div>
@@ -195,10 +196,11 @@ const Matches = () => {
                                   <span className="text-2xl font-bold text-blue-600">
                                     {match.scores[1]}
                                   </span>
-                                  {/* Display penalty score if available */}
-                                  {match.penalty_away !== null && match.penalty_away !== undefined && (
+                                  {/* Display penalty score - check if second team is home team */}
+                                  {match.penalty_home !== null && match.penalty_home !== undefined && 
+                                   match.penalty_away !== null && match.penalty_away !== undefined && (
                                     <div className="text-sm text-gray-600 mt-1">
-                                      ({match.penalty_away})
+                                      ({match.home_team_name === match.teams[1] ? match.penalty_home : match.penalty_away})
                                     </div>
                                   )}
                                 </div>
