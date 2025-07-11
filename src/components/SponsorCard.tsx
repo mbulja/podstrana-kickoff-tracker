@@ -73,36 +73,36 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   };
 
   const getTierSize = (tier?: string) => {
-    if (!tier) return 'h-80 text-sm';
+    if (!tier) return 'h-32 text-sm';
     
     switch (tier.toLowerCase()) {
       case 'gold':
-        return 'h-96 text-xl';
+        return 'h-40 text-xl';
       case 'silver':
-        return 'h-88 text-lg';
+        return 'h-36 text-lg';
       case 'bronze':
-        return 'h-84 text-base';
+        return 'h-32 text-base';
       default:
-        return 'h-80 text-sm';
+        return 'h-32 text-sm';
     }
   };
 
   const sponsorImageUrl = sponsor.logo_url ? getSponsorImageUrl(sponsor.logo_url) : null;
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
-      <CardContent className="p-6">
-        <div className="flex justify-between items-start mb-4">
-          <h3 className="text-xl font-bold text-gray-900">{sponsor.name}</h3>
+    <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 hover:scale-105 bg-gradient-to-br from-background to-background/80 border-2 hover:border-primary/20">
+      <CardContent className="p-4">
+        <div className="flex justify-between items-start mb-3 min-h-[2.5rem]">
+          <h3 className="text-lg font-bold text-foreground leading-tight pr-2 flex-1">{sponsor.name}</h3>
           {sponsor.tier && (
-            <Badge className={getTierColor(sponsor.tier)}>
+            <Badge className={`${getTierColor(sponsor.tier)} flex-shrink-0 shadow-md`}>
               {sponsor.tier}
             </Badge>
           )}
         </div>
 
         {/* Image container with loading state */}
-        <div className={`mb-4 flex items-center justify-center bg-gray-50 rounded-lg ${getTierSize(sponsor.tier)} relative overflow-hidden`}>
+        <div className={`mb-3 flex items-center justify-center bg-muted/30 rounded-lg ${getTierSize(sponsor.tier)} relative overflow-hidden border border-border/50`}>
           {imageLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
               <div className="text-center text-gray-500">
@@ -143,7 +143,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
         </div>
 
         {sponsor.description && (
-          <p className="text-gray-600 mb-4 text-sm leading-relaxed">
+          <p className="text-muted-foreground mb-3 text-sm leading-relaxed line-clamp-3">
             {sponsor.description}
           </p>
         )}
@@ -153,7 +153,7 @@ const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
             variant="outline" 
             size="sm"
             onClick={() => window.open(sponsor.website_url, '_blank')}
-            className="w-full"
+            className="w-full hover:bg-primary hover:text-primary-foreground transition-colors"
           >
             <ExternalLink className="w-4 h-4 mr-2" />
             Visit Website
