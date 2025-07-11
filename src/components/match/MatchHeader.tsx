@@ -112,6 +112,27 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
           </div>
         </div>
       </div>
+      
+      {/* Penalties section - only show if both penalty scores exist */}
+      {(matchDetails.penalty_home !== null && matchDetails.penalty_home !== undefined && 
+        matchDetails.penalty_away !== null && matchDetails.penalty_away !== undefined) && (
+        <div className="mt-2 sm:mt-3">
+          <div className="text-center text-xs sm:text-sm text-gray-600 mb-1">Penali</div>
+          <div className="flex justify-center items-center gap-4 sm:gap-8">
+            <div className="text-center">
+              <div className="text-lg sm:text-xl font-semibold text-blue-500">
+                {matchDetails.penalty_home}
+              </div>
+            </div>
+            <div className="text-sm sm:text-lg font-bold text-gray-400">-</div>
+            <div className="text-center">
+              <div className="text-lg sm:text-xl font-semibold text-red-500">
+                {matchDetails.penalty_away}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
