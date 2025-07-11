@@ -77,20 +77,22 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
       </div>
 
       <div>
-        <Label htmlFor="team1_id">Team 1</Label>
+        <Label htmlFor="team1_id" className="flex items-center gap-2">
+          🏠 Domaći tim
+        </Label>
         <Select 
           onValueChange={(value) => setValue('team1_id', parseInt(value))}
           disabled={!selectedCategoryId}
         >
-          <SelectTrigger>
+          <SelectTrigger className="border-green-200 focus:border-green-400">
             <SelectValue placeholder={
               !selectedCategoryId 
-                ? "Select category first" 
+                ? "Prvo odaberite kategoriju" 
                 : teamsError
-                  ? "Error loading teams"
+                  ? "Greška pri učitavanju timova"
                 : teams.length === 0 
-                  ? "No teams available" 
-                  : "Select first team"
+                  ? "Nema dostupnih timova" 
+                  : "Odaberite domaći tim"
             } />
           </SelectTrigger>
           <SelectContent>
@@ -103,26 +105,28 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
         </Select>
         {teamsError && (
           <p className="text-sm text-red-500 mt-1">
-            Error loading teams: {teamsErrorDetails?.message || 'Unknown error'}
+            Greška pri učitavanju timova: {teamsErrorDetails?.message || 'Nepoznata greška'}
           </p>
         )}
       </div>
 
       <div>
-        <Label htmlFor="team2_id">Team 2</Label>
+        <Label htmlFor="team2_id" className="flex items-center gap-2">
+          ✈️ Gostujući tim
+        </Label>
         <Select 
           onValueChange={(value) => setValue('team2_id', parseInt(value))}
           disabled={!selectedCategoryId}
         >
-          <SelectTrigger>
+          <SelectTrigger className="border-blue-200 focus:border-blue-400">
             <SelectValue placeholder={
               !selectedCategoryId 
-                ? "Select category first" 
+                ? "Prvo odaberite kategoriju" 
                 : teamsError
-                  ? "Error loading teams"
+                  ? "Greška pri učitavanju timova"
                 : teams.length === 0 
-                  ? "No teams available" 
-                  : "Select second team"
+                  ? "Nema dostupnih timova" 
+                  : "Odaberite gostujući tim"
             } />
           </SelectTrigger>
           <SelectContent>

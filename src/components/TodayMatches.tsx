@@ -114,26 +114,26 @@ const TodayMatches = () => {
 
   // Helper function to get team names from the API response
   const getTeamNames = (match: any) => {
-    // If teams array exists, use it
-    if (match.teams && Array.isArray(match.teams) && match.teams.length >= 2) {
-      return {
-        homeTeam: match.teams[0],
-        awayTeam: match.teams[1]
-      };
-    }
-    
-    // Fallback to individual team name fields
+    // If individual team name fields exist (preferred - shows home/away order)
     if (match.home_team_name && match.away_team_name) {
       return {
         homeTeam: match.home_team_name,
         awayTeam: match.away_team_name
       };
     }
+    
+    // Fallback to teams array - assume first is home, second is away
+    if (match.teams && Array.isArray(match.teams) && match.teams.length >= 2) {
+      return {
+        homeTeam: match.teams[0],
+        awayTeam: match.teams[1]
+      };
+    }
 
     // Final fallback
     return {
-      homeTeam: 'Tim A',
-      awayTeam: 'Tim B'
+      homeTeam: 'Domaći tim',
+      awayTeam: 'Gostujući tim'
     };
   };
 

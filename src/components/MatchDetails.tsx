@@ -185,26 +185,31 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
               />
 
               {/* Team Squads with Events - Responsive Layout */}
+              {/* Domaći tim uvijek lijevo, gostujući desno */}
               {(homeTeamPlayersFiltered.length > 0 || awayTeamPlayersFiltered.length > 0) && (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
-                  {/* Home Team Players */}
+                  {/* Domaći tim (lijevo) */}
                   {homeTeamPlayersFiltered.length > 0 && (
-                    <TeamSquad
-                      teamName={formattedMatchDetails.home_team_name}
-                      players={homeTeamPlayersFiltered}
-                      teamColor="blue"
-                      getPlayerEvents={getPlayerEventsForMatch}
-                    />
+                    <div className="order-1">
+                      <TeamSquad
+                        teamName={`🏠 ${formattedMatchDetails.home_team_name}`}
+                        players={homeTeamPlayersFiltered}
+                        teamColor="green"
+                        getPlayerEvents={getPlayerEventsForMatch}
+                      />
+                    </div>
                   )}
 
-                  {/* Away Team Players */}
+                  {/* Gostujući tim (desno) */}
                   {awayTeamPlayersFiltered.length > 0 && (
-                    <TeamSquad
-                      teamName={formattedMatchDetails.away_team_name}
-                      players={awayTeamPlayersFiltered}
-                      teamColor="red"
-                      getPlayerEvents={getPlayerEventsForMatch}
-                    />
+                    <div className="order-2">
+                      <TeamSquad
+                        teamName={`✈️ ${formattedMatchDetails.away_team_name}`}
+                        players={awayTeamPlayersFiltered}
+                        teamColor="blue"
+                        getPlayerEvents={getPlayerEventsForMatch}
+                      />
+                    </div>
                   )}
                 </div>
               )}
