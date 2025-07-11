@@ -192,9 +192,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                   {homeTeamPlayersFiltered.length > 0 && (
                     <div className="order-1">
                       <TeamSquad
-                        teamName={`🏠 ${formattedMatchDetails.home_team_name}`}
+                        teamName={formattedMatchDetails.home_team_name}
                         players={homeTeamPlayersFiltered}
-                        teamColor="green"
+                        teamColor="blue"
                         getPlayerEvents={getPlayerEventsForMatch}
                       />
                     </div>
@@ -204,9 +204,9 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
                   {awayTeamPlayersFiltered.length > 0 && (
                     <div className="order-2">
                       <TeamSquad
-                        teamName={`✈️ ${formattedMatchDetails.away_team_name}`}
+                        teamName={formattedMatchDetails.away_team_name}
                         players={awayTeamPlayersFiltered}
-                        teamColor="blue"
+                        teamColor="red"
                         getPlayerEvents={getPlayerEventsForMatch}
                       />
                     </div>

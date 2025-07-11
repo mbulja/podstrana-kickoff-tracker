@@ -77,14 +77,12 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
       </div>
 
       <div>
-        <Label htmlFor="team1_id" className="flex items-center gap-2">
-          🏠 Domaći tim
-        </Label>
+        <Label htmlFor="team1_id">Domaći tim</Label>
         <Select 
           onValueChange={(value) => setValue('team1_id', parseInt(value))}
           disabled={!selectedCategoryId}
         >
-          <SelectTrigger className="border-green-200 focus:border-green-400">
+          <SelectTrigger>
             <SelectValue placeholder={
               !selectedCategoryId 
                 ? "Prvo odaberite kategoriju" 
@@ -111,14 +109,12 @@ const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) =>
       </div>
 
       <div>
-        <Label htmlFor="team2_id" className="flex items-center gap-2">
-          ✈️ Gostujući tim
-        </Label>
+        <Label htmlFor="team2_id">Gostujući tim</Label>
         <Select 
           onValueChange={(value) => setValue('team2_id', parseInt(value))}
           disabled={!selectedCategoryId}
         >
-          <SelectTrigger className="border-blue-200 focus:border-blue-400">
+          <SelectTrigger>
             <SelectValue placeholder={
               !selectedCategoryId 
                 ? "Prvo odaberite kategoriju" 

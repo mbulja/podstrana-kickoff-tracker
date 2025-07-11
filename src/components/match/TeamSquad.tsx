@@ -5,7 +5,7 @@ import { Users, Target, Square } from 'lucide-react';
 interface TeamSquadProps {
   teamName: string;
   players: any[];
-  teamColor: 'blue' | 'red' | 'green';
+  teamColor: 'blue' | 'red';
   getPlayerEvents: (playerName: string) => { goals: any[]; cards: any[] };
 }
 
@@ -24,13 +24,6 @@ const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, players, teamColor, get
       text: 'text-red-700',
       playerBg: 'bg-red-100',
       playerBorder: 'border-red-300'
-    },
-    green: {
-      bg: 'bg-green-50',
-      border: 'border-green-200',
-      text: 'text-green-700',
-      playerBg: 'bg-green-100',
-      playerBorder: 'border-green-300'
     }
   };
 

@@ -169,15 +169,12 @@ const Matches = () => {
                             {/* Teams and Score */}
                             <div className="space-y-3">
                               {/* Domaći tim (home team) - uvijek na vrhu */}
-                              <div className="flex justify-between items-center bg-green-50 p-2 rounded">
-                                <div className="flex items-center gap-2 flex-1">
-                                  <span className="text-green-600">🏠</span>
-                                  <span className="font-medium text-gray-800 truncate">
-                                    {match.home_team_name || match.teams[0]}
-                                  </span>
-                                </div>
+                              <div className="flex justify-between items-center">
+                                <span className="font-medium text-gray-800 flex-1 truncate">
+                                  {match.home_team_name || match.teams[0]}
+                                </span>
                                 <div className="text-center mx-4">
-                                   <span className="text-2xl font-bold text-green-600">
+                                   <span className="text-2xl font-bold text-blue-600">
                                      {match.home_score !== null && match.home_score !== undefined ? match.home_score : match.scores[0]}
                                    </span>
                                    {/* Prikaži penale ako postoje */}
@@ -190,13 +187,10 @@ const Matches = () => {
                               <div className="text-center text-gray-400 text-sm">VS</div>
                               
                               {/* Gostujući tim (away team) */}
-                              <div className="flex justify-between items-center bg-blue-50 p-2 rounded">
-                                <div className="flex items-center gap-2 flex-1">
-                                  <span className="text-blue-600">✈️</span>
-                                  <span className="font-medium text-gray-800 truncate">
-                                    {match.away_team_name || match.teams[1]}
-                                  </span>
-                                </div>
+                              <div className="flex justify-between items-center">
+                                <span className="font-medium text-gray-800 flex-1 truncate">
+                                  {match.away_team_name || match.teams[1]}
+                                </span>
                                  <div className="text-center mx-4">
                                    <span className="text-2xl font-bold text-blue-600">
                                      {match.away_score !== null && match.away_score !== undefined ? match.away_score : match.scores[1]}
