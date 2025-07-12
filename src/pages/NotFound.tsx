@@ -6,12 +6,24 @@ const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // Redirect to home after 3 seconds
+    // Add meta tag to prevent indexing
+    const metaNoIndex = document.createElement('meta');
+    metaNoIndex.name = 'robots';
+    metaNoIndex.content = 'noindex, nofollow';
+    document.head.appendChild(metaNoIndex);
+
+    // Redirect to home after 2 seconds
     const timer = setTimeout(() => {
       window.location.href = "/";
-    }, 3000);
+    }, 2000);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      // Remove meta tag on cleanup
+      if (document.head.contains(metaNoIndex)) {
+        document.head.removeChild(metaNoIndex);
+      }
+    };
   }, []);
 
   return (
