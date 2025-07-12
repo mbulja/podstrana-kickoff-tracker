@@ -103,8 +103,14 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   const allPlayers = matchDetails?.players || [];
   console.log('🎯 All players:', allPlayers);
 
-  // Fixed filtering with proper type conversion
+  // Fixed filtering with proper type conversion - exclude "Autogol" players
   const homeTeamPlayersFiltered = allPlayers.filter((player: any) => {
+    // Exclude players named "Autogol"
+    const playerName = `${player.first_name || ''} ${player.last_name || ''}`.trim();
+    if (playerName === 'Autogol' || player.first_name === 'Autogol' || player.last_name === 'Autogol') {
+      return false;
+    }
+    
     console.log('🎯 Player:', player.first_name, player.last_name, 'team_id:', player.team_id, 'type:', typeof player.team_id);
     console.log('🎯 Comparing with home_team_id:', matchDetails?.home_team_id);
     // Convert both to numbers for comparison
@@ -116,6 +122,12 @@ const MatchDetails: React.FC<MatchDetailsProps> = ({ matchId, isOpen, onClose })
   });
   
   const awayTeamPlayersFiltered = allPlayers.filter((player: any) => {
+    // Exclude players named "Autogol"
+    const playerName = `${player.first_name || ''} ${player.last_name || ''}`.trim();
+    if (playerName === 'Autogol' || player.first_name === 'Autogol' || player.last_name === 'Autogol') {
+      return false;
+    }
+    
     // Convert both to numbers for comparison
     const playerTeamId = Number(player.team_id);
     const awayTeamId = Number(matchDetails?.away_team_id);
