@@ -95,20 +95,29 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
         </div>
       </div>
       
-      {/* Team Names Horizontally */}
-      <div className="text-center mb-4">
-        <h3 className="text-base sm:text-xl font-bold leading-tight mb-3">
-          <span className="font-semibold">{homeTeamName}</span>
-          <span className="mx-3 sm:mx-4 text-gray-500 font-normal">vs</span>
-          <span className="font-semibold">{awayTeamName}</span>
-        </h3>
-        
-        {/* Score */}
-        <div className="flex justify-center items-center gap-4 sm:gap-6">
+      {/* Team Names and Scores Layout */}
+      <div className="grid grid-cols-3 gap-4 mb-4 items-end">
+        {/* Home Team Name and Score */}
+        <div className="text-center">
+          <h3 className="text-sm sm:text-base font-bold leading-tight mb-3 break-words">
+            {homeTeamName}
+          </h3>
           <div className="text-2xl sm:text-4xl font-bold text-blue-600">
             {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
           </div>
+        </div>
+        
+        {/* VS Separator */}
+        <div className="text-center">
+          <div className="text-lg sm:text-2xl font-bold text-gray-400 mb-3">vs</div>
           <div className="text-lg sm:text-2xl font-bold text-gray-400">-</div>
+        </div>
+        
+        {/* Away Team Name and Score */}
+        <div className="text-center">
+          <h3 className="text-sm sm:text-base font-bold leading-tight mb-3 break-words">
+            {awayTeamName}
+          </h3>
           <div className="text-2xl sm:text-4xl font-bold text-red-600">
             {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
           </div>
