@@ -190,9 +190,7 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
 
         <div className="flex items-center justify-between">
           <div className="flex-1 text-center">
-            <div className="min-h-[3rem] flex items-center justify-center mb-3">
-              <h3 className="font-semibold text-gray-800 text-center">{homeTeam}</h3>
-            </div>
+            <h3 className="font-semibold text-gray-800 mb-2">{homeTeam}</h3>
             <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {homeScore}
             </div>
@@ -230,9 +228,7 @@ const MatchesList = ({ selectedDate }: MatchesListProps) => {
           </div>
 
           <div className="flex-1 text-center">
-            <div className="min-h-[3rem] flex items-center justify-center mb-3">
-              <h3 className="font-semibold text-gray-800 text-center">{awayTeam}</h3>
-            </div>
+            <h3 className="font-semibold text-gray-800 mb-2">{awayTeam}</h3>
             <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto">
               {awayScore}
             </div>
