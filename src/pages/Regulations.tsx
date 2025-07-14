@@ -39,7 +39,6 @@ Prijave se primaju do 20. lipnja 2025. u 20:00 sati, a turnir počinje 23. lipnj
 ČLANAK 8.
  Prije prve utakmice svaka momčad mora dati popis od najmanje 6 igrača. Konačan popis može brojati maksimalno 14 igrača. Nitko sa popisa se ne može brisati, dok se nakon utakmica osmine finala zapisnik zaključuje. 
 Za naknadno upisanog igrača (do kvote 14) ekipa plaća:
- - 100 eura po igraču za utakmicu 1/4 finala 
 - 150 eura po igraču za utakmicu 1/2 finala (maksimalno se može prijaviti 2 nova igrača za polufinale)
  - 200 eura za utakmicu finala (maksimalno se može prijaviti 1 novi igrač za finale)
  Igrač može biti prijavljen i nastupati na turniru isključivo za jednu ekipu. Nije moguće u zapisnik prijaviti igrača koji fizički nije prisutan na utakmici, osim ako se igrač osobno ne javi povjereniku natjecanja.
@@ -140,7 +139,6 @@ Prijave se primaju do 20. lipnja 2025. u 20:00 sati ili do popunjavanja slobodni
 ČLANAK 8.
  Prije prve utakmice svaka momčad mora dati popis od najmanje 6 igrača. Konačan popis može brojati maksimalno 14 igrača. Nitko sa popisa se ne može brisati, dok se nakon utakmica osmine finala zapisnik zaključuje. 
 Za naknadno upisanog igrača (do kvote 14) ekipa plaća:
- - 100 eura po igraču za utakmicu 1/4 finala 
 - 150 eura po igraču za utakmicu 1/2 finala (maksimalno se može prijaviti 2 nova igrača za polufinale)
  - 200 eura za utakmicu finala (maksimalno se može prijaviti 1 novi igrač za finale)
  Igrač može biti prijavljen i nastupati na turniru isključivo za jednu ekipu. Nije moguće u zapisnik prijaviti igrača koji fizički nije prisutan na utakmici, osim ako se igrač osobno ne javi povjereniku natjecanja.
