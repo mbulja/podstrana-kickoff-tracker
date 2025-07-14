@@ -95,21 +95,36 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
         </div>
       </div>
       
-      <h3 className="text-lg sm:text-2xl font-bold text-center mb-3 sm:mb-4 leading-tight">
-        {homeTeamName} vs {awayTeamName}
-      </h3>
-      
-      <div className="flex justify-center items-center gap-4 sm:gap-8">
+      {/* Team Names with Better Visual Separation */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 items-center">
+        {/* Home Team */}
+        <div className="text-center md:text-right">
+          <div className="text-sm sm:text-base font-semibold text-blue-600 mb-1">Domaći tim</div>
+          <h3 className="text-base sm:text-lg font-bold text-blue-700 leading-tight">
+            {homeTeamName}
+          </h3>
+        </div>
+        
+        {/* VS and Score */}
         <div className="text-center">
-          <div className="text-2xl sm:text-4xl font-bold text-blue-600">
-            {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
+          <div className="text-sm font-medium text-gray-500 mb-2">vs</div>
+          <div className="flex justify-center items-center gap-4">
+            <div className="text-2xl sm:text-4xl font-bold text-blue-600">
+              {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
+            </div>
+            <div className="text-lg sm:text-2xl font-bold text-gray-400">-</div>
+            <div className="text-2xl sm:text-4xl font-bold text-red-600">
+              {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
+            </div>
           </div>
         </div>
-        <div className="text-lg sm:text-2xl font-bold text-gray-400">-</div>
-        <div className="text-center">
-          <div className="text-2xl sm:text-4xl font-bold text-red-600">
-            {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
-          </div>
+        
+        {/* Away Team */}
+        <div className="text-center md:text-left">
+          <div className="text-sm sm:text-base font-semibold text-red-600 mb-1">Gostujući tim</div>
+          <h3 className="text-base sm:text-lg font-bold text-red-700 leading-tight">
+            {awayTeamName}
+          </h3>
         </div>
       </div>
       
