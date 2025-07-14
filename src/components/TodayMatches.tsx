@@ -216,9 +216,11 @@ const TodayMatches = () => {
 
         <div className="flex items-center justify-center">
           <div className="flex-1 text-center max-w-[120px] mx-auto">
-            <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base leading-tight min-h-[2.5rem] flex items-center justify-center">
-              {homeTeam}
-            </h3>
+            <div className="min-h-[3rem] flex items-center justify-center mb-3">
+              <h3 className="font-semibold text-gray-800 text-sm sm:text-base leading-tight text-center">
+                {homeTeam}
+              </h3>
+            </div>
             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg sm:text-xl mx-auto">
               {homeScore}
             </div>
@@ -235,9 +237,11 @@ const TodayMatches = () => {
           </div>
 
           <div className="flex-1 text-center max-w-[120px] mx-auto">
-            <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base leading-tight min-h-[2.5rem] flex items-center justify-center">
-              {awayTeam}
-            </h3>
+            <div className="min-h-[3rem] flex items-center justify-center mb-3">
+              <h3 className="font-semibold text-gray-800 text-sm sm:text-base leading-tight text-center">
+                {awayTeam}
+              </h3>
+            </div>
             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-lg sm:text-xl mx-auto">
               {awayScore}
             </div>
