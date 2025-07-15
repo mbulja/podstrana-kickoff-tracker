@@ -195,26 +195,12 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                     console.log(`30-minute card type typeof:`, typeof event.card_type);
                   }
                   
-                  // Enhanced card type detection
-                  const cardTypeStr = String(event.card_type || '').toLowerCase();
-                  const isYellowCard = event.type === 'card' && (
-                    cardTypeStr === 'žuti' || 
-                    cardTypeStr === 'yellow' ||
-                    cardTypeStr === 'žuta' ||
-                    event.card_type === '1' ||
-                    event.card_type === 1
-                  );
-                  
-                  const isRedCard = event.type === 'card' && (
-                    cardTypeStr === 'crveni' || 
-                    cardTypeStr === 'red' ||
-                    cardTypeStr === 'crvena' ||
-                    event.card_type === '2' ||
-                    event.card_type === 2
-                  );
+                  // Use the same card detection functions as the rest of the component
+                  const isYellowCardEvent = isYellowCard(event);
+                  const isRedCardEvent = isRedCard(event);
 
                   if (event.minute === 30) {
-                    console.log(`30-minute - Is yellow: ${isYellowCard}, Is red: ${isRedCard}`);
+                    console.log(`30-minute - Is yellow: ${isYellowCardEvent}, Is red: ${isRedCardEvent}`);
                   }
                   
                   return (
@@ -223,7 +209,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                       className={`${minuteGroup.events.length > 2 ? 'w-3 h-3' : 'w-4 h-4'} rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform ${
                         event.type === 'goal' 
                           ? 'bg-green-500 hover:bg-green-600' 
-                          : isYellowCard
+                          : isYellowCardEvent
                             ? 'bg-yellow-500 hover:bg-yellow-600'
                             : 'bg-red-500 hover:bg-red-600'
                       }`}
