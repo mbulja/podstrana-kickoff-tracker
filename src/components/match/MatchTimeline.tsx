@@ -220,19 +220,13 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                   return (
                     <div
                       key={`event-${event.type}-${event.id}-${eventIndex}`}
-                      className={`${
-                        minuteGroup.events.length > 2 
-                          ? 'w-2.5 h-2.5' 
-                          : minuteGroup.events.length > 1 
-                            ? 'w-3 h-3' 
-                            : 'w-4 h-4'
-                      } rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform ${
+                      className={`${minuteGroup.events.length > 2 ? 'w-3 h-3' : 'w-4 h-4'} rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform ${
                         event.type === 'goal' 
                           ? 'bg-green-500 hover:bg-green-600' 
                           : isYellowCard
                             ? 'bg-yellow-500 hover:bg-yellow-600'
                             : 'bg-red-500 hover:bg-red-600'
-                      } ${minuteGroup.events.length > 1 ? 'flex-shrink-0' : ''}`}
+                      }`}
                       onClick={() => handleEventClick(event)}
                       onMouseEnter={() => setSelectedEvent(event)}
                       onMouseLeave={() => setSelectedEvent(null)}
