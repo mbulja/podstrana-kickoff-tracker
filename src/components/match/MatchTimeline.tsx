@@ -202,9 +202,9 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                 
                 // If previous minute has multiple events, later minutes need more space
                 if (isLaterMinute && prevHasMultiple) {
-                  microOffset += 3.5; // Significant offset for mobile visibility
+                  microOffset += 4.0; // Significant offset for mobile visibility
                 } else if (isLaterMinute) {
-                  microOffset += 2.5; // Standard offset for later minutes
+                  microOffset += 4.0; // Standard offset for later minutes
                 }
               }
             }
