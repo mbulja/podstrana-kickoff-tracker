@@ -131,8 +131,16 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
   }, {} as Record<number, TimelineEvent[]>);
 
   // Debug logging for troubleshooting
+  console.log('=== TIMELINE DEBUG ===');
   console.log('Timeline events:', timeline);
   console.log('Events by minute:', eventsByMinute);
+  
+  // Specific debug for cards
+  const cards = timeline.filter(e => e.type === 'card');
+  console.log('All cards:', cards);
+  cards.forEach((card, index) => {
+    console.log(`Card ${index + 1} - Minute: ${card.minute}, Type: "${card.card_type}", Raw type: `, card.card_type, typeof card.card_type);
+  });
 
   // Create positioned events for timeline markers
   const positionedEvents = Object.entries(eventsByMinute).map(([minute, events]) => {
