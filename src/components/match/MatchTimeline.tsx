@@ -184,28 +184,14 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
             const hasMultipleEvents = minuteGroup.events.length > 1;
             let microOffset = 0;
             
-            // For multiple events in same minute, apply small staggered offset
-            if (hasMultipleEvents) {
-              microOffset = (groupIndex % 2 === 0 ? -0.3 : 0.3);
-            }
-            
-            // Check for overlaps with previous minute groups and add mobile-specific offset
+            // Check for overlaps with previous minute groups and add offset if needed
             for (let i = 0; i < groupIndex; i++) {
               const prevGroup = positionedEvents[i];
               const distance = Math.abs(minuteGroup.position - prevGroup.position);
               
-              // More aggressive overlap detection for mobile (less than 4% apart)
-              // and check if current group has events that would conflict
+              // If too close (less than 4% apart), add offset to avoid overlap
               if (distance < 4) {
-                const isLaterMinute = minuteGroup.minute > prevGroup.minute;
-                const prevHasMultiple = prevGroup.events.length > 1;
-                
-                // If previous minute has multiple events, later minutes need more space
-                if (isLaterMinute && prevHasMultiple) {
-                  microOffset += 4.0; // Significant offset for mobile visibility
-                } else if (isLaterMinute) {
-                  microOffset += 4.0; // Standard offset for later minutes
-                }
+                microOffset += minuteGroup.minute > prevGroup.minute ? 2.0 : -2.0;
               }
             }
             
@@ -219,7 +205,14 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                   zIndex: hasMultipleEvents ? 20 + groupIndex : 10 + groupIndex
                 }}
               >
-                <div className={`flex items-center ${minuteGroup.events.length > 2 ? 'flex-wrap justify-center gap-0.5 max-w-[60px]' : minuteGroup.events.length > 1 ? 'gap-0.5 max-w-[52px]' : 'gap-1 max-w-[40px]'}`}>
+                {/* For mobile: compact multiple events in same minute more tightly */}
+                <div className={`flex items-center ${
+                  minuteGroup.events.length > 2 
+                    ? 'flex-wrap justify-center gap-0 max-w-[50px] md:gap-0.5 md:max-w-[60px]' 
+                    : minuteGroup.events.length > 1 
+                    ? 'gap-0 max-w-[42px] md:gap-0.5 md:max-w-[52px]' 
+                    : 'gap-1 max-w-[40px]'
+                }`}>
                   {minuteGroup.events.map((event, eventIndex) => {
                   // Debug logging specifically for 30-minute events
                   if (event.minute === 30) {
