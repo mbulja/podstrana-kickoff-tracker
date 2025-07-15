@@ -182,16 +182,30 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
           {/* Event markers on timeline */}
           {positionedEvents.map((minuteGroup, groupIndex) => {
             const hasMultipleEvents = minuteGroup.events.length > 1;
-            let microOffset = hasMultipleEvents ? (groupIndex % 2 === 0 ? -0.3 : 0.3) : 0;
+            let microOffset = 0;
             
-            // Check for overlaps with previous minute groups and add additional offset if needed
+            // For multiple events in same minute, apply small staggered offset
+            if (hasMultipleEvents) {
+              microOffset = (groupIndex % 2 === 0 ? -0.3 : 0.3);
+            }
+            
+            // Check for overlaps with previous minute groups and add mobile-specific offset
             for (let i = 0; i < groupIndex; i++) {
               const prevGroup = positionedEvents[i];
               const distance = Math.abs(minuteGroup.position - prevGroup.position);
               
-              // If too close (less than 3% apart), add more offset to avoid overlap
-              if (distance < 3) {
-                microOffset += minuteGroup.minute > prevGroup.minute ? 2.0 : -2.0;
+              // More aggressive overlap detection for mobile (less than 4% apart)
+              // and check if current group has events that would conflict
+              if (distance < 4) {
+                const isLaterMinute = minuteGroup.minute > prevGroup.minute;
+                const prevHasMultiple = prevGroup.events.length > 1;
+                
+                // If previous minute has multiple events, later minutes need more space
+                if (isLaterMinute && prevHasMultiple) {
+                  microOffset += 3.5; // Significant offset for mobile visibility
+                } else if (isLaterMinute) {
+                  microOffset += 2.5; // Standard offset for later minutes
+                }
               }
             }
             
