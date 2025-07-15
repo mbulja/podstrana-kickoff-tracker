@@ -43,9 +43,8 @@ Za naknadno upisanog igrača (do kvote 14) ekipa plaća:
  - 200 eura za utakmicu finala (maksimalno se može prijaviti 1 novi igrač za finale)
  Igrač može biti prijavljen i nastupati na turniru isključivo za jednu ekipu. Nije moguće u zapisnik prijaviti igrača koji fizički nije prisutan na utakmici, osim ako se igrač osobno ne javi povjereniku natjecanja.
 
-Na kraju članka 8:
-Igrač koji je isključen zbog dobivene 2 opomene na istoj utakmici, može nastupiti na sljedećoj utakmici uz uplatu kotizacije od 50,00€.
-Ukoliko kotizacija nije uplaćena, igrač ne može nastupiti na sljedećoj utakmici svoje momčadi.
+- Igrač koji je isključen zbog dobivene 2 opomene na istoj utakmici, može nastupiti na sljedećoj utakmici uz uplatu kotizacije od 50,00€.
+- Ukoliko kotizacija nije uplaćena, igrač ne može nastupiti na sljedećoj utakmici svoje momčadi.
 
 ČLANAK 9.
  U svrhu utvrđivanja identiteta Organizator zadržava pravo na provjeru osobne iskaznice pojedinog ili svih igrača neke momčadi, kao i voditelja.
@@ -147,9 +146,8 @@ Za naknadno upisanog igrača (do kvote 14) ekipa plaća:
  - 200 eura za utakmicu finala (maksimalno se može prijaviti 1 novi igrač za finale)
  Igrač može biti prijavljen i nastupati na turniru isključivo za jednu ekipu. Nije moguće u zapisnik prijaviti igrača koji fizički nije prisutan na utakmici, osim ako se igrač osobno ne javi povjereniku natjecanja.
 
-Na kraju članka 8:
-Igrač koji je isključen zbog dobivene 2 opomene na istoj utakmici, može nastupiti na sljedećoj utakmici uz uplatu kotizacije od 50,00€.
-Ukoliko kotizacija nije uplaćena, igrač ne može nastupiti na sljedećoj utakmici svoje momčadi.
+- Igrač koji je isključen zbog dobivene 2 opomene na istoj utakmici, može nastupiti na sljedećoj utakmici uz uplatu kotizacije od 50,00€.
+- Ukoliko kotizacija nije uplaćena, igrač ne može nastupiti na sljedećoj utakmici svoje momčadi.
 
 ČLANAK 9.
  U svrhu utvrđivanja identiteta Organizator zadržava pravo na provjeru osobne iskaznice pojedinog ili svih igrača neke momčadi, kao i voditelja.
@@ -245,9 +243,8 @@ Za naknadno upisanog igrača (do kvote 14) ekipa plaća:
  - 200 eura za utakmicu finala (maksimalno se može prijaviti 1 novi igrač za finale)
  Igrač može biti prijavljen i nastupati na turniru isključivo za jednu ekipu. Nije moguće u zapisnik prijaviti igrača koji fizički nije prisutan na utakmici, osim ako se igrač osobno ne javi povjereniku natjecanja.
 
-Na kraju članka 8:
-Igrač koji je isključen zbog dobivene 2 opomene na istoj utakmici, može nastupiti na sljedećoj utakmici uz uplatu kotizacije od 50,00€.
-Ukoliko kotizacija nije uplaćena, igrač ne može nastupiti na sljedećoj utakmici svoje momčadi.
+- Igrač koji je isključen zbog dobivene 2 opomene na istoj utakmici, može nastupiti na sljedećoj utakmici uz uplatu kotizacije od 50,00€.
+- Ukoliko kotizacija nije uplaćena, igrač ne može nastupiti na sljedećoj utakmici svoje momčadi.
 ČLANAK 9.
  U svrhu utvrđivanja identiteta i starosti, Organizator zadržava pravo na provjeru osobne iskaznice pojedinog ili svih igrača neke momčadi, kao i voditelja.
 ČLANAK 10. 
