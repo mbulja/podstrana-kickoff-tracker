@@ -186,7 +186,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               className="absolute transform -translate-x-1/2"
               style={{ left: `${minuteGroup.position}%`, top: '-12px' }}
             >
-              <div className={`flex items-center ${minuteGroup.events.length > 2 ? 'flex-wrap justify-center gap-0.5' : 'gap-1'} max-w-[40px]`}>
+              <div className={`flex items-center ${minuteGroup.events.length > 2 ? 'flex-wrap justify-center gap-0.5 max-w-[50px]' : minuteGroup.events.length > 1 ? 'flex-col gap-0.5 max-w-[30px]' : 'gap-1'}`}>
                 {minuteGroup.events.map((event, eventIndex) => {
                   // Debug logging specifically for 30-minute events
                   if (event.minute === 30) {
