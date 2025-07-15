@@ -7,7 +7,7 @@ interface TimelineEvent {
   type: 'goal' | 'card';
   player_name: string;
   team_name: string;
-  card_type?: string;
+  card_type?: string | number;
   scoreAfter?: string;
   is_own_goal?: boolean;
 }
@@ -64,6 +64,25 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
     return event.player_name;
   };
 
+  // Helper function to check card types safely
+  const isYellowCard = (event: TimelineEvent) => {
+    if (event.type !== 'card') return false;
+    const cardTypeStr = String(event.card_type || '').toLowerCase();
+    return cardTypeStr === 'žuti' || 
+           cardTypeStr === 'yellow' ||
+           event.card_type === '1' ||
+           event.card_type === 1;
+  };
+
+  const isRedCard = (event: TimelineEvent) => {
+    if (event.type !== 'card') return false;
+    const cardTypeStr = String(event.card_type || '').toLowerCase();
+    return cardTypeStr === 'crveni' || 
+           cardTypeStr === 'red' ||
+           event.card_type === '2' ||
+           event.card_type === 2;
+  };
+
   // Calculate running score for each goal with FIXED autogol logic
   const timelineWithScores = sortedTimeline.map((event, index) => {
     if (event.type === 'goal') {
@@ -111,6 +130,10 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
     return acc;
   }, {} as Record<number, TimelineEvent[]>);
 
+  // Debug logging for troubleshooting
+  console.log('Timeline events:', timeline);
+  console.log('Events by minute:', eventsByMinute);
+
   // Create positioned events for timeline markers
   const positionedEvents = Object.entries(eventsByMinute).map(([minute, events]) => {
     const position = Math.min((parseInt(minute) / duration) * 100, 100);
@@ -155,23 +178,46 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               className="absolute transform -translate-x-1/2"
               style={{ left: `${minuteGroup.position}%`, top: '-12px' }}
             >
-              <div className="flex items-center gap-1">
-                {minuteGroup.events.map((event, eventIndex) => (
-                  <div
-                    key={`event-${event.type}-${event.id}-${eventIndex}`}
-                    className={`w-4 h-4 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform ${
-                      event.type === 'goal' 
-                        ? 'bg-green-500 hover:bg-green-600' 
-                        : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                          ? 'bg-yellow-500 hover:bg-yellow-600'
-                          : 'bg-red-500 hover:bg-red-600'
-                    }`}
-                    onClick={() => handleEventClick(event)}
-                    onMouseEnter={() => setSelectedEvent(event)}
-                    onMouseLeave={() => setSelectedEvent(null)}
-                    title={`${event.minute}' - ${getEventDescription(event)}`}
-                  />
-                ))}
+              <div className={`flex items-center ${minuteGroup.events.length > 2 ? 'flex-wrap justify-center gap-0.5' : 'gap-1'} max-w-[40px]`}>
+                {minuteGroup.events.map((event, eventIndex) => {
+                  console.log(`Event ${eventIndex}:`, event);
+                  console.log(`Card type: "${event.card_type}"`);
+                  
+                  // Enhanced card type detection
+                  const cardTypeStr = String(event.card_type || '').toLowerCase();
+                  const isYellowCard = event.type === 'card' && (
+                    cardTypeStr === 'žuti' || 
+                    cardTypeStr === 'yellow' ||
+                    event.card_type === '1' ||
+                    event.card_type === 1
+                  );
+                  
+                  const isRedCard = event.type === 'card' && (
+                    cardTypeStr === 'crveni' || 
+                    cardTypeStr === 'red' ||
+                    event.card_type === '2' ||
+                    event.card_type === 2
+                  );
+
+                  console.log(`Is yellow: ${isYellowCard}, Is red: ${isRedCard}`);
+                  
+                  return (
+                    <div
+                      key={`event-${event.type}-${event.id}-${eventIndex}`}
+                      className={`${minuteGroup.events.length > 2 ? 'w-3 h-3' : 'w-4 h-4'} rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform ${
+                        event.type === 'goal' 
+                          ? 'bg-green-500 hover:bg-green-600' 
+                          : isYellowCard
+                            ? 'bg-yellow-500 hover:bg-yellow-600'
+                            : 'bg-red-500 hover:bg-red-600'
+                      }`}
+                      onClick={() => handleEventClick(event)}
+                      onMouseEnter={() => setSelectedEvent(event)}
+                      onMouseLeave={() => setSelectedEvent(null)}
+                      title={`${event.minute}' - ${getEventDescription(event)} - ${event.type === 'card' ? event.card_type : ''}`}
+                    />
+                  );
+                })}
               </div>
               {/* Minute label below events */}
               <div className="text-xs font-medium text-gray-600 text-center mt-1 bg-white px-1 rounded shadow-sm">
@@ -198,7 +244,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               <div className={`flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ${
                 event.type === 'goal' 
                   ? 'bg-green-500' 
-                  : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                  : isYellowCard(event)
                     ? 'bg-yellow-500'
                     : 'bg-red-500'
               }`}>
@@ -221,15 +267,15 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                         {event.scoreAfter}
                       </span>
                     )}
-                    {event.type === 'card' && (
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        {event.card_type}
-                      </span>
-                    )}
+                     {event.type === 'card' && (
+                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                         isYellowCard(event)
+                           ? 'bg-yellow-100 text-yellow-800'
+                           : 'bg-red-100 text-red-800'
+                       }`}>
+                         {event.card_type}
+                       </span>
+                     )}
                   </div>
                 </div>
                 <div className="text-xs sm:text-sm text-gray-600 truncate">
@@ -241,7 +287,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               <div className={`flex-shrink-0 px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs font-bold text-white ${
                 event.type === 'goal' 
                   ? 'bg-green-600' 
-                  : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                  : isYellowCard(event)
                     ? 'bg-yellow-600'
                     : 'bg-red-600'
               }`}>
@@ -270,7 +316,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
                 selectedEvent.type === 'goal' 
                   ? 'bg-green-500' 
-                  : selectedEvent.card_type?.toLowerCase() === 'žuti' || selectedEvent.card_type?.toLowerCase() === 'yellow'
+                  : isYellowCard(selectedEvent)
                     ? 'bg-yellow-500'
                     : 'bg-red-500'
               }`}>
@@ -304,15 +350,15 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                 </div>
               )}
               
-              {selectedEvent.type === 'card' && (
-                <div className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
-                  selectedEvent.card_type?.toLowerCase() === 'žuti' || selectedEvent.card_type?.toLowerCase() === 'yellow'
-                    ? 'bg-yellow-100 text-yellow-800'
-                    : 'bg-red-100 text-red-800'
-                }`}>
-                  {selectedEvent.card_type} karton
-                </div>
-              )}
+               {selectedEvent.type === 'card' && (
+                 <div className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
+                   isYellowCard(selectedEvent)
+                     ? 'bg-yellow-100 text-yellow-800'
+                     : 'bg-red-100 text-red-800'
+                 }`}>
+                   {selectedEvent.card_type} karton
+                 </div>
+               )}
             </div>
           </div>
         </div>
