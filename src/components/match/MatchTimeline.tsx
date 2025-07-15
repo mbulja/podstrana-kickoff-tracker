@@ -181,16 +181,26 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
           
           {/* Event markers on timeline */}
           {positionedEvents.map((minuteGroup, groupIndex) => {
-            // Calculate micro-offset to prevent overlapping with adjacent minute events
             const hasMultipleEvents = minuteGroup.events.length > 1;
-            const microOffset = hasMultipleEvents ? (groupIndex % 2 === 0 ? -0.3 : 0.3) : 0;
+            let microOffset = hasMultipleEvents ? (groupIndex % 2 === 0 ? -0.3 : 0.3) : 0;
+            
+            // Check for overlaps with previous minute groups and add additional offset if needed
+            for (let i = 0; i < groupIndex; i++) {
+              const prevGroup = positionedEvents[i];
+              const distance = Math.abs(minuteGroup.position - prevGroup.position);
+              
+              // If too close (less than 3% apart), add more offset to avoid overlap
+              if (distance < 3) {
+                microOffset += minuteGroup.minute > prevGroup.minute ? 1.2 : -1.2;
+              }
+            }
             
             return (
               <div
                 key={`minute-${minuteGroup.minute}`}
                 className="absolute transform -translate-x-1/2"
                 style={{ 
-                  left: `${minuteGroup.position + microOffset}%`, 
+                  left: `${Math.max(2, Math.min(98, minuteGroup.position + microOffset))}%`, 
                   top: '-12px',
                   zIndex: hasMultipleEvents ? 20 + groupIndex : 10 + groupIndex
                 }}
