@@ -180,14 +180,23 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
           </div>
           
           {/* Event markers on timeline */}
-          {positionedEvents.map((minuteGroup, groupIndex) => (
-            <div
-              key={`minute-${minuteGroup.minute}`}
-              className="absolute transform -translate-x-1/2"
-              style={{ left: `${minuteGroup.position}%`, top: '-12px' }}
-            >
-              <div className={`flex items-center ${minuteGroup.events.length > 2 ? 'flex-wrap justify-center gap-0.5 max-w-[60px]' : minuteGroup.events.length > 1 ? 'gap-0.5 max-w-[50px]' : 'gap-1 max-w-[40px]'}`}>
-                {minuteGroup.events.map((event, eventIndex) => {
+          {positionedEvents.map((minuteGroup, groupIndex) => {
+            // Calculate micro-offset to prevent overlapping with adjacent minute events
+            const hasMultipleEvents = minuteGroup.events.length > 1;
+            const microOffset = hasMultipleEvents ? (groupIndex % 2 === 0 ? -0.3 : 0.3) : 0;
+            
+            return (
+              <div
+                key={`minute-${minuteGroup.minute}`}
+                className="absolute transform -translate-x-1/2"
+                style={{ 
+                  left: `${minuteGroup.position + microOffset}%`, 
+                  top: '-12px',
+                  zIndex: hasMultipleEvents ? 20 + groupIndex : 10 + groupIndex
+                }}
+              >
+                <div className={`flex items-center ${minuteGroup.events.length > 2 ? 'flex-wrap justify-center gap-0.5 max-w-[60px]' : minuteGroup.events.length > 1 ? 'gap-0.5 max-w-[52px]' : 'gap-1 max-w-[40px]'}`}>
+                  {minuteGroup.events.map((event, eventIndex) => {
                   // Debug logging specifically for 30-minute events
                   if (event.minute === 30) {
                     console.log(`30-minute event ${eventIndex}:`, event);
@@ -219,14 +228,15 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                       title={`${event.minute}' - ${getEventDescription(event)} - ${event.type === 'card' ? event.card_type : ''}`}
                     />
                   );
-                })}
+                  })}
+                </div>
+                {/* Minute label below events */}
+                <div className="text-xs font-medium text-gray-600 text-center mt-1 bg-white px-1 rounded shadow-sm">
+                  {minuteGroup.minute}'
+                </div>
               </div>
-              {/* Minute label below events */}
-              <div className="text-xs font-medium text-gray-600 text-center mt-1 bg-white px-1 rounded shadow-sm">
-                {minuteGroup.minute}'
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Events List */}
