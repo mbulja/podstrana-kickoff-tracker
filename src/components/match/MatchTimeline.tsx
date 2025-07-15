@@ -191,7 +191,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               
               // If too close (less than 3% apart), add more offset to avoid overlap
               if (distance < 3) {
-                microOffset += minuteGroup.minute > prevGroup.minute ? 1.2 : -1.2;
+                microOffset += minuteGroup.minute > prevGroup.minute ? 2.0 : -2.0;
               }
             }
             
