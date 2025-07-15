@@ -180,14 +180,19 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
             >
               <div className={`flex items-center ${minuteGroup.events.length > 2 ? 'flex-wrap justify-center gap-0.5' : 'gap-1'} max-w-[40px]`}>
                 {minuteGroup.events.map((event, eventIndex) => {
-                  console.log(`Event ${eventIndex}:`, event);
-                  console.log(`Card type: "${event.card_type}"`);
+                  // Debug logging specifically for 30-minute events
+                  if (event.minute === 30) {
+                    console.log(`30-minute event ${eventIndex}:`, event);
+                    console.log(`30-minute card type raw:`, event.card_type);
+                    console.log(`30-minute card type typeof:`, typeof event.card_type);
+                  }
                   
                   // Enhanced card type detection
                   const cardTypeStr = String(event.card_type || '').toLowerCase();
                   const isYellowCard = event.type === 'card' && (
                     cardTypeStr === 'žuti' || 
                     cardTypeStr === 'yellow' ||
+                    cardTypeStr === 'žuta' ||
                     event.card_type === '1' ||
                     event.card_type === 1
                   );
@@ -195,11 +200,14 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                   const isRedCard = event.type === 'card' && (
                     cardTypeStr === 'crveni' || 
                     cardTypeStr === 'red' ||
+                    cardTypeStr === 'crvena' ||
                     event.card_type === '2' ||
                     event.card_type === 2
                   );
 
-                  console.log(`Is yellow: ${isYellowCard}, Is red: ${isRedCard}`);
+                  if (event.minute === 30) {
+                    console.log(`30-minute - Is yellow: ${isYellowCard}, Is red: ${isRedCard}`);
+                  }
                   
                   return (
                     <div
