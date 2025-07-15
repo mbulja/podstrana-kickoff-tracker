@@ -162,7 +162,9 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                     className={`w-4 h-4 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform ${
                       event.type === 'goal' 
                         ? 'bg-green-500 hover:bg-green-600' 
-                        : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                        : (event.card_type?.toLowerCase()?.includes('žut') || 
+                           event.card_type?.toLowerCase()?.includes('yellow') ||
+                           event.card_type === '1')
                           ? 'bg-yellow-500 hover:bg-yellow-600'
                           : 'bg-red-500 hover:bg-red-600'
                     }`}
@@ -198,7 +200,9 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               <div className={`flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ${
                 event.type === 'goal' 
                   ? 'bg-green-500' 
-                  : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                  : (event.card_type?.toLowerCase()?.includes('žut') || 
+                     event.card_type?.toLowerCase()?.includes('yellow') ||
+                     event.card_type === '1')
                     ? 'bg-yellow-500'
                     : 'bg-red-500'
               }`}>
@@ -223,11 +227,13 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                     )}
                     {event.type === 'card' && (
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                        (event.card_type?.toLowerCase()?.includes('žut') || 
+                         event.card_type?.toLowerCase()?.includes('yellow') ||
+                         event.card_type === '1')
                           ? 'bg-yellow-100 text-yellow-800'
                           : 'bg-red-100 text-red-800'
                       }`}>
-                        {event.card_type}
+                        {event.card_type === '1' ? 'Žuti' : event.card_type === '2' ? 'Crveni' : event.card_type}
                       </span>
                     )}
                   </div>
@@ -241,7 +247,9 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               <div className={`flex-shrink-0 px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs font-bold text-white ${
                 event.type === 'goal' 
                   ? 'bg-green-600' 
-                  : event.card_type?.toLowerCase() === 'žuti' || event.card_type?.toLowerCase() === 'yellow'
+                  : (event.card_type?.toLowerCase()?.includes('žut') || 
+                     event.card_type?.toLowerCase()?.includes('yellow') ||
+                     event.card_type === '1')
                     ? 'bg-yellow-600'
                     : 'bg-red-600'
               }`}>
@@ -270,7 +278,9 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
                 selectedEvent.type === 'goal' 
                   ? 'bg-green-500' 
-                  : selectedEvent.card_type?.toLowerCase() === 'žuti' || selectedEvent.card_type?.toLowerCase() === 'yellow'
+                  : (selectedEvent.card_type?.toLowerCase()?.includes('žut') || 
+                     selectedEvent.card_type?.toLowerCase()?.includes('yellow') ||
+                     selectedEvent.card_type === '1')
                     ? 'bg-yellow-500'
                     : 'bg-red-500'
               }`}>
@@ -306,11 +316,13 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               
               {selectedEvent.type === 'card' && (
                 <div className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
-                  selectedEvent.card_type?.toLowerCase() === 'žuti' || selectedEvent.card_type?.toLowerCase() === 'yellow'
+                  (selectedEvent.card_type?.toLowerCase()?.includes('žut') || 
+                   selectedEvent.card_type?.toLowerCase()?.includes('yellow') ||
+                   selectedEvent.card_type === '1')
                     ? 'bg-yellow-100 text-yellow-800'
                     : 'bg-red-100 text-red-800'
                 }`}>
-                  {selectedEvent.card_type} karton
+                  {selectedEvent.card_type === '1' ? 'Žuti' : selectedEvent.card_type === '2' ? 'Crveni' : selectedEvent.card_type} karton
                 </div>
               )}
             </div>
