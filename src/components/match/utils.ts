@@ -33,7 +33,7 @@ export const createTimeline = (matchDetails: any) => {
   return events.sort((a, b) => {
     if (a.minute === b.minute) {
       if (a.type === b.type) {
-        // Same minute and type - sort by ID to preserve insertion order
+        // Same minute and type - sort by ID to preserve insertion order for both goals and cards
         return a.id - b.id;
       }
       return a.type === 'goal' ? -1 : 1;
