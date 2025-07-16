@@ -29,9 +29,13 @@ export const createTimeline = (matchDetails: any) => {
     });
   });
   
-  // Sort by minute, then by type (goals before cards for same minute)
+  // Sort by minute, then by type (goals before cards), then by ID to preserve insertion order
   return events.sort((a, b) => {
     if (a.minute === b.minute) {
+      if (a.type === b.type) {
+        // Same minute and type - sort by ID to preserve insertion order for both goals and cards
+        return a.id - b.id;
+      }
       return a.type === 'goal' ? -1 : 1;
     }
     return a.minute - b.minute;
