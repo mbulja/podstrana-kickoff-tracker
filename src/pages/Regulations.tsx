@@ -257,7 +257,7 @@ Igrači koji nisu u sportskoj opremi ne mogu biti na klupi, niti u zapisniku uta
 Pobjednik turnira osvaja 1.500,00 eura, drugoplasirana momčad 600,00 eura, a dva poražena polufinalista osvajaju po 200,00 eura. Momčad koja nije nastupila u završnici nema pravo na nagradu u rangu svog plasmana (ostvarenog bez borbe). Na kraju turnira se dodjeljuju medalje, kao i nagrade za najboljeg strijelca, igrača te vratara turnira. 
 
 ČLANAK 12.
- Turnir se igra po sistemu 5+1 uz futsal pravila HNS-a. Utakmica traje 2 * 20 minuta bez zaustavljanja do zadnje minute svakog poluvremena. Zadnja minuta svakog poluvremena se zaustavljau skladu sa futsal pravilima. Vrijeme može zaustaviti sudac u iznimnim situacijama (izvođenje kaznenog udarca, izvođenje akumuliranog udarca, dugotrajni prekid itd...).
+ Turnir se igra po sistemu 5+1 uz futsal pravila HNS-a. Utakmica traje 2 * 15 minuta bez zaustavljanja do zadnje minute svakog poluvremena. Zadnja minuta svakog poluvremena se zaustavljau skladu sa futsal pravilima. Vrijeme može zaustaviti sudac u iznimnim situacijama (izvođenje kaznenog udarca, izvođenje akumuliranog udarca, dugotrajni prekid itd...).
 
 ČLANAK 13.
  Voditelji ekipe imaju pravo zatražiti jednominutni odmor u svakom poluvremenu tako što će  najaviti prvom sucu utakmice.Momčad će dobiti odmor u prvom sljedećem prekidu igre dok je lopta u njihovom posjedu.
