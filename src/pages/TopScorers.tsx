@@ -60,8 +60,8 @@ const TopScorers = () => {
   if (activeCategory === '2') { // Veterans category
     const nerlovicData = {
       player_id: 'nerlovic_hardcoded',
-      first_name: 'Nerlović',
-      last_name: '',
+      first_name: 'Marin',
+      last_name: 'Nerlović',
       team_name: 'PODSTRANA',
       goals_scored: 2,
       rank: 1,
