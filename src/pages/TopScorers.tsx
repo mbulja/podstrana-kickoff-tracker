@@ -63,9 +63,9 @@ const TopScorers = () => {
       first_name: 'Nerlović',
       last_name: '',
       team_name: 'VETERANI',
-      goals_scored: 99,
+      goals_scored: 2,
       rank: 1,
-      total_goals: 99
+      total_goals: 2
     };
     
     // Remove any existing Nerlović from the list and add hardcoded one at the top
