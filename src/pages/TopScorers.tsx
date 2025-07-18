@@ -62,7 +62,7 @@ const TopScorers = () => {
       player_id: 'nerlovic_hardcoded',
       first_name: 'Nerlović',
       last_name: '',
-      team_name: 'VETERANI',
+      team_name: 'PODSTRANA',
       goals_scored: 2,
       rank: 1,
       total_goals: 2
