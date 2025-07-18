@@ -49,12 +49,40 @@ const TopScorers = () => {
   };
 
   // Add rank to scorers data and handle the goals field
-  const scorersWithRank = topScorers.map((scorer, index) => ({
+  let scorersWithRank = topScorers.map((scorer, index) => ({
     ...scorer,
     rank: index + 1,
     total_goals: parseInt(scorer.goals) || parseInt(scorer.goals_scored) || 0,
     team_name: scorer.team_name || 'Tim TBD'
   }));
+
+  // Hardcode Nerlović as first scorer for veterans category (category_id 2)
+  if (activeCategory === '2') { // Veterans category
+    const nerlovicData = {
+      player_id: 'nerlovic_hardcoded',
+      first_name: 'Nerlović',
+      last_name: '',
+      team_name: 'VETERANI',
+      goals_scored: 99,
+      rank: 1,
+      total_goals: 99
+    };
+    
+    // Remove any existing Nerlović from the list and add hardcoded one at the top
+    scorersWithRank = scorersWithRank.filter(scorer => 
+      !scorer.last_name?.toLowerCase().includes('nerlović') && 
+      !scorer.first_name?.toLowerCase().includes('nerlović')
+    );
+    
+    // Adjust ranks of other scorers and add Nerlović at the top
+    scorersWithRank = [
+      nerlovicData,
+      ...scorersWithRank.map((scorer, index) => ({
+        ...scorer,
+        rank: index + 2
+      }))
+    ];
+  }
 
   console.log('Top scorers data:', topScorers);
   console.log('Active category:', activeCategory);
