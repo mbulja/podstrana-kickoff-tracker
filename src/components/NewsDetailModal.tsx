@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Calendar, User, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getNewsImageUrl } from '@/lib/api';
+import { linkify } from '@/lib/utils';
 
 interface NewsDetailModalProps {
   news: any;
@@ -78,17 +79,19 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({ news, isOpen, onClose
 
             {/* News Content */}
             <div className="prose prose-lg max-w-none">
-              <p className="text-lg leading-relaxed text-gray-800 mb-4 whitespace-pre-wrap">
-                {news.content}
-              </p>
+              <div 
+                className="text-lg leading-relaxed text-gray-800 mb-4 whitespace-pre-wrap"
+                dangerouslySetInnerHTML={{ __html: linkify(news.content) }}
+              />
               
               {/* Additional Description if available */}
               {news.description && news.description !== news.content && (
                 <div className="mt-6 p-4 bg-gray-50 rounded-lg">
                   <h4 className="font-semibold text-gray-900 mb-2">Pogledajte opis:</h4>
-                  <p className="text-gray-700 whitespace-pre-wrap">
-                    {news.description}
-                  </p>
+                  <div 
+                    className="text-gray-700 whitespace-pre-wrap"
+                    dangerouslySetInnerHTML={{ __html: linkify(news.description) }}
+                  />
                 </div>
               )}
             </div>
