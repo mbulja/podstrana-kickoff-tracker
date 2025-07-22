@@ -35,7 +35,7 @@ const AdminStatistics = () => {
     queryFn: async () => {
       if (!playedMatches.length) return [];
       const promises = playedMatches.map((match: any) => 
-        apiClient.get(`/api/admin/match/${match.match_id}/details`)
+        apiClient.get(api.admin.getMatchDetails(match.match_id))
       );
       return Promise.all(promises);
     },
