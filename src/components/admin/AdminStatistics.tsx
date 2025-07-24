@@ -26,35 +26,131 @@ const AdminStatistics = () => {
     queryFn: () => apiClient.get(api.public.getCategories())
   });
 
-  // Samo osnovne statistike iz utakmica koje već imamo
   const playedMatches = matches?.filter((match: any) => match.status === 'odigrano') || [];
+
+  // Detaljni podaci za sve odigrane utakmice
+  const { data: detailedMatches } = useQuery({
+    queryKey: ['detailed-matches'],
+    queryFn: async () => {
+      if (!playedMatches.length) return [];
+      const promises = playedMatches.map((match: any) => 
+        apiClient.get(api.public.getMatchFullDetails(match.match_id))
+      );
+      return Promise.all(promises);
+    },
+    enabled: playedMatches.length > 0
+  });
+
+  // Podaci o svim timovima za izračun starosti
+  const { data: allTeams } = useQuery({
+    queryKey: ['all-teams'],
+    queryFn: () => apiClient.get(api.public.getTeams())
+  });
   const totalMatches = matches?.length || 0;
-  
-  // Privremeno postaviti statičke vrijednosti za testiranje
-  const totalGoals = playedMatches.length * 2; // Pretpostavljamo 2 gola po utakmici
-  const totalCards = playedMatches.length * 1; // Pretpostavljamo 1 karton po utakmici
+
+  // Izračunaj ukupne statistike
+  const totalGoals = detailedMatches?.reduce((total: number, match: any) => {
+    return total + (match?.goals?.length || 0);
+  }, 0) || 0;
+
+  const totalCards = detailedMatches?.reduce((total: number, match: any) => {
+    return total + (match?.cards?.length || 0);
+  }, 0) || 0;
+
+  // Statistike golova po timovima
+  const teamGoalsStats = detailedMatches?.reduce((acc: any, match: any) => {
+    match?.goals?.forEach((goal: any) => {
+      const teamName = goal.team_name;
+      if (!acc[teamName]) {
+        acc[teamName] = { goals: 0, matches: new Set() };
+      }
+      acc[teamName].goals++;
+      acc[teamName].matches.add(match.match_id);
+    });
+    return acc;
+  }, {}) || {};
+
+  // Najbolji tim po golovima
+  const topScoringTeam = Object.entries(teamGoalsStats)
+    .map(([teamName, stats]: [string, any]) => ({
+      teamName,
+      goals: stats.goals,
+      matches: stats.matches.size,
+      efficiency: (stats.goals / stats.matches.size).toFixed(1)
+    }))
+    .sort((a, b) => b.goals - a.goals)[0];
 
   // Statistike po kategorijama
   const categoryStats = categories?.map((category: any) => {
-    const categoryMatches = playedMatches?.filter((match: any) => 
+    const categoryMatches = detailedMatches?.filter((match: any) => 
       match?.category_id === category.category_id
     ) || [];
     
+    const goals = categoryMatches.reduce((total: number, match: any) => 
+      total + (match?.goals?.length || 0), 0
+    );
+    
+    const cards = categoryMatches.reduce((total: number, match: any) => 
+      total + (match?.cards?.length || 0), 0
+    );
+
+    const playedCategoryMatches = categoryMatches.filter(match => match.status === 'odigrano');
+
     return {
       ...category,
-      matches: categoryMatches.length,
-      goals: categoryMatches.length * 2, // Pretpostavljamo 2 gola po utakmici
-      cards: categoryMatches.length * 1, // Pretpostavljamo 1 karton po utakmici
-      efficiency: categoryMatches.length > 0 ? '2.0' : '0.0'
+      matches: playedCategoryMatches.length,
+      goals,
+      cards,
+      efficiency: playedCategoryMatches.length > 0 ? (goals / playedCategoryMatches.length).toFixed(1) : '0.0'
     };
   }) || [];
 
-  // Privremeno - osnovna lista najboljih timova (bez pravog izračuna)
-  const topTeams = [
-    { teamName: 'Podstrana', goals: 8, matches: 4, efficiency: '2.0' },
-    { teamName: 'CB Leonarda', goals: 7, matches: 4, efficiency: '1.8' },
-    { teamName: 'Novi Izbor Split WH', goals: 6, matches: 4, efficiency: '1.5' }
-  ];
+  // Izračun starosti timova
+  const teamAges = allTeams?.map((team: any) => {
+    const teamPlayers = detailedMatches?.reduce((players: any[], match: any) => {
+      const matchPlayers = match?.players?.filter((p: any) => p.team_id === team.team_id) || [];
+      matchPlayers.forEach((player: any) => {
+        if (!players.find(p => p.player_id === player.player_id)) {
+          players.push(player);
+        }
+      });
+      return players;
+    }, []) || [];
+
+    if (teamPlayers.length === 0) return null;
+
+    const ages = teamPlayers
+      .filter((player: any) => player.birth_date)
+      .map((player: any) => {
+        const birthDate = new Date(player.birth_date);
+        const today = new Date();
+        return today.getFullYear() - birthDate.getFullYear();
+      });
+
+    if (ages.length === 0) return null;
+
+    const avgAge = ages.reduce((sum, age) => sum + age, 0) / ages.length;
+
+    return {
+      teamName: team.team_name,
+      avgAge: avgAge.toFixed(1),
+      playerCount: teamPlayers.length
+    };
+  }).filter(Boolean) || [];
+
+  const oldestTeam = teamAges.sort((a, b) => parseFloat(b.avgAge) - parseFloat(a.avgAge))[0];
+  const youngestTeam = teamAges.sort((a, b) => parseFloat(a.avgAge) - parseFloat(b.avgAge))[0];
+
+  // Top 5 timova po efikasnosti
+  const topTeams = Object.entries(teamGoalsStats)
+    .map(([teamName, stats]: [string, any]) => ({
+      teamName,
+      goals: stats.goals,
+      matches: stats.matches.size,
+      efficiency: (stats.goals / stats.matches.size).toFixed(1)
+    }))
+    .sort((a, b) => parseFloat(b.efficiency) - parseFloat(a.efficiency))
+    .slice(0, 5);
 
   return (
     <div className="space-y-6">
@@ -155,6 +251,61 @@ const AdminStatistics = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Tim s najviše golova i statistike starosti */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Target className="w-5 h-5 text-green-500" />
+              Najbolji strijelac (tim)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {topScoringTeam ? (
+              <div className="text-center p-4 border rounded-lg bg-green-50">
+                <h3 className="text-2xl font-bold text-green-700 mb-2">{topScoringTeam.teamName}</h3>
+                <div className="text-4xl font-bold text-green-600 mb-2">{topScoringTeam.goals}</div>
+                <p className="text-sm text-muted-foreground">
+                  golova u {topScoringTeam.matches} utakmica ({topScoringTeam.efficiency} po utakmici)
+                </p>
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-4">Nema podataka</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-purple-500" />
+              Statistike starosti
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {oldestTeam && (
+                <div className="p-3 border rounded-lg">
+                  <p className="text-sm text-muted-foreground mb-1">Najstariji tim:</p>
+                  <p className="font-semibold">{oldestTeam.teamName}</p>
+                  <p className="text-sm text-blue-600">{oldestTeam.avgAge} godina prosjek</p>
+                </div>
+              )}
+              {youngestTeam && (
+                <div className="p-3 border rounded-lg">
+                  <p className="text-sm text-muted-foreground mb-1">Najmlađi tim:</p>
+                  <p className="font-semibold">{youngestTeam.teamName}</p>
+                  <p className="text-sm text-green-600">{youngestTeam.avgAge} godina prosjek</p>
+                </div>
+              )}
+              {!oldestTeam && !youngestTeam && (
+                <p className="text-muted-foreground text-center py-4">Nema podataka o godištima</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Najefikasniji timovi */}
       <Card>
