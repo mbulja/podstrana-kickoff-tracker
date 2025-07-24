@@ -16,46 +16,84 @@ import {
 import { api, apiClient } from '@/lib/api';
 
 const AdminStatistics = () => {
-  const { data: matches } = useQuery({
+  const { data: matches, isLoading: matchesLoading, error: matchesError } = useQuery({
     queryKey: ['admin-matches'],
     queryFn: async () => {
       console.log('📊 Fetching admin matches...');
+      console.log('📊 URL:', api.admin.getAllMatches());
       const result = await apiClient.get(api.admin.getAllMatches());
       console.log('📊 Admin matches result:', result);
       return result;
     }
   });
 
-  const { data: categories } = useQuery({
+  const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useQuery({
     queryKey: ['categories'],
     queryFn: async () => {
       console.log('📊 Fetching categories...');
+      console.log('📊 URL:', api.public.getCategories());
       const result = await apiClient.get(api.public.getCategories());
       console.log('📊 Categories result:', result);
       return result;
     }
   });
 
+  console.log('📊 Loading states:', { matchesLoading, categoriesLoading });
+  console.log('📊 Errors:', { matchesError, categoriesError });
+  console.log('📊 Data received:', { matches: matches?.length, categories: categories?.length });
+
   const playedMatches = matches?.filter((match: any) => match.status === 'odigrano') || [];
+  console.log('📊 Played matches:', playedMatches.length);
 
   // Detaljni podaci za sve odigrane utakmice
-  const { data: detailedMatches } = useQuery({
+  const { data: detailedMatches, isLoading: detailedLoading } = useQuery({
     queryKey: ['detailed-matches'],
     queryFn: async () => {
-      if (!playedMatches.length) return [];
+      if (!playedMatches.length) {
+        console.log('📊 No played matches to fetch details for');
+        return [];
+      }
+      console.log('📊 Fetching details for', playedMatches.length, 'matches');
       const promises = playedMatches.map((match: any) => 
         apiClient.get(api.public.getMatchFullDetails(match.match_id))
       );
-      return Promise.all(promises);
+      const results = await Promise.all(promises);
+      console.log('📊 Detailed matches results:', results);
+      return results;
     },
     enabled: playedMatches.length > 0
   });
 
   // Podaci o svim timovima za izračun starosti
-  const { data: allTeams } = useQuery({
+  const { data: allTeams, isLoading: teamsLoading } = useQuery({
     queryKey: ['all-teams'],
-    queryFn: () => apiClient.get(api.public.getTeams())
+    queryFn: async () => {
+      console.log('📊 Fetching all teams...');
+      const result = await apiClient.get(api.public.getTeams());
+      console.log('📊 All teams result:', result);
+      return result;
+    }
   });
+
+  // Loading state
+  if (matchesLoading || categoriesLoading || detailedLoading || teamsLoading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="text-lg">Učitavanje statistika...</div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (matchesError || categoriesError) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="text-red-600">
+          Greška pri učitavanju podataka: {(matchesError as any)?.message || (categoriesError as any)?.message}
+        </div>
+      </div>
+    );
+  }
   const totalMatches = matches?.length || 0;
 
   // Izračunaj ukupne statistike
