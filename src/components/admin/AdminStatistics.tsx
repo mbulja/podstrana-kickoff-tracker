@@ -18,12 +18,22 @@ import { api, apiClient } from '@/lib/api';
 const AdminStatistics = () => {
   const { data: matches } = useQuery({
     queryKey: ['admin-matches'],
-    queryFn: () => apiClient.get(api.admin.getAllMatches())
+    queryFn: async () => {
+      console.log('📊 Fetching admin matches...');
+      const result = await apiClient.get(api.admin.getAllMatches());
+      console.log('📊 Admin matches result:', result);
+      return result;
+    }
   });
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
-    queryFn: () => apiClient.get(api.public.getCategories())
+    queryFn: async () => {
+      console.log('📊 Fetching categories...');
+      const result = await apiClient.get(api.public.getCategories());
+      console.log('📊 Categories result:', result);
+      return result;
+    }
   });
 
   const playedMatches = matches?.filter((match: any) => match.status === 'odigrano') || [];
