@@ -52,80 +52,18 @@ const AdminDashboard = () => {
     }
   });
 
-  // Za svaku kategoriju dohvaćamo utakmice s detaljima
-  const categoryMatches = useQuery({
-    queryKey: ['admin-category-matches', categories],
-    queryFn: async () => {
-      if (!categories?.length) {
-        console.log('🔍 No categories found, returning empty array');
-        return [];
-      }
-      
-      console.log('🔍 Fetching matches for categories:', categories);
-      const promises = categories.map(async (category: any) => {
-        console.log(`🔍 Fetching matches for category: ${category.name} (ID: ${category.category_id})`);
-        const matches = await apiClient.get(api.public.getMatchesByCategory(category.category_id));
-        console.log(`🔍 Category ${category.name} matches:`, matches);
-        
-        const playedMatches = matches.filter((match: any) => match.status === 'odigrano');
-        console.log(`🔍 Category ${category.name} played matches:`, playedMatches);
-        
-        const detailedPromises = playedMatches.map(async (match: any) => {
-          try {
-            console.log(`🔍 Fetching details for match ID: ${match.match_id}`);
-            const details = await apiClient.get(api.public.getMatchFullDetails(match.match_id));
-            console.log(`🔍 Match ${match.match_id} full details:`, details);
-            console.log(`🔍 Match ${match.match_id} goals:`, details?.goals);
-            return details;
-          } catch (error) {
-            console.error(`🔍 Error fetching details for match ${match.match_id}:`, error);
-            return null;
-          }
-        });
-        
-        const detailedMatches = (await Promise.all(detailedPromises)).filter(Boolean);
-        console.log(`🔍 Category ${category.name} detailed matches:`, detailedMatches);
-        
-        return {
-          category,
-          matches: detailedMatches
-        };
-      });
-      
-      const results = await Promise.all(promises);
-      console.log('🔍 Final category matches results:', results);
-      return results;
-    },
-    enabled: !!categories?.length
+  // Dohvaćamo statistike golova direktno s backend-a
+  const { data: goalStatistics } = useQuery({
+    queryKey: ['goal-statistics'],
+    queryFn: () => apiClient.get(api.admin.getGoalStatistics())
   });
 
   const liveMatches = todayMatches?.filter((match: any) => match.status === 'uživo') || [];
   const scheduledMatches = todayMatches?.filter((match: any) => match.status === 'zakazana') || [];
 
-  // Statistike golova po kategorijama
-  const categoryData = categoryMatches.data || [];
-  console.log('🔍 Category data for stats:', categoryData);
-  
-  const categoryGoalStats = Array.isArray(categoryData) ? categoryData.map(({ category, matches }) => {
-    console.log(`🔍 Processing category ${category.name}, matches:`, matches);
-    const goals = Array.isArray(matches) ? matches.reduce((total: number, match: any) => {
-      const matchGoals = match?.goals?.length || 0;
-      console.log(`🔍 Match ${match?.match_id} has ${matchGoals} goals`);
-      return total + matchGoals;
-    }, 0) : 0;
-    
-    console.log(`🔍 Category ${category.name} total goals: ${goals}`);
-
-    return {
-      name: category.name,
-      category_id: category.category_id,
-      goals
-    };
-  }).sort((a, b) => b.goals - a.goals) : [];
-
-  const totalGoals = categoryGoalStats.reduce((total, cat) => total + cat.goals, 0);
-  console.log('🔍 Total goals across all categories:', totalGoals);
-  console.log('🔍 Category goal stats:', categoryGoalStats);
+  // Koristimo podatke iz goalStatistics API poziva
+  const categoryGoalStats = goalStatistics ? goalStatistics.sort((a: any, b: any) => b.total_goals - a.total_goals) : [];
+  const totalGoals = categoryGoalStats.reduce((total: number, cat: any) => total + (cat.total_goals || 0), 0);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -198,11 +136,11 @@ const AdminDashboard = () => {
                         <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-sm font-bold text-green-600">
                           {index + 1}
                         </div>
-                        <div>
-                          <h3 className="font-semibold">{category.name}</h3>
-                        </div>
-                      </div>
-                      <div className="text-xl font-bold text-green-600">{category.goals}</div>
+                         <div>
+                           <h3 className="font-semibold">{category.category_name}</h3>
+                         </div>
+                       </div>
+                       <div className="text-xl font-bold text-green-600">{category.total_goals}</div>
                     </div>
                   ))}
                 </div>

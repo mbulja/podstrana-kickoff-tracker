@@ -128,7 +128,8 @@ export const api = {
     deleteMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}`,
     // Add penalty management endpoints
     addPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`,
-    clearPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`
+    clearPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`,
+    getGoalStatistics: () => `${FINAL_API_BASE_URL}/api/admin/goals/statistics`
   }
 };
 
