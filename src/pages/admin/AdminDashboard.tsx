@@ -44,30 +44,47 @@ const AdminDashboard = () => {
   // Dohvaćamo kategorije za statistike
   const { data: categories } = useQuery({
     queryKey: ['categories'],
-    queryFn: () => apiClient.get(api.public.getCategories())
+    queryFn: async () => {
+      console.log('🔍 Fetching categories...');
+      const result = await apiClient.get(api.public.getCategories());
+      console.log('🔍 Categories result:', result);
+      return result;
+    }
   });
 
   // Za svaku kategoriju dohvaćamo utakmice s detaljima
   const categoryMatches = useQuery({
     queryKey: ['admin-category-matches', categories],
     queryFn: async () => {
-      if (!categories?.length) return [];
+      if (!categories?.length) {
+        console.log('🔍 No categories found, returning empty array');
+        return [];
+      }
       
+      console.log('🔍 Fetching matches for categories:', categories);
       const promises = categories.map(async (category: any) => {
+        console.log(`🔍 Fetching matches for category: ${category.name} (ID: ${category.category_id})`);
         const matches = await apiClient.get(api.public.getMatchesByCategory(category.category_id));
+        console.log(`🔍 Category ${category.name} matches:`, matches);
         
-        const detailedPromises = matches
-          .filter((match: any) => match.status === 'odigrano')
-          .map(async (match: any) => {
-            try {
-              const details = await apiClient.get(api.public.getMatchFullDetails(match.match_id));
-              return details;
-            } catch (error) {
-              return null;
-            }
-          });
+        const playedMatches = matches.filter((match: any) => match.status === 'odigrano');
+        console.log(`🔍 Category ${category.name} played matches:`, playedMatches);
+        
+        const detailedPromises = playedMatches.map(async (match: any) => {
+          try {
+            console.log(`🔍 Fetching details for match ID: ${match.match_id}`);
+            const details = await apiClient.get(api.public.getMatchFullDetails(match.match_id));
+            console.log(`🔍 Match ${match.match_id} full details:`, details);
+            console.log(`🔍 Match ${match.match_id} goals:`, details?.goals);
+            return details;
+          } catch (error) {
+            console.error(`🔍 Error fetching details for match ${match.match_id}:`, error);
+            return null;
+          }
+        });
         
         const detailedMatches = (await Promise.all(detailedPromises)).filter(Boolean);
+        console.log(`🔍 Category ${category.name} detailed matches:`, detailedMatches);
         
         return {
           category,
@@ -75,7 +92,9 @@ const AdminDashboard = () => {
         };
       });
       
-      return await Promise.all(promises);
+      const results = await Promise.all(promises);
+      console.log('🔍 Final category matches results:', results);
+      return results;
     },
     enabled: !!categories?.length
   });
@@ -85,9 +104,17 @@ const AdminDashboard = () => {
 
   // Statistike golova po kategorijama
   const categoryData = categoryMatches.data || [];
+  console.log('🔍 Category data for stats:', categoryData);
+  
   const categoryGoalStats = Array.isArray(categoryData) ? categoryData.map(({ category, matches }) => {
-    const goals = Array.isArray(matches) ? matches.reduce((total: number, match: any) => 
-      total + (match?.goals?.length || 0), 0) : 0;
+    console.log(`🔍 Processing category ${category.name}, matches:`, matches);
+    const goals = Array.isArray(matches) ? matches.reduce((total: number, match: any) => {
+      const matchGoals = match?.goals?.length || 0;
+      console.log(`🔍 Match ${match?.match_id} has ${matchGoals} goals`);
+      return total + matchGoals;
+    }, 0) : 0;
+    
+    console.log(`🔍 Category ${category.name} total goals: ${goals}`);
 
     return {
       name: category.name,
@@ -97,6 +124,8 @@ const AdminDashboard = () => {
   }).sort((a, b) => b.goals - a.goals) : [];
 
   const totalGoals = categoryGoalStats.reduce((total, cat) => total + cat.goals, 0);
+  console.log('🔍 Total goals across all categories:', totalGoals);
+  console.log('🔍 Category goal stats:', categoryGoalStats);
 
   return (
     <div className="min-h-screen bg-gray-50">
