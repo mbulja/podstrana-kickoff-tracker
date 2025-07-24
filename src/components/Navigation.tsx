@@ -25,6 +25,7 @@ const Navigation = () => {
     { to: '/top-scorers', label: 'Strijelci', icon: Target },
     { to: '/teams', label: 'Ekipe', icon: Users },
     { to: '/bracket', label: 'Kostur', icon: Trophy },
+    { to: '/statistics', label: 'Statistike', icon: Trophy },
     { to: '/regulations', label: 'Propozicije', icon: FileText },
   ];
 
