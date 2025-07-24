@@ -103,16 +103,16 @@ const AdminStatistics = () => {
   console.log('📊 Final category data:', categoryData);
   
   // Statistike po kategorijama - samo broj golova
-  const categoryGoalStats = categoryData.map(({ category, matches }) => {
-    const goals = matches.reduce((total: number, match: any) => 
-      total + (match?.goals?.length || 0), 0);
+  const categoryGoalStats = Array.isArray(categoryData) ? categoryData.map(({ category, matches }) => {
+    const goals = Array.isArray(matches) ? matches.reduce((total: number, match: any) => 
+      total + (match?.goals?.length || 0), 0) : 0;
 
     return {
       name: category.name,
       category_id: category.category_id,
       goals
     };
-  }).sort((a, b) => b.goals - a.goals); // Sortiranje po broju golova (opadajuće)
+  }).sort((a, b) => b.goals - a.goals) : []; // Sortiranje po broju golova (opadajuće)
 
   // Ukupan broj golova
   const totalGoals = categoryGoalStats.reduce((total, cat) => total + cat.goals, 0);
