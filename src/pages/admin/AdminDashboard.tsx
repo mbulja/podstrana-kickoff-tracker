@@ -3,10 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
-import AdminStatistics from '@/components/admin/AdminStatistics';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Calendar, 
   Users, 
@@ -17,8 +15,7 @@ import {
   Circle,
   Newspaper,
   Building,
-  Target,
-  TrendingUp
+  Target
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 
@@ -44,8 +41,62 @@ const AdminDashboard = () => {
     }
   });
 
+  // Dohvaćamo kategorije za statistike
+  const { data: categories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => apiClient.get(api.public.getCategories())
+  });
+
+  // Za svaku kategoriju dohvaćamo utakmice s detaljima
+  const categoryMatches = useQuery({
+    queryKey: ['admin-category-matches', categories],
+    queryFn: async () => {
+      if (!categories?.length) return [];
+      
+      const promises = categories.map(async (category: any) => {
+        const matches = await apiClient.get(api.public.getMatchesByCategory(category.category_id));
+        
+        const detailedPromises = matches
+          .filter((match: any) => match.status === 'odigrano')
+          .map(async (match: any) => {
+            try {
+              const details = await apiClient.get(api.public.getMatchFullDetails(match.match_id));
+              return details;
+            } catch (error) {
+              return null;
+            }
+          });
+        
+        const detailedMatches = (await Promise.all(detailedPromises)).filter(Boolean);
+        
+        return {
+          category,
+          matches: detailedMatches
+        };
+      });
+      
+      return await Promise.all(promises);
+    },
+    enabled: !!categories?.length
+  });
+
   const liveMatches = todayMatches?.filter((match: any) => match.status === 'uživo') || [];
   const scheduledMatches = todayMatches?.filter((match: any) => match.status === 'zakazana') || [];
+
+  // Statistike golova po kategorijama
+  const categoryData = categoryMatches.data || [];
+  const categoryGoalStats = Array.isArray(categoryData) ? categoryData.map(({ category, matches }) => {
+    const goals = Array.isArray(matches) ? matches.reduce((total: number, match: any) => 
+      total + (match?.goals?.length || 0), 0) : 0;
+
+    return {
+      name: category.name,
+      category_id: category.category_id,
+      goals
+    };
+  }).sort((a, b) => b.goals - a.goals) : [];
+
+  const totalGoals = categoryGoalStats.reduce((total, cat) => total + cat.goals, 0);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -57,184 +108,196 @@ const AdminDashboard = () => {
           <p className="text-gray-600 mt-2">Manage your tournament efficiently</p>
         </div>
 
-        <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4" />
-              Overview
-            </TabsTrigger>
-            <TabsTrigger value="statistics" className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4" />
-              Statistics
-            </TabsTrigger>
-          </TabsList>
+        <div className="space-y-6">
+          {/* Quick Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Matches</CardTitle>
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{matches?.length || 0}</div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Live Matches</CardTitle>
+                <Play className="h-4 w-4 text-red-500" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-red-500">{liveMatches.length}</div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Today's Matches</CardTitle>
+                <Trophy className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{todayMatches?.length || 0}</div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Goals</CardTitle>
+                <Target className="h-4 w-4 text-green-500" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-green-600">{totalGoals}</div>
+              </CardContent>
+            </Card>
+          </div>
 
-          <TabsContent value="overview" className="space-y-6">
-            {/* Quick Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Matches</CardTitle>
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{matches?.length || 0}</div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Live Matches</CardTitle>
-                  <Play className="h-4 w-4 text-red-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-red-500">{liveMatches.length}</div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Today's Matches</CardTitle>
-                  <Trophy className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{todayMatches?.length || 0}</div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Scheduled Today</CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{scheduledMatches.length}</div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Play className="w-5 h-5 text-red-500" />
-                    Live Matches
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {liveMatches.length > 0 ? (
-                    <div className="space-y-2">
-                      {liveMatches.slice(0, 3).map((match: any) => (
-                        <div key={match.match_id} className="flex justify-between items-center p-2 bg-red-50 rounded">
-                          <span className="text-sm">{match.teams?.join(' vs ')}</span>
-                          <Button 
-                            size="sm" 
-                            onClick={() => navigate(`/admin/match/${match.match_id}/live`)}
-                          >
-                            Manage
-                          </Button>
+          {/* Goals by Category */}
+          {categoryGoalStats.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Target className="w-5 h-5" />
+                  Golovi po kategorijama
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {categoryGoalStats.map((category, index) => (
+                    <div key={category.category_id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-sm font-bold text-green-600">
+                          {index + 1}
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-gray-500">No live matches</p>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5" />
-                    Today's Schedule
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {scheduledMatches.length > 0 ? (
-                    <div className="space-y-2">
-                      {scheduledMatches.slice(0, 3).map((match: any) => (
-                        <div key={match.match_id} className="flex justify-between items-center p-2 bg-blue-50 rounded">
-                          <div>
-                            <div className="text-sm font-medium">{match.teams?.join(' vs ')}</div>
-                            <div className="text-xs text-gray-500">{match.match_time}</div>
-                          </div>
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => navigate('/admin/matches')}
-                          >
-                            View
-                          </Button>
+                        <div>
+                          <h3 className="font-semibold">{category.name}</h3>
                         </div>
-                      ))}
+                      </div>
+                      <div className="text-xl font-bold text-green-600">{category.goals}</div>
                     </div>
-                  ) : (
-                    <p className="text-gray-500">No matches scheduled today</p>
-                  )}
-                </CardContent>
-              </Card>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5" />
-                    Tournament Management
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <Button className="w-full" onClick={() => navigate('/admin/matches')}>
-                    <Calendar className="w-4 h-4 mr-2" />
-                    Manage Matches
-                  </Button>
-                  <Button className="w-full" variant="outline" onClick={() => navigate('/admin/bracket')}>
-                    <Target className="w-4 h-4 mr-2" />
-                    Tournament Bracket
-                  </Button>
-                  <Button className="w-full" variant="outline" onClick={() => navigate('/admin/teams')}>
-                    <Users className="w-4 h-4 mr-2" />
-                    Manage Teams
-                  </Button>
-                  <Button className="w-full" variant="outline" onClick={() => navigate('/admin/players')}>
-                    <Trophy className="w-4 h-4 mr-2" />
-                    Manage Players
-                  </Button>
-                </CardContent>
-              </Card>
+          {/* Quick Actions */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Play className="w-5 h-5 text-red-500" />
+                  Live Matches
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {liveMatches.length > 0 ? (
+                  <div className="space-y-2">
+                    {liveMatches.slice(0, 3).map((match: any) => (
+                      <div key={match.match_id} className="flex justify-between items-center p-2 bg-red-50 rounded">
+                        <span className="text-sm">{match.teams?.join(' vs ')}</span>
+                        <Button 
+                          size="sm" 
+                          onClick={() => navigate(`/admin/match/${match.match_id}/live`)}
+                        >
+                          Manage
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-500">No live matches</p>
+                )}
+              </CardContent>
+            </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Newspaper className="w-5 h-5" />
-                    Content & Sponsors
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <Button className="w-full" onClick={() => navigate('/admin/news')}>
-                    <Newspaper className="w-4 h-4 mr-2" />
-                    Manage News
-                  </Button>
-                  <Button className="w-full" variant="outline" onClick={() => navigate('/admin/sponsors')}>
-                    <Building className="w-4 h-4 mr-2" />
-                    Manage Sponsors
-                  </Button>
-                  <Button className="w-full" variant="outline" onClick={() => navigate('/admin/categories')}>
-                    <Tags className="w-4 h-4 mr-2" />
-                    Categories
-                  </Button>
-                  <Button className="w-full" variant="outline" onClick={() => navigate('/admin/rounds')}>
-                    <Circle className="w-4 h-4 mr-2" />
-                    Rounds
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5" />
+                  Today's Schedule
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {scheduledMatches.length > 0 ? (
+                  <div className="space-y-2">
+                    {scheduledMatches.slice(0, 3).map((match: any) => (
+                      <div key={match.match_id} className="flex justify-between items-center p-2 bg-blue-50 rounded">
+                        <div>
+                          <div className="text-sm font-medium">{match.teams?.join(' vs ')}</div>
+                          <div className="text-xs text-gray-500">{match.match_time}</div>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => navigate('/admin/matches')}
+                        >
+                          View
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-500">No matches scheduled today</p>
+                )}
+              </CardContent>
+            </Card>
 
-          <TabsContent value="statistics">
-            <AdminStatistics />
-          </TabsContent>
-        </Tabs>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5" />
+                  Tournament Management
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Button className="w-full" onClick={() => navigate('/admin/matches')}>
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Manage Matches
+                </Button>
+                <Button className="w-full" variant="outline" onClick={() => navigate('/admin/bracket')}>
+                  <Target className="w-4 h-4 mr-2" />
+                  Tournament Bracket
+                </Button>
+                <Button className="w-full" variant="outline" onClick={() => navigate('/admin/teams')}>
+                  <Users className="w-4 h-4 mr-2" />
+                  Manage Teams
+                </Button>
+                <Button className="w-full" variant="outline" onClick={() => navigate('/admin/players')}>
+                  <Trophy className="w-4 h-4 mr-2" />
+                  Manage Players
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Newspaper className="w-5 h-5" />
+                  Content & Sponsors
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Button className="w-full" onClick={() => navigate('/admin/news')}>
+                  <Newspaper className="w-4 h-4 mr-2" />
+                  Manage News
+                </Button>
+                <Button className="w-full" variant="outline" onClick={() => navigate('/admin/sponsors')}>
+                  <Building className="w-4 h-4 mr-2" />
+                  Manage Sponsors
+                </Button>
+                <Button className="w-full" variant="outline" onClick={() => navigate('/admin/categories')}>
+                  <Tags className="w-4 h-4 mr-2" />
+                  Categories
+                </Button>
+                <Button className="w-full" variant="outline" onClick={() => navigate('/admin/rounds')}>
+                  <Circle className="w-4 h-4 mr-2" />
+                  Rounds
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
