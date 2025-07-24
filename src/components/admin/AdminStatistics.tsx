@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,67 +15,72 @@ import {
 import { api, apiClient } from '@/lib/api';
 
 const AdminStatistics = () => {
-  const { data: matches, isLoading: matchesLoading, error: matchesError } = useQuery({
-    queryKey: ['admin-matches'],
-    queryFn: async () => {
-      console.log('📊 Fetching admin matches...');
-      console.log('📊 URL:', api.admin.getAllMatches());
-      const result = await apiClient.get(api.admin.getAllMatches());
-      console.log('📊 Admin matches result:', result);
-      return result;
-    }
-  });
-
+  // Dohvaćamo sve kategorije
   const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useQuery({
     queryKey: ['categories'],
     queryFn: async () => {
-      console.log('📊 Fetching categories...');
-      console.log('📊 URL:', api.public.getCategories());
+      console.log('📊 Admin fetching categories...');
       const result = await apiClient.get(api.public.getCategories());
-      console.log('📊 Categories result:', result);
+      console.log('📊 Admin categories result:', result);
       return result;
     }
   });
 
-  console.log('📊 Loading states:', { matchesLoading, categoriesLoading });
-  console.log('📊 Errors:', { matchesError, categoriesError });
-  console.log('📊 Data received:', { matches: matches?.length, categories: categories?.length });
-
-  const playedMatches = matches?.filter((match: any) => match.status === 'odigrano') || [];
-  console.log('📊 Played matches:', playedMatches.length);
-
-  // Detaljni podaci za sve odigrane utakmice
-  const { data: detailedMatches, isLoading: detailedLoading } = useQuery({
-    queryKey: ['detailed-matches'],
-    queryFn: async () => {
-      if (!playedMatches.length) {
-        console.log('📊 No played matches to fetch details for');
-        return [];
-      }
-      console.log('📊 Fetching details for', playedMatches.length, 'matches');
-      const promises = playedMatches.map((match: any) => 
-        apiClient.get(api.public.getMatchFullDetails(match.match_id))
-      );
-      const results = await Promise.all(promises);
-      console.log('📊 Detailed matches results:', results);
-      return results;
-    },
-    enabled: playedMatches.length > 0
-  });
-
-  // Podaci o svim timovima za izračun starosti
+  // Dohvaćamo sve timove
   const { data: allTeams, isLoading: teamsLoading } = useQuery({
     queryKey: ['all-teams'],
     queryFn: async () => {
-      console.log('📊 Fetching all teams...');
+      console.log('📊 Admin fetching all teams...');
       const result = await apiClient.get(api.public.getTeams());
-      console.log('📊 All teams result:', result);
+      console.log('📊 Admin all teams result:', result);
       return result;
     }
   });
 
+  // Za svaku kategoriju dohvaćamo utakmice s detaljima
+  const categoryMatches = useQuery({
+    queryKey: ['admin-category-matches', categories],
+    queryFn: async () => {
+      if (!categories?.length) return [];
+      
+      console.log('📊 Admin fetching matches for all categories...');
+      const promises = categories.map(async (category: any) => {
+        // Dohvaćamo utakmice po kategoriji
+        const matches = await apiClient.get(api.public.getMatchesByCategory(category.category_id));
+        console.log(`📊 Category ${category.name} matches:`, matches);
+        
+        // Za odigrane utakmice dohvaćamo detalje s golovima i kartonima
+        const detailedPromises = matches
+          .filter((match: any) => match.status === 'odigrano')
+          .map(async (match: any) => {
+            try {
+              const details = await apiClient.get(api.public.getMatchFullDetails(match.match_id));
+              console.log(`📊 Match ${match.match_id} details:`, details);
+              return details;
+            } catch (error) {
+              console.error(`📊 Error fetching details for match ${match.match_id}:`, error);
+              return null;
+            }
+          });
+        
+        const detailedMatches = (await Promise.all(detailedPromises)).filter(Boolean);
+        console.log(`📊 Category ${category.name} detailed matches:`, detailedMatches);
+        
+        return {
+          category,
+          matches: detailedMatches
+        };
+      });
+      
+      const results = await Promise.all(promises);
+      console.log('📊 Admin category matches results:', results);
+      return results;
+    },
+    enabled: !!categories?.length
+  });
+
   // Loading state
-  if (matchesLoading || categoriesLoading || detailedLoading || teamsLoading) {
+  if (categoriesLoading || teamsLoading || categoryMatches.isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-lg">Učitavanje statistika...</div>
@@ -85,28 +89,37 @@ const AdminStatistics = () => {
   }
 
   // Error state
-  if (matchesError || categoriesError) {
+  if (categoriesError || categoryMatches.error) {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-red-600">
-          Greška pri učitavanju podataka: {(matchesError as any)?.message || (categoriesError as any)?.message}
+          Greška pri učitavanju podataka: {(categoriesError as any)?.message || (categoryMatches.error as any)?.message}
         </div>
       </div>
     );
   }
-  const totalMatches = matches?.length || 0;
+
+  const categoryData = categoryMatches.data || [];
+  console.log('📊 Final category data:', categoryData);
+  
+  // Sve detaljne utakmice u jednom nizu
+  const allDetailedMatches = categoryData.reduce((acc: any[], cat) => {
+    return acc.concat(cat.matches);
+  }, []);
+  
+  const totalPlayedMatches = allDetailedMatches.length;
 
   // Izračunaj ukupne statistike
-  const totalGoals = detailedMatches?.reduce((total: number, match: any) => {
+  const totalGoals = allDetailedMatches.reduce((total: number, match: any) => {
     return total + (match?.goals?.length || 0);
-  }, 0) || 0;
+  }, 0);
 
-  const totalCards = detailedMatches?.reduce((total: number, match: any) => {
+  const totalCards = allDetailedMatches.reduce((total: number, match: any) => {
     return total + (match?.cards?.length || 0);
-  }, 0) || 0;
+  }, 0);
 
   // Statistike golova po timovima
-  const teamGoalsStats = detailedMatches?.reduce((acc: any, match: any) => {
+  const teamGoalsStats = allDetailedMatches.reduce((acc: any, match: any) => {
     match?.goals?.forEach((goal: any) => {
       const teamName = goal.team_name;
       if (!acc[teamName]) {
@@ -116,7 +129,7 @@ const AdminStatistics = () => {
       acc[teamName].matches.add(match.match_id);
     });
     return acc;
-  }, {}) || {};
+  }, {});
 
   // Najbolji tim po golovima
   const topScoringTeam = Object.entries(teamGoalsStats)
@@ -129,33 +142,25 @@ const AdminStatistics = () => {
     .sort((a, b) => b.goals - a.goals)[0];
 
   // Statistike po kategorijama
-  const categoryStats = categories?.map((category: any) => {
-    const categoryMatches = detailedMatches?.filter((match: any) => 
-      match?.category_id === category.category_id
-    ) || [];
+  const categoryStats = categoryData.map(({ category, matches }) => {
+    const goals = matches.reduce((total: number, match: any) => 
+      total + (match?.goals?.length || 0), 0);
     
-    const goals = categoryMatches.reduce((total: number, match: any) => 
-      total + (match?.goals?.length || 0), 0
-    );
-    
-    const cards = categoryMatches.reduce((total: number, match: any) => 
-      total + (match?.cards?.length || 0), 0
-    );
-
-    const playedCategoryMatches = categoryMatches.filter(match => match.status === 'odigrano');
+    const cards = matches.reduce((total: number, match: any) => 
+      total + (match?.cards?.length || 0), 0);
 
     return {
       ...category,
-      matches: playedCategoryMatches.length,
+      matches: matches.length,
       goals,
       cards,
-      efficiency: playedCategoryMatches.length > 0 ? (goals / playedCategoryMatches.length).toFixed(1) : '0.0'
+      efficiency: matches.length > 0 ? (goals / matches.length).toFixed(1) : '0.0'
     };
-  }) || [];
+  });
 
   // Izračun starosti timova
   const teamAges = allTeams?.map((team: any) => {
-    const teamPlayers = detailedMatches?.reduce((players: any[], match: any) => {
+    const teamPlayers = allDetailedMatches.reduce((players: any[], match: any) => {
       const matchPlayers = match?.players?.filter((p: any) => p.team_id === team.team_id) || [];
       matchPlayers.forEach((player: any) => {
         if (!players.find(p => p.player_id === player.player_id)) {
@@ -163,7 +168,7 @@ const AdminStatistics = () => {
         }
       });
       return players;
-    }, []) || [];
+    }, []);
 
     if (teamPlayers.length === 0) return null;
 
@@ -215,9 +220,9 @@ const AdminStatistics = () => {
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{playedMatches.length}</div>
+            <div className="text-2xl font-bold">{totalPlayedMatches}</div>
             <p className="text-xs text-muted-foreground">
-              od ukupno {totalMatches} utakmica
+              završenih utakmica
             </p>
           </CardContent>
         </Card>
@@ -230,7 +235,7 @@ const AdminStatistics = () => {
           <CardContent>
             <div className="text-2xl font-bold text-green-600">{totalGoals}</div>
             <p className="text-xs text-muted-foreground">
-              {playedMatches.length > 0 ? (totalGoals / playedMatches.length).toFixed(1) : '0'} po utakmici
+              {totalPlayedMatches > 0 ? (totalGoals / totalPlayedMatches).toFixed(1) : '0'} po utakmici
             </p>
           </CardContent>
         </Card>
@@ -243,7 +248,7 @@ const AdminStatistics = () => {
           <CardContent>
             <div className="text-2xl font-bold text-yellow-600">{totalCards}</div>
             <p className="text-xs text-muted-foreground">
-              {playedMatches.length > 0 ? (totalCards / playedMatches.length).toFixed(1) : '0'} po utakmici
+              {totalPlayedMatches > 0 ? (totalCards / totalPlayedMatches).toFixed(1) : '0'} po utakmici
             </p>
           </CardContent>
         </Card>
@@ -356,36 +361,38 @@ const AdminStatistics = () => {
       </div>
 
       {/* Najefikasniji timovi */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Award className="w-5 h-5" />
-            Najefikasniji timovi
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {topTeams.map((team, index) => (
-              <div key={team.teamName} className="flex items-center justify-between p-3 border rounded-lg">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-sm font-bold text-blue-600">
-                    {index + 1}
+      {topTeams.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="w-5 h-5" />
+              Najefikasniji timovi
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {topTeams.map((team, index) => (
+                <div key={team.teamName} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-sm font-bold text-blue-600">
+                      {index + 1}
+                    </div>
+                    <div>
+                      <p className="font-semibold">{team.teamName}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {team.goals} golova u {team.matches} utakmica
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold">{team.teamName}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {team.goals} golova u {team.matches} utakmica
-                    </p>
-                  </div>
+                  <Badge variant="secondary">
+                    {team.efficiency} gol/utakmica
+                  </Badge>
                 </div>
-                <Badge variant="secondary">
-                  {team.efficiency} gol/utakmica
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Informacija o podacima */}
       <Card className="border-blue-200 bg-blue-50">

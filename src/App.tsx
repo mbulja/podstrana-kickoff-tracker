@@ -11,7 +11,6 @@ import Sponsors from "./pages/Sponsors";
 import AboutUs from "./pages/AboutUs";
 import PastWinners from "./pages/PastWinners";
 import Bracket from "./pages/Bracket";
-import Statistics from "./pages/Statistics";
 import Regulations from "./pages/Regulations";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -46,7 +45,6 @@ function App() {
             <Route path="/teams" element={<Teams />} />
             <Route path="/matches" element={<Matches />} />
             <Route path="/bracket" element={<Bracket />} />
-            <Route path="/statistics" element={<Statistics />} />
             <Route path="/sponsors" element={<Sponsors />} />
             <Route path="/about" element={<AboutUs />} />
             <Route path="/winners" element={<PastWinners />} />
