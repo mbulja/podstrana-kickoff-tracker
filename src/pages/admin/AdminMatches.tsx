@@ -56,10 +56,7 @@ const AdminMatches = () => {
   });
 
   const deleteMatchMutation = useMutation({
-    mutationFn: (matchId: number) => {
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      return apiClient.delete(`${API_BASE_URL}/api/admin/match/${matchId}`);
-    },
+    mutationFn: (matchId: number) => apiClient.delete(api.admin.deleteMatch(matchId)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
       toast({

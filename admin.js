@@ -29,6 +29,7 @@ router.get('/goals', authenticateAdmin, adminController.getGoals);
 router.post('/cards', authenticateAdmin, adminController.addCard);
 router.get('/cards', authenticateAdmin, adminController.getCards);
 router.post('/match', authenticateAdmin, adminController.addMatch);
+router.delete('/match/:id', authenticateAdmin, adminController.deleteMatch);
 router.post('/players', authenticateAdmin, adminController.addPlayer);
 router.get('/matches', authenticateAdmin, adminController.getAllMatchesAdmin);
 router.put('/match/:id/end', authenticateAdmin, adminController.endMatch);
