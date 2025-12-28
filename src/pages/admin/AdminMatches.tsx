@@ -129,7 +129,7 @@ const AdminMatches = () => {
         </div>
 
         <div className="grid gap-6">
-          {matches?.map((match: any) => (
+          {[...(matches || [])].reverse().map((match: any) => (
             <Card key={match.match_id}>
               <CardHeader>
                 <div className="flex justify-between items-start">
