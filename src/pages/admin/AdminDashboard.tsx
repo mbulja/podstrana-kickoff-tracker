@@ -109,34 +109,6 @@ const AdminDashboard = () => {
             </Card>
           </div>
 
-          {/* Goals by Category */}
-          {categoryGoalStats.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Target className="w-5 h-5" />
-                  Golovi po kategorijama
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {categoryGoalStats.map((category, index) => (
-                    <div key={category.category_id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-sm font-bold text-green-600">
-                          {index + 1}
-                        </div>
-                         <div>
-                           <h3 className="font-semibold">{category.category_name}</h3>
-                         </div>
-                       </div>
-                       <div className="text-xl font-bold text-green-600">{category.total_goals}</div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
 
           {/* Quick Actions */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
