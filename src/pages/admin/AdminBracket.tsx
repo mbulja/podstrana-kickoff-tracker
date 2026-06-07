@@ -1,171 +1,715 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Trophy, Users, Plus, Save, Download } from 'lucide-react';
+import AdminSeasonBanner from '@/components/admin/AdminSeasonBanner';
+import { useAdminSeason } from '@/hooks/useAdminSeason';
 import { useCategories } from '@/hooks/useCategories';
-import BracketTree from '@/components/bracket/BracketTree';
-import { generateBracketStructure, activateBracketMatches, getTeamCountByCategory } from '@/utils/bracketGenerator';
-import { useBracketManagement } from '@/hooks/useBracketManagement';
-import { BracketMatch } from '@/types/bracket';
+import { api, apiClient } from '@/lib/api';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Trophy, RefreshCw, Settings, Zap, Info } from 'lucide-react';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
+
+// Height of one cell at maximum density (admin cells need room for dropdown + bye button)
+const ROW_HEIGHT = 260;
+// Fixed header row height so SVG connector spacer can match exactly
+const HEADER_H = 40;
+
+// Same color scheme as public BracketView
+const STAGE: Record<string, { header: string; accent: string; colBg: string }> = {
+  finale:     { header: 'bg-gradient-to-r from-yellow-400 to-amber-400 text-white border-yellow-300 shadow-md', accent: '#f59e0b', colBg: '#fffbeb' },
+  polufinale: { header: 'bg-purple-600 text-white border-purple-500',  accent: '#a855f7', colBg: '#faf5ff' },
+  cetvrт:     { header: 'bg-indigo-500 text-white border-indigo-400',  accent: '#6366f1', colBg: '#eef2ff' },
+  osmina:     { header: 'bg-sky-500 text-white border-sky-400',        accent: '#0ea5e9', colBg: '#f0f9ff' },
+  early:      { header: 'bg-slate-200 text-slate-700 border-slate-300', accent: '#94a3b8', colBg: '#f8fafc' },
+  prelim:     { header: 'bg-orange-100 text-orange-700 border-orange-300', accent: '#fb923c', colBg: '#fff7ed' },
+};
+
+function getStage(fromEnd: number, isPrelim: boolean) {
+  if (isPrelim) return STAGE.prelim;
+  if (fromEnd === 0) return STAGE.finale;
+  if (fromEnd === 1) return STAGE.polufinale;
+  if (fromEnd === 2) return STAGE.cetvrт;
+  if (fromEnd === 3) return STAGE.osmina;
+  return STAGE.early;
+}
+
+// SVG connector between rounds (same logic as public view)
+const ConnectorSVG: React.FC<{
+  fromCount: number;
+  nextCount: number;
+  matchHeight: number;
+  colHeight: number;
+  accent: string;
+}> = ({ fromCount, nextCount, matchHeight, colHeight, accent }) => {
+  const W = 28;
+  if (nextCount > fromCount) {
+    return (
+      <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
+        {Array.from({ length: fromCount }, (_, mi) => (
+          <line key={mi} x1={0} y1={matchHeight * (mi + 0.5)} x2={W} y2={matchHeight * (mi + 0.5)}
+            stroke={accent} strokeWidth={1.5} />
+        ))}
+      </svg>
+    );
+  }
+  const pairCount = Math.floor(fromCount / 2);
+  return (
+    <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
+      {Array.from({ length: pairCount }, (_, k) => {
+        const topY    = matchHeight * (2 * k + 0.5);
+        const bottomY = matchHeight * (2 * k + 1.5);
+        const midY    = matchHeight * (2 * k + 1);
+        return (
+          <g key={k}>
+            <path d={`M 0,${topY} H ${W/2} V ${midY}`}    stroke={accent} strokeWidth={1.5} fill="none" strokeLinecap="round" />
+            <path d={`M 0,${bottomY} H ${W/2} V ${midY}`} stroke={accent} strokeWidth={1.5} fill="none" strokeLinecap="round" />
+            <line x1={W/2} y1={midY} x2={W} y2={midY}     stroke={accent} strokeWidth={1.5} strokeLinecap="round" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+interface BracketSlot {
+  slot_id: number;
+  round_number: number;
+  position: number;
+  team_id: number | null;
+  team_name: string | null;
+  match_id: number | null;
+  slot_status: string;
+  match_status: string | null;
+  current_minute: number | null;
+  match_date: string | null;
+  match_time: string | null;
+  home_score: number | null;
+  away_score: number | null;
+  home_winner: boolean | null;
+  away_winner: boolean | null;
+  penalty_home: number | null;
+  penalty_away: number | null;
+}
+
+interface BracketMatch {
+  cell_number: number;
+  slot_a: BracketSlot;
+  slot_b: BracketSlot | null;
+}
+
+interface BracketRound {
+  round_number: number;
+  matches: BracketMatch[];
+}
+
+function getBracketPreview(n: number) {
+  if (n < 2) return null;
+  const fp2 = Math.pow(2, Math.floor(Math.log2(n)));
+  if (n === fp2) return { type: 'perfect' as const, mainSize: n, byes: 0, prelimMatches: 0 };
+  const np2 = fp2 * 2;
+  const byes = np2 - n;
+  const prelim = n - fp2;
+  return prelim <= byes
+    ? { type: 'preliminary' as const, mainSize: fp2, byes: 0, prelimMatches: prelim }
+    : { type: 'byes' as const, mainSize: np2, byes, prelimMatches: 0 };
+}
+
+const roundLabel = (round: number, total: number, firstIsExtra: boolean) => {
+  if (round === 1 && firstIsExtra) return 'Preliminarna';
+  const fromEnd = total - round;
+  if (fromEnd === 0) return 'Finale';
+  if (fromEnd === 1) return 'Polufinale';
+  if (fromEnd === 2) return 'Četvrtfinale';
+  if (fromEnd === 3) return 'Osmina finala';
+  return `${Math.pow(2, fromEnd + 1)}. finala`;
+};
 
 const AdminBracket = () => {
   const navigate = useNavigate();
-  const [activeCategory, setActiveCategory] = useState(1);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { activeYear, setActiveYear, tournaments } = useAdminSeason();
   const { data: categories = [] } = useCategories();
-  
-  const { 
-    bracketData, 
-    isLoading, 
-    saveBracket, 
-    updateMatch, 
-    isSaving 
-  } = useBracketManagement(activeCategory);
-
-  const [currentBracket, setCurrentBracket] = useState<BracketMatch[]>([]);
+  const [activeCategory, setActiveCategory] = useState<number>(1);
+  const [teamCount, setTeamCount] = useState<string>('');
+  const [showSetup, setShowSetup] = useState(false);
+  const [assignments, setAssignments] = useState<Record<number, number>>({});
+  const [byeAssignments, setByeAssignments] = useState<Record<number, number>>({});
+  // How many bye cells the bracket requires (null = unknown / perfect bracket)
+  const [expectedByes, setExpectedByes] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!localStorage.getItem('adminAuth')) {
-      navigate('/admin/login');
-    }
+    if (!localStorage.getItem('adminAuth')) navigate('/admin/login');
   }, [navigate]);
 
-  // Initialize bracket if empty
+  // Load/save expected byes per year+category in localStorage
+  const byeMetaKey = `bracket-byes-${activeYear}-${activeCategory}`;
   useEffect(() => {
-    if (!isLoading && (!bracketData || bracketData.length === 0)) {
-      const currentCategory = categories.find(c => c.category_id === activeCategory);
-      const categoryName = currentCategory?.name || '';
-      const teamCount = getTeamCountByCategory(categoryName);
-      
-      console.log(`Creating new bracket for category: ${categoryName} with ${teamCount} teams`);
-      
-      const newBracket = generateBracketStructure(teamCount, categoryName);
-      const activatedBracket = activateBracketMatches(newBracket, teamCount);
-      setCurrentBracket(activatedBracket);
-    } else {
-      setCurrentBracket(bracketData);
-    }
-  }, [bracketData, isLoading, categories, activeCategory]);
+    const stored = localStorage.getItem(byeMetaKey);
+    setExpectedByes(stored !== null ? parseInt(stored) : null);
+  }, [byeMetaKey]);
 
-  const handleMatchUpdate = (updatedMatch: BracketMatch) => {
-    const updatedBracket = currentBracket.map(match => 
-      match.position_1 === updatedMatch.position_1 && 
-      match.position_2 === updatedMatch.position_2 
-        ? updatedMatch 
-        : match
-    );
-    setCurrentBracket(updatedBracket);
-    updateMatch(updatedMatch);
+  const { data: bracketData, isLoading, refetch } = useQuery<{ rounds: BracketRound[] }>({
+    queryKey: ['bracket-slots-admin', activeYear, activeCategory],
+    queryFn: () => activeYear
+      ? apiClient.get(api.admin.getBracketSlots(activeYear, activeCategory))
+      : Promise.resolve({ rounds: [] }),
+    enabled: !!activeYear,
+    refetchInterval: 10000,
+  });
+
+  const { data: unassignedMatches = [] } = useQuery({
+    queryKey: ['unassigned-matches', activeYear, activeCategory],
+    queryFn: () => activeYear
+      ? apiClient.get(api.admin.getUnassignedMatches(activeYear, activeCategory))
+      : Promise.resolve([]),
+    enabled: !!activeYear,
+    refetchInterval: 10000,
+  });
+
+  const { data: allTeams = [] } = useQuery({
+    queryKey: ['teams-for-bye', activeYear, activeCategory],
+    queryFn: () => activeYear
+      ? apiClient.get(`${API_BASE_URL}/api/public/teams?category_id=${activeCategory}&year=${activeYear}`)
+      : Promise.resolve([]),
+    enabled: !!activeYear,
+  });
+
+  const hasBracket = (bracketData?.rounds?.length ?? 0) > 0;
+  const totalRounds = bracketData?.rounds?.length ?? 0;
+  const bracketPreview = teamCount && parseInt(teamCount) > 1 ? getBracketPreview(parseInt(teamCount)) : null;
+
+  // Count current bye cells in round 1
+  const byeCellCount = bracketData?.rounds[0]?.matches.filter(
+    m => m.slot_b?.slot_status === 'bye' || m.slot_b?.slot_status === 'bye_done'
+  ).length ?? 0;
+
+  // Anchor height to the densest round — avoids tiny cells when round 1 is a small preliminary
+  const maxMatchCount = Math.max(...(bracketData?.rounds?.map(r => r.matches.length) ?? [1]));
+  const totalHeight = maxMatchCount * ROW_HEIGHT;
+
+  const createStructureMutation = useMutation({
+    mutationFn: () => apiClient.post(api.admin.createBracketStructure(), {
+      tournament_year: activeYear,
+      category_id: activeCategory,
+      team_count: parseInt(teamCount),
+    }),
+    onSuccess: (data: any) => {
+      const requiredByes: number = data.byes ?? 0;
+      // Persist so the counter survives page refresh
+      localStorage.setItem(byeMetaKey, String(requiredByes));
+      setExpectedByes(requiredByes);
+      const desc = data.type === 'byes'
+        ? `Moraš označiti točno ${requiredByes} bye ćelija — ukupno ${data.mainSize / 2} ćelija`
+        : data.type === 'preliminary'
+        ? `${data.prelimMatches} preliminarnih utakmica + ${data.mainSize / 2} ćelija`
+        : `${data.mainSize / 2} ćelija, nema bye mjesta`;
+      toast({ title: 'Struktura kostura kreirana', description: desc });
+      setShowSetup(false);
+      setTeamCount('');
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
+  const syncMutation = useMutation({
+    mutationFn: () => apiClient.post(
+      `${API_BASE_URL}/api/admin/bracket-slots/sync?year=${activeYear}&category_id=${activeCategory}`, {}
+    ),
+    onSuccess: (data: any) => {
+      toast({ title: 'Sinkronizacija završena', description: data.message });
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+    },
+    onError: () => toast({ title: 'Greška', description: 'Sinkronizacija nije uspjela.', variant: 'destructive' }),
+  });
+
+  const assignMutation = useMutation({
+    mutationFn: ({ slotId, matchId }: { slotId: number; matchId: number }) =>
+      apiClient.post(api.admin.assignMatchToCell(), { slot_id: slotId, match_id: matchId }),
+    onSuccess: (_, { slotId }) => {
+      toast({ title: 'Utakmica dodijeljena ćeliji' });
+      setAssignments(prev => { const n = { ...prev }; delete n[slotId]; return n; });
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+      queryClient.invalidateQueries({ queryKey: ['unassigned-matches'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
+  const toggleByeMutation = useMutation({
+    mutationFn: (slotIdA: number) =>
+      apiClient.post(api.admin.toggleByeCell(), { slot_id_a: slotIdA }),
+    onSuccess: (data: any) => {
+      toast({ title: data.message });
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
+  const assignByeTeamMutation = useMutation({
+    mutationFn: ({ slotId, teamId }: { slotId: number; teamId: number }) =>
+      apiClient.post(api.admin.assignTeamToSlot(), { slot_id: slotId, team_id: teamId }),
+    onSuccess: (_, { slotId }) => {
+      toast({ title: 'Bye ekipa dodijeljena — automatski napreduje u sljedeće kolo' });
+      setByeAssignments(prev => { const n = { ...prev }; delete n[slotId]; return n; });
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
+  const handleAssign = (slotId: number) => {
+    const matchId = assignments[slotId];
+    if (!matchId) return;
+    assignMutation.mutate({ slotId, matchId });
   };
 
-  const handleSaveBracket = () => {
-    const categoryName = categories.find(c => c.category_id === activeCategory)?.name || 'Tournament';
-    saveBracket({
-      bracket_name: `${categoryName} Bracket`,
-      bracket_data: currentBracket
-    });
+  const handleByeAssign = (slotId: number) => {
+    const teamId = byeAssignments[slotId];
+    if (!teamId) return;
+    assignByeTeamMutation.mutate({ slotId, teamId });
   };
 
-  const handleGenerateNewBracket = () => {
-    const currentCategory = categories.find(c => c.category_id === activeCategory);
-    const categoryName = currentCategory?.name || '';
-    const teamCount = getTeamCountByCategory(categoryName);
-    
-    console.log(`Generating new bracket for category: ${categoryName} with ${teamCount} teams`);
-    
-    const newBracket = generateBracketStructure(teamCount, categoryName);
-    const activatedBracket = activateBracketMatches(newBracket, teamCount);
-    setCurrentBracket(activatedBracket);
-  };
-
-  const exportBracketData = () => {
-    const dataStr = JSON.stringify(currentBracket, null, 2);
-    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-    const exportFileDefaultName = `bracket-${activeCategory}-${new Date().toISOString().split('T')[0]}.json`;
-    
-    const linkElement = document.createElement('a');
-    linkElement.setAttribute('href', dataUri);
-    linkElement.setAttribute('download', exportFileDefaultName);
-    linkElement.click();
+  const formatMatchOption = (m: any) => {
+    const teams = m.teams?.join(' vs ') ?? `Utakmica #${m.match_id}`;
+    const date = m.match_date ? ` · ${new Date(m.match_date).toLocaleDateString('hr-HR')}` : ' · bez datuma';
+    return `${teams}${date}`;
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavigation />
-      
+      <AdminSeasonBanner activeYear={activeYear} tournaments={tournaments} onYearChange={setActiveYear} />
+
       <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-8">
+        {/* Header */}
+        <div className="flex justify-between items-start mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Bracket Management</h1>
-            <p className="text-gray-600 mt-2">Manage tournament brackets and match results</p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={exportBracketData}>
-              <Download className="w-4 h-4 mr-2" />
-              Export
-            </Button>
-            <Button variant="outline" onClick={handleGenerateNewBracket}>
-              <Plus className="w-4 h-4 mr-2" />
-              New Bracket
-            </Button>
-            <Button onClick={handleSaveBracket} disabled={isSaving}>
-              <Save className="w-4 h-4 mr-2" />
-              {isSaving ? 'Saving...' : 'Save Bracket'}
-            </Button>
-          </div>
-        </div>
+            <h1 className="text-3xl font-bold text-gray-900">Kostur — sezona {activeYear}</h1>
+            <p className="text-gray-500 mt-1 text-sm">
+              1. Kreiraj strukturu → 2. Označi bye pozicije → 3. Dodijeli utakmice → 4. Pobjednici automatski napreduju
+            </p>
 
-        {/* Category Tabs */}
-        <div className="flex justify-center mb-8">
-          <div className="bg-gray-100 p-1 rounded-lg">
-            {categories.map((category: any) => (
-              <button
-                key={category.category_id}
-                onClick={() => setActiveCategory(category.category_id)}
-                className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition-all duration-200 ${
-                  activeCategory === category.category_id
-                    ? 'bg-white text-blue-600 shadow-md'
-                    : 'text-gray-600 hover:text-gray-800'
-                }`}
-              >
-                <Trophy className="w-4 h-4" />
-                {category.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Admin Bracket Management */}
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center">
-              <CardTitle>
-                {categories.find((c: any) => c.category_id === activeCategory)?.name} Bracket
-              </CardTitle>
-              <div className="flex items-center gap-2">
-                <Badge variant="outline">
-                  {currentBracket.filter(m => m.status !== 'empty').length} Active Matches
-                </Badge>
-                <Badge variant="secondary">
-                  Click any box to edit
-                </Badge>
+            {/* Bye progress tracker */}
+            {hasBracket && expectedByes !== null && expectedByes > 0 && (
+              <div className={`mt-2 inline-flex items-center gap-3 px-4 py-2 rounded-lg text-sm font-medium border ${
+                byeCellCount === expectedByes
+                  ? 'bg-green-50 border-green-200 text-green-700'
+                  : byeCellCount > expectedByes
+                  ? 'bg-red-50 border-red-200 text-red-700'
+                  : 'bg-amber-50 border-amber-200 text-amber-700'
+              }`}>
+                <span>
+                  {byeCellCount === expectedByes && '✓ Slobodni prolazi: '}
+                  {byeCellCount < expectedByes && '⚡ Slobodni prolazi: '}
+                  {byeCellCount > expectedByes && '⚠ Previše oznaka: '}
+                  <strong>{byeCellCount} / {expectedByes}</strong>
+                </span>
+                {/* Progress dots */}
+                <span className="flex gap-1">
+                  {Array.from({ length: expectedByes }, (_, i) => (
+                    <span key={i} className={`w-2.5 h-2.5 rounded-full ${
+                      i < byeCellCount
+                        ? byeCellCount > expectedByes ? 'bg-red-400' : 'bg-amber-400'
+                        : 'bg-gray-200'
+                    }`} />
+                  ))}
+                </span>
+                {byeCellCount === expectedByes && <span className="text-green-600">— sve označeno!</span>}
+                {byeCellCount < expectedByes && (
+                  <span className="text-amber-500">— još {expectedByes - byeCellCount} preostaje</span>
+                )}
+                {byeCellCount > expectedByes && (
+                  <span className="text-red-500">— ukloni {byeCellCount - expectedByes}</span>
+                )}
               </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="text-center py-8">Loading bracket...</div>
-            ) : (
-              <BracketTree 
-                matches={currentBracket}
-                onMatchUpdate={handleMatchUpdate}
-                isAdmin={true}
-              />
             )}
-          </CardContent>
-        </Card>
+            {hasBracket && expectedByes === 0 && (
+              <p className="text-green-600 text-sm mt-1 font-medium">✓ Savršen kostur — nema bye mjesta</p>
+            )}
+          </div>
+          <div className="flex gap-2 flex-wrap justify-end">
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <RefreshCw className="w-4 h-4 mr-1" /> Osvježi
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => syncMutation.mutate()}
+              disabled={syncMutation.isPending || !hasBracket}
+            >
+              <Zap className="w-4 h-4 mr-1" />
+              {syncMutation.isPending ? 'Sinkroniziram...' : 'Sinkroniziraj pobjednike'}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setShowSetup(!showSetup)}>
+              <Settings className="w-4 h-4 mr-1" />
+              {hasBracket ? 'Regeneriraj strukturu' : 'Kreiraj strukturu'}
+            </Button>
+          </div>
+        </div>
+
+        {/* Category tabs */}
+        <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit mb-6">
+          {(categories as any[]).map((cat: any) => (
+            <button
+              key={cat.category_id}
+              onClick={() => { setActiveCategory(cat.category_id); setAssignments({}); setByeAssignments({}); }}
+              className={`px-5 py-2 rounded-md text-sm font-medium transition-all ${
+                activeCategory === cat.category_id
+                  ? 'bg-white text-blue-700 shadow'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <Trophy className="w-3.5 h-3.5 inline mr-1.5" />
+              {cat.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Setup panel */}
+        {showSetup && (
+          <Card className="mb-6 border-blue-200 bg-blue-50">
+            <CardHeader>
+              <CardTitle className="text-blue-800 text-lg">Kreiraj strukturu kostura</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-end gap-4 flex-wrap">
+                <div>
+                  <Label className="text-blue-700">Broj prijavljenih ekipa</Label>
+                  <Input
+                    type="number" min="2" max="128"
+                    value={teamCount}
+                    onChange={e => setTeamCount(e.target.value)}
+                    placeholder="npr. 31"
+                    className="w-32 mt-1"
+                  />
+                  {bracketPreview && (
+                    <p className="text-xs text-blue-600 mt-1">
+                      {bracketPreview.type === 'byes' && (
+                        <>→ Kostur {bracketPreview.mainSize} · {bracketPreview.mainSize / 2} ćelija · <strong>{bracketPreview.byes} slobodnih prolaza</strong> za označiti</>
+                      )}
+                      {bracketPreview.type === 'preliminary' && (
+                        <>→ Kostur {bracketPreview.mainSize} · <strong>{bracketPreview.prelimMatches} preliminarna</strong> utakmica</>
+                      )}
+                      {bracketPreview.type === 'perfect' && (
+                        <>→ Savršen kostur · {bracketPreview.mainSize} mjesta</>
+                      )}
+                    </p>
+                  )}
+                </div>
+                <Button
+                  onClick={() => createStructureMutation.mutate()}
+                  disabled={!teamCount || parseInt(teamCount) < 2 || createStructureMutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  <Zap className="w-4 h-4 mr-1" />
+                  {createStructureMutation.isPending ? 'Kreiranje...' : 'Kreiraj strukturu'}
+                </Button>
+                <Button variant="outline" onClick={() => setShowSetup(false)}>Odustani</Button>
+              </div>
+              <div className="mt-3 p-3 bg-white rounded-lg border border-blue-100 text-sm text-blue-700">
+                <Info className="w-4 h-4 inline mr-1" />
+                Nakon kreiranja, klikni <strong>⚡ Označi slobodan prolaz</strong> na ćelijama nositelja koji trebaju bye. Zatim dodijeli utakmice ostalim ćelijama.
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Bracket display */}
+        {isLoading ? (
+          <div className="text-center py-16 text-gray-400">Učitavanje...</div>
+        ) : !hasBracket ? (
+          <Card className="border-dashed border-2 border-gray-200">
+            <CardContent className="py-20 text-center">
+              <Trophy className="w-14 h-14 mx-auto text-gray-200 mb-4" />
+              <p className="text-xl font-semibold text-gray-500 mb-2">Kostur nije kreiran</p>
+              <p className="text-gray-400 text-sm mb-6">Klikni "Kreiraj strukturu" i unesi broj prijavljenih ekipa</p>
+              <Button onClick={() => setShowSetup(true)}>Kreiraj strukturu</Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="overflow-x-auto pb-4">
+            <div className="flex min-w-max items-start px-2 pt-2">
+              {bracketData?.rounds.map((round, roundIdx) => {
+                const isFirstRound = round.round_number === 1;
+                const isLastRound = round.round_number === totalRounds;
+                const firstRoundIsExtra =
+                  totalRounds > 1 &&
+                  bracketData.rounds[0].matches.length < (bracketData.rounds[1]?.matches.length ?? 0);
+                const isPrelim = isFirstRound && firstRoundIsExtra;
+                const fromEnd = totalRounds - round.round_number;
+                const scheme = getStage(fromEnd, isPrelim);
+
+                const matchCount = round.matches.length;
+                const cellHeight = totalHeight / matchCount;
+                const nextRound = bracketData.rounds[roundIdx + 1];
+
+                return (
+                  <React.Fragment key={round.round_number}>
+                    {/* Round column */}
+                    <div className="flex flex-col items-center" style={{ width: '280px' }}>
+                      {/* Header — fixed height to align SVG connector spacer */}
+                      <div style={{ height: `${HEADER_H}px` }} className="flex items-center justify-center w-full px-2">
+                        <div className={`px-3 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${scheme.header}`}>
+                          {isLastRound && <Trophy className="w-3 h-3 inline mr-1" />}
+                          {roundLabel(round.round_number, totalRounds, firstRoundIsExtra)}
+                        </div>
+                      </div>
+
+                      {/* Cells column with subtle background tint */}
+                      <div
+                        className="flex flex-col w-full rounded-lg overflow-hidden"
+                        style={{ height: `${totalHeight}px`, backgroundColor: scheme.colBg }}
+                      >
+                        {round.matches.map((match) => {
+                          const slotA = match.slot_a;
+                          const slotB = match.slot_b;
+                          const isAssigned = !!slotA?.match_id;
+                          const isByeCell = slotB?.slot_status === 'bye' || slotB?.slot_status === 'bye_done';
+                          const isByeDone = slotB?.slot_status === 'bye_done';
+                          const isLive = slotA?.match_status === 'uživo';
+                          const isDone = slotA?.match_status === 'odigrano';
+                          const canToggleBye = isFirstRound && !isAssigned && !slotA?.team_id;
+                          const pendingMatchAssignment = assignments[slotA?.slot_id];
+                          const pendingByeAssignment = byeAssignments[slotA?.slot_id];
+
+                          return (
+                            <div
+                              key={match.cell_number}
+                              style={{ height: `${cellHeight}px` }}
+                              className="flex items-center px-1 py-4"
+                            >
+                              {/* Cell number badge */}
+                              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mr-1 ${
+                                isByeDone ? 'bg-amber-400 text-white' :
+                                isByeCell ? 'bg-amber-200 text-amber-700' :
+                                isLive    ? 'bg-red-500 text-white' :
+                                isDone    ? 'bg-green-500 text-white' :
+                                isAssigned ? 'text-white' : 'bg-gray-200 text-gray-500'
+                              }`}
+                              style={isAssigned && !isByeCell && !isByeDone && !isLive && !isDone ? { backgroundColor: scheme.accent } : {}}>
+                                {match.cell_number}
+                              </div>
+
+                              {/* Match card */}
+                              <div
+                                className={`flex-1 rounded-xl overflow-hidden shadow-sm ${
+                                  isLive    ? 'shadow-red-100 shadow-md ring-2 ring-red-400' :
+                                  isDone    ? 'ring-1 ring-green-200' :
+                                  isByeCell ? 'ring-1 ring-amber-300' :
+                                  isAssigned ? 'ring-1' : 'ring-1 ring-dashed ring-gray-200'
+                                }`}
+                                style={{
+                                  borderLeft: `3px solid ${
+                                    isLive ? '#f87171' :
+                                    isDone ? '#86efac' :
+                                    isByeCell ? '#f59e0b' :
+                                    scheme.accent
+                                  }`,
+                                  ...(isAssigned && !isByeCell && !isLive && !isDone ? { '--tw-ring-color': scheme.accent } as React.CSSProperties : {}),
+                                }}
+                              >
+                                {/* Status bar */}
+                                {isLive && (
+                                  <div className="bg-red-500 text-white text-xs font-bold px-3 py-1 flex items-center gap-1">
+                                    <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+                                    LIVE {slotA?.current_minute ? `${slotA.current_minute}′` : ''}
+                                  </div>
+                                )}
+                                {isDone && !isByeCell && (
+                                  <div className="bg-green-500 text-white text-xs px-3 py-1">✓ Završeno</div>
+                                )}
+                                {isAssigned && !isLive && !isDone && !isByeCell && (
+                                  <div className="text-xs px-3 py-1" style={{ color: scheme.accent, backgroundColor: `${scheme.accent}18` }}>
+                                    Zakazano{slotA?.match_date ? ` · ${new Date(slotA.match_date).toLocaleDateString('hr-HR')}` : ''}
+                                  </div>
+                                )}
+                                {isByeCell && (
+                                  <div className="bg-amber-100 text-amber-700 text-xs px-3 py-1 font-semibold flex items-center justify-between">
+                                    <span>⚡ Slobodan prolaz</span>
+                                    {canToggleBye && (
+                                      <button
+                                        className="text-amber-500 hover:text-red-500 ml-2 text-xs underline"
+                                        onClick={() => toggleByeMutation.mutate(slotA?.slot_id)}
+                                      >
+                                        Ukloni
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                                {!isLive && !isDone && !isAssigned && !isByeCell && (
+                                  <div className="bg-gray-50 text-gray-400 text-xs px-3 py-1">Čeka se</div>
+                                )}
+
+                                {/* Teams */}
+                                {isByeCell ? (
+                                  <div className="px-3 py-2 bg-white">
+                                    <span className={`text-sm ${slotA?.team_name ? 'font-medium text-gray-800' : 'text-gray-400 italic'}`}>
+                                      {slotA?.team_name ?? 'TBD'}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <div className={`flex items-center justify-between px-3 py-2 border-b border-gray-100 ${slotA?.home_winner ? 'bg-green-50' : 'bg-white'}`}>
+                                      <span className={`text-sm truncate ${
+                                        slotA?.team_name ? (slotA?.home_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
+                                      }`}>
+                                        {slotA?.team_name ?? 'TBD'}
+                                      </span>
+                                      {(isLive || isDone) && slotA?.home_score !== null && (
+                                        <div className="flex items-center gap-1 shrink-0 ml-2">
+                                          <span className={`text-lg font-black tabular-nums ${slotA?.home_winner ? 'text-green-600' : 'text-gray-600'}`}>
+                                            {slotA.home_score}
+                                          </span>
+                                          {isDone && slotA?.penalty_home !== null && slotA?.penalty_home !== undefined && (
+                                            <span className="text-xs font-bold text-blue-500 tabular-nums">({slotA.penalty_home})</span>
+                                          )}
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className={`flex items-center justify-between px-3 py-2 ${slotB?.away_winner ? 'bg-green-50' : 'bg-white'}`}>
+                                      <span className={`text-sm truncate ${
+                                        slotB?.team_name ? (slotB?.away_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
+                                      }`}>
+                                        {slotB?.team_name ?? 'TBD'}
+                                      </span>
+                                      {(isLive || isDone) && slotA?.away_score !== null && (
+                                        <div className="flex items-center gap-1 shrink-0 ml-2">
+                                          <span className={`text-lg font-black tabular-nums ${slotB?.away_winner ? 'text-green-600' : 'text-gray-600'}`}>
+                                            {slotA.away_score}
+                                          </span>
+                                          {isDone && slotA?.penalty_away !== null && slotA?.penalty_away !== undefined && (
+                                            <span className="text-xs font-bold text-blue-500 tabular-nums">({slotA.penalty_away})</span>
+                                          )}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </>
+                                )}
+
+                                {/* Assign match dropdown (round 1 only, unassigned normal cells) */}
+                                {isFirstRound && !isAssigned && !isByeCell && (
+                                  <div className="border-t border-dashed p-2 bg-gray-50">
+                                    <Select
+                                      onValueChange={v => setAssignments(prev => ({ ...prev, [slotA?.slot_id]: parseInt(v) }))}
+                                      value={pendingMatchAssignment?.toString() ?? ''}
+                                    >
+                                      <SelectTrigger className="h-7 text-xs">
+                                        <SelectValue placeholder="Dodijeli utakmicu..." />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {(unassignedMatches as any[]).map((m: any) => (
+                                          <SelectItem key={m.match_id} value={m.match_id.toString()}>
+                                            {formatMatchOption(m)}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    {pendingMatchAssignment && (
+                                      <Button size="sm" className="w-full h-6 text-xs mt-1"
+                                        style={{ backgroundColor: scheme.accent }}
+                                        onClick={() => handleAssign(slotA?.slot_id)}
+                                        disabled={assignMutation.isPending}>
+                                        Potvrdi
+                                      </Button>
+                                    )}
+                                    {(() => {
+                                      const byesFull = expectedByes !== null && byeCellCount >= expectedByes;
+                                      return (
+                                        <button
+                                          className={`w-full text-xs mt-1 py-0.5 border border-dashed rounded transition-colors ${
+                                            byesFull
+                                              ? 'text-gray-400 border-gray-200 cursor-not-allowed bg-gray-50'
+                                              : 'text-amber-600 hover:text-amber-800 border-amber-300 hover:bg-amber-50'
+                                          }`}
+                                          onClick={() => !byesFull && toggleByeMutation.mutate(slotA?.slot_id)}
+                                          disabled={toggleByeMutation.isPending || byesFull}
+                                          title={byesFull ? `Već si označio svih ${expectedByes} slobodnih prolaza` : ''}
+                                        >
+                                          {byesFull ? `⚡ Popunjeno (${expectedByes}/${expectedByes})` : '⚡ Označi kao slobodan prolaz'}
+                                        </button>
+                                      );
+                                    })()}
+                                  </div>
+                                )}
+
+                                {/* Assign bye team */}
+                                {isByeCell && !slotA?.team_id && (
+                                  <div className="border-t border-dashed p-2 bg-amber-50">
+                                    <Select
+                                      onValueChange={v => setByeAssignments(prev => ({ ...prev, [slotA?.slot_id]: parseInt(v) }))}
+                                      value={pendingByeAssignment?.toString() ?? ''}
+                                    >
+                                      <SelectTrigger className="h-7 text-xs border-amber-200">
+                                        <SelectValue placeholder="Odaberi bye ekipu..." />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {(allTeams as any[]).map((t: any) => (
+                                          <SelectItem key={t.team_id} value={t.team_id.toString()}>
+                                            {t.team_name}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    {pendingByeAssignment && (
+                                      <Button size="sm"
+                                        className="w-full h-6 text-xs mt-1 bg-amber-500 hover:bg-amber-600"
+                                        onClick={() => handleByeAssign(slotA?.slot_id)}
+                                        disabled={assignByeTeamMutation.isPending}>
+                                        Potvrdi slobodan prolaz
+                                      </Button>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Winner trophy on finale */}
+                                {isLastRound && isDone && (slotA?.home_winner || slotB?.away_winner) && (
+                                  <div className="bg-gradient-to-r from-yellow-400 to-amber-400 text-white text-xs font-bold px-3 py-1.5 text-center">
+                                    🏆 {slotA?.home_winner ? slotA?.team_name : slotB?.team_name}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* SVG connector to next round */}
+                    {nextRound && (
+                      <div className="flex flex-col">
+                        <div style={{ height: `${HEADER_H}px`, flexShrink: 0 }} />
+                        <ConnectorSVG
+                          fromCount={matchCount}
+                          nextCount={nextRound.matches.length}
+                          matchHeight={cellHeight}
+                          colHeight={totalHeight}
+                          accent={scheme.accent}
+                        />
+                      </div>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Legend */}
+        {hasBracket && (
+          <div className="mt-6 flex flex-wrap gap-4 text-xs text-gray-500 border-t pt-4">
+            <span className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full bg-gray-200 inline-block" /> Prazna ćelija</span>
+            <span className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full inline-block" style={{ backgroundColor: STAGE.osmina.accent }} /> Ćelija s utakmicom (boja = runda)</span>
+            <span className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full bg-amber-400 inline-block" /> Slobodan prolaz</span>
+            <span className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full bg-green-500 inline-block" /> Završena utakmica</span>
+            <span className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full bg-red-500 animate-pulse inline-block" /> LIVE</span>
+          </div>
+        )}
       </div>
     </div>
   );

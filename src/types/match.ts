@@ -2,8 +2,8 @@
 export interface MatchFormData {
   team1_id: number;
   team2_id: number;
-  match_date: string;
-  match_time: string;
+  match_date?: string | null;
+  match_time?: string | null;
   category_id: number;
   round_id: number;
   year: number;

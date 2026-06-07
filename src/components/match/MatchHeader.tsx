@@ -1,147 +1,146 @@
 
 import React from 'react';
-import { Clock } from 'lucide-react';
+import { Clock, Calendar } from 'lucide-react';
 
 interface MatchHeaderProps {
   matchDetails: any;
 }
 
-// Helper function to format date in Croatian format (dd/mm/yyyy)
 const formatCroatianDate = (dateString: string) => {
   if (!dateString) return '';
-  
   try {
     const date = new Date(dateString);
-    // Check if date is valid
-    if (isNaN(date.getTime())) {
-      console.error('Invalid date:', dateString);
-      return dateString; // Return original string if invalid
-    }
-    
+    if (isNaN(date.getTime())) return dateString;
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
-    
     return `${day}/${month}/${year}`;
-  } catch (error) {
-    console.error('Error formatting date:', error);
-    return dateString; // Return original string if error
+  } catch {
+    return dateString;
   }
 };
 
-// Helper function to check if this is the specific Barbershop vs Rent A Roberts match
+// These helpers are kept for future match-specific display logic if needed
 const isSpecificMatch = (homeTeam: string, awayTeam: string) => {
-  const normalizedHome = homeTeam.toUpperCase().trim();
-  const normalizedAway = awayTeam.toUpperCase().trim();
-  
-  return (normalizedHome.includes('BARBERSHOP') && normalizedHome.includes('MEŠTAR') && 
-          normalizedAway.includes('RENT') && normalizedAway.includes('ROBERTS')) ||
-         (normalizedAway.includes('BARBERSHOP') && normalizedAway.includes('MEŠTAR') && 
-          normalizedHome.includes('RENT') && normalizedHome.includes('ROBERTS'));
+  const h = homeTeam.toUpperCase().trim();
+  const a = awayTeam.toUpperCase().trim();
+  return (h.includes('BARBERSHOP') && h.includes('MEŠTAR') && a.includes('RENT') && a.includes('ROBERTS')) ||
+         (a.includes('BARBERSHOP') && a.includes('MEŠTAR') && h.includes('RENT') && h.includes('ROBERTS'));
 };
 
-// Helper function to check if this is the SOMBRERO vs ALU I PVC DŽAJA match
 const isSombreroMatch = (homeTeam: string, awayTeam: string) => {
-  const normalizedHome = homeTeam.toUpperCase().trim();
-  const normalizedAway = awayTeam.toUpperCase().trim();
-  
-  return (normalizedHome.includes('SOMBRERO') && 
-          normalizedAway.includes('ALU') && normalizedAway.includes('PVC') && normalizedAway.includes('DŽAJA')) ||
-         (normalizedAway.includes('SOMBRERO') && 
-          normalizedHome.includes('ALU') && normalizedHome.includes('PVC') && normalizedHome.includes('DŽAJA'));
+  const h = homeTeam.toUpperCase().trim();
+  const a = awayTeam.toUpperCase().trim();
+  return (h.includes('SOMBRERO') && a.includes('ALU') && a.includes('PVC') && a.includes('DŽAJA')) ||
+         (a.includes('SOMBRERO') && h.includes('ALU') && h.includes('PVC') && h.includes('DŽAJA'));
 };
 
-// Helper function to check if this is the BARBERSHOP ALBA vs MULCI match
 const isBarbershopAlbaMatch = (homeTeam: string, awayTeam: string) => {
-  const normalizedHome = homeTeam.toUpperCase().trim();
-  const normalizedAway = awayTeam.toUpperCase().trim();
-  
-  return (normalizedHome.includes('BARBERSHOP') && normalizedHome.includes('ALBA') && 
-          normalizedAway.includes('MULCI')) ||
-         (normalizedAway.includes('BARBERSHOP') && normalizedAway.includes('ALBA') && 
-          normalizedHome.includes('MULCI'));
+  const h = homeTeam.toUpperCase().trim();
+  const a = awayTeam.toUpperCase().trim();
+  return (h.includes('BARBERSHOP') && h.includes('ALBA') && a.includes('MULCI')) ||
+         (a.includes('BARBERSHOP') && a.includes('ALBA') && h.includes('MULCI'));
 };
 
 const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
   const isLive = matchDetails.status === 'uživo' || matchDetails.status === 'live';
-  
-  const homeTeamName = matchDetails.home_team_name || matchDetails.teams?.[0] || 'Team A';
-  const awayTeamName = matchDetails.away_team_name || matchDetails.teams?.[1] || 'Team B';
-  
-  // Check if this is one of the specific matches we need to hardcode
-  const isTargetMatch = isSpecificMatch(homeTeamName, awayTeamName);
-  const isSombreroTargetMatch = isSombreroMatch(homeTeamName, awayTeamName);
-  const isBarbershopAlbaTargetMatch = isBarbershopAlbaMatch(homeTeamName, awayTeamName);
+  const isFinished = matchDetails.status === 'odigrano' || matchDetails.status === 'finished';
+  const showScore = isLive || isFinished;
+
+  const homeTeamName = matchDetails.home_team_name || matchDetails.teams?.[0] || 'Domaći tim';
+  const awayTeamName = matchDetails.away_team_name || matchDetails.teams?.[1] || 'Gostujući tim';
+
+  const homeScore = matchDetails.home_score ?? matchDetails.scores?.[0] ?? 0;
+  const awayScore = matchDetails.away_score ?? matchDetails.scores?.[1] ?? 0;
 
   return (
-    <div className="bg-gradient-to-r from-blue-50 via-gray-50 to-red-50 rounded-lg p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 sm:mb-2 gap-2 sm:gap-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2 sm:px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs sm:text-sm">
-            {matchDetails.category_name || 'General Category'}
-          </span>
-          <span className={`capitalize px-2 sm:px-3 py-1 rounded-full text-xs ${
-            isLive ? 'bg-red-500 text-white animate-pulse' : 'bg-green-100 text-green-700'
-          }`}>
-            {isLive ? 'UŽIVO' : matchDetails.status}
+    <div className="rounded-2xl overflow-hidden border-2 border-slate-200 shadow-sm">
+      {/* ── Header bar ── */}
+      <div className={`px-5 py-3 flex justify-between items-center ${isLive ? 'bg-red-500' : 'bg-slate-800'}`}>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-white/90 text-xs font-bold uppercase tracking-wider truncate">
+            {matchDetails.category_name || ''}
           </span>
         </div>
-        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
-            {matchDetails.match_time}
-          </span>
-          <span>{formatCroatianDate(matchDetails.match_date)}</span>
+        <div className="flex items-center gap-3 shrink-0">
+          {isLive && (
+            <span className="flex items-center gap-1.5 text-white text-xs font-bold">
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              UŽIVO
+            </span>
+          )}
+          {isFinished && (
+            <span className="text-white/70 text-xs font-semibold">ZAVRŠENO</span>
+          )}
+          {!isLive && !isFinished && (
+            <span className="text-white/60 text-xs font-medium capitalize">{matchDetails.status}</span>
+          )}
+          {matchDetails.match_time && (
+            <span className="flex items-center gap-1 text-white/60 text-xs">
+              <Clock className="w-3 h-3" />
+              {matchDetails.match_time}
+            </span>
+          )}
+          {matchDetails.match_date && (
+            <span className="flex items-center gap-1 text-white/60 text-xs">
+              <Calendar className="w-3 h-3" />
+              {formatCroatianDate(matchDetails.match_date)}
+            </span>
+          )}
         </div>
       </div>
-      
-      {/* Team Names and Scores Layout */}
-      <div className="grid grid-cols-3 gap-4 mb-4 items-end">
-        {/* Home Team Name and Score */}
-        <div className="text-center">
-          <h3 className="text-sm sm:text-base font-bold leading-tight mb-3 break-words">
-            {homeTeamName}
-          </h3>
-          <div className="text-2xl sm:text-4xl font-bold text-blue-600">
-            {matchDetails.home_score !== null && matchDetails.home_score !== undefined ? matchDetails.home_score : (matchDetails.scores?.[0] || 0)}
+
+      {/* ── Score area ── */}
+      <div className="bg-white px-6 py-8">
+        {showScore ? (
+          <div className="flex items-center gap-3 sm:gap-6">
+            <h3 className="flex-1 text-right text-base sm:text-2xl font-bold text-slate-800 leading-tight">
+              {homeTeamName}
+            </h3>
+            <div className="shrink-0 flex items-baseline gap-2 bg-slate-900 px-4 sm:px-6 py-3 rounded-2xl shadow-inner">
+              <span className="text-3xl sm:text-5xl font-black text-white tabular-nums">{homeScore}</span>
+              <span className="text-slate-400 text-xl sm:text-3xl font-light">–</span>
+              <span className="text-3xl sm:text-5xl font-black text-white tabular-nums">{awayScore}</span>
+            </div>
+            <h3 className="flex-1 text-left text-base sm:text-2xl font-bold text-slate-800 leading-tight">
+              {awayTeamName}
+            </h3>
           </div>
-        </div>
-        
-        {/* VS Separator */}
-        <div className="text-center">
-          <div className="text-lg sm:text-2xl font-bold text-gray-400 mb-3">vs</div>
-          <div className="text-lg sm:text-2xl font-bold text-gray-400">-</div>
-        </div>
-        
-        {/* Away Team Name and Score */}
-        <div className="text-center">
-          <h3 className="text-sm sm:text-base font-bold leading-tight mb-3 break-words">
-            {awayTeamName}
-          </h3>
-          <div className="text-2xl sm:text-4xl font-bold text-red-600">
-            {matchDetails.away_score !== null && matchDetails.away_score !== undefined ? matchDetails.away_score : (matchDetails.scores?.[1] || 0)}
+        ) : (
+          <div className="flex items-center gap-4">
+            <h3 className="flex-1 text-right text-base sm:text-2xl font-bold text-slate-800 leading-tight">
+              {homeTeamName}
+            </h3>
+            <div className="shrink-0 px-4 py-2 border-2 border-slate-200 rounded-xl text-slate-400 font-bold text-sm tracking-widest">
+              VS
+            </div>
+            <h3 className="flex-1 text-left text-base sm:text-2xl font-bold text-slate-800 leading-tight">
+              {awayTeamName}
+            </h3>
           </div>
-        </div>
+        )}
+
+        {/* Penalties */}
+        {matchDetails.penalty_home !== null && matchDetails.penalty_home !== undefined &&
+         matchDetails.penalty_away !== null && matchDetails.penalty_away !== undefined && (
+          <p className="text-center text-sm text-slate-500 mt-4">
+            Penali:{' '}
+            <span className="font-bold text-slate-700">
+              {matchDetails.penalty_home} – {matchDetails.penalty_away}
+            </span>
+          </p>
+        )}
       </div>
-      
-      {/* Penalties section - only show if both penalty scores exist */}
-      {(matchDetails.penalty_home !== null && matchDetails.penalty_home !== undefined && 
-        matchDetails.penalty_away !== null && matchDetails.penalty_away !== undefined) && (
-        <div className="mt-2 sm:mt-3">
-          <div className="text-center text-xs sm:text-sm text-gray-600 mb-1">Penali</div>
-          <div className="flex justify-center items-center gap-4 sm:gap-8">
-            <div className="text-center">
-              <div className="text-lg sm:text-xl font-semibold text-blue-500">
-                {matchDetails.penalty_home}
-              </div>
-            </div>
-            <div className="text-sm sm:text-lg font-bold text-gray-400">-</div>
-            <div className="text-center">
-              <div className="text-lg sm:text-xl font-semibold text-red-500">
-                {matchDetails.penalty_away}
-              </div>
-            </div>
-          </div>
+
+      {/* ── Round footer ── */}
+      {matchDetails.round_name && (
+        <div className="bg-slate-50 border-t border-slate-100 px-5 py-2.5 text-center">
+          <span
+            className="text-xs font-semibold px-3 py-1 rounded-full"
+            style={{ background: 'rgba(130,187,202,0.15)', color: 'rgb(80,140,160)' }}
+          >
+            {matchDetails.round_name}
+          </span>
         </div>
       )}
     </div>

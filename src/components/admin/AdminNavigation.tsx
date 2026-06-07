@@ -2,17 +2,18 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { 
-  LayoutDashboard, 
-  Users, 
-  Calendar, 
-  Trophy, 
+import {
+  LayoutDashboard,
+  Users,
+  Calendar,
+  Trophy,
   LogOut,
   Shield,
   Tags,
   Circle,
   Building,
-  Newspaper
+  Newspaper,
+  FolderOpen
 } from 'lucide-react';
 
 const AdminNavigation = () => {
@@ -33,7 +34,8 @@ const AdminNavigation = () => {
     { name: 'Rounds', path: '/admin/rounds', icon: Circle },
     { name: 'Bracket', path: '/admin/bracket', icon: Trophy },
     { name: 'Sponsors', path: '/admin/sponsors', icon: Building },
-    { name: 'News', path: '/admin/news', icon: Newspaper }
+    { name: 'News', path: '/admin/news', icon: Newspaper },
+    { name: 'Sezone', path: '/admin/seasons', icon: FolderOpen }
   ];
 
   return (

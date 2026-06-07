@@ -12,192 +12,148 @@ interface MatchFormFieldsProps {
   register: UseFormRegister<MatchFormData>;
   setValue: UseFormSetValue<MatchFormData>;
   watch: UseFormWatch<MatchFormData>;
+  year?: number; // aktivna sezona — filtrira ekipe
 }
 
-const MatchFormFields = ({ register, setValue, watch }: MatchFormFieldsProps) => {
+const MatchFormFields = ({ register, setValue, watch, year }: MatchFormFieldsProps) => {
   const selectedCategoryId = watch('category_id');
   const currentDuration = watch('duration');
 
   const { data: categories = [] } = useCategories();
 
-  const { data: teams = [], isError: teamsError, error: teamsErrorDetails } = useQuery({
-    queryKey: ['teams', selectedCategoryId],
-    queryFn: async () => {
-      if (!selectedCategoryId) return [];
-      try {
-        console.log('🔍 Fetching teams for category:', selectedCategoryId);
-        console.log('🔍 Using API endpoint:', api.public.getTeams(selectedCategoryId));
-        
-        const response = await apiClient.get(api.public.getTeams(selectedCategoryId));
-        console.log('✅ Teams response:', response);
-        return response;
-      } catch (error) {
-        console.error('❌ Error fetching teams:', error);
-        throw error;
-      }
-    },
-    enabled: !!selectedCategoryId
+  const { data: rounds = [] } = useQuery({
+    queryKey: ['rounds'],
+    queryFn: () => apiClient.get(api.admin.getRounds()),
   });
 
-  console.log('🎯 Teams debug info:');
-  console.log('🎯 Selected category ID:', selectedCategoryId);
-  console.log('🎯 Teams data:', teams);
-  console.log('🎯 Teams error:', teamsError);
-  console.log('🎯 Teams error details:', teamsErrorDetails);
-  console.log('🎯 Teams length:', teams?.length || 0);
-
-  // Calculate half-time dynamically based on duration
-  const calculateHalfTime = (duration: number) => {
-    if (!duration || isNaN(duration)) return 15; // Default fallback
-    return Math.floor(duration / 2);
-  };
+  const { data: teams = [] } = useQuery({
+    queryKey: ['teams-for-match', selectedCategoryId, year],
+    queryFn: () => {
+      if (!selectedCategoryId) return [];
+      const url = `${api.public.getTeams(selectedCategoryId)}${year ? `&year=${year}` : ''}`;
+      return apiClient.get(url);
+    },
+    enabled: !!selectedCategoryId,
+  });
 
   return (
     <div className="space-y-4">
+      {/* Kategorija */}
       <div>
-        <Label htmlFor="category_id">Category</Label>
+        <Label>Kategorija</Label>
         <Select onValueChange={(value) => {
-          console.log('🔄 Category changed to:', value);
           setValue('category_id', parseInt(value));
-          // Clear team selections when category changes
-          setValue('team1_id', undefined);
-          setValue('team2_id', undefined);
+          setValue('team1_id', undefined as any);
+          setValue('team2_id', undefined as any);
         }}>
           <SelectTrigger>
-            <SelectValue placeholder="Select category" />
+            <SelectValue placeholder="Odaberi kategoriju" />
           </SelectTrigger>
           <SelectContent>
-            {categories.map((category: any) => (
-              <SelectItem key={category.category_id} value={category.category_id.toString()}>
-                {category.name}
+            {(categories as any[]).map((cat: any) => (
+              <SelectItem key={cat.category_id} value={cat.category_id.toString()}>
+                {cat.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
+      {/* Faza natjecanja */}
       <div>
-        <Label htmlFor="team1_id">Domaći tim</Label>
-        <Select 
+        <Label>Faza natjecanja</Label>
+        <Select onValueChange={(value) => setValue('round_id', parseInt(value))}>
+          <SelectTrigger>
+            <SelectValue placeholder="Odaberi fazu" />
+          </SelectTrigger>
+          <SelectContent>
+            {(rounds as any[]).map((r: any) => (
+              <SelectItem key={r.round_id} value={r.round_id.toString()}>
+                {r.round_name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Domaći tim */}
+      <div>
+        <Label>Domaći tim</Label>
+        <Select
           onValueChange={(value) => setValue('team1_id', parseInt(value))}
           disabled={!selectedCategoryId}
         >
           <SelectTrigger>
             <SelectValue placeholder={
-              !selectedCategoryId 
-                ? "Prvo odaberite kategoriju" 
-                : teamsError
-                  ? "Greška pri učitavanju timova"
-                : teams.length === 0 
-                  ? "Nema dostupnih timova" 
-                  : "Odaberite domaći tim"
+              !selectedCategoryId ? 'Prvo odaberi kategoriju' :
+              teams.length === 0 ? 'Nema ekipa za ovu sezonu' : 'Odaberi domaći tim'
             } />
           </SelectTrigger>
           <SelectContent>
-            {teams.map((team: any) => (
-              <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                {team.team_name}
+            {(teams as any[]).map((t: any) => (
+              <SelectItem key={t.team_id} value={t.team_id.toString()}>
+                {t.team_name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        {teamsError && (
-          <p className="text-sm text-red-500 mt-1">
-            Greška pri učitavanju timova: {teamsErrorDetails?.message || 'Nepoznata greška'}
-          </p>
-        )}
       </div>
 
+      {/* Gostujući tim */}
       <div>
-        <Label htmlFor="team2_id">Gostujući tim</Label>
-        <Select 
+        <Label>Gostujući tim</Label>
+        <Select
           onValueChange={(value) => setValue('team2_id', parseInt(value))}
           disabled={!selectedCategoryId}
         >
           <SelectTrigger>
             <SelectValue placeholder={
-              !selectedCategoryId 
-                ? "Prvo odaberite kategoriju" 
-                : teamsError
-                  ? "Greška pri učitavanju timova"
-                : teams.length === 0 
-                  ? "Nema dostupnih timova" 
-                  : "Odaberite gostujući tim"
+              !selectedCategoryId ? 'Prvo odaberi kategoriju' :
+              teams.length === 0 ? 'Nema ekipa za ovu sezonu' : 'Odaberi gostujući tim'
             } />
           </SelectTrigger>
           <SelectContent>
-            {teams.map((team: any) => (
-              <SelectItem key={team.team_id} value={team.team_id.toString()}>
-                {team.team_name}
+            {(teams as any[]).map((t: any) => (
+              <SelectItem key={t.team_id} value={t.team_id.toString()}>
+                {t.team_name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
-      <div>
-        <Label htmlFor="match_date">Date</Label>
-        <Input
-          id="match_date"
-          type="date"
-          {...register('match_date', { required: true })}
-        />
+      {/* Datum i termin — opcionalni */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label>Datum <span className="text-gray-400 text-xs">(opcjonalno)</span></Label>
+          <Input type="date" {...register('match_date')} />
+        </div>
+        <div>
+          <Label>Termin <span className="text-gray-400 text-xs">(opcjonalno)</span></Label>
+          <Input type="time" {...register('match_time')} />
+        </div>
       </div>
 
+      {/* Trajanje */}
       <div>
-        <Label htmlFor="match_time">Time</Label>
+        <Label>Trajanje (min)</Label>
         <Input
-          id="match_time"
-          type="time"
-          {...register('match_time', { required: true })}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="duration">Match Duration (minutes)</Label>
-        <Input
-          id="duration"
           type="number"
-          min="20"
+          min="10"
           max="120"
-          defaultValue="30"
-          placeholder="30"
-          {...register('duration', { 
-            required: "Duration is required",
-            valueAsNumber: true,
-            min: {
-              value: 20,
-              message: "Duration must be at least 20 minutes"
-            },
-            max: {
-              value: 120,
-              message: "Duration cannot exceed 120 minutes"
-            }
-          })}
+          defaultValue="25"
+          placeholder="25"
+          {...register('duration', { valueAsNumber: true })}
         />
-        <p className="text-sm text-gray-500 mt-1">
-          Half-time will be at {calculateHalfTime(currentDuration)} minutes
-        </p>
+        {currentDuration && (
+          <p className="text-xs text-gray-400 mt-1">
+            Poluvrijeme: {Math.floor(currentDuration / 2)} min
+          </p>
+        )}
       </div>
 
-      <div>
-        <Label htmlFor="round_id">Round ID</Label>
-        <Input
-          id="round_id"
-          type="number"
-          placeholder="e.g., 1"
-          {...register('round_id', { required: true, valueAsNumber: true })}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="year">Year</Label>
-        <Input
-          id="year"
-          type="number"
-          {...register('year', { required: true, valueAsNumber: true })}
-        />
-      </div>
+      {/* Godina — skrivena, dolazi iz contexta */}
+      <input type="hidden" {...register('year', { valueAsNumber: true })} />
     </div>
   );
 };

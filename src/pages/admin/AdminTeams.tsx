@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
+import AdminSeasonBanner from '@/components/admin/AdminSeasonBanner';
+import { useAdminSeason } from '@/hooks/useAdminSeason';
 import AuthGuard from '@/components/admin/AuthGuard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,20 +20,21 @@ const AdminTeams = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+  const { activeYear, setActiveYear, tournaments } = useAdminSeason();
+
   const [selectedCategory, setSelectedCategory] = useState('1');
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingTeam, setEditingTeam] = useState<number | null>(null);
   const [newTeam, setNewTeam] = useState({
     team_name: '',
     category_id: '1',
-    year: new Date().getFullYear(),
+    year: activeYear ?? new Date().getFullYear(),
     team_photo: ''
   });
   const [editTeam, setEditTeam] = useState({
     team_name: '',
     category_id: '1',
-    year: new Date().getFullYear(),
+    year: activeYear ?? new Date().getFullYear(),
     team_photo: ''
   });
 
@@ -41,11 +44,22 @@ const AdminTeams = () => {
     }
   }, [navigate]);
 
+  // Sync year in newTeam form when active season changes
+  useEffect(() => {
+    if (activeYear) {
+      setNewTeam(prev => ({ ...prev, year: activeYear }));
+    }
+  }, [activeYear]);
+
   const { data: categories = [] } = useCategories();
 
   const { data: teams, isLoading } = useQuery({
-    queryKey: ['teams', selectedCategory],
-    queryFn: () => apiClient.get(api.public.getTeams(parseInt(selectedCategory)))
+    queryKey: ['teams', selectedCategory, activeYear],
+    queryFn: () => {
+      const url = `${api.public.getTeams(parseInt(selectedCategory))}${activeYear ? `&year=${activeYear}` : ''}`;
+      return apiClient.get(url);
+    },
+    enabled: activeYear !== null,
   });
 
   const addTeamMutation = useMutation({
@@ -179,16 +193,17 @@ const AdminTeams = () => {
     <AuthGuard>
       <div className="min-h-screen bg-gray-50">
         <AdminNavigation />
-        
+        <AdminSeasonBanner activeYear={activeYear} tournaments={tournaments} onYearChange={setActiveYear} />
+
         <div className="container mx-auto px-4 py-8">
           <div className="flex justify-between items-center mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Team Management</h1>
-              <p className="text-gray-600 mt-2">Manage teams and upload team photos</p>
+              <h1 className="text-3xl font-bold text-gray-900">Timovi — sezona {activeYear}</h1>
+              <p className="text-gray-600 mt-2">Upravljanje ekipama turnira</p>
             </div>
             <Button onClick={() => setShowAddForm(!showAddForm)}>
               <Plus className="w-4 h-4 mr-2" />
-              Add Team
+              Dodaj tim
             </Button>
           </div>
 

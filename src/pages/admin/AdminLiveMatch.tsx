@@ -26,7 +26,7 @@ import {
   Clock, 
   Target,
   AlertTriangle,
-  CheckCircle,
+
   Square
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
@@ -70,104 +70,50 @@ const AdminLiveMatch = () => {
     );
   }
 
-  console.log('=== API URLs BEING USED ===');
-  console.log('Match details URL:', api.public.getMatchFullDetails(matchId));
-  console.log('Goals URL (PUBLIC):', api.public.getGoalsByMatch(matchId));
-  console.log('Cards URL (PUBLIC):', api.public.getCardsByMatch(matchId));
-  console.log('Players URL (ADMIN):', api.admin.getPlayersByMatch(matchId));
-  console.log('=== END API URLs ===');
-
-  // Fetch match details from public endpoint
   const { data: matchDetails, isLoading, error } = useQuery({
     queryKey: ['admin-match-details', matchId],
-    queryFn: async () => {
-      console.log('Fetching match details for match ID:', matchId);
-      try {
-        const fullDetails = await apiClient.get(api.public.getMatchFullDetails(matchId));
-        console.log('Full match details response:', fullDetails);
-        return fullDetails;
-      } catch (error) {
-        console.error('Error fetching match details:', error);
-        throw error;
-      }
-    },
-    refetchInterval: 2000,
-    enabled: !!matchId && !isNaN(matchId)
+    queryFn: () => apiClient.get(api.public.getMatchFullDetails(matchId)),
+    enabled: !!matchId && !isNaN(matchId),
+    refetchInterval: (query: any) => query.state.data?.status === 'uživo' ? 10000 : false,
   });
 
-  // Fetch teams for this match
-  const { data: matchTeams = [] } = useQuery({
-    queryKey: ['match-teams', matchId],
-    queryFn: async () => {
-      if (!matchDetails) return [];
-      
-      // Get team IDs from match details
-      const homeTeamId = matchDetails.home_team_id;
-      const awayTeamId = matchDetails.away_team_id;
-      
-      if (!homeTeamId || !awayTeamId) return [];
-      
-      // Return team data we already have from match details
-      return [
-        {
-          team_id: homeTeamId,
-          team_name: matchDetails.home_team_name || matchDetails.teams?.[0] || 'Home Team'
-        },
-        {
-          team_id: awayTeamId,
-          team_name: matchDetails.away_team_name || matchDetails.teams?.[1] || 'Away Team'
-        }
-      ];
-    },
-    enabled: !!matchDetails
-  });
+  const isLive = matchDetails?.status === 'uživo';
 
-  // Fetch goals for this match from PUBLIC endpoint (same as goals work)
   const { data: goals = [], refetch: refetchGoals } = useQuery({
     queryKey: ['public-match-goals', matchId],
-    queryFn: async () => {
-      console.log('Fetching PUBLIC goals for match ID:', matchId);
-      const url = api.public.getGoalsByMatch(matchId);
-      console.log('Public Goals API URL:', url);
-      const result = await apiClient.get(url);
-      console.log('Public goals response:', result);
-      return result;
-    },
+    queryFn: () => apiClient.get(api.public.getGoalsByMatch(matchId)),
     enabled: !!matchId && !isNaN(matchId),
-    refetchInterval: 2000,
-    staleTime: 0
+    refetchInterval: isLive ? 10000 : false,
+    staleTime: 0,
   });
 
-  // Fetch cards for this match from PUBLIC endpoint (same as goals work)
   const { data: cards = [], refetch: refetchCards } = useQuery({
     queryKey: ['public-match-cards', matchId],
-    queryFn: async () => {
-      console.log('Fetching PUBLIC cards for match ID:', matchId);
-      const url = api.public.getCardsByMatch(matchId);
-      console.log('Public Cards API URL:', url);
-      const result = await apiClient.get(url);
-      console.log('Public cards response:', result);
-      return result;
-    },
+    queryFn: () => apiClient.get(api.public.getCardsByMatch(matchId)),
     enabled: !!matchId && !isNaN(matchId),
-    refetchInterval: 2000,
-    staleTime: 0
+    refetchInterval: isLive ? 10000 : false,
+    staleTime: 0,
   });
 
-  // Fetch players for this match from admin endpoint
-  const { data: matchPlayers, refetch: refetchPlayers } = useQuery({
+  const { data: matchPlayers = [] } = useQuery({
     queryKey: ['admin-match-players', matchId],
-    queryFn: async () => {
-      console.log('Fetching admin players for match ID:', matchId);
-      const url = api.admin.getPlayersByMatch(matchId);
-      console.log('Admin Players API URL:', url);
-      const result = await apiClient.get(url);
-      console.log('Admin players response:', result);
-      return result;
-    },
+    queryFn: () => apiClient.get(api.admin.getPlayersByMatch(matchId)),
     enabled: !!matchId && !isNaN(matchId),
-    refetchInterval: 2000
+    staleTime: 30000,
   });
+
+  const { data: availablePlayers = [] } = useQuery({
+    queryKey: ['admin-available-players', matchId],
+    queryFn: () => apiClient.get(api.admin.getAvailablePlayersForMatch(matchId)),
+    enabled: !!matchId && !isNaN(matchId),
+    staleTime: 30000,
+  });
+
+  // Derive teams from matchDetails — no separate query needed
+  const matchTeams = matchDetails ? [
+    { team_id: matchDetails.home_team_id, team_name: matchDetails.home_team_name || matchDetails.teams?.[0] || 'Domaćin' },
+    { team_id: matchDetails.away_team_id, team_name: matchDetails.away_team_name || matchDetails.teams?.[1] || 'Gost' },
+  ] : [];
 
   // Add penalty scores mutation
   const addPenaltyMutation = useMutation({
@@ -374,68 +320,57 @@ const AdminLiveMatch = () => {
     });
   };
 
-  // Force refresh functions
-  const forceRefreshGoals = async () => {
-    console.log('Force refreshing goals...');
-    queryClient.removeQueries({ queryKey: ['public-match-goals', matchId] });
-    await refetchGoals();
-  };
+  const addToLineupMutation = useMutation({
+    mutationFn: (playerId: number) =>
+      apiClient.post(api.admin.addPlayerToMatch(), { match_id: matchId, player_id: playerId }),
+    onMutate: async (playerId: number) => {
+      await queryClient.cancelQueries({ queryKey: ['admin-available-players', matchId] });
+      const prev = queryClient.getQueryData(['admin-available-players', matchId]);
+      queryClient.setQueryData(['admin-available-players', matchId], (old: any[]) =>
+        old?.map(p => p.player_id === playerId ? { ...p, in_lineup: true } : p) ?? old
+      );
+      return { prev };
+    },
+    onError: (_err, _id, ctx) => {
+      queryClient.setQueryData(['admin-available-players', matchId], ctx?.prev);
+      toast({ title: 'Greška pri dodavanju igrača', variant: 'destructive' });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-match-players', matchId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-available-players', matchId] });
+    },
+  });
 
-  const forceRefreshCards = async () => {
-    console.log('Force refreshing cards...');
-    queryClient.removeQueries({ queryKey: ['public-match-cards', matchId] });
-    await refetchCards();
-  };
+  const removeFromLineupMutation = useMutation({
+    mutationFn: (matchPlayerId: number) =>
+      apiClient.delete(api.admin.removePlayerFromMatch(matchPlayerId)),
+    onMutate: async (matchPlayerId: number) => {
+      await queryClient.cancelQueries({ queryKey: ['admin-match-players', matchId] });
+      await queryClient.cancelQueries({ queryKey: ['admin-available-players', matchId] });
+      const prevPlayers = queryClient.getQueryData(['admin-match-players', matchId]);
+      const prevAvailable = queryClient.getQueryData(['admin-available-players', matchId]);
+      const removed = (prevPlayers as any[])?.find(p => p.match_player_id === matchPlayerId);
+      queryClient.setQueryData(['admin-match-players', matchId], (old: any[]) =>
+        old?.filter(p => p.match_player_id !== matchPlayerId) ?? old
+      );
+      if (removed) {
+        queryClient.setQueryData(['admin-available-players', matchId], (old: any[]) =>
+          old?.map(p => p.player_id === removed.player_id ? { ...p, in_lineup: false } : p) ?? old
+        );
+      }
+      return { prevPlayers, prevAvailable };
+    },
+    onError: (_err, _id, ctx) => {
+      queryClient.setQueryData(['admin-match-players', matchId], ctx?.prevPlayers);
+      queryClient.setQueryData(['admin-available-players', matchId], ctx?.prevAvailable);
+      toast({ title: 'Greška pri uklanjanju igrača', variant: 'destructive' });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-match-players', matchId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-available-players', matchId] });
+    },
+  });
 
-  const forceRefreshPlayers = async () => {
-    console.log('Force refreshing players...');
-    queryClient.removeQueries({ queryKey: ['admin-match-players', matchId] });
-    await refetchPlayers();
-  };
-
-  // Debug logging
-  console.log('=== ADMIN LIVE MATCH DEBUG ===');
-  console.log('Match ID:', matchId);
-  console.log('Match details:', matchDetails);
-  console.log('Goals data:', goals);
-  console.log('Cards data:', cards);
-  console.log('Match players:', matchPlayers);
-  console.log('Match teams:', matchTeams);
-  console.log('Current API base URL:', api.admin.getGoals(1).split('/api/')[0]);
-  console.log('=== END DEBUG ===');
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <AdminNavigation />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center">Loading match details...</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <AdminNavigation />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center text-red-600">
-            <div className="mb-4">Error loading match details</div>
-            <div className="text-sm bg-red-50 p-4 rounded max-w-md mx-auto">
-              {error.message}
-            </div>
-            <Button 
-              className="mt-4" 
-              onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-match-details'] })}
-            >
-              Retry
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   const match = matchDetails;
 
@@ -445,22 +380,28 @@ const AdminLiveMatch = () => {
       
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Live Match Control</h1>
-          <div className="flex items-center gap-4 mt-2">
-            <span className="text-xl">{match?.home_team_name || match?.teams?.[0]} vs {match?.away_team_name || match?.teams?.[1]}</span>
-            <Badge className={match?.status === 'uživo' ? 'bg-red-500 animate-pulse' : 'bg-green-500'}>
-              {match?.status === 'uživo' ? 'LIVE' : match?.status}
-            </Badge>
-            <span className="text-gray-600">
-              {new Date(match?.match_date).toLocaleDateString()} • {match?.match_time}
-            </span>
-          </div>
-          {/* Show current penalty scores if they exist */}
-          {(match?.penalty_home !== null || match?.penalty_away !== null) && (
-            <div className="mt-2 p-2 bg-yellow-100 rounded-lg">
-              <span className="text-sm font-medium text-yellow-800">
-                Penalty Scores: {match?.penalty_home || 0} - {match?.penalty_away || 0}
-              </span>
+          <h1 className="text-3xl font-bold text-gray-900">Upravljanje utakmicom</h1>
+          {isLoading ? (
+            <div className="mt-2 h-7 w-64 bg-gray-200 animate-pulse rounded" />
+          ) : error ? (
+            <div className="mt-2 text-red-600 text-sm">Greška pri učitavanju utakmice. <button onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-match-details'] })} className="underline">Pokušaj ponovo</button></div>
+          ) : (
+            <div className="flex items-center gap-4 mt-2">
+              <span className="text-xl">{match?.home_team_name || match?.teams?.[0]} vs {match?.away_team_name || match?.teams?.[1]}</span>
+              <Badge className={isLive ? 'bg-red-500 animate-pulse' : 'bg-gray-500'}>
+                {isLive ? 'LIVE' : (match?.status ?? '—')}
+              </Badge>
+              {match?.match_date && (
+                <span className="text-gray-500 text-sm">
+                  {new Date(match.match_date).toLocaleDateString('hr-HR')}
+                  {match.match_time ? ` • ${match.match_time.slice(0, 5)}` : ''}
+                </span>
+              )}
+              {(match?.penalty_home != null || match?.penalty_away != null) && (
+                <span className="text-sm font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
+                  Penali: {match.penalty_home ?? 0} – {match.penalty_away ?? 0}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -551,6 +492,7 @@ const AdminLiveMatch = () => {
                         {matchPlayers?.map((player: any) => (
                           <SelectItem key={player.player_id} value={player.player_id.toString()}>
                             {player.first_name} {player.last_name}
+                            {player.team_name ? ` (${player.team_name})` : ''}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -620,6 +562,7 @@ const AdminLiveMatch = () => {
                       {matchPlayers?.map((player: any) => (
                         <SelectItem key={player.player_id} value={player.player_id.toString()}>
                           {player.first_name} {player.last_name}
+                          {player.team_name ? ` (${player.team_name})` : ''}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -724,59 +667,36 @@ const AdminLiveMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Target className="w-5 h-5" />
-                Goals ({Array.isArray(goals) ? goals.length : 0})
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={forceRefreshGoals}
-                  className="ml-auto"
-                >
-                  Force Refresh
-                </Button>
+                Golovi ({Array.isArray(goals) ? goals.length : 0})
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {goals && Array.isArray(goals) && goals.length > 0 ? (
+                {Array.isArray(goals) && goals.length > 0 ? (
                   goals.map((goal: any, index: number) => (
-                    <div key={goal.goal_id || index} className="flex justify-between items-center p-3 bg-green-50 rounded">
+                    <div key={goal.goal_id || index} className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
                       <div>
-                        <div className="font-medium">
-                          {goal.player_name || `${goal.first_name} ${goal.last_name}` || 'Unknown Player'}
+                        <div className="font-medium text-gray-800">
+                          {goal.player_name || `${goal.first_name} ${goal.last_name}` || '—'}
                           {goal.is_own_goal && (
-                            <Badge variant="outline" className="ml-2 text-xs">
-                              Own Goal
-                            </Badge>
+                            <Badge variant="outline" className="ml-2 text-xs">Autogol</Badge>
                           )}
                         </div>
-                        <div className="text-sm text-gray-600 flex items-center gap-1">
+                        <div className="text-sm text-gray-500 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {goal.minute || goal.goal_minute || 'N/A'}'
-                        </div>
-                        {goal.scoring_team_name && (
-                          <div className="text-xs text-gray-500">
-                            Team: {goal.scoring_team_name}
-                          </div>
-                        )}
-                        <div className="text-xs text-gray-400">
-                          Goal ID: {goal.goal_id || 'N/A'}
+                          {goal.minute || goal.goal_minute || '?'}'
+                          {goal.scoring_team_name && <span className="text-xs ml-1">· {goal.scoring_team_name}</span>}
                         </div>
                       </div>
                       {goal.goal_id && (
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => deleteGoalMutation.mutate(goal.goal_id)}
-                        >
+                        <Button size="sm" variant="destructive" onClick={() => deleteGoalMutation.mutate(goal.goal_id)}>
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       )}
                     </div>
                   ))
                 ) : (
-                  <div className="text-center p-4">
-                    <p className="text-gray-500">No goals found</p>
-                  </div>
+                  <div className="text-center py-6 text-gray-400 text-sm">Još nema golova</div>
                 )}
               </div>
             </CardContent>
@@ -787,93 +707,122 @@ const AdminLiveMatch = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5" />
-                Cards ({Array.isArray(cards) ? cards.length : 0})
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={forceRefreshCards}
-                  className="ml-auto"
-                >
-                  Force Refresh
-                </Button>
+                Kartoni ({Array.isArray(cards) ? cards.length : 0})
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {cards && Array.isArray(cards) && cards.length > 0 ? (
+                {Array.isArray(cards) && cards.length > 0 ? (
                   cards.map((card: any, index: number) => (
-                    <div key={card.card_id || index} className="flex justify-between items-center p-3 bg-yellow-50 rounded">
+                    <div key={card.card_id || index} className="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
                       <div>
-                        <div className="font-medium">{card.player_name || `${card.first_name} ${card.last_name}` || 'Unknown Player'}</div>
-                        <div className="text-sm text-gray-600 flex items-center gap-2">
+                        <div className="font-medium text-gray-800">{card.player_name || `${card.first_name} ${card.last_name}` || '—'}</div>
+                        <div className="text-sm text-gray-500 flex items-center gap-2">
                           <Clock className="w-3 h-3" />
                           {card.minute}'
                           <Badge className={card.card_type === 'Žuti' ? 'bg-yellow-500' : 'bg-red-500'}>
                             {card.card_type}
                           </Badge>
                         </div>
-                        <div className="text-xs text-gray-400">
-                          Card ID: {card.card_id || 'N/A'}
-                        </div>
                       </div>
                       {card.card_id && (
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => deleteCardMutation.mutate(card.card_id)}
-                        >
+                        <Button size="sm" variant="destructive" onClick={() => deleteCardMutation.mutate(card.card_id)}>
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       )}
                     </div>
                   ))
                 ) : (
-                  <div className="text-center p-4">
-                    <p className="text-gray-500">No cards found</p>
-                    <div className="text-xs text-gray-400 mt-2">
-                      Debug: Cards array length = {Array.isArray(cards) ? cards.length : 'Not array'}
-                    </div>
-                  </div>
+                  <div className="text-center py-6 text-gray-400 text-sm">Još nema kartona</div>
                 )}
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Match Players Debug */}
+        {/* Postava utakmice */}
         <Card className="mt-8">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              Match Players Debug ({Array.isArray(matchPlayers) ? matchPlayers.length : 0})
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={forceRefreshPlayers}
-                className="ml-auto"
-              >
-                Force Refresh Players
-              </Button>
-            </CardTitle>
+            <CardTitle>Postava utakmice</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2">
-              {matchPlayers && Array.isArray(matchPlayers) && matchPlayers.length > 0 ? (
-                matchPlayers.map((player: any, index: number) => (
-                  <div key={player.player_id || index} className="p-2 bg-gray-50 rounded">
-                    <div className="font-medium">{player.first_name} {player.last_name}</div>
-                    <div className="text-xs text-gray-500">
-                      Player ID: {player.player_id} | Match Player ID: {player.match_player_id}
-                    </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+              {/* Lijevo: odabir igrača koji igraju */}
+              <div>
+                <h3 className="font-semibold text-gray-700 mb-3">Dodaj igrača u postavu</h3>
+                {(availablePlayers as any[]).length === 0 ? (
+                  <p className="text-sm text-gray-400 italic">Nema igrača registriranih za timove u ovoj utakmici.</p>
+                ) : (
+                  <div className="space-y-1 max-h-80 overflow-y-auto pr-1">
+                    {/* Group by team */}
+                    {Array.from(new Set((availablePlayers as any[]).map((p: any) => p.team_id))).map(teamId => {
+                      const teamPlayers = (availablePlayers as any[]).filter((p: any) => p.team_id === teamId);
+                      const teamName = teamPlayers[0]?.team_name;
+                      return (
+                        <div key={teamId} className="mb-3">
+                          <div className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1 px-1">{teamName}</div>
+                          {teamPlayers.map((player: any) => (
+                            <div key={player.player_id} className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-gray-50">
+                              <span className="text-sm text-gray-800">{player.first_name} {player.last_name}</span>
+                              {player.in_lineup ? (
+                                <span className="text-xs text-green-600 font-semibold">✓ U postavi</span>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-7 text-xs"
+                                  onClick={() => addToLineupMutation.mutate(player.player_id)}
+                                  disabled={addToLineupMutation.isPending}
+                                >
+                                  + Dodaj
+                                </Button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
                   </div>
-                ))
-              ) : (
-                <div className="text-center p-4">
-                  <p className="text-gray-500">No players found</p>
-                  <div className="text-xs text-gray-400 mt-2">
-                    Debug: Players array = {JSON.stringify(matchPlayers)}
+                )}
+              </div>
+
+              {/* Desno: trenutna postava */}
+              <div>
+                <h3 className="font-semibold text-gray-700 mb-3">
+                  Trenutna postava ({(matchPlayers as any[]).length} igrača)
+                </h3>
+                {(matchPlayers as any[]).length === 0 ? (
+                  <p className="text-sm text-gray-400 italic">Još nije dodан nijedan igrač.</p>
+                ) : (
+                  <div className="space-y-1 max-h-80 overflow-y-auto pr-1">
+                    {Array.from(new Set((matchPlayers as any[]).map((p: any) => p.team_id))).map(teamId => {
+                      const teamPlayers = (matchPlayers as any[]).filter((p: any) => p.team_id === teamId);
+                      const teamName = teamPlayers[0]?.team_name;
+                      return (
+                        <div key={teamId} className="mb-3">
+                          <div className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1 px-1">{teamName}</div>
+                          {teamPlayers.map((player: any) => (
+                            <div key={player.match_player_id} className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-gray-50">
+                              <span className="text-sm text-gray-800">{player.first_name} {player.last_name}</span>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 text-xs text-red-500 hover:text-red-700 hover:bg-red-50"
+                                onClick={() => removeFromLineupMutation.mutate(player.match_player_id)}
+                                disabled={removeFromLineupMutation.isPending}
+                              >
+                                Ukloni
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
-              )}
+                )}
+              </div>
+
             </div>
           </CardContent>
         </Card>

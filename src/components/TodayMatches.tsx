@@ -1,13 +1,12 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { api, apiClient } from '../lib/api';
-import MatchDetails from './MatchDetails';
 
 const TodayMatches = () => {
-  const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
-  const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
+  const navigate = useNavigate();
 
   // Get today's and yesterday's dates in Croatian timezone
   const getCroatianDates = () => {
@@ -23,9 +22,6 @@ const TodayMatches = () => {
     const croatianYesterday = yesterdayDate.toLocaleDateString('en-CA', {
       timeZone: 'Europe/Zagreb'
     });
-    
-    console.log('🇭🇷 Croatian today:', croatianToday);
-    console.log('🇭🇷 Croatian yesterday:', croatianYesterday);
     
     return { today: croatianToday, yesterday: croatianYesterday };
   };
@@ -179,87 +175,89 @@ const TodayMatches = () => {
   };
 
   const MatchCard = ({ match }: { match: any }) => {
-    console.log('Match data:', match); // Debug log
     const { homeTeam, awayTeam } = getTeamNames(match);
     const { home: homeScore, away: awayScore } = getScores(match);
     const isLive = match.status === 'uživo' || match.status === 'live';
-    
+    const isFinished = match.status === 'odigrano' || match.status === 'finished';
+    const showScore = isLive || isFinished;
+
     return (
-      <div 
-        className={`bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 p-4 sm:p-6 cursor-pointer transform hover:scale-105 ${
-          isLive ? 'ring-2 ring-red-500 ring-opacity-50' : ''
+      <div
+        className={`rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-2 ${
+          isLive
+            ? 'border-red-400 shadow-md shadow-red-100'
+            : 'border-slate-200 hover:border-[rgb(130,187,202)]'
         }`}
-        onClick={() => {
-          console.log('Opening match details for match ID:', match.match_id);
-          setSelectedMatchId(match.match_id);
-          setIsMatchDetailsOpen(true);
-        }}
+        onClick={() => navigate(`/matches/${match.match_id}`)}
       >
-        <div className="flex justify-between items-start mb-4">
-          <div className="flex gap-2 flex-wrap">
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(match.category_id)}`}>
-              {getCategoryName(match.category_id, match.category_name)}
-            </span>
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
-              {getStatusDisplay(match.status)}
-            </span>
-          </div>
-          <div className="flex items-center text-gray-500 text-sm">
-            <Clock className="w-4 h-4 mr-1" />
-            {match.match_time || new Date(match.match_date).toLocaleTimeString('hr-HR', { 
-              hour: '2-digit', 
-              minute: '2-digit',
-              hour12: false 
-            })}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-center">
-          <div className="flex-1 text-center max-w-[120px] mx-auto">
-            <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base leading-tight min-h-[2.5rem] flex items-center justify-center">
-              {homeTeam}
-            </h3>
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg sm:text-xl mx-auto">
-              {homeScore}
-            </div>
-            {/* Display penalty score if available */}
-            {match.penalty_home !== null && match.penalty_home !== undefined && (
-              <div className="text-xs sm:text-sm text-gray-600 mt-1">
-                ({match.penalty_home})
-              </div>
+        {/* ── Header bar ── */}
+        <div className={`px-4 py-2.5 flex justify-between items-center ${isLive ? 'bg-red-500' : 'bg-slate-800'}`}>
+          <span className="text-white/90 text-xs font-bold uppercase tracking-wider truncate max-w-[60%]">
+            {getCategoryName(match.category_id, match.category_name)}
+          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            {isLive && (
+              <span className="flex items-center gap-1.5 text-white text-[11px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                UŽIVO
+              </span>
             )}
-          </div>
-
-          <div className="mx-4 sm:mx-6 text-gray-400 text-xl sm:text-2xl font-light flex items-center justify-center">
-            VS
-          </div>
-
-          <div className="flex-1 text-center max-w-[120px] mx-auto">
-            <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base leading-tight min-h-[2.5rem] flex items-center justify-center">
-              {awayTeam}
-            </h3>
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-lg sm:text-xl mx-auto">
-              {awayScore}
-            </div>
-            {/* Display penalty score if available */}
-            {match.penalty_away !== null && match.penalty_away !== undefined && (
-              <div className="text-xs sm:text-sm text-gray-600 mt-1">
-                ({match.penalty_away})
-              </div>
+            {isFinished && (
+              <span className="text-white/70 text-[11px] font-semibold">ZAVRŠENO</span>
+            )}
+            {!isLive && !isFinished && (
+              <span className="flex items-center gap-1 text-white/70 text-[11px] font-medium">
+                <Clock className="w-3 h-3" />
+                {match.match_time || '—'}
+              </span>
             )}
           </div>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-gray-200">
-          <div className="flex justify-between items-center text-sm text-gray-600">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-4 h-4" />
-              <span>{new Date(match.match_date).toLocaleDateString('hr-HR')}</span>
+        {/* ── Main content ── */}
+        <div className="bg-white px-4 sm:px-5 py-4 sm:py-5">
+          {showScore ? (
+            <div className="flex items-center gap-2">
+              <p className="flex-1 text-right font-semibold text-slate-800 text-sm leading-tight line-clamp-2">{homeTeam}</p>
+              <div className="shrink-0 flex items-baseline gap-1.5 px-3 py-1 rounded-xl bg-slate-900">
+                <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{homeScore}</span>
+                <span className="text-slate-400 font-light text-lg">–</span>
+                <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{awayScore}</span>
+              </div>
+              <p className="flex-1 text-left font-semibold text-slate-800 text-sm leading-tight line-clamp-2">{awayTeam}</p>
             </div>
-            <div className="font-medium">
-              {match.round_name || 'Runda TBD'}
+          ) : (
+            <div className="flex items-center gap-3">
+              <p className="flex-1 text-right font-semibold text-slate-800 text-sm leading-tight">{homeTeam}</p>
+              <div className="shrink-0 px-3 py-1 rounded-lg border border-slate-200 text-slate-400 text-xs font-bold tracking-widest">
+                VS
+              </div>
+              <p className="flex-1 text-left font-semibold text-slate-800 text-sm leading-tight">{awayTeam}</p>
             </div>
-          </div>
+          )}
+
+          {/* Penalty scores */}
+          {showScore && match.penalty_home !== null && match.penalty_home !== undefined && (
+            <p className="text-center text-xs text-slate-400 mt-2">
+              Penali: {match.penalty_home} – {match.penalty_away}
+            </p>
+          )}
+        </div>
+
+        {/* ── Footer ── */}
+        <div className="bg-slate-50 border-t border-slate-100 px-4 sm:px-5 py-2.5 flex justify-between items-center">
+          <span className="flex items-center gap-1 text-xs text-slate-400">
+            <Calendar className="w-3.5 h-3.5" />
+            {new Date(match.match_date).toLocaleDateString('hr-HR')}
+          </span>
+          {match.round_name && (
+            <span
+              className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+              style={{ background: 'rgba(130,187,202,0.15)', color: 'rgb(80,140,160)' }}
+            >
+              {match.round_name}
+            </span>
+          )}
         </div>
       </div>
     );
@@ -269,14 +267,23 @@ const TodayMatches = () => {
 
   if (isLoading) {
     return (
-      <div className="text-center py-12 text-gray-500">
-        <div className="text-lg">Učitavam utakmice...</div>
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="rounded-2xl overflow-hidden border-2 border-slate-200 animate-pulse">
+            <div className="h-10 bg-slate-200" />
+            <div className="bg-white px-5 py-5">
+              <div className="flex items-center gap-3">
+                <div className="h-4 bg-slate-200 rounded flex-1" />
+                <div className="h-8 w-16 bg-slate-200 rounded-xl" />
+                <div className="h-4 bg-slate-200 rounded flex-1" />
+              </div>
+            </div>
+            <div className="h-9 bg-slate-100" />
+          </div>
+        ))}
       </div>
     );
   }
-
-  console.log('Today matches:', todayMatches); // Debug log
-  console.log('Yesterday matches:', yesterdayMatches); // Debug log
 
   // Sort matches to prioritize live matches
   const sortedTodayMatches = sortMatchesByPriority(todayMatches);
@@ -322,15 +329,6 @@ const TodayMatches = () => {
         </div>
       )}
 
-      {/* Match Details Modal */}
-      <MatchDetails 
-        matchId={selectedMatchId}
-        isOpen={isMatchDetailsOpen}
-        onClose={() => {
-          setIsMatchDetailsOpen(false);
-          setSelectedMatchId(null);
-        }}
-      />
     </div>
   );
 };

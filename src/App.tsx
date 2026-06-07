@@ -25,6 +25,11 @@ import AdminNews from "./pages/admin/AdminNews";
 import AdminLiveMatch from "./pages/admin/AdminLiveMatch";
 import AdminEditMatch from "./pages/admin/AdminEditMatch";
 import AdminBracket from "./pages/admin/AdminBracket";
+import AdminSeasons from "./pages/admin/AdminSeasons";
+import NewsDetailPage from "./pages/NewsDetailPage";
+import NewsPage from "./pages/NewsPage";
+import MatchDetailPage from "./pages/MatchDetailPage";
+import { TournamentSeasonProvider } from './context/TournamentSeasonContext';
 import { useKeepAlive } from './hooks/useKeepAlive';
 
 const queryClient = new QueryClient();
@@ -35,6 +40,7 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <TournamentSeasonProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -49,6 +55,9 @@ function App() {
             <Route path="/about" element={<AboutUs />} />
             <Route path="/winners" element={<PastWinners />} />
             <Route path="/regulations" element={<Regulations />} />
+            <Route path="/news" element={<NewsPage />} />
+            <Route path="/news/:id" element={<NewsDetailPage />} />
+            <Route path="/matches/:id" element={<MatchDetailPage />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/matches" element={<AdminMatches />} />
@@ -59,6 +68,7 @@ function App() {
             <Route path="/admin/sponsors" element={<AdminSponsors />} />
             <Route path="/admin/news" element={<AdminNews />} />
             <Route path="/admin/bracket" element={<AdminBracket />} />
+            <Route path="/admin/seasons" element={<AdminSeasons />} />
             <Route path="/admin/match/:id/live" element={<AdminLiveMatch />} />
             <Route path="/admin/match/:id/edit" element={<AdminEditMatch />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
@@ -66,6 +76,7 @@ function App() {
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </TournamentSeasonProvider>
     </QueryClientProvider>
   );
 }

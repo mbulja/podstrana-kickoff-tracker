@@ -1,159 +1,230 @@
-
-import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api, apiClient, getNewsImageUrl } from '@/lib/api';
-import NewsDetailModal from './NewsDetailModal';
+
+const DURATION = 5000;
+const FALLBACK_IMG = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
 
 const NewsCarousel = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [selectedNews, setSelectedNews] = useState<any>(null);
+  const navigate = useNavigate();
+  const [current, setCurrent] = useState(0);
+  const pausedRef = useRef(false);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
-  const { data: newsItems = [] } = useQuery({
+  const { data: newsItems = [], isLoading } = useQuery({
     queryKey: ['news'],
     queryFn: () => apiClient.get(api.public.getNews()),
-    refetchInterval: 30000 // Refetch every 30 seconds
+    staleTime: 5 * 60 * 1000,
   });
 
-  // Croatian date formatting function
-  const formatCroatianDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('hr-HR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
+  const items = newsItems as any[];
+
+  const formatDate = (dateString: string) => {
+    if (!dateString) return '';
+    return new Date(dateString).toLocaleDateString('hr-HR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
     });
   };
 
+  const getNewsId = (item: any) => item.id ?? item.news_id;
+
+  const goTo = (n: number) => {
+    if (items.length === 0) return;
+    setCurrent(((n % items.length) + items.length) % items.length);
+  };
+
+  // Autoplay — simple interval, no stale closure risk
   useEffect(() => {
-    if (newsItems.length === 0) return;
-    
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % newsItems.length);
-    }, 5000);
+    if (items.length < 2) return;
+    const id = setInterval(() => {
+      if (!pausedRef.current) {
+        setCurrent(prev => (prev + 1) % items.length);
+      }
+    }, DURATION);
+    return () => clearInterval(id);
+  }, [items.length]);
 
-    return () => clearInterval(timer);
-  }, [newsItems.length]);
+  // Progress bar — resets on every slide change
+  useEffect(() => {
+    const bar = progressBarRef.current;
+    if (!bar) return;
+    bar.style.width = '0%';
+    const startTime = Date.now();
+    const id = setInterval(() => {
+      const pct = Math.min(((Date.now() - startTime) / DURATION) * 100, 100);
+      if (progressBarRef.current) progressBarRef.current.style.width = `${pct}%`;
+    }, 50);
+    return () => clearInterval(id);
+  }, [current]);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % newsItems.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + newsItems.length) % newsItems.length);
-  };
-
-  const handleNewsClick = (newsItem: any) => {
-    setSelectedNews(newsItem);
-  };
-
-  if (newsItems.length === 0) {
+  if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto">
-        <div className="h-64 md:h-96 bg-gray-200 rounded-xl flex items-center justify-center">
-          <p className="text-gray-500">No news items available</p>
+      <div
+        className="relative w-full rounded-xl overflow-hidden bg-gray-200 animate-pulse"
+        style={{ height: 'clamp(260px, 45vw, 520px)' }}
+      >
+        <div className="absolute bottom-8 left-8 right-8 space-y-3">
+          <div className="h-3 bg-gray-300 rounded w-16" />
+          <div className="h-8 bg-gray-300 rounded w-2/3" />
+          <div className="h-3 bg-gray-300 rounded w-24" />
         </div>
       </div>
     );
   }
 
+  if (newsItems.length === 0) {
+    return (
+      <div className="w-full h-56 sm:h-80 md:h-[420px] bg-gray-200 rounded-xl flex items-center justify-center">
+        <p className="text-gray-500">Nema vijesti</p>
+      </div>
+    );
+  }
+
   return (
-    <>
-      <div className="relative max-w-4xl mx-auto">
-        <div className="relative h-64 md:h-96 overflow-hidden rounded-xl shadow-2xl">
-          {newsItems.map((item: any, index: number) => (
+    <div
+      className="relative w-full overflow-hidden rounded-xl shadow-2xl"
+      style={{ height: 'clamp(260px, 45vw, 520px)' }}
+      onMouseEnter={() => { pausedRef.current = true; }}
+      onMouseLeave={() => { pausedRef.current = false; }}
+    >
+      {/* ── SLIDES ── */}
+      {(newsItems as any[]).map((item, i) => {
+        const isActive = i === current;
+        return (
+          <div
+            key={getNewsId(item) ?? i}
+            className="absolute inset-0"
+            style={{
+              opacity: isActive ? 1 : 0,
+              pointerEvents: isActive ? 'auto' : 'none',
+              transition: 'opacity 0.8s ease',
+              zIndex: isActive ? 1 : 0,
+              cursor: isActive ? 'pointer' : 'default',
+            }}
+            onClick={() => isActive && navigate(`/news/${getNewsId(item)}`)}
+          >
+            {/* Ken Burns background */}
             <div
-              key={item.id}
-              className={`absolute inset-0 transition-transform duration-500 ease-in-out cursor-pointer ${
-                index === currentSlide ? 'translate-x-0' : 
-                index < currentSlide ? '-translate-x-full' : 'translate-x-full'
-              }`}
-              onClick={() => handleNewsClick(item)}
+              className="absolute inset-0"
+              style={{
+                transform: isActive ? 'scale(1)' : 'scale(1.05)',
+                transition: isActive ? 'transform 8s ease' : 'none',
+              }}
             >
-              <div className="relative h-full">
-                <img
-                  src={getNewsImageUrl(item.image)}
-                  alt={item.title}
-                  className="w-full h-full object-cover"
-                  onLoad={() => {
-                    console.log('✅ Carousel - Image loaded successfully:', item.image);
-                  }}
-                  onError={(e) => {
-                    console.error('❌ Carousel - Image failed to load:', item.image);
-                    console.error('🔗 Carousel - Attempted URL:', e.currentTarget.src);
-                    e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                
-                {/* Mobile-optimized content overlay */}
-                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 text-white">
-                  <h3 className="text-lg md:text-2xl font-bold mb-2 md:mb-3 leading-tight">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm md:text-lg mb-3 md:mb-4 line-clamp-2 leading-relaxed opacity-90">
-                    {item.content}
-                  </p>
-                  
-                  {/* Mobile-friendly meta information */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs md:text-sm opacity-90 mb-2 md:mb-0">
-                    <div className="flex items-center gap-1">
-                      <User className="w-3 h-3 md:w-4 md:h-4 flex-shrink-0" />
-                      <span className="truncate">{item.author}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3 md:w-4 md:h-4 flex-shrink-0" />
-                      <span>{formatCroatianDate(item.date)}</span>
-                    </div>
-                  </div>
-                  
-                  {/* Mobile-optimized read more indicator */}
-                  <div className="text-xs bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 inline-block mt-2">
-                    Kliknite za više
-                  </div>
-                </div>
-              </div>
+              <img
+                src={getNewsImageUrl(item.image)}
+                alt={item.title}
+                className="w-full h-full object-cover"
+                onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }}
+              />
             </div>
-          ))}
-        </div>
 
-        {/* Navigation Buttons - smaller on mobile */}
+            {/* Gradient overlay */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 45%, transparent 100%)',
+              }}
+            />
+
+            {/* Content — bottom-left */}
+            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 md:p-10 z-10">
+              {/* Category tag */}
+              <div className="mb-3">
+                <span
+                  className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-widest text-slate-800 bg-[rgb(130,187,202)] px-3 py-1"
+                  style={{ clipPath: 'polygon(7px 0%, 100% 0%, calc(100% - 7px) 100%, 0% 100%)' }}
+                >
+                  Vijest turnira
+                </span>
+              </div>
+
+              {/* Title */}
+              <h2
+                className="font-black text-white leading-tight mb-2 drop-shadow-lg"
+                style={{ fontSize: 'clamp(18px, 3.5vw, 52px)', lineHeight: 1.1 }}
+              >
+                {item.title}
+              </h2>
+
+              {/* Meta */}
+              <p className="text-white/60 text-xs sm:text-sm mb-3">
+                {item.author && <span>{item.author}</span>}
+                {item.author && item.date && <span className="mx-2">·</span>}
+                {item.date && <span>{formatDate(item.date)}</span>}
+              </p>
+
+              {/* Excerpt */}
+              <p className="text-white/80 text-xs sm:text-sm leading-relaxed mb-4 line-clamp-2 max-w-2xl hidden sm:block">
+                {item.content}
+              </p>
+
+              {/* CTA */}
+              <button
+                className="inline-flex items-center gap-2 bg-white text-gray-900 text-xs sm:text-sm font-bold px-4 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-[rgb(130,187,202)] hover:text-slate-800 transition-colors duration-200 shadow-lg"
+              >
+                Čitaj više
+                <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
+              </button>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* ── CONTROLS bottom-right ── */}
+      <div className="absolute bottom-5 sm:bottom-8 md:bottom-10 right-5 sm:right-8 md:right-10 z-20 flex items-center gap-3">
+        {/* Prev */}
         <button
-          onClick={prevSlide}
-          className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm text-white p-1.5 md:p-2 rounded-full hover:bg-white/30 transition-all duration-200"
+          onClick={() => goTo(current - 1)}
+          className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center border border-white/50 text-white hover:bg-white/20 transition-colors rounded"
+          aria-label="Prethodna"
         >
-          <ChevronLeft className="w-4 h-4 md:w-6 md:h-6" />
-        </button>
-        <button
-          onClick={nextSlide}
-          className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm text-white p-1.5 md:p-2 rounded-full hover:bg-white/30 transition-all duration-200"
-        >
-          <ChevronRight className="w-4 h-4 md:w-6 md:h-6" />
+          <ChevronLeft className="w-4 h-4" />
         </button>
 
-        {/* Dots Indicator - smaller on mobile */}
-        <div className="flex justify-center mt-4 md:mt-6 space-x-2">
-          {newsItems.map((_: any, index: number) => (
+        {/* Dot indicators */}
+        <div className="flex items-center gap-1.5">
+          {(newsItems as any[]).map((_, i) => (
             <button
-              key={index}
-              onClick={() => setCurrentSlide(index)}
-              className={`w-2 h-2 md:w-3 md:h-3 rounded-full transition-all duration-200 ${
-                index === currentSlide ? 'bg-blue-600' : 'bg-gray-300 hover:bg-gray-400'
-              }`}
+              key={i}
+              onClick={() => goTo(i)}
+              aria-label={`Vijest ${i + 1}`}
+              style={{
+                width: i === current ? '36px' : '22px',
+                height: '3px',
+                backgroundColor: i === current ? 'rgb(130,187,202)' : 'rgba(255,255,255,0.45)',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+                borderRadius: '2px',
+                transition: 'width 0.3s ease, background-color 0.3s ease',
+              }}
             />
           ))}
         </div>
+
+        {/* Next */}
+        <button
+          onClick={() => goTo(current + 1)}
+          className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center border border-white/50 text-white hover:bg-white/20 transition-colors rounded"
+          aria-label="Sljedeća"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* News Detail Modal */}
-      <NewsDetailModal 
-        news={selectedNews} 
-        isOpen={!!selectedNews} 
-        onClose={() => setSelectedNews(null)} 
-      />
-    </>
+      {/* ── PROGRESS BAR ── */}
+      <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/10 z-20">
+        <div
+          ref={progressBarRef}
+          className="h-full bg-[rgb(130,187,202)]"
+          style={{ width: '0%', transition: 'none' }}
+        />
+      </div>
+    </div>
   );
 };
 
 export default NewsCarousel;
-

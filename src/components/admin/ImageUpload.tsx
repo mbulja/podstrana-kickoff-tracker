@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface ImageUploadProps {
   label: string;
-  folder: 'team-photos' | 'sponsors-photos' | 'news-images';
+  folder: 'team-photos' | 'sponsors-photos' | 'news-images' | 'tournament-logos';
   onImageUploaded: (imagePath: string) => void;
   currentImage?: string;
   disabled?: boolean;

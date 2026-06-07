@@ -3,13 +3,15 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
+import AdminSeasonBanner from '@/components/admin/AdminSeasonBanner';
+import { useAdminSeason } from '@/hooks/useAdminSeason';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Play, 
-  Pause, 
-  CheckCircle, 
+import {
+  Play,
+  Pause,
+  CheckCircle,
   Clock,
   Plus,
   Edit,
@@ -18,12 +20,15 @@ import {
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import AddMatchDialog from '@/components/admin/AddMatchDialog';
+import EditMatchDialog from '@/components/admin/EditMatchDialog';
 
 const AdminMatches = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddMatch, setShowAddMatch] = useState(false);
+  const [editingMatch, setEditingMatch] = useState<any>(null);
+  const { activeYear, setActiveYear, tournaments } = useAdminSeason();
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -32,8 +37,9 @@ const AdminMatches = () => {
   }, [navigate]);
 
   const { data: matches, isLoading } = useQuery({
-    queryKey: ['admin-matches'],
-    queryFn: () => apiClient.get(api.admin.getAllMatches())
+    queryKey: ['admin-matches', activeYear],
+    queryFn: () => apiClient.get(`${api.admin.getAllMatches()}${activeYear ? `?year=${activeYear}` : ''}`),
+    enabled: activeYear !== null,
   });
 
   const updateStatusMutation = useMutation({
@@ -115,16 +121,17 @@ const AdminMatches = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavigation />
-      
+      <AdminSeasonBanner activeYear={activeYear} tournaments={tournaments} onYearChange={setActiveYear} />
+
       <div className="container mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Match Management</h1>
-            <p className="text-gray-600 mt-2">Control and monitor all tournament matches</p>
+            <h1 className="text-3xl font-bold text-gray-900">Utakmice — sezona {activeYear}</h1>
+            <p className="text-gray-600 mt-2">Upravljanje utakmicama turnira</p>
           </div>
           <Button onClick={() => setShowAddMatch(true)}>
             <Plus className="w-4 h-4 mr-2" />
-            Add Match
+            Dodaj utakmicu
           </Button>
         </div>
 
@@ -148,9 +155,16 @@ const AdminMatches = () => {
                     </Badge>
                     <Button
                       size="sm"
+                      variant="outline"
+                      onClick={() => setEditingMatch(match)}
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="sm"
                       variant="destructive"
                       onClick={() => handleDeleteMatch(
-                        match.match_id, 
+                        match.match_id,
                         `${match.teams?.join(' vs ') || 'Teams TBD'} - ${match.round_name}`
                       )}
                       disabled={deleteMatchMutation.isPending}
@@ -219,11 +233,18 @@ const AdminMatches = () => {
         </div>
 
         {showAddMatch && (
-          <AddMatchDialog 
-            open={showAddMatch} 
-            onClose={() => setShowAddMatch(false)} 
+          <AddMatchDialog
+            open={showAddMatch}
+            onClose={() => setShowAddMatch(false)}
+            defaultYear={activeYear ?? new Date().getFullYear()}
           />
         )}
+
+        <EditMatchDialog
+          match={editingMatch}
+          open={!!editingMatch}
+          onClose={() => setEditingMatch(null)}
+        />
       </div>
     </div>
   );

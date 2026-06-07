@@ -16,8 +16,8 @@ export const useMatchCreation = (onSuccess: () => void) => {
       console.log('Duration type:', typeof data.duration);
       
       const payload = {
-        match_date: data.match_date,
-        match_time: data.match_time,
+        match_date: data.match_date || null,
+        match_time: data.match_time || null,
         round_id: data.round_id,
         year: data.year,
         team1_id: data.team1_id,

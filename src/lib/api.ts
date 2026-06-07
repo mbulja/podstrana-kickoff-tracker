@@ -68,7 +68,9 @@ export const api = {
     getCategories: () => `${FINAL_API_BASE_URL}/api/public/categories`,
     getBracket: (categoryId: number) => `${FINAL_API_BASE_URL}/api/public/bracket/${categoryId}`,
     getServerTime: () => `${FINAL_API_BASE_URL}/api/public/server-time`,
-    getSponsors: () => `${FINAL_API_BASE_URL}/api/public/sponsors`
+    getSponsors: () => `${FINAL_API_BASE_URL}/api/public/sponsors`,
+    getTournaments: () => `${FINAL_API_BASE_URL}/api/public/tournaments`,
+    getBracketSlots: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/public/bracket-slots?year=${year}&category_id=${categoryId}`
   },
   
   // Admin endpoints - Fixed to match your actual backend routes
@@ -100,6 +102,7 @@ export const api = {
     addPlayerToMatch: () => `${FINAL_API_BASE_URL}/api/admin/match-players`,
     removePlayerFromMatch: (matchPlayerId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchPlayerId}`,
     getPlayersByMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchId}`,
+    getAvailablePlayersForMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchId}/available`,
     getMatchPlayers: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match-players/${matchId}`,
     getMatchDetails: (matchId: number) => `${FINAL_API_BASE_URL}/api/public/matches/${matchId}/full-details`,
     addSponsor: () => `${FINAL_API_BASE_URL}/api/admin/sponsors`,
@@ -126,10 +129,18 @@ export const api = {
     saveBracket: () => `${FINAL_API_BASE_URL}/api/admin/bracket`,
     updateBracketMatch: () => `${FINAL_API_BASE_URL}/api/admin/bracket/match`,
     deleteMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}`,
+    updateMatch: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}`,
     // Add penalty management endpoints
     addPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`,
     clearPenaltyScores: (matchId: number) => `${FINAL_API_BASE_URL}/api/admin/match/${matchId}/penalties`,
-    getGoalStatistics: () => `${FINAL_API_BASE_URL}/api/admin/goals/statistics`
+    getGoalStatistics: () => `${FINAL_API_BASE_URL}/api/admin/goals/statistics`,
+    createBracketStructure: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/create-structure`,
+    assignMatchToCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/assign-match`,
+    getBracketSlots: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/bracket-slots?year=${year}&category_id=${categoryId}`,
+    getUnassignedMatches: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/unassigned-matches?year=${year}&category_id=${categoryId}`,
+    syncBracket: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/sync?year=${year}&category_id=${categoryId}`,
+    assignTeamToSlot: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/assign-team`,
+    toggleByeCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/toggle-bye`
   }
 };
 

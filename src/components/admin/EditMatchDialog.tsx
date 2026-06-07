@@ -1,0 +1,138 @@
+import React, { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { api, apiClient } from '@/lib/api';
+import { useToast } from '@/hooks/use-toast';
+import { useQuery } from '@tanstack/react-query';
+
+interface Match {
+  match_id: number;
+  match_date?: string;
+  match_time?: string;
+  round_id?: number;
+  round_name?: string;
+  year?: number;
+  duration?: number;
+  teams?: string[];
+  status?: string;
+}
+
+interface EditMatchDialogProps {
+  match: Match | null;
+  open: boolean;
+  onClose: () => void;
+}
+
+const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose }) => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { register, handleSubmit, reset, setValue } = useForm({
+    defaultValues: {
+      match_date: '',
+      match_time: '',
+      round_id: '',
+      duration: '',
+    },
+  });
+
+  const { data: rounds = [] } = useQuery({
+    queryKey: ['rounds'],
+    queryFn: () => apiClient.get(api.admin.getRounds()),
+    enabled: open,
+  });
+
+  useEffect(() => {
+    if (match) {
+      reset({
+        match_date: match.match_date ? match.match_date.split('T')[0] : '',
+        match_time: match.match_time ? match.match_time.slice(0, 5) : '',
+        round_id: match.round_id?.toString() ?? '',
+        duration: match.duration?.toString() ?? '',
+      });
+    }
+  }, [match, reset]);
+
+  const updateMutation = useMutation({
+    mutationFn: (data: any) => apiClient.put(api.admin.updateMatch(match!.match_id), data),
+    onSuccess: () => {
+      toast({ title: 'Utakmica ažurirana' });
+      queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
+      onClose();
+    },
+    onError: () => toast({ title: 'Greška', description: 'Nije moguće ažurirati utakmicu.', variant: 'destructive' }),
+  });
+
+  const onSubmit = (data: any) => {
+    updateMutation.mutate({
+      match_date: data.match_date || null,
+      match_time: data.match_time || null,
+      round_id: data.round_id ? parseInt(data.round_id) : null,
+      duration: data.duration ? parseInt(data.duration) : null,
+    });
+  };
+
+  if (!match) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Uredi utakmicu</DialogTitle>
+          <p className="text-sm text-gray-500">{match.teams?.join(' vs ') ?? `Utakmica #${match.match_id}`}</p>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Datum</Label>
+              <Input type="date" {...register('match_date')} />
+            </div>
+            <div>
+              <Label>Termin</Label>
+              <Input type="time" {...register('match_time')} />
+            </div>
+          </div>
+
+          <div>
+            <Label>Faza natjecanja</Label>
+            <Select
+              onValueChange={v => setValue('round_id', v)}
+              defaultValue={match.round_id?.toString()}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Odaberi fazu" />
+              </SelectTrigger>
+              <SelectContent>
+                {(rounds as any[]).map((r: any) => (
+                  <SelectItem key={r.round_id} value={r.round_id.toString()}>
+                    {r.round_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label>Trajanje (min)</Label>
+            <Input type="number" {...register('duration')} placeholder="npr. 25" />
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>Odustani</Button>
+            <Button type="submit" disabled={updateMutation.isPending}>
+              {updateMutation.isPending ? 'Spremanje...' : 'Spremi'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default EditMatchDialog;

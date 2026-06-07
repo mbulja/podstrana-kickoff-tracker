@@ -1,63 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
-import { Target, Trophy, TrendingUp } from 'lucide-react';
+import { Target, Trophy, TrendingUp, Medal } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
+import { useTournamentSeason } from '@/context/TournamentSeasonContext';
+
+const TEAL = 'rgb(130,187,202)';
+const TEAL_BG = 'rgba(130,187,202,0.12)';
+const ORANGE = 'rgb(245,138,102)';
+const ORANGE_BG = 'rgba(245,138,102,0.12)';
+
+const MEDAL = [
+  { border: '#F59E0B', bg: 'rgba(245,158,11,0.1)', label: 'text-yellow-500', icon: '🥇' },
+  { border: '#9CA3AF', bg: 'rgba(156,163,175,0.1)', label: 'text-slate-400', icon: '🥈' },
+  { border: ORANGE, bg: ORANGE_BG, label: 'text-orange-400', icon: '🥉' },
+];
 
 const TopScorers = () => {
   const [activeCategory, setActiveCategory] = useState<string>('');
-
-  // Fetch categories dynamically
+  const { selectedYear } = useTournamentSeason();
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Set default category to "Seniori" when categories load
   useEffect(() => {
     if (categories.length > 0 && !activeCategory) {
-      // Find "Seniori" category first, fallback to first category if not found
-      const senioriCategory = categories.find((cat: any) => 
+      const seniori = categories.find((cat: any) =>
         cat.name.toLowerCase().includes('seniori') || cat.name.toLowerCase().includes('senior')
       );
-      const defaultCategory = senioriCategory || categories[0];
-      setActiveCategory(defaultCategory.category_id.toString());
+      setActiveCategory((seniori || categories[0]).category_id.toString());
     }
   }, [categories, activeCategory]);
 
-  // Only fetch when we have a valid category
   const { data: topScorers = [], isLoading, error } = useQuery({
-    queryKey: ['topScorers', activeCategory],
-    queryFn: () => apiClient.get(api.public.getTopScorersByCategory(parseInt(activeCategory))),
-    enabled: !!activeCategory && !categoriesLoading, // Only fetch when category is selected
-    staleTime: 2 * 60 * 1000, // 2 minutes - scores don't change often
-    gcTime: 5 * 60 * 1000, // 5 minutes cache
+    queryKey: ['topScorers', activeCategory, selectedYear],
+    queryFn: () => {
+      const url = `${api.public.getTopScorersByCategory(parseInt(activeCategory))}${selectedYear ? `?year=${selectedYear}` : ''}`;
+      return apiClient.get(url);
+    },
+    enabled: !!activeCategory && !categoriesLoading && selectedYear !== null,
+    staleTime: 2 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
   });
 
-  const getRankColor = (rank: number) => {
-    if (rank === 1) return 'bg-yellow-500 text-white';
-    if (rank === 2) return 'bg-gray-400 text-white';
-    if (rank === 3) return 'bg-orange-600 text-white';
-    return 'bg-blue-600 text-white';
-  };
-
-  const getCategoryColor = (categoryId: number) => {
-    switch (categoryId) {
-      case 1: return 'bg-blue-100 text-blue-800';
-      case 2: return 'bg-green-100 text-green-800';
-      case 3: return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  // Add rank to scorers data and handle the goals field
-  let scorersWithRank = topScorers.map((scorer, index) => ({
+  let scorersWithRank = (topScorers as any[]).map((scorer, index) => ({
     ...scorer,
     rank: index + 1,
     total_goals: parseInt(scorer.goals) || parseInt(scorer.goals_scored) || 0,
-    team_name: scorer.team_name || 'Tim TBD'
+    team_name: scorer.team_name || 'Tim TBD',
   }));
 
-  // Hardcode Nerlović as first scorer for veterans category (category_id 2)
-  if (activeCategory === '2') { // Veterans category
+  // Hardcode Nerlović for veterans (category 2)
+  if (activeCategory === '2') {
     const nerlovicData = {
       player_id: 'nerlovic_hardcoded',
       first_name: 'Marin',
@@ -65,176 +58,258 @@ const TopScorers = () => {
       team_name: 'PODSTRANA',
       goals_scored: 2,
       rank: 1,
-      total_goals: 2
+      total_goals: 2,
     };
-    
-    // Remove any existing Nerlović from the list and add hardcoded one at the top
-    scorersWithRank = scorersWithRank.filter(scorer => 
-      !scorer.last_name?.toLowerCase().includes('nerlović') && 
-      !scorer.first_name?.toLowerCase().includes('nerlović')
+    scorersWithRank = scorersWithRank.filter(
+      (s) => !s.last_name?.toLowerCase().includes('nerlović') && !s.first_name?.toLowerCase().includes('nerlović')
     );
-    
-    // Adjust ranks of other scorers and add Nerlović at the top
-    scorersWithRank = [
-      nerlovicData,
-      ...scorersWithRank.map((scorer, index) => ({
-        ...scorer,
-        rank: index + 2
-      }))
-    ];
+    scorersWithRank = [nerlovicData, ...scorersWithRank.map((s, i) => ({ ...s, rank: i + 2 }))];
   }
 
-  console.log('Top scorers data:', topScorers);
-  console.log('Active category:', activeCategory);
-  console.log('API URL being called:', api.public.getTopScorersByCategory(parseInt(activeCategory)));
-  console.log('Processed scorers with rank:', scorersWithRank);
+  const activeCategoryName = categories.find(
+    (c: any) => c.category_id.toString() === activeCategory
+  )?.name;
 
-  if (categoriesLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
-        <Navigation />
-        <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Učitavam kategorije...</div>
-        </div>
-      </div>
-    );
-  }
+  const top3 = scorersWithRank.slice(0, 3);
+  const rest = scorersWithRank.slice(3);
 
-  // Don't render content until we have categories and active category
-  if (!activeCategory) {
+  if (categoriesLoading || !activeCategory) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+      <div className="min-h-screen bg-background">
         <Navigation />
-        <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Pripravljam najbolje strijelce...</div>
-        </div>
+        <div className="container mx-auto px-4 py-16 text-center text-slate-500">Učitavam...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div className="min-h-screen bg-background">
       <Navigation />
-      
-      <div className="container mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-          <Target className="w-16 h-16 mx-auto text-blue-600 mb-4" />
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Najbolji Strijelci</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Vodeći postignuti golovi po kategorijama turnira
-          </p>
+
+      <div className="container mx-auto px-4 py-10 max-w-5xl">
+
+        {/* ── Page header ── */}
+        <div className="text-center mb-10">
+          <div
+            className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 shadow-lg"
+            style={{ background: ORANGE_BG, border: `2px solid rgba(245,138,102,0.3)` }}
+          >
+            <Target className="w-8 h-8" style={{ color: ORANGE }} />
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Najbolji strijelci</h1>
+          <p className="text-slate-500">Vodeći igrači po postignutim golovima</p>
         </div>
 
-        {/* Category Filter */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-gray-100 p-1 rounded-lg">
-            {categories.map((category: any) => (
-              <button
-                key={category.category_id}
-                onClick={() => setActiveCategory(category.category_id.toString())}
-                className={`px-6 py-3 rounded-md font-medium transition-all duration-200 ${
-                  activeCategory === category.category_id.toString()
-                    ? 'bg-white text-blue-600 shadow-md'
-                    : 'text-gray-600 hover:text-gray-800'
-                }`}
-              >
-                {category.name}
-              </button>
-            ))}
+        {/* ── Category tabs ── */}
+        <div className="flex justify-center mb-10">
+          <div className="bg-white border-2 border-slate-200 p-1 rounded-xl flex gap-1 shadow-sm">
+            {categories.map((category: any) => {
+              const isActive = activeCategory === category.category_id.toString();
+              return (
+                <button
+                  key={category.category_id}
+                  onClick={() => setActiveCategory(category.category_id.toString())}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200"
+                  style={
+                    isActive
+                      ? { background: TEAL, color: '#fff', boxShadow: '0 2px 8px rgba(130,187,202,0.4)' }
+                      : { color: '#64748b' }
+                  }
+                >
+                  <Trophy className="w-4 h-4" />
+                  {category.name}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto">
-          {isLoading ? (
-            <div className="text-center py-12">
-              <div className="text-lg text-gray-600">Učitavam najbolje strijelce...</div>
-            </div>
-          ) : error ? (
-            <div className="text-center py-12">
-              <div className="text-lg text-red-600">Greška pri učitavanju najboljih strijelaca. Molimo provjerite je li vaš backend pokrenut.</div>
-              <div className="text-sm text-gray-500 mt-2">Greška: {error?.message}</div>
-            </div>
-          ) : scorersWithRank.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-lg text-gray-600">Nema pronađenih strijelaca za {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}</div>
-            </div>
-          ) : (
-            <>
-              {/* Top 3 Podium for current category */}
-              {scorersWithRank.length >= 3 && (
-                <div className="mb-12">
-                  <h2 className="text-2xl font-bold text-center mb-8 text-gray-800">
-                    Prva 3 - {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
-                  </h2>
-                  <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto">
-                    {scorersWithRank.slice(0, 3).map((scorer, index) => (
-                      <div key={scorer.player_id} className={`text-center ${index === 0 ? 'md:order-2' : index === 1 ? 'md:order-1' : 'md:order-3'}`}>
-                        <div className={`relative bg-white rounded-xl shadow-md p-3 md:p-6 transform ${index === 0 ? 'md:scale-105' : 'hover:scale-105'} transition-transform duration-200`}>
-                          <div className={`absolute -top-2 md:-top-3 left-1/2 transform -translate-x-1/2 w-8 h-8 md:w-12 md:h-12 rounded-full flex items-center justify-center text-sm md:text-lg font-bold ${getRankColor(scorer.rank)}`}>
-                            {scorer.rank}
-                          </div>
-                          <div className="mt-3 md:mt-6">
-                            <Trophy className={`w-6 h-6 md:w-10 md:h-10 mx-auto mb-2 md:mb-4 ${scorer.rank === 1 ? 'text-yellow-500' : scorer.rank === 2 ? 'text-gray-400' : 'text-orange-600'}`} />
-                            <h3 className="text-base md:text-xl font-bold text-gray-800 mb-1 md:mb-2">{scorer.first_name} {scorer.last_name}</h3>
-                            <p className="text-gray-600 mb-2 md:mb-3 text-sm md:text-base">{scorer.team_name || 'Tim TBD'}</p>
-                            <span className={`inline-block px-2 py-1 rounded-full text-xs md:text-sm font-medium mb-2 md:mb-3 ${getCategoryColor(parseInt(activeCategory))}`}>
-                              {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name}
-                            </span>
-                            <div className="text-xl md:text-3xl font-bold text-blue-600">{scorer.total_goals}</div>
-                            <div className="text-xs md:text-sm text-gray-500">Golovi</div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+        {/* ── Content ── */}
+        {isLoading ? (
+          <div className="space-y-3">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-16 rounded-2xl bg-white border-2 border-slate-100 animate-pulse" />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="text-center py-12 text-red-500">Greška pri učitavanju strijelaca.</div>
+        ) : scorersWithRank.length === 0 ? (
+          <div className="text-center py-16 text-slate-400">
+            <Target className="w-12 h-12 mx-auto mb-3 text-slate-200" />
+            <p>Nema strijelaca za {activeCategoryName}</p>
+          </div>
+        ) : (
+          <div className="space-y-6">
 
-              {/* Complete Leaderboard for current category */}
-              <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div className="bg-blue-600 text-white p-6">
-                  <h2 className="text-2xl font-bold flex items-center gap-2">
-                    <TrendingUp className="w-6 h-6" />
-                    {categories.find((c: any) => c.category_id.toString() === activeCategory)?.name} Ljestvica
-                  </h2>
+            {/* ── Podium top 3 ── */}
+            {top3.length >= 1 && (
+              <div className="rounded-2xl overflow-hidden border-2 border-slate-200 shadow-sm bg-white">
+                {/* header */}
+                <div className="bg-slate-800 px-5 py-3 flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-yellow-400" />
+                  <span className="text-white font-bold text-sm">Prva 3 strijelca — {activeCategoryName}</span>
                 </div>
-                
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Pozicija</th>
-                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Igrač</th>
-                        <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Tim</th>
-                        <th className="px-6 py-4 text-center text-sm font-medium text-gray-500 uppercase tracking-wider">Golovi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                      {scorersWithRank.map((scorer) => (
-                        <tr key={scorer.player_id} className="hover:bg-gray-50 transition-colors duration-150">
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${getRankColor(scorer.rank)}`}>
+
+                <div className="p-5">
+                  {/* podium layout: 2nd | 1st | 3rd on desktop, stacked mobile */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {/* reorder: [2nd, 1st, 3rd] on desktop */}
+                    {[
+                      top3[1] ? { ...top3[1], colOrder: 'sm:order-1' } : null,
+                      top3[0] ? { ...top3[0], colOrder: 'sm:order-2' } : null,
+                      top3[2] ? { ...top3[2], colOrder: 'sm:order-3' } : null,
+                    ]
+                      .filter(Boolean)
+                      .map((scorer: any) => {
+                        const m = MEDAL[scorer.rank - 1];
+                        const isFirst = scorer.rank === 1;
+                        return (
+                          <div
+                            key={scorer.player_id}
+                            className={`${scorer.colOrder} relative rounded-2xl border-2 p-5 text-center transition-all duration-200 ${isFirst ? 'sm:scale-105 sm:-translate-y-2' : ''}`}
+                            style={{ borderColor: m.border, background: m.bg }}
+                          >
+                            {/* medal emoji */}
+                            <div className="text-3xl mb-3">{m.icon}</div>
+
+                            {/* rank badge */}
+                            <div
+                              className="absolute -top-3 -right-3 w-8 h-8 rounded-full flex items-center justify-center text-sm font-black text-white shadow-lg"
+                              style={{ background: m.border }}
+                            >
                               {scorer.rank}
                             </div>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="font-medium text-gray-900">{scorer.first_name} {scorer.last_name}</div>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-gray-900 cursor-pointer">{scorer.team_name || 'Tim TBD'}</div>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center">
-                            <div className="text-2xl font-bold text-blue-600">{scorer.total_goals}</div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+
+                            <p className="font-black text-slate-800 text-base sm:text-lg leading-tight mb-1">
+                              {scorer.first_name} {scorer.last_name}
+                            </p>
+                            <p className="text-slate-500 text-sm mb-3 truncate">{scorer.team_name}</p>
+
+                            {/* goals */}
+                            <div
+                              className="text-4xl sm:text-5xl font-black"
+                              style={{ color: isFirst ? ORANGE : TEAL }}
+                            >
+                              {scorer.total_goals}
+                            </div>
+                            <div className="text-xs text-slate-400 mt-1 font-medium uppercase tracking-wider">
+                              {scorer.total_goals === 1 ? 'gol' : scorer.total_goals < 5 ? 'gola' : 'golova'}
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
                 </div>
               </div>
-            </>
-          )}
-        </div>
+            )}
+
+            {/* ── Full leaderboard ── */}
+            <div className="rounded-2xl overflow-hidden border-2 border-slate-200 shadow-sm bg-white">
+              {/* header */}
+              <div className="bg-slate-800 px-5 py-3 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-white/70" />
+                <span className="text-white font-bold text-sm">{activeCategoryName} — kompleta ljestvica</span>
+              </div>
+
+              {/* Mobile cards */}
+              <div className="sm:hidden divide-y divide-slate-100">
+                {scorersWithRank.map((scorer) => {
+                  const m = scorer.rank <= 3 ? MEDAL[scorer.rank - 1] : null;
+                  return (
+                    <div key={scorer.player_id} className="flex items-center gap-3 px-4 py-3">
+                      {/* rank */}
+                      <div
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black shrink-0"
+                        style={
+                          m
+                            ? { background: m.bg, color: m.border, border: `1.5px solid ${m.border}` }
+                            : { background: TEAL_BG, color: TEAL }
+                        }
+                      >
+                        {scorer.rank}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-slate-800 text-sm leading-tight">
+                          {scorer.first_name} {scorer.last_name}
+                        </p>
+                        <p className="text-xs text-slate-400 truncate">{scorer.team_name}</p>
+                      </div>
+                      <div
+                        className="text-2xl font-black shrink-0"
+                        style={{ color: scorer.rank === 1 ? ORANGE : TEAL }}
+                      >
+                        {scorer.total_goals}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden sm:block">
+                {/* table header */}
+                <div className="grid grid-cols-12 bg-slate-50 border-b-2 border-slate-100 px-6 py-3">
+                  <div className="col-span-1 text-xs font-bold text-slate-400 uppercase tracking-wider">#</div>
+                  <div className="col-span-5 text-xs font-bold text-slate-400 uppercase tracking-wider">Igrač</div>
+                  <div className="col-span-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Tim</div>
+                  <div className="col-span-2 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Golovi</div>
+                </div>
+
+                <div className="divide-y divide-slate-100">
+                  {scorersWithRank.map((scorer, idx) => {
+                    const m = scorer.rank <= 3 ? MEDAL[scorer.rank - 1] : null;
+                    const isEven = idx % 2 === 0;
+                    return (
+                      <div
+                        key={scorer.player_id}
+                        className="grid grid-cols-12 items-center px-6 py-4 transition-colors hover:bg-slate-50"
+                        style={m ? { borderLeft: `3px solid ${m.border}` } : {}}
+                      >
+                        {/* rank */}
+                        <div className="col-span-1">
+                          <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black"
+                            style={
+                              m
+                                ? { background: m.bg, color: m.border, border: `1.5px solid ${m.border}` }
+                                : isEven
+                                ? { background: TEAL_BG, color: TEAL }
+                                : { background: ORANGE_BG, color: ORANGE }
+                            }
+                          >
+                            {scorer.rank}
+                          </div>
+                        </div>
+
+                        {/* name */}
+                        <div className="col-span-5">
+                          <p className="font-bold text-slate-800">
+                            {scorer.first_name} {scorer.last_name}
+                          </p>
+                        </div>
+
+                        {/* team */}
+                        <div className="col-span-4">
+                          <p className="text-slate-500 text-sm">{scorer.team_name}</p>
+                        </div>
+
+                        {/* goals */}
+                        <div className="col-span-2 text-center">
+                          <span
+                            className="text-3xl font-black"
+                            style={{ color: scorer.rank === 1 ? ORANGE : TEAL }}
+                          >
+                            {scorer.total_goals}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

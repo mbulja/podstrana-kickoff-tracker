@@ -1,268 +1,311 @@
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
-import { Calendar, Clock, Trophy, Users } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Calendar, Clock, Trophy, Zap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
-import MatchDetails from '../components/MatchDetails';
+import { useTournamentSeason } from '@/context/TournamentSeasonContext';
+import { useNavigate } from 'react-router-dom';
 
 const Matches = () => {
+  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<string>('');
-  const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
-  const [isMatchDetailsOpen, setIsMatchDetailsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'odigrane' | 'nadolazece' | 'uzivo'>('odigrane');
 
-  // Fetch categories dynamically
+  const { selectedYear } = useTournamentSeason();
+
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
-  // Set default category to "Seniori" when categories load
   useEffect(() => {
     if (categories.length > 0 && !activeCategory) {
-      const senioriCategory = categories.find((cat: any) => 
+      const seniori = categories.find((cat: any) =>
         cat.name.toLowerCase().includes('seniori') || cat.name.toLowerCase().includes('senior')
       );
-      const defaultCategory = senioriCategory || categories[0];
-      setActiveCategory(defaultCategory.category_id.toString());
+      setActiveCategory(((seniori || categories[0]) as any).category_id.toString());
     }
   }, [categories, activeCategory]);
 
-  // Fetch matches by category
   const { data: matchesData, isLoading: matchesLoading, error: matchesError } = useQuery({
-    queryKey: ['matchesByCategory', activeCategory],
-    queryFn: () => apiClient.get(api.public.getMatchesByCategory(parseInt(activeCategory))),
-    enabled: !!activeCategory && !categoriesLoading,
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 5 * 60 * 1000, // 5 minutes cache
+    queryKey: ['matchesByCategory', activeCategory, selectedYear],
+    queryFn: () => {
+      const url = `${api.public.getMatchesByCategory(parseInt(activeCategory))}${selectedYear ? `?year=${selectedYear}` : ''}`;
+      return apiClient.get(url);
+    },
+    enabled: !!activeCategory && !categoriesLoading && selectedYear !== null,
+    staleTime: 2 * 60 * 1000,
   });
 
-  const handleMatchClick = (matchId: number) => {
-    setSelectedMatchId(matchId);
-    setIsMatchDetailsOpen(true);
-  };
-
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return null;
     return new Date(dateString).toLocaleDateString('hr-HR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
+      weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
     });
   };
 
-  const formatTime = (timeString: string) => {
-    return timeString.slice(0, 5); // Remove seconds
+  const formatTime = (timeString: string | null) => {
+    if (!timeString) return null;
+    return timeString.slice(0, 5);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'završena': return 'bg-green-100 text-green-800';
-      case 'u_tijeku': return 'bg-blue-100 text-blue-800';
-      case 'zakazana': return 'bg-yellow-100 text-yellow-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
+  // Flatten all matches from all rounds, keep round name
+  const allMatches: any[] = matchesData?.rounds
+    ? Object.entries(matchesData.rounds).flatMap(([roundName, matches]: [string, any]) =>
+        matches.map((m: any) => ({ ...m, roundName }))
+      )
+    : [];
 
-  const getStatusText = (status: string, currentMinute?: number) => {
-    switch (status) {
-      case 'završena': return 'Završena';
-      case 'u_tijeku': return currentMinute ? `${currentMinute}'` : 'U tijeku';
-      case 'zakazana': return 'Zakazana';
-      default: return status;
-    }
-  };
+  const liveMatches    = allMatches.filter(m => m.status === 'uživo');
+  const playedMatches  = allMatches.filter(m => m.status === 'odigrano' || m.status === 'završena');
+  const upcomingMatches = allMatches.filter(m => m.status !== 'odigrano' && m.status !== 'završena' && m.status !== 'uživo');
 
-  if (categoriesLoading) {
+  const homeTeam = (m: any) => m.home_team_name || m.teams?.[0] || 'TBD';
+  const awayTeam = (m: any) => m.away_team_name || m.teams?.[1] || 'TBD';
+
+  const PlayedCard = ({ match }: { match: any }) => {
+    const s0 = parseInt(match.scores?.[0] ?? '0');
+    const s1 = parseInt(match.scores?.[1] ?? '0');
+    const homeWins = s0 > s1 || (s0 === s1 && match.penalty_home > match.penalty_away);
+    const awayWins = s1 > s0 || (s0 === s1 && match.penalty_away > match.penalty_home);
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
-        <Navigation />
-        <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Loading categories...</div>
+      <div
+        className="bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 transition-all cursor-pointer overflow-hidden"
+        onClick={() => navigate(`/matches/${match.match_id}`)}
+      >
+        <div className="bg-gray-50 border-b border-gray-100 px-4 py-1.5 flex items-center justify-between">
+          <span className="text-xs font-medium text-gray-500">{match.roundName}</span>
+          <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">✓ Završeno</span>
         </div>
+
+        <div className="px-4 py-4">
+          {/* Home */}
+          <div className="flex items-center justify-between mb-2">
+            <span className={`text-sm font-semibold truncate flex-1 mr-3 ${homeWins ? 'text-green-700' : 'text-gray-600'}`}>
+              {homeWins && <span className="text-green-500 mr-1">✓</span>}
+              {homeTeam(match)}
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              <span className={`text-2xl font-black tabular-nums ${homeWins ? 'text-green-600' : 'text-gray-400'}`}>{s0}</span>
+              {match.penalty_home !== null && match.penalty_home !== undefined && (
+                <span className="text-xs font-bold text-blue-400">({match.penalty_home})</span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 my-1">
+            <div className="flex-1 h-px bg-gray-100" />
+            <span className="text-xs text-gray-300">VS</span>
+            <div className="flex-1 h-px bg-gray-100" />
+          </div>
+
+          {/* Away */}
+          <div className="flex items-center justify-between mt-2">
+            <span className={`text-sm font-semibold truncate flex-1 mr-3 ${awayWins ? 'text-green-700' : 'text-gray-600'}`}>
+              {awayWins && <span className="text-green-500 mr-1">✓</span>}
+              {awayTeam(match)}
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              <span className={`text-2xl font-black tabular-nums ${awayWins ? 'text-green-600' : 'text-gray-400'}`}>{s1}</span>
+              {match.penalty_away !== null && match.penalty_away !== undefined && (
+                <span className="text-xs font-bold text-blue-400">({match.penalty_away})</span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {match.match_date && (
+          <div className="px-4 pb-3 flex items-center gap-1.5 text-xs text-gray-400">
+            <Calendar className="w-3 h-3" />
+            {formatDate(match.match_date)}
+            {match.match_time && <><span>·</span><Clock className="w-3 h-3" />{formatTime(match.match_time)}</>}
+          </div>
+        )}
       </div>
     );
-  }
+  };
 
-  if (!activeCategory) {
+  const UpcomingCard = ({ match }: { match: any }) => (
+    <div
+      className="bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 transition-all cursor-pointer overflow-hidden"
+      onClick={() => navigate(`/matches/${match.match_id}`)}
+    >
+      {/* Round tag */}
+      <div className="bg-blue-50 border-b border-blue-100 px-4 py-1.5 flex items-center justify-between">
+        <span className="text-xs font-medium text-blue-500">{match.roundName}</span>
+        <span className="text-xs font-semibold text-blue-500">Zakazano</span>
+      </div>
+
+      {/* Teams */}
+      <div className="px-4 py-4">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-2 h-2 rounded-full bg-blue-400 shrink-0" />
+          <span className="text-sm font-semibold text-gray-800 truncate">{homeTeam(match)}</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="w-2 h-2 rounded-full bg-gray-300 shrink-0" />
+          <span className="text-sm font-semibold text-gray-800 truncate">{awayTeam(match)}</span>
+        </div>
+      </div>
+
+      {/* Date footer */}
+      <div className="px-4 pb-3 flex items-center gap-1.5 text-xs text-gray-400">
+        {match.match_date ? (
+          <>
+            <Calendar className="w-3 h-3" />
+            {formatDate(match.match_date)}
+            {match.match_time && <><span>·</span><Clock className="w-3 h-3" />{formatTime(match.match_time)}</>}
+          </>
+        ) : (
+          <span className="italic">Datum nije određen</span>
+        )}
+      </div>
+    </div>
+  );
+
+  const LiveCard = ({ match }: { match: any }) => (
+    <div
+      className="bg-white rounded-2xl shadow-md border-2 border-red-400 hover:shadow-lg transition-all cursor-pointer overflow-hidden"
+      onClick={() => navigate(`/matches/${match.match_id}`)}
+    >
+      <div className="bg-red-500 px-4 py-1.5 flex items-center gap-2">
+        <span className="w-2 h-2 rounded-full bg-white animate-ping inline-block" />
+        <span className="text-xs font-bold text-white">LIVE</span>
+        {match.current_minute && <span className="text-xs text-red-100 ml-auto">{match.current_minute}'</span>}
+      </div>
+
+      <div className="px-4 py-4">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-bold text-gray-800 truncate flex-1 mr-3">{homeTeam(match)}</span>
+          <span className="text-2xl font-black tabular-nums text-red-600">{match.scores?.[0] ?? 0}</span>
+        </div>
+        <div className="flex items-center gap-2 my-1">
+          <div className="flex-1 h-px bg-gray-100" />
+          <span className="text-xs text-gray-300">VS</span>
+          <div className="flex-1 h-px bg-gray-100" />
+        </div>
+        <div className="flex items-center justify-between mt-2">
+          <span className="text-sm font-bold text-gray-800 truncate flex-1 mr-3">{awayTeam(match)}</span>
+          <span className="text-2xl font-black tabular-nums text-red-600">{match.scores?.[1] ?? 0}</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  const EmptyState = ({ message }: { message: string }) => (
+    <div className="text-center py-20 text-gray-400">
+      <Trophy className="w-12 h-12 mx-auto mb-3 text-gray-200" />
+      <p className="font-medium">{message}</p>
+    </div>
+  );
+
+  if (categoriesLoading || !activeCategory) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
         <Navigation />
-        <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Preparing matches...</div>
-        </div>
+        <div className="flex items-center justify-center py-32 text-gray-400">Učitavanje...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
       <Navigation />
-      
-      <div className="container mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-          <Calendar className="w-16 h-16 mx-auto text-blue-600 mb-4" />
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Utakmice turnira</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Pregledajte sve utakmice organizirane po kategorijama i rundama
-          </p>
+
+      <div className="container mx-auto px-4 py-10">
+        {/* Header */}
+        <div className="text-center mb-8 sm:mb-10">
+          <h1 className="text-2xl sm:text-4xl font-bold text-gray-800 mb-2">Utakmice turnira</h1>
+          <p className="text-gray-500">Sezona {selectedYear}</p>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-gray-100 p-1 rounded-lg">
-            {categories.map((category: any) => (
+        {/* Category tabs */}
+        <div className="flex justify-center mb-8 sm:mb-10">
+          <div className="bg-gray-100 p-1 rounded-xl flex flex-wrap justify-center gap-1">
+            {(categories as any[]).map((cat: any) => (
               <button
-                key={category.category_id}
-                onClick={() => setActiveCategory(category.category_id.toString())}
-                className={`flex items-center gap-2 px-6 py-3 rounded-md font-medium transition-all duration-200 ${
-                  activeCategory === category.category_id.toString()
-                    ? 'bg-white text-blue-600 shadow-md'
-                    : 'text-gray-600 hover:text-gray-800'
+                key={cat.category_id}
+                onClick={() => setActiveCategory(cat.category_id.toString())}
+                className={`flex items-center gap-1.5 px-3 sm:px-6 py-2 sm:py-2.5 rounded-lg font-medium text-sm transition-all ${
+                  activeCategory === cat.category_id.toString()
+                    ? 'bg-white text-blue-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                <Trophy className="w-4 h-4" />
-                {category.name}
+                <Trophy className="w-3.5 h-3.5" />
+                {cat.name}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Matches by Rounds */}
-        <div className="space-y-8">
-          {matchesLoading ? (
-            <div className="text-center py-12">
-              <div className="text-lg text-gray-600">Loading matches...</div>
-            </div>
-          ) : matchesError ? (
-            <div className="text-center py-12">
-              <div className="text-lg text-red-600">Error loading matches. Please check if your backend is running.</div>
-            </div>
-          ) : matchesData?.rounds && Object.keys(matchesData.rounds).length > 0 ? (
-            Object.entries(matchesData.rounds).map(([roundName, matches]: [string, any]) => (
-              <Card key={roundName} className="shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-                    <Trophy className="w-6 h-6 text-blue-600" />
-                    {roundName}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {matches.map((match: any) => {
-                      return (
-                        <Card 
-                          key={match.match_id} 
-                          className="hover:shadow-md transition-shadow cursor-pointer border-2 hover:border-blue-200"
-                          onClick={() => handleMatchClick(match.match_id)}
-                        >
-                          <CardContent className="p-4">
-                            {/* Match Header */}
-                            <div className="flex justify-between items-center mb-3">
-                              <div className="flex items-center gap-2 text-sm text-gray-600">
-                                <Calendar className="w-4 h-4" />
-                                <span>{formatDate(match.match_date)}</span>
-                              </div>
-                              <div className="flex items-center gap-2 text-sm text-gray-600">
-                                <Clock className="w-4 h-4" />
-                                <span>{formatTime(match.match_time)}</span>
-                              </div>
-                            </div>
-
-                            {/* Teams and Score */}
-                            <div className="space-y-3">
-                              {/* Domaći tim (home team) - uvijek na vrhu */}
-                              <div className="flex justify-between items-center">
-                                <span className="font-medium text-gray-800 flex-1 truncate">
-                                  {match.home_team_name || match.teams[0]}
-                                </span>
-                                <div className="text-center mx-4">
-                                   <span className="text-2xl font-bold text-blue-600">
-                                     {match.home_score !== null && match.home_score !== undefined ? match.home_score : match.scores[0]}
-                                   </span>
-                                   {/* Prikaži penale ako postoje */}
-                                   {(match.penalty_home !== null && match.penalty_home !== undefined) && (
-                                     <div className="text-xs text-gray-600">({match.penalty_home})</div>
-                                   )}
-                                </div>
-                              </div>
-                              
-                              <div className="text-center text-gray-400 text-sm">VS</div>
-                              
-                              {/* Gostujući tim (away team) */}
-                              <div className="flex justify-between items-center">
-                                <span className="font-medium text-gray-800 flex-1 truncate">
-                                  {match.away_team_name || match.teams[1]}
-                                </span>
-                                 <div className="text-center mx-4">
-                                   <span className="text-2xl font-bold text-blue-600">
-                                     {match.away_score !== null && match.away_score !== undefined ? match.away_score : match.scores[1]}
-                                   </span>
-                                   {/* Prikaži penale ako postoje */}
-                                   {(match.penalty_away !== null && match.penalty_away !== undefined) && (
-                                     <div className="text-xs text-gray-600">({match.penalty_away})</div>
-                                   )}
-                                 </div>
-                              </div>
-                            </div>
-
-                            {/* Match Status */}
-                            <div className="mt-4 flex justify-center">
-                              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(match.status)}`}>
-                                {getStatusText(match.status, match.current_minute)}
-                              </span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          ) : (
-            <div className="text-center py-12">
-              <div className="text-lg text-gray-600">No matches found for this category</div>
-            </div>
-          )}
-        </div>
-
-        {/* Category Stats */}
-        {matchesData?.rounds && (
-          <div className="mt-12 bg-white rounded-xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-              {matchesData.category_name} - statistike
-            </h2>
-            <div className="grid md:grid-cols-3 gap-6 text-center">
-              <div>
-                <div className="text-3xl font-bold text-blue-600 mb-2">
-                  {Object.values(matchesData.rounds).flat().length}
-                </div>
-                <div className="text-gray-600">Ukupno utakmica</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-green-600 mb-2">
-                  {Object.keys(matchesData.rounds).length}
-                </div>
-                <div className="text-gray-600">Runde</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-red-600 mb-2">
-                  {Object.values(matchesData.rounds).flat().filter((match: any) => match.status === 'završena').length}
-                </div>
-                <div className="text-gray-600">Završeno</div>
+        {matchesLoading ? (
+          <div className="text-center py-20 text-gray-400">Učitavanje utakmica...</div>
+        ) : matchesError ? (
+          <div className="text-center py-20 text-red-500">Greška pri učitavanju. Provjeri je li backend pokrenut.</div>
+        ) : (
+          <>
+            {/* Status tabs */}
+            <div className="flex justify-center mb-8">
+              <div className="bg-gray-100 p-1 rounded-xl flex flex-wrap justify-center gap-1">
+                {([
+                  { key: 'odigrane',   label: 'Odigrane',    count: playedMatches.length,  color: 'text-green-600' },
+                  { key: 'nadolazece', label: 'Nadolazeće',  count: upcomingMatches.length, color: 'text-blue-600' },
+                  { key: 'uzivo',      label: 'Uživo',       count: liveMatches.length,    color: 'text-red-600' },
+                ] as const).map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`flex items-center gap-1.5 px-3 sm:px-6 py-2 sm:py-2.5 rounded-lg font-medium text-sm transition-all ${
+                      activeTab === tab.key
+                        ? 'bg-white shadow-sm ' + tab.color
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                  >
+                    {tab.key === 'uzivo' && <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse inline-block" />}
+                    {tab.label}
+                    {tab.count > 0 && (
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${
+                        activeTab === tab.key ? 'bg-gray-100' : 'bg-gray-200 text-gray-500'
+                      }`}>
+                        {tab.count}
+                      </span>
+                    )}
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
+
+            {/* Tab content */}
+            {activeTab === 'odigrane' && (
+              playedMatches.length > 0 ? (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {playedMatches.map(m => <PlayedCard key={m.match_id} match={m} />)}
+                </div>
+              ) : (
+                <EmptyState message="Još nema odigranih utakmica" />
+              )
+            )}
+            {activeTab === 'nadolazece' && (
+              upcomingMatches.length > 0 ? (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {upcomingMatches.map(m => <UpcomingCard key={m.match_id} match={m} />)}
+                </div>
+              ) : (
+                <EmptyState message="Nema zakazanih nadolazećih utakmica" />
+              )
+            )}
+            {activeTab === 'uzivo' && (
+              liveMatches.length > 0 ? (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {liveMatches.map(m => <LiveCard key={m.match_id} match={m} />)}
+                </div>
+              ) : (
+                <EmptyState message="Trenutno nema utakmica uživo" />
+              )
+            )}
+          </>
         )}
       </div>
 
-      {/* Match Details Modal */}
-      <MatchDetails
-        matchId={selectedMatchId}
-        isOpen={isMatchDetailsOpen}
-        onClose={() => {
-          setIsMatchDetailsOpen(false);
-          setSelectedMatchId(null);
-        }}
-      />
     </div>
   );
 };
