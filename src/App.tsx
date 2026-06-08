@@ -29,6 +29,7 @@ import AdminSeasons from "./pages/admin/AdminSeasons";
 import NewsDetailPage from "./pages/NewsDetailPage";
 import NewsPage from "./pages/NewsPage";
 import MatchDetailPage from "./pages/MatchDetailPage";
+import TeamDetailPage from "./pages/TeamDetailPage";
 import { TournamentSeasonProvider } from './context/TournamentSeasonContext';
 import { useKeepAlive } from './hooks/useKeepAlive';
 
@@ -58,6 +59,7 @@ function App() {
             <Route path="/news" element={<NewsPage />} />
             <Route path="/news/:id" element={<NewsDetailPage />} />
             <Route path="/matches/:id" element={<MatchDetailPage />} />
+            <Route path="/teams/:id" element={<TeamDetailPage />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/matches" element={<AdminMatches />} />

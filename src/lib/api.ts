@@ -61,6 +61,7 @@ export const api = {
       if (categoryId) url += `&category_id=${categoryId}`;
       return url;
     },
+    getTeamById: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}`,
     getTeamStatistics: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/statistics`,
     getPlayedMatchesForTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/played-matches`,
     getNextMatchForTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/next-match`,
