@@ -11,12 +11,9 @@ interface BracketSlot {
   slot_status: string;
   match_status: string | null;
   current_minute: number | null;
-  home_score: number | null;
-  away_score: number | null;
-  home_winner: boolean | null;
-  away_winner: boolean | null;
-  penalty_home: number | null;
-  penalty_away: number | null;
+  slot_score: number | null;
+  slot_winner: boolean | null;
+  slot_penalty: number | null;
 }
 
 interface BracketMatch {
@@ -180,24 +177,24 @@ const MatchCard: React.FC<{
 
       {/* Team A */}
       <div className={`flex items-center justify-between px-3 py-2.5 border-b border-gray-100 ${
-        slot_a?.home_winner ? 'bg-green-50' : 'bg-white'
+        slot_a?.slot_winner ? 'bg-green-50' : 'bg-white'
       }`}>
         <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          {slot_a?.home_winner && <span className="text-green-500 text-xs shrink-0">✓</span>}
+          {slot_a?.slot_winner && <span className="text-green-500 text-xs shrink-0">✓</span>}
           <span className={`text-sm truncate ${
             !slot_a?.team_name ? 'text-gray-400 italic' :
-            slot_a?.home_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800'
+            slot_a?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800'
           }`}>
             {slot_a?.team_name ?? 'TBD'}
           </span>
         </div>
-        {hasScore && slot_a?.home_score !== null && slot_a?.home_score !== undefined && (
+        {hasScore && slot_a?.slot_score !== null && slot_a?.slot_score !== undefined && (
           <div className="flex items-center gap-1 shrink-0 ml-3">
-            <span className={`text-xl font-black tabular-nums ${slot_a?.home_winner ? 'text-green-600' : 'text-gray-500'}`}>
-              {slot_a.home_score}
+            <span className={`text-xl font-black tabular-nums ${slot_a?.slot_winner ? 'text-green-600' : 'text-gray-500'}`}>
+              {slot_a.slot_score}
             </span>
-            {slot_a?.penalty_home !== null && slot_a?.penalty_home !== undefined && (
-              <span className="text-xs font-bold text-blue-500 tabular-nums">({slot_a.penalty_home})</span>
+            {slot_a?.slot_penalty !== null && slot_a?.slot_penalty !== undefined && (
+              <span className="text-xs font-bold text-blue-500 tabular-nums">({slot_a.slot_penalty})</span>
             )}
           </div>
         )}
@@ -205,33 +202,33 @@ const MatchCard: React.FC<{
 
       {/* Team B */}
       <div className={`flex items-center justify-between px-3 py-2.5 ${
-        slot_b?.away_winner ? 'bg-green-50' : 'bg-white'
+        slot_b?.slot_winner ? 'bg-green-50' : 'bg-white'
       }`}>
         <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          {slot_b?.away_winner && <span className="text-green-500 text-xs shrink-0">✓</span>}
+          {slot_b?.slot_winner && <span className="text-green-500 text-xs shrink-0">✓</span>}
           <span className={`text-sm truncate ${
             !slot_b?.team_name ? 'text-gray-400 italic' :
-            slot_b?.away_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800'
+            slot_b?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800'
           }`}>
             {slot_b?.team_name ?? 'TBD'}
           </span>
         </div>
-        {hasScore && slot_a?.away_score !== null && slot_a?.away_score !== undefined && (
+        {hasScore && slot_b?.slot_score !== null && slot_b?.slot_score !== undefined && (
           <div className="flex items-center gap-1 shrink-0 ml-3">
-            <span className={`text-xl font-black tabular-nums ${slot_b?.away_winner ? 'text-green-600' : 'text-gray-500'}`}>
-              {slot_a.away_score}
+            <span className={`text-xl font-black tabular-nums ${slot_b?.slot_winner ? 'text-green-600' : 'text-gray-500'}`}>
+              {slot_b.slot_score}
             </span>
-            {slot_a?.penalty_away !== null && slot_a?.penalty_away !== undefined && (
-              <span className="text-xs font-bold text-blue-500 tabular-nums">({slot_a.penalty_away})</span>
+            {slot_b?.slot_penalty !== null && slot_b?.slot_penalty !== undefined && (
+              <span className="text-xs font-bold text-blue-500 tabular-nums">({slot_b.slot_penalty})</span>
             )}
           </div>
         )}
       </div>
 
       {/* Winner banner for final */}
-      {isLast && isDone && (slot_a?.home_winner || slot_b?.away_winner) && (
+      {isLast && isDone && (slot_a?.slot_winner || slot_b?.slot_winner) && (
         <div className="bg-gradient-to-r from-yellow-400 to-amber-400 text-white text-xs font-bold px-3 py-1.5 text-center">
-          🏆 {slot_a?.home_winner ? slot_a?.team_name : slot_b?.team_name} — Pobjednik!
+          🏆 {slot_a?.slot_winner ? slot_a?.team_name : slot_b?.team_name} — Pobjednik!
         </div>
       )}
     </div>

@@ -13,6 +13,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Trophy, RefreshCw, Settings, Zap, Info } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
 
@@ -90,10 +100,9 @@ interface BracketSlot {
   current_minute: number | null;
   match_date: string | null;
   match_time: string | null;
-  home_score: number | null;
-  away_score: number | null;
-  home_winner: boolean | null;
-  away_winner: boolean | null;
+  slot_score: number | null;
+  slot_winner: boolean | null;
+  slot_penalty: number | null;
   penalty_home: number | null;
   penalty_away: number | null;
 }
@@ -128,7 +137,7 @@ const roundLabel = (round: number, total: number, firstIsExtra: boolean) => {
   if (fromEnd === 1) return 'Polufinale';
   if (fromEnd === 2) return 'Četvrtfinale';
   if (fromEnd === 3) return 'Osmina finala';
-  return `${Math.pow(2, fromEnd + 1)}. finala`;
+  return `${Math.pow(2, fromEnd)}. finala`;
 };
 
 const AdminBracket = () => {
@@ -142,6 +151,8 @@ const AdminBracket = () => {
   const [showSetup, setShowSetup] = useState(false);
   const [assignments, setAssignments] = useState<Record<number, number>>({});
   const [byeAssignments, setByeAssignments] = useState<Record<number, number>>({});
+  const [walkoverDialog, setWalkoverDialog] = useState<{ slotIdA: number; teams: { id: number; name: string }[] } | null>(null);
+  const [walkoverLoser, setWalkoverLoser] = useState<string>('');
   // How many bye cells the bracket requires (null = unknown / perfect bracket)
   const [expectedByes, setExpectedByes] = useState<number | null>(null);
 
@@ -248,6 +259,19 @@ const AdminBracket = () => {
     onSuccess: (data: any) => {
       toast({ title: data.message });
       queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
+  const slotWalkoverMutation = useMutation({
+    mutationFn: ({ slotIdA, loserTeamId }: { slotIdA: number; loserTeamId: number }) =>
+      apiClient.post(api.admin.slotWalkover(), { slot_id_a: slotIdA, loser_team_id: loserTeamId }),
+    onSuccess: () => {
+      toast({ title: 'Predaja evidentirana', description: 'Pobjednik automatski prolazi u sljedeće kolo.' });
+      setWalkoverDialog(null);
+      setWalkoverLoser('');
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+      queryClient.invalidateQueries({ queryKey: ['unassigned-matches'] });
     },
     onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
   });
@@ -555,36 +579,36 @@ const AdminBracket = () => {
                                   </div>
                                 ) : (
                                   <>
-                                    <div className={`flex items-center justify-between px-3 py-2 border-b border-gray-100 ${slotA?.home_winner ? 'bg-green-50' : 'bg-white'}`}>
+                                    <div className={`flex items-center justify-between px-3 py-2 border-b border-gray-100 ${slotA?.slot_winner ? 'bg-green-50' : 'bg-white'}`}>
                                       <span className={`text-sm truncate ${
-                                        slotA?.team_name ? (slotA?.home_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
+                                        slotA?.team_name ? (slotA?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
                                       }`}>
                                         {slotA?.team_name ?? 'TBD'}
                                       </span>
-                                      {(isLive || isDone) && slotA?.home_score !== null && (
+                                      {(isLive || isDone) && slotA?.slot_score !== null && slotA?.slot_score !== undefined && (
                                         <div className="flex items-center gap-1 shrink-0 ml-2">
-                                          <span className={`text-lg font-black tabular-nums ${slotA?.home_winner ? 'text-green-600' : 'text-gray-600'}`}>
-                                            {slotA.home_score}
+                                          <span className={`text-lg font-black tabular-nums ${slotA?.slot_winner ? 'text-green-600' : 'text-gray-600'}`}>
+                                            {slotA.slot_score}
                                           </span>
-                                          {isDone && slotA?.penalty_home !== null && slotA?.penalty_home !== undefined && (
-                                            <span className="text-xs font-bold text-blue-500 tabular-nums">({slotA.penalty_home})</span>
+                                          {isDone && slotA?.slot_penalty !== null && slotA?.slot_penalty !== undefined && (
+                                            <span className="text-xs font-bold text-blue-500 tabular-nums">({slotA.slot_penalty})</span>
                                           )}
                                         </div>
                                       )}
                                     </div>
-                                    <div className={`flex items-center justify-between px-3 py-2 ${slotB?.away_winner ? 'bg-green-50' : 'bg-white'}`}>
+                                    <div className={`flex items-center justify-between px-3 py-2 ${slotB?.slot_winner ? 'bg-green-50' : 'bg-white'}`}>
                                       <span className={`text-sm truncate ${
-                                        slotB?.team_name ? (slotB?.away_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
+                                        slotB?.team_name ? (slotB?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
                                       }`}>
                                         {slotB?.team_name ?? 'TBD'}
                                       </span>
-                                      {(isLive || isDone) && slotA?.away_score !== null && (
+                                      {(isLive || isDone) && slotB?.slot_score !== null && slotB?.slot_score !== undefined && (
                                         <div className="flex items-center gap-1 shrink-0 ml-2">
-                                          <span className={`text-lg font-black tabular-nums ${slotB?.away_winner ? 'text-green-600' : 'text-gray-600'}`}>
-                                            {slotA.away_score}
+                                          <span className={`text-lg font-black tabular-nums ${slotB?.slot_winner ? 'text-green-600' : 'text-gray-600'}`}>
+                                            {slotB.slot_score}
                                           </span>
-                                          {isDone && slotA?.penalty_away !== null && slotA?.penalty_away !== undefined && (
-                                            <span className="text-xs font-bold text-blue-500 tabular-nums">({slotA.penalty_away})</span>
+                                          {isDone && slotB?.slot_penalty !== null && slotB?.slot_penalty !== undefined && (
+                                            <span className="text-xs font-bold text-blue-500 tabular-nums">({slotB.slot_penalty})</span>
                                           )}
                                         </div>
                                       )}
@@ -618,6 +642,23 @@ const AdminBracket = () => {
                                         Potvrdi
                                       </Button>
                                     )}
+                                    {slotA?.team_id && slotB?.team_id && (
+                                      <button
+                                        className="w-full text-xs mt-1 py-0.5 border border-dashed rounded transition-colors text-orange-600 hover:text-orange-800 border-orange-300 hover:bg-orange-50"
+                                        onClick={() => {
+                                          setWalkoverLoser('');
+                                          setWalkoverDialog({
+                                            slotIdA: slotA.slot_id,
+                                            teams: [
+                                              { id: slotA.team_id!, name: slotA.team_name ?? `Ekipa ${slotA.team_id}` },
+                                              { id: slotB.team_id!, name: slotB.team_name ?? `Ekipa ${slotB.team_id}` },
+                                            ],
+                                          });
+                                        }}
+                                      >
+                                        🏳 Predaja (W/O)
+                                      </button>
+                                    )}
                                     {(() => {
                                       const byesFull = expectedByes !== null && byeCellCount >= expectedByes;
                                       return (
@@ -635,6 +676,27 @@ const AdminBracket = () => {
                                         </button>
                                       );
                                     })()}
+                                  </div>
+                                )}
+
+                                {/* Predaja (W/O) for any round — shown when both teams set but no match */}
+                                {!isFirstRound && !isAssigned && !isByeCell && slotA?.team_id && slotB?.team_id && (
+                                  <div className="border-t border-dashed p-2 bg-gray-50">
+                                    <button
+                                      className="w-full text-xs py-0.5 border border-dashed rounded transition-colors text-orange-600 hover:text-orange-800 border-orange-300 hover:bg-orange-50"
+                                      onClick={() => {
+                                        setWalkoverLoser('');
+                                        setWalkoverDialog({
+                                          slotIdA: slotA.slot_id,
+                                          teams: [
+                                            { id: slotA.team_id!, name: slotA.team_name ?? `Ekipa ${slotA.team_id}` },
+                                            { id: slotB.team_id!, name: slotB.team_name ?? `Ekipa ${slotB.team_id}` },
+                                          ],
+                                        });
+                                      }}
+                                    >
+                                      🏳 Predaja (W/O)
+                                    </button>
                                   </div>
                                 )}
 
@@ -668,9 +730,9 @@ const AdminBracket = () => {
                                 )}
 
                                 {/* Winner trophy on finale */}
-                                {isLastRound && isDone && (slotA?.home_winner || slotB?.away_winner) && (
+                                {isLastRound && isDone && (slotA?.slot_winner || slotB?.slot_winner) && (
                                   <div className="bg-gradient-to-r from-yellow-400 to-amber-400 text-white text-xs font-bold px-3 py-1.5 text-center">
-                                    🏆 {slotA?.home_winner ? slotA?.team_name : slotB?.team_name}
+                                    🏆 {slotA?.slot_winner ? slotA?.team_name : slotB?.team_name}
                                   </div>
                                 )}
                               </div>
@@ -711,6 +773,48 @@ const AdminBracket = () => {
           </div>
         )}
       </div>
+
+      {/* Walkover dialog — single shared instance outside the bracket scroll */}
+      <AlertDialog open={!!walkoverDialog} onOpenChange={open => { if (!open) { setWalkoverDialog(null); setWalkoverLoser(''); } }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Predaja (W/O)</AlertDialogTitle>
+            <AlertDialogDescription>
+              Odaberi ekipu koja predaje. Drugoj ekipi biti će upisana pobjeda 3:0 bez golova, i automatski prolazi dalje.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="py-4 space-y-2">
+            {walkoverDialog?.teams.map(team => (
+              <button
+                key={team.id}
+                type="button"
+                onClick={() => setWalkoverLoser(team.id.toString())}
+                className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-colors ${
+                  walkoverLoser === team.id.toString()
+                    ? 'border-orange-400 bg-orange-50 font-semibold text-orange-700'
+                    : 'border-gray-200 hover:border-gray-400'
+                }`}
+              >
+                {team.name} — predaje
+              </button>
+            ))}
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setWalkoverLoser('')}>Odustani</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (walkoverDialog && walkoverLoser) {
+                  slotWalkoverMutation.mutate({ slotIdA: walkoverDialog.slotIdA, loserTeamId: parseInt(walkoverLoser) });
+                }
+              }}
+              disabled={!walkoverLoser || slotWalkoverMutation.isPending}
+              className="bg-orange-500 hover:bg-orange-600"
+            >
+              {slotWalkoverMutation.isPending ? 'Sprema se...' : 'Potvrdi predaju'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

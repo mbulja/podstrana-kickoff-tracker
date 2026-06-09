@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Pencil, Trash2, Calendar, CheckCircle, Clock, Archive } from 'lucide-react';
+import { Plus, Pencil, Trash2, Calendar, CheckCircle, Clock, Archive, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import { apiClient, api } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/admin/ImageUpload';
@@ -18,9 +19,19 @@ interface Tournament {
   end_date: string;
   status: string;
   logo_url: string | null;
+  reg_seniori: string | null;
+  reg_mladi: string | null;
+  reg_veterani: string | null;
 }
 
 const emptyForm = { year: '', name: '', start_date: '', end_date: '', status: 'pending', logo_url: '' };
+const emptyRegs = { reg_seniori: '', reg_mladi: '', reg_veterani: '' };
+
+const REG_TABS = [
+  { key: 'reg_seniori' as const, label: 'Seniori' },
+  { key: 'reg_mladi'   as const, label: 'Mladi' },
+  { key: 'reg_veterani' as const, label: 'Veterani' },
+];
 
 const AdminSeasons = () => {
   const { toast } = useToast();
@@ -28,6 +39,9 @@ const AdminSeasons = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTournament, setEditingTournament] = useState<Tournament | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [regDialog, setRegDialog] = useState<Tournament | null>(null);
+  const [regs, setRegs] = useState(emptyRegs);
+  const [activeRegTab, setActiveRegTab] = useState<'reg_seniori' | 'reg_mladi' | 'reg_veterani'>('reg_seniori');
 
   const { data: tournaments = [], isLoading } = useQuery<Tournament[]>({
     queryKey: ['admin-tournaments'],
@@ -49,11 +63,46 @@ const AdminSeasons = () => {
     onError: () => toast({ title: 'Greška', description: 'Nije moguće ažurirati sezonu', variant: 'destructive' }),
   });
 
+  const saveRegsMutation = useMutation({
+    mutationFn: ({ year, data }: { year: number; data: any }) =>
+      apiClient.put(api.admin.updateTournament(year), data),
+    onSuccess: () => { toast({ title: 'Propozicije spremljene' }); invalidate(); setRegDialog(null); },
+    onError: () => toast({ title: 'Greška', description: 'Nije moguće spremiti propozicije', variant: 'destructive' }),
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (year: number) => apiClient.delete(api.admin.deleteTournament(year)),
     onSuccess: () => { toast({ title: 'Sezona obrisana' }); invalidate(); },
     onError: () => toast({ title: 'Greška', description: 'Nije moguće obrisati sezonu', variant: 'destructive' }),
   });
+
+  const openRegs = (t: Tournament) => {
+    setRegDialog(t);
+    setActiveRegTab('reg_seniori');
+    setRegs({
+      reg_seniori: t.reg_seniori || '',
+      reg_mladi: t.reg_mladi || '',
+      reg_veterani: t.reg_veterani || '',
+    });
+  };
+
+  const handleSaveRegs = () => {
+    if (!regDialog) return;
+    // Pass all existing tournament fields plus updated regs
+    saveRegsMutation.mutate({
+      year: regDialog.year,
+      data: {
+        name: regDialog.name,
+        start_date: regDialog.start_date?.split('T')[0] || null,
+        end_date: regDialog.end_date?.split('T')[0] || null,
+        status: regDialog.status,
+        logo_url: regDialog.logo_url || null,
+        reg_seniori: regs.reg_seniori || null,
+        reg_mladi: regs.reg_mladi || null,
+        reg_veterani: regs.reg_veterani || null,
+      },
+    });
+  };
 
   const openAdd = () => {
     setEditingTournament(null);
@@ -148,6 +197,9 @@ const AdminSeasons = () => {
                   </div>
                 </div>
                 <div className="flex gap-2">
+                  <Button variant="outline" size="sm" title="Uredi propozicije" onClick={() => openRegs(t)}>
+                    <FileText className="w-4 h-4" />
+                  </Button>
                   <Button variant="outline" size="sm" onClick={() => openEdit(t)}>
                     <Pencil className="w-4 h-4" />
                   </Button>
@@ -238,6 +290,52 @@ const AdminSeasons = () => {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Odustani</Button>
             <Button onClick={handleSubmit} disabled={!form.year || !form.name}>
               {editingTournament ? 'Spremi' : 'Kreiraj'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Regulations dialog */}
+      <Dialog open={!!regDialog} onOpenChange={(open) => { if (!open) setRegDialog(null); }}>
+        <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              Propozicije — Sezona {regDialog?.year}
+            </DialogTitle>
+          </DialogHeader>
+
+          {/* Category tabs */}
+          <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit">
+            {REG_TABS.map(tab => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveRegTab(tab.key)}
+                className={`px-5 py-2 rounded-md text-sm font-medium transition-all ${
+                  activeRegTab === tab.key ? 'bg-white shadow text-blue-700' : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 overflow-hidden">
+            <Textarea
+              className="h-96 font-mono text-xs resize-none"
+              placeholder={`Upiši propozicije za ${REG_TABS.find(t => t.key === activeRegTab)?.label}...`}
+              value={regs[activeRegTab]}
+              onChange={(e) => setRegs(prev => ({ ...prev, [activeRegTab]: e.target.value }))}
+            />
+            <p className="text-xs text-gray-400 mt-1">
+              Koristi "ČLANAK 1." format — svaki članak će biti automatski formatiran na javnoj stranici.
+            </p>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRegDialog(null)}>Odustani</Button>
+            <Button onClick={handleSaveRegs} disabled={saveRegsMutation.isPending}>
+              {saveRegsMutation.isPending ? 'Sprema...' : 'Spremi propozicije'}
             </Button>
           </DialogFooter>
         </DialogContent>

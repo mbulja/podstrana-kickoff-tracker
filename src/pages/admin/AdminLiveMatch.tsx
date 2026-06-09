@@ -38,14 +38,16 @@ const AdminLiveMatch = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const [goalForm, setGoalForm] = useState({ 
-    player_id: '', 
-    goal_minute: '', 
+  const [goalForm, setGoalForm] = useState({
+    player_id: '',
+    goal_minute: '',
     goal_type: 'regular', // 'regular' or 'own_goal'
-    team_id: '' 
+    team_id: ''
   });
   const [cardForm, setCardForm] = useState({ player_id: '', card_type_id: '1', minute: '' });
   const [penaltyForm, setPenaltyForm] = useState({ penalty_home: '', penalty_away: '' });
+  const [walkoverLoserTeamId, setWalkoverLoserTeamId] = useState<string>('');
+  const [walkoverDialogOpen, setWalkoverDialogOpen] = useState(false);
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -211,6 +213,22 @@ const AdminLiveMatch = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
       toast({ title: "Card deleted successfully" });
     }
+  });
+
+  // Walkover / Predaja mutation
+  const walkovertMutation = useMutation({
+    mutationFn: (loserTeamId: number) =>
+      apiClient.put(api.admin.walkovertMatch(matchId), { loser_team_id: loserTeamId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-match-details'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-matches'] });
+      setWalkoverDialogOpen(false);
+      setWalkoverLoserTeamId('');
+      toast({ title: 'Predaja evidentirana', description: 'Rezultat 3:0 je upisan, pobjednik ide dalje u kostur.' });
+    },
+    onError: (error: any) => {
+      toast({ title: 'Greška', description: error?.message || 'Greška pri evidentiranju predaje.', variant: 'destructive' });
+    },
   });
 
   // End match mutation
@@ -407,35 +425,85 @@ const AdminLiveMatch = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
-          {/* End Match Button - Only show for live matches */}
-          {match?.status === 'uživo' && (
+          {/* Match Control — End Match + Predaja */}
+          {match?.status !== 'odigrano' && (
             <Card>
               <CardHeader>
-                <CardTitle>Match Control</CardTitle>
+                <CardTitle>Kontrola utakmice</CardTitle>
               </CardHeader>
-              <CardContent>
-                <AlertDialog>
+              <CardContent className="space-y-3">
+                {/* End Match — only for live matches */}
+                {match?.status === 'uživo' && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" className="w-full">
+                        <Square className="w-4 h-4 mr-2" />
+                        Završi utakmicu
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Završi utakmicu</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Jesi li siguran/na da želiš završiti utakmicu? Ova radnja se ne može poništiti.
+                          Status utakmice će biti promijenjen u "odigrano".
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Odustani</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => endMatchMutation.mutate()}
+                          disabled={endMatchMutation.isPending}
+                        >
+                          {endMatchMutation.isPending ? 'Završava se...' : 'Završi'}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
+
+                {/* Predaja (W/O) — for any non-finished match */}
+                <AlertDialog open={walkoverDialogOpen} onOpenChange={setWalkoverDialogOpen}>
                   <AlertDialogTrigger asChild>
-                    <Button variant="destructive" className="w-full">
-                      <Square className="w-4 h-4 mr-2" />
-                      End Match
+                    <Button variant="outline" className="w-full border-orange-400 text-orange-600 hover:bg-orange-50">
+                      Predaja (W/O)
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>End Match</AlertDialogTitle>
+                      <AlertDialogTitle>Predaja (W/O)</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Are you sure you want to end this match? This action cannot be undone.
-                        The match status will be changed to "finished".
+                        Odaberi ekipu koja predaje. Drugoj ekipi biti će upisana pobjeda 3:0 bez golova.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
+                    <div className="py-4 space-y-2">
+                      {matchTeams.map((team: any) => (
+                        <button
+                          key={team.team_id}
+                          type="button"
+                          onClick={() => setWalkoverLoserTeamId(team.team_id.toString())}
+                          className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-colors ${
+                            walkoverLoserTeamId === team.team_id.toString()
+                              ? 'border-orange-400 bg-orange-50 font-semibold text-orange-700'
+                              : 'border-gray-200 hover:border-gray-400'
+                          }`}
+                        >
+                          {team.team_name} — predaje
+                        </button>
+                      ))}
+                    </div>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel onClick={() => setWalkoverLoserTeamId('')}>Odustani</AlertDialogCancel>
                       <AlertDialogAction
-                        onClick={() => endMatchMutation.mutate()}
-                        disabled={endMatchMutation.isPending}
+                        onClick={() => {
+                          if (walkoverLoserTeamId) {
+                            walkovertMutation.mutate(parseInt(walkoverLoserTeamId));
+                          }
+                        }}
+                        disabled={!walkoverLoserTeamId || walkovertMutation.isPending}
+                        className="bg-orange-500 hover:bg-orange-600"
                       >
-                        {endMatchMutation.isPending ? 'Ending...' : 'End Match'}
+                        {walkovertMutation.isPending ? 'Sprema se...' : 'Potvrdi predaju'}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
