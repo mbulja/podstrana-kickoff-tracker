@@ -11,8 +11,8 @@ const FALLBACK_IMG = 'https://images.unsplash.com/photo-1574629810360-7efbbe1950
 const NewsPage = () => {
   const { selectedYear } = useTournamentSeason();
   const { data: newsItems = [], isLoading } = useQuery({
-    queryKey: ['news'],
-    queryFn: () => apiClient.get(api.public.getNews()),
+    queryKey: ['news', selectedYear],
+    queryFn: () => apiClient.get(api.public.getNews(selectedYear)),
     staleTime: 5 * 60 * 1000,
   });
 

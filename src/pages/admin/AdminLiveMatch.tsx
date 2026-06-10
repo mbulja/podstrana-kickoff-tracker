@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { useMatchSocket } from '@/hooks/useMatchSocket';
 
 const AdminLiveMatch = () => {
   const { id } = useParams();
@@ -57,6 +58,7 @@ const AdminLiveMatch = () => {
 
   // Validate and parse match ID
   const matchId = id ? parseInt(id) : null;
+  useMatchSocket(matchId);
   
   // Don't render anything if matchId is invalid
   if (!matchId || isNaN(matchId)) {

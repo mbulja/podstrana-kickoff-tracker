@@ -17,21 +17,25 @@ interface NewsFormData {
   description: string;
   author: string;
   image: string;
+  year: number | null;
 }
 
 interface AddNewsDialogProps {
   open: boolean;
   onClose: () => void;
+  activeYear: number | null;
 }
 
-const AddNewsDialog = ({ open, onClose }: AddNewsDialogProps) => {
+const AddNewsDialog = ({ open, onClose, activeYear }: AddNewsDialogProps) => {
+
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<NewsFormData>({
     defaultValues: {
       title: '',
       content: '',
       description: '',
       author: '',
-      image: ''
+      image: '',
+      year: activeYear,
     }
   });
   const { toast } = useToast();
@@ -40,10 +44,8 @@ const AddNewsDialog = ({ open, onClose }: AddNewsDialogProps) => {
   const image = watch('image');
 
   const createNewsMutation = useMutation({
-    mutationFn: (data: NewsFormData) => {
-      console.log('🚀 Frontend - Creating news with data:', data);
-      return apiClient.post(api.admin.addNews(), data);
-    },
+    mutationFn: (data: NewsFormData) =>
+      apiClient.post(api.admin.addNews(), { ...data, year: data.year || activeYear }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-news'] });
       queryClient.invalidateQueries({ queryKey: ['news'] });

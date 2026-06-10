@@ -1,8 +1,4 @@
-
-import React, { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import React, { useState, useEffect } from 'react';
 import { ExternalLink, Building } from 'lucide-react';
 import { getSponsorImageUrl } from '@/lib/api';
 
@@ -17,150 +13,75 @@ interface SponsorCardProps {
   };
 }
 
+const TIER_ACCENT: Record<string, string> = {
+  gold:   'rgb(245,138,102)',
+  silver: 'rgb(130,187,202)',
+  bronze: 'rgb(20,40,80)',
+};
+
 const SponsorCard: React.FC<SponsorCardProps> = ({ sponsor }) => {
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
-
-  const handleImageError = (e: any) => {
-    console.log('❌ Sponsor image failed to load:', sponsor.logo_url);
-    console.log('🔗 Attempted URL:', getSponsorImageUrl(sponsor.logo_url));
-    setImageError(true);
-    setImageLoading(false);
-  };
-
-  const handleImageLoad = () => {
-    console.log('✅ Sponsor image loaded successfully:', sponsor.logo_url);
-    console.log('🔗 Final URL used:', getSponsorImageUrl(sponsor.logo_url));
-    setImageError(false);
-    setImageLoading(false);
-  };
-
-  // Preload image to improve loading experience
-  React.useEffect(() => {
-    if (sponsor.logo_url) {
-      const sponsorImageUrl = getSponsorImageUrl(sponsor.logo_url);
-      if (sponsorImageUrl) {
-        const img = new Image();
-        img.onload = () => {
-          console.log('🚀 Preloaded sponsor image:', sponsor.name);
-          setImageLoading(false);
-        };
-        img.onerror = () => {
-          console.log('❌ Failed to preload sponsor image:', sponsor.name);
-          setImageError(true);
-          setImageLoading(false);
-        };
-        img.src = sponsorImageUrl;
-      }
-    } else {
-      setImageLoading(false);
-    }
-  }, [sponsor.logo_url, sponsor.name]);
-
-  const getTierColor = (tier?: string) => {
-    if (!tier) return 'bg-gray-200 text-gray-800';
-    
-    switch (tier.toLowerCase()) {
-      case 'gold':
-        return 'bg-yellow-500 text-white';
-      case 'silver':
-        return 'bg-gray-400 text-white';
-      case 'bronze':
-        return 'bg-orange-600 text-white';
-      default:
-        return 'bg-gray-200 text-gray-800';
-    }
-  };
-
-  const getTierSize = (tier?: string) => {
-    if (!tier) return 'h-32 text-sm';
-    
-    switch (tier.toLowerCase()) {
-      case 'gold':
-        return 'h-40 text-xl';
-      case 'silver':
-        return 'h-36 text-lg';
-      case 'bronze':
-        return 'h-32 text-base';
-      default:
-        return 'h-32 text-sm';
-    }
-  };
-
   const sponsorImageUrl = sponsor.logo_url ? getSponsorImageUrl(sponsor.logo_url) : null;
+  const tier = (sponsor.tier || '').toLowerCase();
+  const accent = TIER_ACCENT[tier] || 'rgb(130,187,202)';
+
+  useEffect(() => {
+    if (!sponsorImageUrl) { setImageLoading(false); return; }
+    const img = new Image();
+    img.onload = () => { setImageLoading(false); setImageError(false); };
+    img.onerror = () => { setImageLoading(false); setImageError(true); };
+    img.src = sponsorImageUrl;
+  }, [sponsorImageUrl]);
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 hover:scale-105 bg-gradient-to-br from-background to-background/80 border-2 hover:border-primary/20">
-      <CardContent className="p-4">
-        <div className="flex justify-between items-start mb-3 min-h-[2.5rem]">
-          <h3 className="text-lg font-bold text-foreground leading-tight pr-2 flex-1">{sponsor.name}</h3>
-          {sponsor.tier && (
-            <Badge className={`${getTierColor(sponsor.tier)} flex-shrink-0 shadow-md`}>
-              {sponsor.tier}
-            </Badge>
-          )}
-        </div>
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300 flex flex-col">
+      {/* Accent bar */}
+      <div className="h-1" style={{ backgroundColor: accent }} />
 
-        {/* Image container with loading state */}
-        <div className={`mb-3 flex items-center justify-center bg-muted/30 rounded-lg ${getTierSize(sponsor.tier)} relative overflow-hidden border border-border/50`}>
-          {imageLoading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-100 animate-pulse">
-              <div className="text-center text-gray-500">
-                <Building className="w-12 h-12 mx-auto mb-2 animate-pulse" />
-                <p className="text-sm">Loading...</p>
-              </div>
-            </div>
-          )}
-          
-          {sponsorImageUrl && !imageError ? (
-            <img 
-              src={sponsorImageUrl} 
-              alt={sponsor.name}
-              className={`max-w-full max-h-full object-contain p-4 transition-opacity duration-300 ${
-                imageLoading ? 'opacity-0' : 'opacity-100'
-              }`}
-              onError={handleImageError}
-              onLoad={handleImageLoad}
-              loading="eager"
-              style={{ 
-                minHeight: imageLoading ? '0' : 'auto',
-                display: imageLoading ? 'none' : 'block'
-              }}
-            />
-          ) : (
-            !imageLoading && (
-              <div className="text-center text-gray-500">
-                <Building className="w-12 h-12 mx-auto mb-2" />
-                <p>No logo available</p>
-                {sponsor.logo_url && imageError && (
-                  <div className="mt-2 text-xs text-red-500">
-                    <p>Failed to load logo</p>
-                  </div>
-                )}
-              </div>
-            )
-          )}
-        </div>
+      {/* Logo */}
+      <div className="flex items-center justify-center px-6 pt-8 pb-4" style={{ minHeight: '9rem' }}>
+        {imageLoading && (
+          <div className="w-full h-28 bg-gray-100 rounded-xl animate-pulse" />
+        )}
+        {!imageLoading && sponsorImageUrl && !imageError ? (
+          <img
+            src={sponsorImageUrl}
+            alt={sponsor.name}
+            className="max-h-28 max-w-full object-contain"
+          />
+        ) : !imageLoading && (
+          <div className="flex flex-col items-center text-gray-300">
+            <Building className="w-12 h-12 mb-1" />
+            <span className="text-xs">Nema loga</span>
+          </div>
+        )}
+      </div>
 
+      {/* Info */}
+      <div className="px-6 pb-6 flex flex-col flex-1">
+        <h3 className="font-bold text-base mb-1" style={{ color: 'rgb(20,40,80)' }}>
+          {sponsor.name}
+        </h3>
         {sponsor.description && (
-          <p className="text-muted-foreground mb-3 text-sm leading-relaxed line-clamp-3">
+          <p className="text-gray-500 text-sm leading-relaxed line-clamp-2 mb-3 flex-1">
             {sponsor.description}
           </p>
         )}
-
         {sponsor.website_url && (
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => window.open(sponsor.website_url, '_blank')}
-            className="w-full hover:bg-primary hover:text-primary-foreground transition-colors"
+          <a
+            href={sponsor.website_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-auto inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-opacity hover:opacity-80"
+            style={{ backgroundColor: accent, color: tier === 'bronze' ? 'white' : 'rgb(20,40,80)' }}
           >
-            <ExternalLink className="w-4 h-4 mr-2" />
-            Visit Website
-          </Button>
+            <ExternalLink className="w-3 h-3" />
+            Posjeti web
+          </a>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 

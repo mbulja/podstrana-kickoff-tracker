@@ -10,67 +10,93 @@ interface TeamSquadProps {
 }
 
 const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, players, teamColor, getPlayerEvents }) => {
-  const colorClasses = {
-    blue: {
-      bg: 'bg-blue-50',
-      border: 'border-blue-200',
-      text: 'text-blue-700',
-      playerBg: 'bg-blue-100',
-      playerBorder: 'border-blue-300'
-    },
-    red: {
-      bg: 'bg-red-50',
-      border: 'border-red-200',
-      text: 'text-red-700',
-      playerBg: 'bg-red-100',
-      playerBorder: 'border-red-300'
-    }
-  };
+  const isHome = teamColor === 'blue';
 
-  const colors = colorClasses[teamColor];
+  const accentColor = isHome ? 'rgb(130,187,202)' : 'rgb(20,40,80)';
+  const accentBg = isHome ? 'rgba(130,187,202,0.12)' : 'rgba(20,40,80,0.06)';
+  const accentBorder = isHome ? 'rgba(130,187,202,0.3)' : 'rgba(20,40,80,0.15)';
+  const accentText = isHome ? 'rgb(60,120,140)' : 'rgb(20,40,80)';
+  const rowBg = isHome ? 'rgba(130,187,202,0.08)' : 'rgba(20,40,80,0.04)';
+  const rowBorder = isHome ? 'rgba(130,187,202,0.2)' : 'rgba(20,40,80,0.1)';
 
   return (
-    <div className={`${colors.bg} rounded-lg p-3 sm:p-4 border ${colors.border}`}>
-      <h4 className={`font-semibold mb-2 sm:mb-3 flex items-center gap-2 ${colors.text} text-sm sm:text-base`}>
-        <Users className="w-3 h-3 sm:w-4 sm:h-4" />
-        <span className="truncate">{teamName} ({players.length})</span>
-      </h4>
-      <div className="space-y-2">
+    <div
+      className="rounded-2xl overflow-hidden shadow-sm"
+      style={{ background: accentBg, border: `2px solid ${accentBorder}` }}
+    >
+      {/* Header */}
+      <div
+        className="px-4 py-3 flex items-center gap-2"
+        style={{ borderBottom: `1px solid ${accentBorder}` }}
+      >
+        <div
+          className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+          style={{ background: accentColor }}
+        >
+          <Users className="w-3.5 h-3.5 text-white" />
+        </div>
+        <span className="font-bold text-sm truncate" style={{ color: accentText }}>
+          {teamName}
+        </span>
+        <span
+          className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full shrink-0"
+          style={{ background: accentColor, color: 'white' }}
+        >
+          {players.length}
+        </span>
+      </div>
+
+      {/* Player list */}
+      <div className="p-3 space-y-1.5">
         {players.length > 0 ? (
           players.map((player: any) => {
             const playerName = `${player.first_name} ${player.last_name}`;
             const events = getPlayerEvents(playerName);
-            
+            const hasEvents = events.goals.length > 0 || events.cards.length > 0;
+
             return (
-              <div key={player.player_id} className={`flex justify-between items-center p-2 sm:p-3 ${colors.playerBg} rounded border ${colors.playerBorder}`}>
-                <span className="text-xs sm:text-sm font-medium truncate pr-2">
+              <div
+                key={player.player_id}
+                className="flex justify-between items-center px-3 py-2 rounded-lg"
+                style={{ background: rowBg, border: `1px solid ${rowBorder}` }}
+              >
+                <span className="text-xs sm:text-sm font-medium text-slate-700 truncate pr-2">
                   {playerName}
                 </span>
-                <div className="flex items-center gap-1 flex-wrap">
-                  {/* Goals */}
-                  {events.goals.map((goal: any) => (
-                    <div key={goal.goal_id} className="flex items-center gap-1 bg-green-500 text-white px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-xs whitespace-nowrap">
-                      <Target className="w-2 h-2 sm:w-3 sm:h-3" />
-                      <span>{goal.minute}'</span>
-                    </div>
-                  ))}
-                  {/* Cards */}
-                  {events.cards.map((card: any) => (
-                    <div key={card.card_id} className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-xs whitespace-nowrap ${
-                      card.card_type?.toLowerCase() === 'žuti' || card.card_type?.toLowerCase() === 'yellow'
-                        ? 'bg-yellow-500 text-white'
-                        : 'bg-red-500 text-white'
-                    }`}>
-                      <Square className="w-1.5 h-1.5 sm:w-2 sm:h-2" />
-                      <span>{card.minute}'</span>
-                    </div>
-                  ))}
-                </div>
+                {hasEvents && (
+                  <div className="flex items-center gap-1 flex-wrap justify-end">
+                    {events.goals.map((goal: any) => (
+                      <div
+                        key={goal.goal_id}
+                        className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold text-white whitespace-nowrap"
+                        style={{ background: 'rgb(34,197,94)' }}
+                      >
+                        <Target className="w-2.5 h-2.5" />
+                        <span>{goal.minute}'</span>
+                      </div>
+                    ))}
+                    {events.cards.map((card: any) => {
+                      const isYellow =
+                        card.card_type?.toLowerCase() === 'žuti' ||
+                        card.card_type?.toLowerCase() === 'yellow';
+                      return (
+                        <div
+                          key={card.card_id}
+                          className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold text-white whitespace-nowrap"
+                          style={{ background: isYellow ? 'rgb(234,179,8)' : 'rgb(239,68,68)' }}
+                        >
+                          <Square className="w-2 h-2" />
+                          <span>{card.minute}'</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })
         ) : (
-          <div className="text-xs sm:text-sm text-gray-500">No players listed</div>
+          <p className="text-xs text-slate-400 text-center py-2">Nema upisanih igrača</p>
         )}
       </div>
     </div>

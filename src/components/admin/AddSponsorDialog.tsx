@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
-import { apiClient } from '@/lib/api';
+import { apiClient, api } from '@/lib/api';
 import ImageUpload from './ImageUpload';
 
 interface SponsorFormData {
@@ -20,9 +20,11 @@ interface SponsorFormData {
 interface AddSponsorDialogProps {
   open: boolean;
   onClose: () => void;
+  activeYear: number | null;
 }
 
-const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
+const AddSponsorDialog = ({ open, onClose, activeYear }: AddSponsorDialogProps) => {
+
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<SponsorFormData>({
     defaultValues: {
       name: '',
@@ -37,9 +39,8 @@ const AddSponsorDialog = ({ open, onClose }: AddSponsorDialogProps) => {
   const tier = watch('tier');
 
   const createSponsorMutation = useMutation({
-    mutationFn: (data: SponsorFormData) => {
-      return apiClient.post(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/sponsors`, data);
-    },
+    mutationFn: (data: SponsorFormData) =>
+      apiClient.post(api.admin.addSponsor(), { ...data, year: activeYear }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
       queryClient.invalidateQueries({ queryKey: ['sponsors'] });

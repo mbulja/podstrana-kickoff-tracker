@@ -5,15 +5,16 @@ import { ArrowLeft } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import MatchHeader from '@/components/match/MatchHeader';
 import MatchTimeline from '@/components/match/MatchTimeline';
-import MatchEvents from '@/components/match/MatchEvents';
 import TeamSquad from '@/components/match/TeamSquad';
 import { createTimeline, getPlayerEvents } from '@/components/match/utils';
 import { api, apiClient } from '@/lib/api';
+import { useMatchSocket } from '@/hooks/useMatchSocket';
 
 const MatchDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const matchId = id ? parseInt(id) : null;
+  useMatchSocket(matchId);
 
   const { data: matchDetails, isLoading, error } = useQuery({
     queryKey: ['matchFullDetails', matchId],
@@ -105,11 +106,6 @@ const MatchDetailPage = () => {
             duration={matchDuration}
             homeTeamName={matchDetails.home_team_name}
             awayTeamName={matchDetails.away_team_name}
-          />
-
-          <MatchEvents
-            goals={matchDetails.goals || []}
-            cards={matchDetails.cards || []}
           />
 
           {(homeTeamPlayers.length > 0 || awayTeamPlayers.length > 0) && (

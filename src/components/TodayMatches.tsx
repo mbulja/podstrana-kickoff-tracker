@@ -4,8 +4,10 @@ import { Calendar, Clock, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { api, apiClient } from '../lib/api';
+import { useLiveMatchesSocket } from '@/hooks/useLiveMatchesSocket';
 
 const TodayMatches = () => {
+  useLiveMatchesSocket();
   const navigate = useNavigate();
 
   // Get today's and yesterday's dates in Croatian timezone
@@ -242,6 +244,30 @@ const TodayMatches = () => {
               Penali: {match.penalty_home} – {match.penalty_away}
             </p>
           )}
+
+          {/* Scorers */}
+          {showScore && match.scorers && match.scorers.length > 0 && (() => {
+            const homeId = match.team_ids?.[0];
+            const awayId = match.team_ids?.[1];
+            const homeGoals = match.scorers.filter((s: any) => s.team_id === homeId);
+            const awayGoals = match.scorers.filter((s: any) => s.team_id === awayId);
+            if (!homeGoals.length && !awayGoals.length) return null;
+            return (
+              <div className="flex gap-2 mt-3 text-[11px] text-slate-500">
+                <div className="flex-1 text-right space-y-0.5">
+                  {homeGoals.map((g: any, i: number) => (
+                    <p key={i} className="truncate">{g.player_name} {g.minute}'</p>
+                  ))}
+                </div>
+                <div className="w-px bg-slate-200 shrink-0" />
+                <div className="flex-1 text-left space-y-0.5">
+                  {awayGoals.map((g: any, i: number) => (
+                    <p key={i} className="truncate">{g.player_name} {g.minute}'</p>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* ── Footer ── */}

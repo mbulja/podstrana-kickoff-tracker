@@ -7,8 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Edit, Trash2, Building } from 'lucide-react';
-import { apiClient, getImageUrl } from '@/lib/api';
+import { apiClient, api, getImageUrl } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { useAdminSeason } from '@/hooks/useAdminSeason';
+import AdminSeasonBanner from '@/components/admin/AdminSeasonBanner';
 import AddSponsorDialog from '@/components/admin/AddSponsorDialog';
 import ImageUpload from '@/components/admin/ImageUpload';
 
@@ -16,6 +18,7 @@ const AdminSponsors = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { activeYear, setActiveYear, tournaments } = useAdminSeason();
   const [showAddSponsor, setShowAddSponsor] = useState(false);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [editingSponsor, setEditingSponsor] = useState<number | null>(null);
@@ -27,8 +30,8 @@ const AdminSponsors = () => {
   }, [navigate]);
 
   const { data: sponsors, isLoading } = useQuery({
-    queryKey: ['admin-sponsors'],
-    queryFn: () => apiClient.get(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/public/sponsors`)
+    queryKey: ['admin-sponsors', activeYear],
+    queryFn: () => apiClient.get(api.admin.getSponsors() + (activeYear ? `?year=${activeYear}` : ''))
   });
 
   const handleImageError = (sponsorId: number, originalPath: string) => {
@@ -50,7 +53,7 @@ const AdminSponsors = () => {
 
   const updateSponsorMutation = useMutation({
     mutationFn: ({ sponsorId, data }: { sponsorId: number; data: any }) =>
-      apiClient.put(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/sponsors/${sponsorId}`, data),
+      apiClient.put(api.admin.updateSponsor(sponsorId), data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
       toast({
@@ -70,7 +73,7 @@ const AdminSponsors = () => {
 
   const deleteSponsorMutation = useMutation({
     mutationFn: (sponsorId: number) =>
-      apiClient.delete(`${import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com'}/api/admin/sponsors/${sponsorId}`),
+      apiClient.delete(api.admin.deleteSponsor(sponsorId)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
       toast({
@@ -138,6 +141,7 @@ const AdminSponsors = () => {
     return (
       <div className="min-h-screen bg-gray-50">
         <AdminNavigation />
+        <AdminSeasonBanner activeYear={activeYear} tournaments={tournaments} onYearChange={setActiveYear} />
         <div className="container mx-auto px-4 py-8">
           <div className="text-center">Loading sponsors...</div>
         </div>
@@ -148,6 +152,7 @@ const AdminSponsors = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavigation />
+      <AdminSeasonBanner activeYear={activeYear} tournaments={tournaments} onYearChange={setActiveYear} />
       
       <div className="container mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-8">
@@ -272,9 +277,10 @@ const AdminSponsors = () => {
         )}
 
         {showAddSponsor && (
-          <AddSponsorDialog 
-            open={showAddSponsor} 
-            onClose={() => setShowAddSponsor(false)} 
+          <AddSponsorDialog
+            open={showAddSponsor}
+            onClose={() => setShowAddSponsor(false)}
+            activeYear={activeYear}
           />
         )}
       </div>

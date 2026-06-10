@@ -15,6 +15,7 @@ const Navigation = () => {
   const [isTurnirOpen, setIsTurnirOpen] = useState(false);
   const location = useLocation();
   const { selectedYear, setSelectedYear, tournaments } = useTournamentSeason();
+  const isHomepage = location.pathname === '/';
   const currentTournamentLogo = tournaments.find(t => t.year === selectedYear)?.logo_url ?? null;
 
   const navItems = [
@@ -132,8 +133,8 @@ const Navigation = () => {
             </Link>
           </div>
 
-          {/* Season selector — desktop */}
-          {tournaments.length > 1 && (
+          {/* Season selector — desktop (hidden on homepage) */}
+          {tournaments.length > 1 && !isHomepage && (
             <div className="hidden lg:flex ml-auto">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -170,7 +171,7 @@ const Navigation = () => {
 
           {/* Mobile menu button */}
           <div className="lg:hidden ml-auto flex items-center gap-3">
-            {tournaments.length > 1 && (
+            {tournaments.length > 1 && !isHomepage && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center gap-1 px-2 py-1 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold">

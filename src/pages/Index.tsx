@@ -13,8 +13,14 @@ import { useTournamentSeason } from '../context/TournamentSeasonContext';
 
 const Index = () => {
   const navigate = useNavigate();
-  const { selectedYear } = useTournamentSeason();
+  const { selectedYear, tournaments } = useTournamentSeason();
   const { data: categories = [] } = useCategories();
+
+  // Homepage always shows the active/current tournament, regardless of selectedYear
+  const activeYear =
+    tournaments.find(t => t.status === 'active')?.year ??
+    tournaments[0]?.year ??
+    selectedYear;
 
   // Scroll reveal refs
   const newsRef    = useScrollReveal<HTMLElement>();
@@ -23,18 +29,18 @@ const Index = () => {
   const footerRef  = useScrollReveal<HTMLElement>();
 
   const { data: allTeams = [] } = useQuery({
-    queryKey: ['teams', 'all', selectedYear],
+    queryKey: ['teams', 'all', activeYear],
     queryFn: async () => {
       const results = await Promise.all(
         (categories as any[]).map(cat =>
           apiClient.get(
-            `${api.public.getTeams(cat.category_id)}${selectedYear ? `&year=${selectedYear}` : ''}`
+            `${api.public.getTeams(cat.category_id)}${activeYear ? `&year=${activeYear}` : ''}`
           ).catch(() => [])
         )
       );
       return results.flat();
     },
-    enabled: categories.length > 0 && selectedYear !== null,
+    enabled: categories.length > 0 && activeYear !== null,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -81,7 +87,7 @@ const Index = () => {
               <span className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-white/70">
                 <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
                 {selectedYear
-                  ? `${selectedYear <= 2019 ? selectedYear - 2006 : selectedYear - 2007}. IZDANJE · ${selectedYear}`
+                  ? `${activeYear <= 2019 ? activeYear - 2006 : activeYear - 2007}. IZDANJE · ${activeYear}`
                   : 'MALONOGOMETNI TURNIR PODSTRANA'}
               </span>
             </div>
@@ -92,7 +98,7 @@ const Index = () => {
               style={{ fontSize: 'clamp(52px, 12vw, 160px)', lineHeight: 0.88 }}
             >
               <span className="block text-white">PODSTRANA</span>
-              <span className="block" style={{ color: 'rgb(130,187,202)' }}>{selectedYear ?? ''}</span>
+              <span className="block" style={{ color: 'rgb(130,187,202)' }}>{activeYear ?? ''}</span>
             </h1>
 
             {/* SEO description */}
@@ -201,7 +207,7 @@ const Index = () => {
         <div className="absolute inset-0 bg-black/10" />
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-8">
-            <h3 className="text-2xl font-bold mb-4 drop-shadow-md">Podstrana {selectedYear ?? ''}</h3>
+            <h3 className="text-2xl font-bold mb-4 drop-shadow-md">Podstrana {activeYear ?? ''}</h3>
             <p className="text-gray-300 mb-6 drop-shadow-sm">Spajamo zajednicu kroz nogomet</p>
 
             <div className="flex justify-center gap-6 mb-8">
@@ -231,7 +237,7 @@ const Index = () => {
             </div>
 
             <div className="text-sm text-gray-400 border-t border-gray-600 pt-6">
-              <p>&copy; {selectedYear ?? 2025} Malonogometni Turnir Podstrana. Sva prava pridržana.</p>
+              <p>&copy; {activeYear ?? 2026} Malonogometni Turnir Podstrana. Sva prava pridržana.</p>
             </div>
           </div>
         </div>

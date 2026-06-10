@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api, apiClient, getNewsImageUrl } from '@/lib/api';
+import { useTournamentSeason } from '@/context/TournamentSeasonContext';
 
 const DURATION = 5000;
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop';
@@ -12,10 +13,12 @@ const NewsCarousel = () => {
   const [current, setCurrent] = useState(0);
   const pausedRef = useRef(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const { tournaments } = useTournamentSeason();
+  const activeYear = tournaments.find(t => t.status === 'active')?.year ?? tournaments[0]?.year ?? null;
 
   const { data: newsItems = [], isLoading } = useQuery({
-    queryKey: ['news'],
-    queryFn: () => apiClient.get(api.public.getNews()),
+    queryKey: ['news', activeYear],
+    queryFn: () => apiClient.get(api.public.getNews(activeYear)),
     staleTime: 5 * 60 * 1000,
   });
 

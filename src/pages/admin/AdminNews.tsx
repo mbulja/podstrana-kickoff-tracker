@@ -10,7 +10,9 @@ import { Label } from '@/components/ui/label';
 import { Trash2, Edit, Plus, Calendar, User } from 'lucide-react';
 import { api, apiClient, getNewsImageUrl } from '@/lib/api';
 import AdminNavigation from '@/components/admin/AdminNavigation';
+import AdminSeasonBanner from '@/components/admin/AdminSeasonBanner';
 import AuthGuard from '@/components/admin/AuthGuard';
+import { useAdminSeason } from '@/hooks/useAdminSeason';
 import { useToast } from '@/components/ui/use-toast';
 import ImageUpload from '@/components/admin/ImageUpload';
 
@@ -25,6 +27,7 @@ interface NewsItem {
 }
 
 const AdminNews = () => {
+  const { activeYear, setActiveYear, tournaments } = useAdminSeason();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
   const [newNews, setNewNews] = useState({
@@ -37,9 +40,10 @@ const AdminNews = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const yearParam = activeYear ? `?year=${activeYear}` : '';
   const { data: newsItems = [], isLoading } = useQuery({
-    queryKey: ['admin-news'],
-    queryFn: () => apiClient.get(api.admin.getNews())
+    queryKey: ['admin-news', activeYear],
+    queryFn: () => apiClient.get(`${api.admin.getNews()}${yearParam}`)
   });
 
   const addNewsMutation = useMutation({
@@ -102,7 +106,8 @@ const AdminNews = () => {
       content: newNews.content,
       description: newNews.description,
       author: newNews.author,
-      image: newNews.image
+      image: newNews.image,
+      year: activeYear,
     };
 
     addNewsMutation.mutate(newsData);
@@ -126,6 +131,7 @@ const AdminNews = () => {
     <AuthGuard>
       <div className="min-h-screen bg-gray-50">
         <AdminNavigation />
+        <AdminSeasonBanner activeYear={activeYear} tournaments={tournaments} onYearChange={setActiveYear} />
         <div className="container mx-auto px-4 py-8">
           {isLoading ? (
             <div className="text-center">Loading news...</div>

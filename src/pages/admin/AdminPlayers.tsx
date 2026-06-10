@@ -12,13 +12,16 @@ import { Plus, User, Trash2 } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useCategories } from '@/hooks/useCategories';
+import { useAdminSeason } from '@/hooks/useAdminSeason';
+import AdminSeasonBanner from '@/components/admin/AdminSeasonBanner';
 
 const AdminPlayers = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+  const { activeYear, setActiveYear, tournaments } = useAdminSeason();
+
   const [selectedTeam, setSelectedTeam] = useState(location.state?.teamId?.toString() || '');
   const [selectedCategory, setSelectedCategory] = useState('1');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -38,13 +41,20 @@ const AdminPlayers = () => {
   const { data: categories = [] } = useCategories();
 
   const { data: teams } = useQuery({
-    queryKey: ['teams', selectedCategory],
-    queryFn: () => apiClient.get(api.public.getTeams(parseInt(selectedCategory)))
+    queryKey: ['teams', selectedCategory, activeYear],
+    queryFn: () => {
+      const url = `${api.public.getTeams(parseInt(selectedCategory))}${activeYear ? `&year=${activeYear}` : ''}`;
+      return apiClient.get(url);
+    }
   });
 
   const { data: players, isLoading } = useQuery({
-    queryKey: ['players', selectedTeam],
-    queryFn: () => selectedTeam ? apiClient.get(api.public.getPlayersByTeam(parseInt(selectedTeam))) : Promise.resolve([]),
+    queryKey: ['players', selectedTeam, activeYear],
+    queryFn: () => {
+      if (!selectedTeam) return Promise.resolve([]);
+      const url = `${api.admin.getPlayersByTeam(parseInt(selectedTeam))}${activeYear ? `?year=${activeYear}` : ''}`; // eslint-disable-line
+      return apiClient.get(url);
+    },
     enabled: !!selectedTeam
   });
 
@@ -104,7 +114,8 @@ const AdminPlayers = () => {
     
     addPlayerMutation.mutate({
       ...newPlayer,
-      team_id: parseInt(selectedTeam)
+      team_id: parseInt(selectedTeam),
+      year: activeYear
     });
   };
 
@@ -117,7 +128,8 @@ const AdminPlayers = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavigation />
-      
+      <AdminSeasonBanner activeYear={activeYear} tournaments={tournaments} onYearChange={setActiveYear} />
+
       <div className="container mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-8">
           <div>

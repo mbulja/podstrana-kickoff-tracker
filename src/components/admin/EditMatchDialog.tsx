@@ -18,6 +18,8 @@ interface Match {
   round_name?: string;
   year?: number;
   duration?: number;
+  referee?: string;
+  referee_2?: string;
   teams?: string[];
   status?: string;
 }
@@ -38,6 +40,8 @@ const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose 
       match_time: '',
       round_id: '',
       duration: '',
+      referee: '',
+      referee_2: '',
     },
   });
 
@@ -54,6 +58,8 @@ const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose 
         match_time: match.match_time ? match.match_time.slice(0, 5) : '',
         round_id: match.round_id?.toString() ?? '',
         duration: match.duration?.toString() ?? '',
+        referee: match.referee ?? '',
+        referee_2: match.referee_2 ?? '',
       });
     }
   }, [match, reset]);
@@ -74,6 +80,8 @@ const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose 
       match_time: data.match_time || null,
       round_id: data.round_id ? parseInt(data.round_id) : null,
       duration: data.duration ? parseInt(data.duration) : null,
+      referee: data.referee || null,
+      referee_2: data.referee_2 || null,
     });
   };
 
@@ -121,6 +129,17 @@ const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose 
           <div>
             <Label>Trajanje (min)</Label>
             <Input type="number" {...register('duration')} placeholder="npr. 25" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Sudac 1</Label>
+              <Input {...register('referee')} placeholder="npr. Ivan Horvat" />
+            </div>
+            <div>
+              <Label>Sudac 2</Label>
+              <Input {...register('referee_2')} placeholder="npr. Pero Perić" />
+            </div>
           </div>
 
           <DialogFooter>

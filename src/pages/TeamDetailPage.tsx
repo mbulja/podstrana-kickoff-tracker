@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import Navigation from '../components/Navigation';
 import { ArrowLeft, Users, MapPin, Calendar, Shield, Trophy, Clock, ChevronRight } from 'lucide-react';
 import { api, apiClient } from '../lib/api';
+import { useTournamentSeason } from '@/context/TournamentSeasonContext';
 
 const TEAL = 'rgb(130,187,202)';
 const TEAL_BG = 'rgba(130,187,202,0.12)';
@@ -67,38 +68,40 @@ const TeamDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const teamId = parseInt(id || '0');
+  const { selectedYear } = useTournamentSeason();
+  const yearParam = selectedYear ? `?year=${selectedYear}` : '';
 
   const { data: team, isLoading: teamLoading } = useQuery({
-    queryKey: ['team', teamId],
-    queryFn: () => apiClient.get(api.public.getTeamById(teamId)),
+    queryKey: ['team', teamId, selectedYear],
+    queryFn: () => apiClient.get(api.public.getTeamById(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: teamStats, isLoading: statsLoading } = useQuery({
-    queryKey: ['teamStats', teamId],
-    queryFn: () => apiClient.get(api.public.getTeamStatistics(teamId)),
+    queryKey: ['teamStats', teamId, selectedYear],
+    queryFn: () => apiClient.get(api.public.getTeamStatistics(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: players = [], isLoading: playersLoading } = useQuery({
-    queryKey: ['players', teamId],
-    queryFn: () => apiClient.get(api.public.getPlayersByTeam(teamId)),
+    queryKey: ['players', teamId, selectedYear],
+    queryFn: () => apiClient.get(api.public.getPlayersByTeam(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: playedMatches = [], isLoading: matchesLoading } = useQuery({
-    queryKey: ['playedMatches', teamId],
-    queryFn: () => apiClient.get(api.public.getPlayedMatchesForTeam(teamId)),
+    queryKey: ['playedMatches', teamId, selectedYear],
+    queryFn: () => apiClient.get(api.public.getPlayedMatchesForTeam(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 3 * 60 * 1000,
   });
 
   const { data: nextMatch } = useQuery({
-    queryKey: ['nextMatch', teamId],
-    queryFn: () => apiClient.get(api.public.getNextMatchForTeam(teamId)),
+    queryKey: ['nextMatch', teamId, selectedYear],
+    queryFn: () => apiClient.get(api.public.getNextMatchForTeam(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 2 * 60 * 1000,
   });

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Users, Edit, Save, X } from 'lucide-react';
+import { Plus, Users, Edit, Save, X, UserPlus } from 'lucide-react';
 import { api, apiClient, getTeamImageUrl } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useCategories } from '@/hooks/useCategories';
@@ -37,6 +37,8 @@ const AdminTeams = () => {
     year: activeYear ?? new Date().getFullYear(),
     team_photo: ''
   });
+  const [showEnrollDialog, setShowEnrollDialog] = useState(false);
+  const [selectedForEnroll, setSelectedForEnroll] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -132,6 +134,40 @@ const AdminTeams = () => {
     }
   });
 
+  const { data: availableTeams = [] } = useQuery({
+    queryKey: ['teams-available', activeYear],
+    queryFn: () => apiClient.get(api.admin.getTeamsAvailableForSeason(activeYear!)),
+    enabled: showEnrollDialog && activeYear !== null,
+  });
+
+  const enrollTeamMutation = useMutation({
+    mutationFn: ({ teamId, categoryId }: { teamId: number; categoryId: number }) =>
+      apiClient.post(api.admin.enrollTeamInSeason(), { teamId, year: activeYear, categoryId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['teams'] });
+      queryClient.invalidateQueries({ queryKey: ['teams-available', activeYear] });
+    },
+    onError: () => {
+      toast({ title: "Greška", description: "Dodavanje tima nije uspjelo.", variant: "destructive" });
+    }
+  });
+
+  const handleEnrollSelected = async () => {
+    const teamsToEnroll = (availableTeams as any[]).filter(t => selectedForEnroll.has(t.team_id));
+    await Promise.all(teamsToEnroll.map(t => enrollTeamMutation.mutateAsync({ teamId: t.team_id, categoryId: t.category_id })));
+    toast({ title: `${teamsToEnroll.length} ekipa dodano u sezonu ${activeYear}.` });
+    setSelectedForEnroll(new Set());
+    setShowEnrollDialog(false);
+  };
+
+  const toggleEnrollSelect = (teamId: number) => {
+    setSelectedForEnroll(prev => {
+      const next = new Set(prev);
+      next.has(teamId) ? next.delete(teamId) : next.add(teamId);
+      return next;
+    });
+  };
+
   const handleAddTeam = (e: React.FormEvent) => {
     e.preventDefault();
     console.log('📤 Frontend - Submitting new team:', newTeam);
@@ -201,11 +237,81 @@ const AdminTeams = () => {
               <h1 className="text-3xl font-bold text-gray-900">Timovi — sezona {activeYear}</h1>
               <p className="text-gray-600 mt-2">Upravljanje ekipama turnira</p>
             </div>
-            <Button onClick={() => setShowAddForm(!showAddForm)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Dodaj tim
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => { setShowEnrollDialog(true); setSelectedForEnroll(new Set()); }}>
+                <UserPlus className="w-4 h-4 mr-2" />
+                Prijavi ekipu
+              </Button>
+              <Button onClick={() => setShowAddForm(!showAddForm)}>
+                <Plus className="w-4 h-4 mr-2" />
+                Nova ekipa
+              </Button>
+            </div>
           </div>
+
+          {/* Enrollment dialog */}
+          {showEnrollDialog && (
+            <Card className="mb-6 border-blue-200">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <UserPlus className="w-5 h-5" />
+                  Prijavi ekipe u sezonu {activeYear}
+                </CardTitle>
+                <p className="text-sm text-gray-500">
+                  Odaberi ekipe iz prošlih sezona koje sudjeluju i u ovoj sezoni. Neće se kreirati novi unosi — ista ekipa dobiva novu sezonu.
+                </p>
+              </CardHeader>
+              <CardContent>
+                {(availableTeams as any[]).length === 0 ? (
+                  <p className="text-sm text-gray-500 py-4 text-center">
+                    Sve ekipe iz prošlih sezona već su prijavljene za sezonu {activeYear}, ili još nema ekipa u drugim sezonama.
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-4">
+                      {(availableTeams as any[]).map((team: any) => {
+                        const checked = selectedForEnroll.has(team.team_id);
+                        return (
+                          <button
+                            key={team.team_id}
+                            type="button"
+                            onClick={() => toggleEnrollSelect(team.team_id)}
+                            className={`p-3 rounded-lg border-2 text-left transition-colors ${
+                              checked
+                                ? 'border-blue-500 bg-blue-50 text-blue-900'
+                                : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                            }`}
+                          >
+                            <div className="font-medium text-sm">{team.team_name}</div>
+                            <div className="text-xs text-gray-400 mt-0.5">Sezona {team.last_year}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Button
+                        onClick={handleEnrollSelected}
+                        disabled={selectedForEnroll.size === 0 || enrollTeamMutation.isPending}
+                      >
+                        Prijavi odabrane ({selectedForEnroll.size})
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setSelectedForEnroll(new Set((availableTeams as any[]).map((t: any) => t.team_id)));
+                        }}
+                      >
+                        Odaberi sve
+                      </Button>
+                      <Button variant="outline" onClick={() => setShowEnrollDialog(false)}>
+                        Zatvori
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Category Filter */}
           <div className="mb-6">

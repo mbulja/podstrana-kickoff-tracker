@@ -20,28 +20,6 @@ const formatCroatianDate = (dateString: string) => {
   }
 };
 
-// These helpers are kept for future match-specific display logic if needed
-const isSpecificMatch = (homeTeam: string, awayTeam: string) => {
-  const h = homeTeam.toUpperCase().trim();
-  const a = awayTeam.toUpperCase().trim();
-  return (h.includes('BARBERSHOP') && h.includes('MEŠTAR') && a.includes('RENT') && a.includes('ROBERTS')) ||
-         (a.includes('BARBERSHOP') && a.includes('MEŠTAR') && h.includes('RENT') && h.includes('ROBERTS'));
-};
-
-const isSombreroMatch = (homeTeam: string, awayTeam: string) => {
-  const h = homeTeam.toUpperCase().trim();
-  const a = awayTeam.toUpperCase().trim();
-  return (h.includes('SOMBRERO') && a.includes('ALU') && a.includes('PVC') && a.includes('DŽAJA')) ||
-         (a.includes('SOMBRERO') && h.includes('ALU') && h.includes('PVC') && h.includes('DŽAJA'));
-};
-
-const isBarbershopAlbaMatch = (homeTeam: string, awayTeam: string) => {
-  const h = homeTeam.toUpperCase().trim();
-  const a = awayTeam.toUpperCase().trim();
-  return (h.includes('BARBERSHOP') && h.includes('ALBA') && a.includes('MULCI')) ||
-         (a.includes('BARBERSHOP') && a.includes('ALBA') && h.includes('MULCI'));
-};
-
 const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
   const isLive = matchDetails.status === 'uživo' || matchDetails.status === 'live';
   const isFinished = matchDetails.status === 'odigrano' || matchDetails.status === 'finished';
@@ -49,19 +27,20 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
 
   const homeTeamName = matchDetails.home_team_name || matchDetails.teams?.[0] || 'Domaći tim';
   const awayTeamName = matchDetails.away_team_name || matchDetails.teams?.[1] || 'Gostujući tim';
-
   const homeScore = matchDetails.home_score ?? matchDetails.scores?.[0] ?? 0;
   const awayScore = matchDetails.away_score ?? matchDetails.scores?.[1] ?? 0;
+  const referees = [matchDetails.referee, matchDetails.referee_2].filter(Boolean);
 
   return (
-    <div className="rounded-2xl overflow-hidden border-2 border-slate-200 shadow-sm">
-      {/* ── Header bar ── */}
-      <div className={`px-5 py-3 flex justify-between items-center ${isLive ? 'bg-red-500' : 'bg-slate-800'}`}>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-white/90 text-xs font-bold uppercase tracking-wider truncate">
-            {matchDetails.category_name || ''}
-          </span>
-        </div>
+    <div className="rounded-2xl overflow-hidden shadow-sm" style={{ border: '2px solid rgba(20,40,80,0.12)' }}>
+      {/* Status bar */}
+      <div
+        className="px-5 py-3 flex justify-between items-center"
+        style={{ background: isLive ? '#dc3545' : 'rgb(20,40,80)' }}
+      >
+        <span className="text-white/90 text-xs font-bold uppercase tracking-widest">
+          {matchDetails.category_name || ''}
+        </span>
         <div className="flex items-center gap-3 shrink-0">
           {isLive && (
             <span className="flex items-center gap-1.5 text-white text-xs font-bold">
@@ -69,16 +48,14 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
               UŽIVO
             </span>
           )}
-          {isFinished && (
-            <span className="text-white/70 text-xs font-semibold">ZAVRŠENO</span>
-          )}
+          {isFinished && <span className="text-white/70 text-xs font-semibold">ZAVRŠENO</span>}
           {!isLive && !isFinished && (
-            <span className="text-white/60 text-xs font-medium capitalize">{matchDetails.status}</span>
+            <span className="text-white/60 text-xs capitalize">{matchDetails.status}</span>
           )}
           {matchDetails.match_time && (
             <span className="flex items-center gap-1 text-white/60 text-xs">
               <Clock className="w-3 h-3" />
-              {matchDetails.match_time}
+              {matchDetails.match_time.slice(0, 5)}
             </span>
           )}
           {matchDetails.match_date && (
@@ -90,39 +67,43 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
         </div>
       </div>
 
-      {/* ── Score area ── */}
-      <div className="bg-white px-6 py-8">
+      {/* Score area */}
+      <div className="bg-white px-6 py-8 sm:py-10">
         {showScore ? (
-          <div className="flex items-center gap-3 sm:gap-6">
-            <h3 className="flex-1 text-right text-base sm:text-2xl font-bold text-slate-800 leading-tight">
+          <div className="flex items-center gap-3 sm:gap-8">
+            <h2 className="flex-1 text-right text-base sm:text-xl font-bold text-slate-800 leading-tight">
               {homeTeamName}
-            </h3>
-            <div className="shrink-0 flex items-baseline gap-2 bg-slate-900 px-4 sm:px-6 py-3 rounded-2xl shadow-inner">
+            </h2>
+            <div
+              className="shrink-0 flex items-baseline gap-2 px-5 sm:px-8 py-3 sm:py-4 rounded-2xl"
+              style={{ background: 'rgb(20,40,80)' }}
+            >
               <span className="text-3xl sm:text-5xl font-black text-white tabular-nums">{homeScore}</span>
               <span className="text-slate-400 text-xl sm:text-3xl font-light">–</span>
               <span className="text-3xl sm:text-5xl font-black text-white tabular-nums">{awayScore}</span>
             </div>
-            <h3 className="flex-1 text-left text-base sm:text-2xl font-bold text-slate-800 leading-tight">
+            <h2 className="flex-1 text-left text-base sm:text-xl font-bold text-slate-800 leading-tight">
               {awayTeamName}
-            </h3>
+            </h2>
           </div>
         ) : (
           <div className="flex items-center gap-4">
-            <h3 className="flex-1 text-right text-base sm:text-2xl font-bold text-slate-800 leading-tight">
+            <h2 className="flex-1 text-right text-base sm:text-xl font-bold text-slate-800 leading-tight">
               {homeTeamName}
-            </h3>
-            <div className="shrink-0 px-4 py-2 border-2 border-slate-200 rounded-xl text-slate-400 font-bold text-sm tracking-widest">
+            </h2>
+            <div
+              className="shrink-0 px-5 py-2 rounded-xl font-black text-sm tracking-widest"
+              style={{ background: 'rgba(130,187,202,0.15)', color: 'rgb(60,120,140)' }}
+            >
               VS
             </div>
-            <h3 className="flex-1 text-left text-base sm:text-2xl font-bold text-slate-800 leading-tight">
+            <h2 className="flex-1 text-left text-base sm:text-xl font-bold text-slate-800 leading-tight">
               {awayTeamName}
-            </h3>
+            </h2>
           </div>
         )}
 
-        {/* Penalties */}
-        {matchDetails.penalty_home !== null && matchDetails.penalty_home !== undefined &&
-         matchDetails.penalty_away !== null && matchDetails.penalty_away !== undefined && (
+        {matchDetails.penalty_home != null && matchDetails.penalty_away != null && (
           <p className="text-center text-sm text-slate-500 mt-4">
             Penali:{' '}
             <span className="font-bold text-slate-700">
@@ -132,17 +113,32 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
         )}
       </div>
 
-      {/* ── Round footer ── */}
-      {matchDetails.round_name && (
-        <div className="bg-slate-50 border-t border-slate-100 px-5 py-2.5 text-center">
+      {/* Footer: faza + suci */}
+      <div
+        className="px-5 py-3 flex flex-wrap items-center justify-between gap-2"
+        style={{ background: 'rgba(20,40,80,0.03)', borderTop: '1px solid rgba(20,40,80,0.08)' }}
+      >
+        {matchDetails.round_name ? (
           <span
             className="text-xs font-semibold px-3 py-1 rounded-full"
-            style={{ background: 'rgba(130,187,202,0.15)', color: 'rgb(80,140,160)' }}
+            style={{ background: 'rgba(130,187,202,0.2)', color: 'rgb(60,120,140)' }}
           >
             {matchDetails.round_name}
           </span>
-        </div>
-      )}
+        ) : (
+          <span />
+        )}
+
+        {referees.length > 0 && (
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm leading-none">🟨</span>
+            <span className="text-xs text-slate-400 font-medium">
+              {referees.length > 1 ? 'Suci:' : 'Sudac:'}
+            </span>
+            <span className="text-xs font-semibold text-slate-700">{referees.join(', ')}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
