@@ -74,10 +74,10 @@ const AdminPlayers = () => {
         team_id: selectedTeam
       });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
-        title: "Error",
-        description: "Failed to add player",
+        title: "Greška",
+        description: error?.message || "Nije moguće dodati igrača",
         variant: "destructive"
       });
     }

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
+import SeasonSelector from '../components/SeasonSelector';
 import { Target, Trophy, TrendingUp, Medal } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { api, apiClient } from '../lib/api';
 import { useCategories } from '@/hooks/useCategories';
 import { useTournamentSeason } from '@/context/TournamentSeasonContext';
@@ -18,6 +20,7 @@ const MEDAL = [
 ];
 
 const TopScorers = () => {
+  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<string>('');
   const { selectedYear } = useTournamentSeason();
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
@@ -49,8 +52,8 @@ const TopScorers = () => {
     team_name: scorer.team_name || 'Tim TBD',
   }));
 
-  // Hardcode Nerlović for veterans (category 2)
-  if (activeCategory === '2') {
+  // Hardcode Nerlović for veterans (category 2) — only for 2025 season
+  if (activeCategory === '2' && selectedYear === 2025) {
     const nerlovicData = {
       player_id: 'nerlovic_hardcoded',
       first_name: 'Marin',
@@ -96,8 +99,8 @@ const TopScorers = () => {
           >
             <Target className="w-8 h-8" style={{ color: ORANGE }} />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Najbolji strijelci</h1>
-          <p className="text-slate-500">Vodeći igrači po postignutim golovima</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3">Najbolji strijelci</h1>
+          <SeasonSelector />
         </div>
 
         {/* ── Category tabs ── */}
@@ -180,10 +183,16 @@ const TopScorers = () => {
                               {scorer.rank}
                             </div>
 
-                            <p className="font-black text-slate-800 text-base sm:text-lg leading-tight mb-1">
+                            <p
+                              className={`font-black text-slate-800 text-base sm:text-lg leading-tight mb-1 ${scorer.player_id && scorer.player_id !== 'nerlovic_hardcoded' ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+                              onClick={() => scorer.player_id && scorer.player_id !== 'nerlovic_hardcoded' && navigate(`/players/${scorer.player_id}`)}
+                            >
                               {scorer.first_name} {scorer.last_name}
                             </p>
-                            <p className="text-slate-500 text-sm mb-3 truncate">{scorer.team_name}</p>
+                            <p
+                              className={`text-slate-500 text-sm mb-3 truncate ${scorer.team_id ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+                              onClick={() => scorer.team_id && navigate(`/teams/${scorer.team_id}`)}
+                            >{scorer.team_name}</p>
 
                             {/* goals */}
                             <div
@@ -229,10 +238,16 @@ const TopScorers = () => {
                         {scorer.rank}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-slate-800 text-sm leading-tight">
+                        <p
+                          className={`font-semibold text-slate-800 text-sm leading-tight ${scorer.player_id && scorer.player_id !== 'nerlovic_hardcoded' ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+                          onClick={() => scorer.player_id && scorer.player_id !== 'nerlovic_hardcoded' && navigate(`/players/${scorer.player_id}`)}
+                        >
                           {scorer.first_name} {scorer.last_name}
                         </p>
-                        <p className="text-xs text-slate-400 truncate">{scorer.team_name}</p>
+                        <p
+                          className={`text-xs text-slate-400 truncate ${scorer.team_id ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+                          onClick={() => scorer.team_id && navigate(`/teams/${scorer.team_id}`)}
+                        >{scorer.team_name}</p>
                       </div>
                       <div
                         className="text-2xl font-black shrink-0"
@@ -283,14 +298,20 @@ const TopScorers = () => {
 
                         {/* name */}
                         <div className="col-span-5">
-                          <p className="font-bold text-slate-800">
+                          <p
+                            className={`font-bold text-slate-800 ${scorer.player_id && scorer.player_id !== 'nerlovic_hardcoded' ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+                            onClick={() => scorer.player_id && scorer.player_id !== 'nerlovic_hardcoded' && navigate(`/players/${scorer.player_id}`)}
+                          >
                             {scorer.first_name} {scorer.last_name}
                           </p>
                         </div>
 
                         {/* team */}
                         <div className="col-span-4">
-                          <p className="text-slate-500 text-sm">{scorer.team_name}</p>
+                          <p
+                            className={`text-slate-500 text-sm ${scorer.team_id ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+                            onClick={() => scorer.team_id && navigate(`/teams/${scorer.team_id}`)}
+                          >{scorer.team_name}</p>
                         </div>
 
                         {/* goals */}

@@ -2,6 +2,7 @@
 import React from 'react';
 import Navigation from '../components/Navigation';
 import TournamentBracket from '../components/TournamentBracket';
+import SeasonSelector from '../components/SeasonSelector';
 import { Trophy } from 'lucide-react';
 
 const Bracket = () => {
@@ -18,8 +19,8 @@ const Bracket = () => {
           >
             <Trophy className="w-8 h-8" style={{ color: 'rgb(130,187,202)' }} />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Kostur turnira</h1>
-          <p className="text-slate-500">Pratite napredak i rezultate kroz sve kategorije</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3">Kostur turnira</h1>
+          <SeasonSelector />
         </div>
 
         <TournamentBracket />

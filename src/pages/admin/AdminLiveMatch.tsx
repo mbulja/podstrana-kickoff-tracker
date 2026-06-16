@@ -747,7 +747,9 @@ const AdminLiveMatch = () => {
                     <div key={goal.goal_id || index} className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
                       <div>
                         <div className="font-medium text-gray-800">
-                          {goal.player_name || `${goal.first_name} ${goal.last_name}` || '—'}
+                          {goal.is_own_goal
+                            ? 'Autogol'
+                            : (goal.player_name || `${goal.first_name ?? ''} ${goal.last_name ?? ''}`.trim() || '—')}
                           {goal.is_own_goal && (
                             <Badge variant="outline" className="ml-2 text-xs">Autogol</Badge>
                           )}

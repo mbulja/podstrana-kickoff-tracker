@@ -9,6 +9,7 @@ export interface Tournament {
   end_date: string;
   status: string;
   logo_url: string | null;
+  about_image_url: string | null;
 }
 
 interface TournamentSeasonContextType {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
-import { Users, Trophy, MapPin, Shield } from 'lucide-react';
+import SeasonSelector from '../components/SeasonSelector';
+import { Users, Trophy, MapPin, Shield, Search, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { api, apiClient } from '../lib/api';
@@ -13,6 +14,8 @@ const ORANGE = 'rgb(245,138,102)';
 
 const Teams = () => {
   const [activeCategory, setActiveCategory] = useState<string>('');
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [imageLoading, setImageLoading] = useState<Record<string, boolean>>({});
 
@@ -30,6 +33,18 @@ const Teams = () => {
       setActiveCategory(defaultCategory.category_id.toString());
     }
   }, [categories, activeCategory]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const isSearching = debouncedSearch.length >= 2;
+
+  const handleCategoryChange = (id: string) => {
+    setActiveCategory(id);
+    setSearch('');
+  };
 
   const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useQuery({
     queryKey: ['teams', activeCategory, selectedYear],
@@ -110,6 +125,17 @@ const Teams = () => {
     (c: any) => c.category_id.toString() === activeCategory
   )?.name;
 
+  const { data: globalTeams = [], isLoading: globalLoading } = useQuery({
+    queryKey: ['teamsSearchGlobal', debouncedSearch],
+    queryFn: () => apiClient.get(api.public.searchTeamsGlobal(debouncedSearch)),
+    enabled: isSearching,
+    staleTime: 60 * 1000,
+  });
+
+  const filteredTeams = (teams as any[]).filter((t: any) =>
+    t.team_name.toLowerCase().includes(search.toLowerCase())
+  );
+
   // ── Loading / no category guards ─────────────────────────────────────────────
   if (categoriesLoading || !activeCategory) {
     return (
@@ -137,36 +163,137 @@ const Teams = () => {
           >
             <Users className="w-8 h-8" style={{ color: TEAL }} />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Prijavljene ekipe</h1>
-          <p className="text-slate-500">Pregledajte sve ekipe koje sudjeluju u turniru</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-3">Prijavljene ekipe</h1>
+          <SeasonSelector />
         </div>
 
-        {/* Category tabs */}
-        <div className="flex justify-center mb-8">
-          <div className="bg-white border-2 border-slate-200 p-1 rounded-xl flex gap-1 shadow-sm">
-            {categories.map((category: any) => {
-              const isActive = activeCategory === category.category_id.toString();
-              return (
-                <button
-                  key={category.category_id}
-                  onClick={() => setActiveCategory(category.category_id.toString())}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200"
-                  style={
-                    isActive
-                      ? { background: TEAL, color: '#fff', boxShadow: '0 2px 8px rgba(130,187,202,0.4)' }
-                      : { color: '#64748b' }
-                  }
-                >
-                  <Trophy className="w-4 h-4" />
-                  {category.name}
-                </button>
-              );
-            })}
-          </div>
+        {/* Search bar — always visible, above tabs */}
+        <div className="relative mb-6 max-w-sm mx-auto">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Pretraži ekipe (sve sezone)..."
+            className="w-full pl-9 pr-8 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-sm focus:outline-none focus:border-[rgb(130,187,202)] transition-colors"
+          />
+          {search && (
+            <button
+              onClick={() => setSearch('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
+
+        {/* Category tabs — hidden when searching */}
+        {!isSearching && (
+          <div className="flex justify-center mb-8">
+            <div className="bg-white border-2 border-slate-200 p-1 rounded-xl flex gap-1 shadow-sm">
+              {categories.map((category: any) => {
+                const isActive = activeCategory === category.category_id.toString();
+                return (
+                  <button
+                    key={category.category_id}
+                    onClick={() => handleCategoryChange(category.category_id.toString())}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200"
+                    style={
+                      isActive
+                        ? { background: TEAL, color: '#fff', boxShadow: '0 2px 8px rgba(130,187,202,0.4)' }
+                        : { color: '#64748b' }
+                    }
+                  >
+                    <Trophy className="w-4 h-4" />
+                    {category.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Search mode header */}
+        {isSearching && (
+          <div className="mb-4 flex items-center gap-2 flex-wrap">
+            <span className="text-sm text-slate-500">
+              Rezultati za <span className="font-semibold text-slate-700">"{debouncedSearch}"</span>
+            </span>
+            {!globalLoading && (globalTeams as any[]).length > 0 && (
+              <span
+                className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                style={{ background: TEAL_BG, color: TEAL }}
+              >
+                {(globalTeams as any[]).length} ekipa
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Teams list */}
-        {teamsLoading ? (
+        {isSearching ? (
+          globalLoading ? (
+            <div className="space-y-3">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-20 rounded-2xl bg-white border-2 border-slate-100 animate-pulse" />
+              ))}
+            </div>
+          ) : (globalTeams as any[]).length === 0 ? (
+            <div className="text-center py-16 text-slate-400">
+              <Shield className="w-12 h-12 mx-auto mb-3 text-slate-200" />
+              <p>Nema ekipa za "{debouncedSearch}"</p>
+              <button onClick={() => setSearch('')} className="mt-2 text-sm underline" style={{ color: TEAL }}>
+                Obriši pretragu
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(globalTeams as any[]).map((team: any) => {
+                const photoUrl = team.latest_photo ? getImageUrl(team.latest_photo) : null;
+                const hasMultipleNames = (team.all_names ?? []).filter((n: string) => n !== team.latest_name).length > 0;
+                return (
+                  <div
+                    key={team.team_id}
+                    className="group rounded-2xl border-2 border-slate-200 hover:border-[rgb(130,187,202)] bg-white hover:shadow-lg transition-all duration-300 cursor-pointer overflow-hidden"
+                    onClick={() => navigate(`/teams/${team.team_id}`)}
+                  >
+                    <div className="flex items-center gap-4 p-4 sm:p-5">
+                      <div className="w-14 h-14 rounded-xl border-2 border-slate-100 bg-slate-50 overflow-hidden shrink-0 flex items-center justify-center">
+                        {photoUrl ? (
+                          <img src={photoUrl} alt={team.latest_name} className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                        ) : (
+                          <Shield className="w-7 h-7 text-slate-300" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-base font-bold text-slate-800 leading-tight break-words group-hover:text-[rgb(80,140,160)] transition-colors">
+                          {team.latest_name ?? team.base_name}
+                        </h3>
+                        {hasMultipleNames && (
+                          <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                            Poznat i kao: {(team.all_names ?? []).filter((n: string) => n !== team.latest_name).join(', ')}
+                          </p>
+                        )}
+                        <div className="flex gap-1 mt-1 flex-wrap">
+                          {(team.years ?? []).map((y: number) => (
+                            <span key={y} className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: TEAL_BG, color: TEAL }}>
+                              {y}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-110" style={{ background: TEAL_BG, color: TEAL }}>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        ) : teamsLoading ? (
           <div className="space-y-3">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="h-24 rounded-2xl bg-white border-2 border-slate-100 animate-pulse" />
@@ -174,16 +301,15 @@ const Teams = () => {
           </div>
         ) : teamsError ? (
           <div className="text-center py-12 text-red-500">Greška pri učitavanju ekipa.</div>
-        ) : teams.length > 0 ? (
+        ) : filteredTeams.length > 0 ? (
           <div className="space-y-3">
-            {teams.map((team: any) => (
+            {filteredTeams.map((team: any) => (
               <div
                 key={team.team_id}
                 className="group rounded-2xl border-2 border-slate-200 hover:border-[rgb(130,187,202)] bg-white hover:shadow-lg transition-all duration-300 cursor-pointer overflow-hidden"
                 onClick={() => navigate(`/teams/${team.team_id}`)}
               >
                 <div className="flex items-center gap-4 p-4 sm:p-5">
-                  {/* Thumbnail */}
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-slate-100 bg-slate-50 relative overflow-hidden shrink-0">
                     {imageLoading[team.team_id] && (
                       <div className="absolute inset-0 bg-slate-100 animate-pulse" />
@@ -192,9 +318,7 @@ const Teams = () => {
                       <img
                         src={getImageUrl(team.team_photo) ?? ''}
                         alt={team.team_name}
-                        className={`w-full h-full object-cover transition-opacity duration-300 ${
-                          imageLoading[team.team_id] ? 'opacity-0' : 'opacity-100'
-                        }`}
+                        className={`w-full h-full object-cover transition-opacity duration-300 ${imageLoading[team.team_id] ? 'opacity-0' : 'opacity-100'}`}
                         onError={() => handleImageError(team.team_id)}
                         onLoad={() => handleImageLoad(team.team_id)}
                         style={{ display: imageLoading[team.team_id] ? 'none' : 'block', pointerEvents: 'none' }}
@@ -207,8 +331,6 @@ const Teams = () => {
                       )
                     )}
                   </div>
-
-                  {/* Name */}
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base sm:text-lg font-bold text-slate-800 leading-tight break-words group-hover:text-[rgb(80,140,160)] transition-colors">
                       {team.team_name}
@@ -217,12 +339,7 @@ const Teams = () => {
                       <MapPin className="w-3 h-3" /> Podstrana
                     </p>
                   </div>
-
-                  {/* Arrow */}
-                  <div
-                    className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-110"
-                    style={{ background: TEAL_BG, color: TEAL }}
-                  >
+                  <div className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-110" style={{ background: TEAL_BG, color: TEAL }}>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                     </svg>
@@ -234,7 +351,12 @@ const Teams = () => {
         ) : (
           <div className="text-center py-16 text-slate-400">
             <Shield className="w-12 h-12 mx-auto mb-3 text-slate-200" />
-            <p>Nema ekipa za ovu kategoriju</p>
+            <p>{search ? `Nema ekipa za "${search}"` : 'Nema ekipa za ovu kategoriju'}</p>
+            {search && (
+              <button onClick={() => setSearch('')} className="mt-2 text-sm underline" style={{ color: TEAL }}>
+                Obriši pretragu
+              </button>
+            )}
           </div>
         )}
 

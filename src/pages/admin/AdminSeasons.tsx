@@ -19,12 +19,13 @@ interface Tournament {
   end_date: string;
   status: string;
   logo_url: string | null;
+  about_image_url: string | null;
   reg_seniori: string | null;
   reg_mladi: string | null;
   reg_veterani: string | null;
 }
 
-const emptyForm = { year: '', name: '', start_date: '', end_date: '', status: 'pending', logo_url: '' };
+const emptyForm = { year: '', name: '', start_date: '', end_date: '', status: 'pending', logo_url: '', about_image_url: '' };
 const emptyRegs = { reg_seniori: '', reg_mladi: '', reg_veterani: '' };
 
 const REG_TABS = [
@@ -119,6 +120,7 @@ const AdminSeasons = () => {
       end_date: t.end_date?.split('T')[0] || '',
       status: t.status || 'pending',
       logo_url: t.logo_url || '',
+      about_image_url: t.about_image_url || '',
     });
     setDialogOpen(true);
   };
@@ -131,6 +133,7 @@ const AdminSeasons = () => {
       end_date: form.end_date || null,
       status: form.status,
       logo_url: form.logo_url || null,
+      about_image_url: form.about_image_url || null,
     };
     if (editingTournament) {
       updateMutation.mutate({ year: editingTournament.year, data: payload });
@@ -219,11 +222,11 @@ const AdminSeasons = () => {
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>{editingTournament ? 'Uredi sezonu' : 'Nova sezona'}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-4 overflow-y-auto pr-1 flex-1">
             <div>
               <Label>Godina *</Label>
               <Input
@@ -267,7 +270,7 @@ const AdminSeasons = () => {
             </div>
             <div>
               <ImageUpload
-                label="Logo sezone"
+                label="Logo sezone (za navigaciju — preporučeno bez pozadine)"
                 folder="tournament-logos"
                 currentImage={form.logo_url || undefined}
                 onImageUploaded={(url) => setForm({ ...form, logo_url: url })}
@@ -281,6 +284,26 @@ const AdminSeasons = () => {
                     onClick={() => setForm({ ...form, logo_url: '' })}
                   >
                     Ukloni logo
+                  </button>
+                </div>
+              )}
+            </div>
+            <div>
+              <ImageUpload
+                label="Slika za stranicu 'O turniru' (s pozadinom)"
+                folder="tournament-about"
+                currentImage={form.about_image_url || undefined}
+                onImageUploaded={(url) => setForm({ ...form, about_image_url: url })}
+              />
+              {form.about_image_url && (
+                <div className="mt-2 flex items-center gap-3">
+                  <img src={form.about_image_url} alt="About slika preview" className="h-16 w-auto object-contain rounded border p-1" />
+                  <button
+                    type="button"
+                    className="text-xs text-red-500 hover:underline"
+                    onClick={() => setForm({ ...form, about_image_url: '' })}
+                  >
+                    Ukloni sliku
                   </button>
                 </div>
               )}

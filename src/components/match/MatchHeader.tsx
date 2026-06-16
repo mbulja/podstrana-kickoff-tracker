@@ -1,6 +1,7 @@
 
 import React from 'react';
-import { Clock, Calendar } from 'lucide-react';
+import { Clock, Calendar, Flag } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface MatchHeaderProps {
   matchDetails: any;
@@ -21,12 +22,16 @@ const formatCroatianDate = (dateString: string) => {
 };
 
 const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
+  const navigate = useNavigate();
   const isLive = matchDetails.status === 'uživo' || matchDetails.status === 'live';
   const isFinished = matchDetails.status === 'odigrano' || matchDetails.status === 'finished';
+  const isWalkover = !!matchDetails.is_walkover;
   const showScore = isLive || isFinished;
 
   const homeTeamName = matchDetails.home_team_name || matchDetails.teams?.[0] || 'Domaći tim';
   const awayTeamName = matchDetails.away_team_name || matchDetails.teams?.[1] || 'Gostujući tim';
+  const homeTeamId = matchDetails.home_team_id ?? null;
+  const awayTeamId = matchDetails.away_team_id ?? null;
   const homeScore = matchDetails.home_score ?? matchDetails.scores?.[0] ?? 0;
   const awayScore = matchDetails.away_score ?? matchDetails.scores?.[1] ?? 0;
   const referees = [matchDetails.referee, matchDetails.referee_2].filter(Boolean);
@@ -48,7 +53,13 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
               UŽIVO
             </span>
           )}
-          {isFinished && <span className="text-white/70 text-xs font-semibold">ZAVRŠENO</span>}
+          {isFinished && !isWalkover && <span className="text-white/70 text-xs font-semibold">ZAVRŠENO</span>}
+          {isWalkover && (
+            <span className="flex items-center gap-1 text-amber-300 text-xs font-bold">
+              <Flag className="w-3 h-3" />
+              PREDAJA (W/O)
+            </span>
+          )}
           {!isLive && !isFinished && (
             <span className="text-white/60 text-xs capitalize">{matchDetails.status}</span>
           )}
@@ -71,7 +82,10 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
       <div className="bg-white px-6 py-8 sm:py-10">
         {showScore ? (
           <div className="flex items-center gap-3 sm:gap-8">
-            <h2 className="flex-1 text-right text-base sm:text-xl font-bold text-slate-800 leading-tight">
+            <h2
+              className={`flex-1 text-right text-base sm:text-xl font-bold text-slate-800 leading-tight ${homeTeamId ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+              onClick={() => homeTeamId && navigate(`/teams/${homeTeamId}`)}
+            >
               {homeTeamName}
             </h2>
             <div
@@ -82,13 +96,19 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
               <span className="text-slate-400 text-xl sm:text-3xl font-light">–</span>
               <span className="text-3xl sm:text-5xl font-black text-white tabular-nums">{awayScore}</span>
             </div>
-            <h2 className="flex-1 text-left text-base sm:text-xl font-bold text-slate-800 leading-tight">
+            <h2
+              className={`flex-1 text-left text-base sm:text-xl font-bold text-slate-800 leading-tight ${awayTeamId ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+              onClick={() => awayTeamId && navigate(`/teams/${awayTeamId}`)}
+            >
               {awayTeamName}
             </h2>
           </div>
         ) : (
           <div className="flex items-center gap-4">
-            <h2 className="flex-1 text-right text-base sm:text-xl font-bold text-slate-800 leading-tight">
+            <h2
+              className={`flex-1 text-right text-base sm:text-xl font-bold text-slate-800 leading-tight ${homeTeamId ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+              onClick={() => homeTeamId && navigate(`/teams/${homeTeamId}`)}
+            >
               {homeTeamName}
             </h2>
             <div
@@ -97,12 +117,28 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
             >
               VS
             </div>
-            <h2 className="flex-1 text-left text-base sm:text-xl font-bold text-slate-800 leading-tight">
+            <h2
+              className={`flex-1 text-left text-base sm:text-xl font-bold text-slate-800 leading-tight ${awayTeamId ? 'cursor-pointer hover:text-[rgb(130,187,202)] transition-colors' : ''}`}
+              onClick={() => awayTeamId && navigate(`/teams/${awayTeamId}`)}
+            >
               {awayTeamName}
             </h2>
           </div>
         )}
 
+        {isWalkover && (
+          <div className="mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <Flag className="w-4 h-4 text-amber-500 shrink-0" />
+            <p className="text-sm text-amber-800 font-medium">
+              Utakmica završila predajom —{' '}
+              ekipa{' '}
+              <span className="font-bold">
+                {homeScore < awayScore ? homeTeamName : awayTeamName}
+              </span>{' '}
+              predala
+            </p>
+          </div>
+        )}
         {matchDetails.penalty_home != null && matchDetails.penalty_away != null && (
           <p className="text-center text-sm text-slate-500 mt-4">
             Penali:{' '}

@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import NewsCarousel from '../components/NewsCarousel';
 import TodayMatches from '../components/TodayMatches';
-import { Calendar, Trophy, Users, Target, Facebook, Instagram } from 'lucide-react';
+import { Calendar, Trophy, Users, Target, Facebook, Instagram, ChevronRight } from 'lucide-react';
 import { useCategories } from '../hooks/useCategories';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useQuery } from '@tanstack/react-query';
@@ -52,6 +52,27 @@ const Index = () => {
   const handleLiveResultsClick = () => {
     const el = document.querySelector('[data-section="recent-matches"]');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const { data: liveMatchesRaw = [] } = useQuery({
+    queryKey: ['matches', 'live-hero'],
+    queryFn: () => apiClient.get(api.public.getMatches(undefined, 'uživo')),
+    staleTime: 20 * 1000,
+    refetchInterval: 20 * 1000,
+  });
+
+  const liveMatches = liveMatchesRaw as any[];
+
+  const getLiveTeamNames = (match: any) => {
+    if (match.teams && Array.isArray(match.teams) && match.teams.length >= 2)
+      return { home: match.teams[0], away: match.teams[1] };
+    return { home: match.home_team_name ?? 'Domaći', away: match.away_team_name ?? 'Gosti' };
+  };
+
+  const getLiveScore = (match: any) => {
+    if (match.scores && Array.isArray(match.scores) && match.scores.length >= 2)
+      return { home: match.scores[0] ?? '-', away: match.scores[1] ?? '-' };
+    return { home: match.home_score ?? '-', away: match.away_score ?? '-' };
   };
 
   const exploreLinks = [
@@ -130,6 +151,59 @@ const Index = () => {
                 <span className="text-white font-semibold text-sm">Uživo rezultati</span>
               </div>
             </div>
+
+            {/* ── Live match banner ─────────────────────────────────────────── */}
+            {liveMatches.length > 0 && (
+              <div className="hero-enter hero-enter-4 mt-6 sm:mt-8 flex flex-col gap-3 max-w-lg">
+                {liveMatches.map((match: any) => {
+                  const { home, away } = getLiveTeamNames(match);
+                  const { home: hs, away: as_ } = getLiveScore(match);
+                  const category = match.category_name ?? '';
+                  const round = match.round_name ?? '';
+                  return (
+                    <div
+                      key={match.match_id}
+                      onClick={() => navigate(`/matches/${match.match_id}`)}
+                      className="cursor-pointer group rounded-2xl overflow-hidden border-2 border-red-500 backdrop-blur-sm transition-all duration-300 hover:scale-[1.02]"
+                      style={{ background: 'rgba(0,0,0,0.55)', boxShadow: '0 0 24px 4px rgba(239,68,68,0.35)' }}
+                    >
+                      {/* Red top bar */}
+                      <div className="bg-red-600 px-4 py-2 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-white animate-pulse shrink-0" />
+                          <span className="text-white text-xs font-black uppercase tracking-widest">Uživo</span>
+                        </div>
+                        <span className="text-white/70 text-xs font-semibold truncate ml-2">
+                          {[category, round].filter(Boolean).join(' · ')}
+                        </span>
+                      </div>
+
+                      {/* Score row */}
+                      <div className="px-5 py-4 flex items-center gap-3">
+                        <span className="flex-1 text-right text-white font-bold text-base sm:text-lg leading-tight truncate">
+                          {home}
+                        </span>
+                        <div className="shrink-0 px-4 py-2 rounded-xl bg-red-600/80 flex items-center gap-1.5">
+                          <span className="text-white text-2xl sm:text-3xl font-black tabular-nums">{hs}</span>
+                          <span className="text-white/50 text-lg font-light">–</span>
+                          <span className="text-white text-2xl sm:text-3xl font-black tabular-nums">{as_}</span>
+                        </div>
+                        <span className="flex-1 text-left text-white font-bold text-base sm:text-lg leading-tight truncate">
+                          {away}
+                        </span>
+                      </div>
+
+                      {/* CTA */}
+                      <div className="px-5 pb-3 flex items-center justify-end gap-1 text-red-300 text-xs font-semibold group-hover:text-white transition-colors">
+                        Pratite uživo
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
           </div>
         </div>
       </section>

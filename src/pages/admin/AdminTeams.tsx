@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Users, Edit, Save, X, UserPlus } from 'lucide-react';
+import { Plus, Users, Edit, Save, X, UserPlus, AlertTriangle } from 'lucide-react';
 import { api, apiClient, getTeamImageUrl } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useCategories } from '@/hooks/useCategories';
@@ -39,6 +39,8 @@ const AdminTeams = () => {
   });
   const [showEnrollDialog, setShowEnrollDialog] = useState(false);
   const [selectedForEnroll, setSelectedForEnroll] = useState<Set<number>>(new Set());
+  const [duplicateWarnings, setDuplicateWarnings] = useState<any[]>([]);
+  const nameCheckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) {
@@ -52,6 +54,26 @@ const AdminTeams = () => {
       setNewTeam(prev => ({ ...prev, year: activeYear }));
     }
   }, [activeYear]);
+
+  // Duplicate name check — debounced 400ms
+  useEffect(() => {
+    if (nameCheckTimer.current) clearTimeout(nameCheckTimer.current);
+    const name = newTeam.team_name.trim();
+    if (name.length < 2) { setDuplicateWarnings([]); return; }
+    nameCheckTimer.current = setTimeout(async () => {
+      try {
+        const results = await apiClient.get(api.public.searchTeamsGlobal(name));
+        const matches = (results as any[]).filter((t: any) =>
+          t.latest_name?.toLowerCase() === name.toLowerCase() ||
+          (t.all_names as string[])?.some(n => n.toLowerCase() === name.toLowerCase())
+        );
+        setDuplicateWarnings(matches);
+      } catch {
+        setDuplicateWarnings([]);
+      }
+    }, 400);
+    return () => { if (nameCheckTimer.current) clearTimeout(nameCheckTimer.current); };
+  }, [newTeam.team_name]);
 
   const { data: categories = [] } = useCategories();
 
@@ -76,6 +98,7 @@ const AdminTeams = () => {
         description: "Team added successfully"
       });
       setShowAddForm(false);
+      setDuplicateWarnings([]);
       setNewTeam({
         team_name: '',
         category_id: '1',
@@ -347,6 +370,21 @@ const AdminTeams = () => {
                         onChange={(e) => setNewTeam(prev => ({ ...prev, team_name: e.target.value }))}
                         required
                       />
+                      {duplicateWarnings.length > 0 && (
+                        <div className="rounded-md border border-amber-300 bg-amber-50 p-3 flex gap-2 text-sm text-amber-800">
+                          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
+                          <div>
+                            <p className="font-semibold mb-1">Ekipa s ovim imenom već postoji!</p>
+                            {duplicateWarnings.map((t: any) => (
+                              <p key={t.team_id} className="text-xs">
+                                <span className="font-medium">{t.latest_name}</span>
+                                {' — sezon'}{'e: '}{(t.years as number[])?.join(', ')}
+                              </p>
+                            ))}
+                            <p className="mt-1.5 text-xs">Koristite <span className="font-semibold">"Prijavi ekipu"</span> da dodate ovu ekipu u sezonu {activeYear} bez stvaranja duplikata.</p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                     
                     <div className="space-y-2">
@@ -379,7 +417,7 @@ const AdminTeams = () => {
                     <Button type="submit" disabled={addTeamMutation.isPending}>
                       {addTeamMutation.isPending ? 'Adding...' : 'Add Team'}
                     </Button>
-                    <Button type="button" variant="outline" onClick={() => setShowAddForm(false)}>
+                    <Button type="button" variant="outline" onClick={() => { setShowAddForm(false); setDuplicateWarnings([]); }}>
                       Cancel
                     </Button>
                   </div>

@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Trophy, Target, Users, Calendar, Award, Info, Crown, ChevronDown, FileText, Newspaper } from 'lucide-react';
+import { Menu, X, Trophy, Target, Users, Calendar, Award, Info, Crown, ChevronDown, FileText, Newspaper, UserRound } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +29,7 @@ const Navigation = () => {
     { to: '/matches', label: 'Utakmice', icon: Calendar },
     { to: '/top-scorers', label: 'Strijelci', icon: Target },
     { to: '/teams', label: 'Ekipe', icon: Users },
-    { to: '/bracket', label: 'Kostur', icon: Trophy },
+    { to: '/players', label: 'Igrači', icon: UserRound },
     { to: '/news', label: 'Vijesti', icon: Newspaper },
     { to: '/regulations', label: 'Propozicije', icon: FileText },
   ];
@@ -39,32 +39,38 @@ const Navigation = () => {
     return location.pathname.startsWith(path);
   };
 
+  const resetToActiveYear = () => {
+    const active = tournaments.find(t => t.status === 'active')?.year ?? tournaments[0]?.year;
+    if (active) setSelectedYear(active);
+  };
+
   const isTournamentActive = () => tournamentItems.some(item => isActive(item.to));
 
   const linkClass = (active: boolean) =>
-    `nav-link flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+    `nav-link flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-200 ${
       active
-        ? 'text-blue-600 bg-blue-50 active'
-        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+        ? 'text-blue-600 bg-blue-50/80 active'
+        : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50/80'
     }`;
 
   return (
-    <nav className="bg-white shadow-lg sticky top-0 z-50">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center py-4">
-          <Link to="/" className="flex items-center space-x-3 mr-8">
+    <>
+    <div className="fixed top-0 left-0 right-0 z-50 flex lg:justify-center lg:pt-4 lg:px-3 pointer-events-none">
+    <nav className="w-full lg:w-auto bg-white/80 lg:bg-white/60 backdrop-blur-xl shadow-lg lg:shadow-xl rounded-none lg:rounded-2xl border-b lg:border border-white/40 pointer-events-auto">
+      <div className="px-4">
+        <div className="flex items-center py-2 gap-1">
+          <Link to="/" className="flex items-center mr-5">
             <img
               src={currentTournamentLogo ?? "/lovable-uploads/52f8444b-f3a9-4503-ad72-53415ca41647.png"}
               alt={`Podstrana ${selectedYear ?? ''} Logo`}
-              className="h-20 w-auto object-contain max-w-[180px]"
+              className="h-10 w-auto object-contain max-w-[100px]"
             />
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-6 flex-1">
+          <div className="hidden lg:flex items-center space-x-1 flex-1">
 
-            <Link to="/" className={linkClass(isActive('/'))}>
-              <Trophy className="w-4 h-4" />
+            <Link to="/" onClick={resetToActiveYear} className={linkClass(isActive('/'))}>
               <span>Naslovna</span>
             </Link>
 
@@ -72,16 +78,15 @@ const Navigation = () => {
             <DropdownMenu onOpenChange={setIsTurnirOpen}>
               <DropdownMenuTrigger asChild>
                 <button
-                  className={`nav-link flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                  className={`nav-link flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-200 ${
                     isTournamentActive()
-                      ? 'text-blue-600 bg-blue-50 active'
-                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                      ? 'text-blue-600 bg-blue-50/80 active'
+                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50/80'
                   }`}
                 >
-                  <Trophy className="w-4 h-4" />
                   <span>Turnir</span>
                   <ChevronDown
-                    className="w-4 h-4 transition-transform duration-200"
+                    className="w-3 h-3 transition-transform duration-200"
                     style={{ transform: isTurnirOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
                   />
                 </button>
@@ -99,6 +104,7 @@ const Navigation = () => {
                     <DropdownMenuItem key={item.to} asChild>
                       <Link
                         to={item.to}
+                        onClick={resetToActiveYear}
                         className={`flex items-center space-x-2 px-3 py-2.5 text-sm rounded-lg transition-colors duration-150 w-full ${
                           active
                             ? 'text-blue-600 bg-blue-50 font-semibold'
@@ -117,91 +123,26 @@ const Navigation = () => {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Link to="/sponsors" className={linkClass(isActive('/sponsors'))}>
-              <Award className="w-4 h-4" />
+            <Link to="/bracket" onClick={resetToActiveYear} className={linkClass(isActive('/bracket'))}>
+              <span>Kostur</span>
+            </Link>
+
+            <Link to="/sponsors" onClick={resetToActiveYear} className={linkClass(isActive('/sponsors'))}>
               <span>Sponzori</span>
             </Link>
 
-            <Link to="/winners" className={linkClass(isActive('/winners'))}>
-              <Crown className="w-4 h-4" />
+            <Link to="/winners" onClick={resetToActiveYear} className={linkClass(isActive('/winners'))}>
               <span>Hall of Fame</span>
             </Link>
 
-            <Link to="/about" className={linkClass(isActive('/about'))}>
-              <Info className="w-4 h-4" />
+            <Link to="/about" onClick={resetToActiveYear} className={linkClass(isActive('/about'))}>
               <span>O turniru</span>
             </Link>
           </div>
 
-          {/* Season selector — desktop (hidden on homepage) */}
-          {tournaments.length > 1 && !isHomepage && (
-            <div className="hidden lg:flex ml-auto">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-sm font-semibold hover:bg-blue-100 transition-colors">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>Sezona {selectedYear}</span>
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="bg-white border border-gray-200 shadow-xl rounded-xl z-50 p-1
-                    data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2
-                    data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2
-                    duration-150"
-                >
-                  {tournaments.map((t) => (
-                    <DropdownMenuItem
-                      key={t.year}
-                      onClick={() => setSelectedYear(t.year)}
-                      className={`text-sm cursor-pointer rounded-lg px-3 py-2.5 ${
-                        t.year === selectedYear ? 'font-bold text-blue-600 bg-blue-50' : 'text-gray-700'
-                      }`}
-                    >
-                      Sezona {t.year}
-                      {t.status === 'active' && <span className="ml-2 text-xs text-green-600">● aktivan</span>}
-                      {t.status === 'completed' && <span className="ml-2 text-xs text-gray-400">završen</span>}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          )}
 
           {/* Mobile menu button */}
           <div className="lg:hidden ml-auto flex items-center gap-3">
-            {tournaments.length > 1 && !isHomepage && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1 px-2 py-1 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold">
-                    <Calendar className="w-3 h-3" />
-                    <span>{selectedYear}</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="bg-white border border-gray-200 shadow-xl rounded-xl z-50 p-1
-                    data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2
-                    data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2
-                    duration-150"
-                >
-                  {tournaments.map((t) => (
-                    <DropdownMenuItem
-                      key={t.year}
-                      onClick={() => setSelectedYear(t.year)}
-                      className={`text-sm cursor-pointer rounded-lg px-3 py-2 ${
-                        t.year === selectedYear ? 'font-bold text-blue-600 bg-blue-50' : 'text-gray-700'
-                      }`}
-                    >
-                      Sezona {t.year}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="text-gray-700 hover:text-blue-600 focus:outline-none transition-colors duration-200"
@@ -225,14 +166,14 @@ const Navigation = () => {
         {/* Mobile Navigation */}
         {isOpen && (
           <div className="lg:hidden nav-slide-down">
-            <div className="px-2 pt-2 pb-4 space-y-1 border-t border-gray-100">
+            <div className="px-2 pt-2 pb-4 space-y-1 border-t border-gray-100/80">
 
               <Link
                 to="/"
                 className={`flex items-center space-x-2 px-3 py-2.5 rounded-xl text-base font-medium transition-colors duration-200 ${
                   isActive('/') ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
                 }`}
-                onClick={() => setIsOpen(false)}
+                onClick={() => { resetToActiveYear(); setIsOpen(false); }}
               >
                 <Trophy className="w-5 h-5" />
                 <span>Naslovna</span>
@@ -254,7 +195,7 @@ const Navigation = () => {
                           ? 'text-blue-600 bg-blue-50'
                           : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
                       }`}
-                      onClick={() => setIsOpen(false)}
+                      onClick={() => { resetToActiveYear(); setIsOpen(false); }}
                     >
                       <Icon className="w-5 h-5" />
                       <span>{item.label}</span>
@@ -265,6 +206,7 @@ const Navigation = () => {
 
               <div className="border-t border-gray-100 pt-1">
                 {[
+                  { to: '/bracket', label: 'Kostur', icon: Trophy },
                   { to: '/sponsors', label: 'Sponzori', icon: Award },
                   { to: '/winners', label: 'Hall of Fame', icon: Crown },
                   { to: '/about', label: 'O turniru', icon: Info },
@@ -277,7 +219,7 @@ const Navigation = () => {
                         ? 'text-blue-600 bg-blue-50'
                         : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
                     }`}
-                    onClick={() => setIsOpen(false)}
+                    onClick={() => { resetToActiveYear(); setIsOpen(false); }}
                   >
                     <Icon className="w-5 h-5" />
                     <span>{label}</span>
@@ -289,6 +231,9 @@ const Navigation = () => {
         )}
       </div>
     </nav>
+    </div>
+    {!isHomepage && <div className="h-16 lg:h-20" />}
+    </>
   );
 };
 

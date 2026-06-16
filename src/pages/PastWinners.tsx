@@ -1,9 +1,11 @@
 import React from 'react';
 import Navigation from '../components/Navigation';
-import { Trophy, Instagram } from 'lucide-react';
+import { Trophy, Instagram, Target, Star, Shield } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import { api, apiClient } from '../lib/api';
 
-// Logo colours
 const TEAL   = 'rgb(130,187,202)';
 const ORANGE = 'rgb(245,138,102)';
 const GREEN  = 'rgb(94,175,120)';
@@ -16,82 +18,121 @@ const TEAL_BORDER   = 'rgba(130,187,202,0.35)';
 const ORANGE_BORDER = 'rgba(245,138,102,0.35)';
 const GREEN_BORDER  = 'rgba(94,175,120,0.35)';
 
-// Per-card wrapper that self-observes
+// Colours cycle per category index (first, second, third...)
+const CATEGORY_ACCENTS = [
+  { color: TEAL,   bg: TEAL_BG,   border: TEAL_BORDER },
+  { color: GREEN,  bg: GREEN_BG,  border: GREEN_BORDER },
+  { color: ORANGE, bg: ORANGE_BG, border: ORANGE_BORDER },
+];
+
 const RevealCard = ({ children }: { children: React.ReactNode }) => {
   const ref = useScrollReveal<HTMLDivElement>({ threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+  return <div ref={ref} className="reveal">{children}</div>;
+};
+
+const editionOf = (year: number) => year <= 2019 ? year - 2006 : year - 2007;
+
+// ── Hardcoded historical data (2007–2024) ─────────────────────────────────────
+type HardcodedRow = { year: number; entries: { category_name: string; winner_name: string }[] };
+
+const HARDCODED: HardcodedRow[] = [
+  { year: 2024, entries: [{ category_name: 'Seniori', winner_name: 'BILI 9 PRISKA MED' }, { category_name: 'Veterani', winner_name: 'PODSTRANA' }] },
+  { year: 2023, entries: [{ category_name: 'Seniori', winner_name: 'CESTOGRADNJA' }, { category_name: 'Veterani', winner_name: 'CB LEONARDA' }] },
+  { year: 2022, entries: [{ category_name: 'Seniori', winner_name: 'INEL' }, { category_name: 'Veterani', winner_name: 'CB LEONARDA' }] },
+  { year: 2021, entries: [{ category_name: 'Seniori', winner_name: 'INEL' }, { category_name: 'Veterani', winner_name: 'PODSTRANA' }] },
+  { year: 2019, entries: [{ category_name: 'Seniori', winner_name: 'CB FARAON' }, { category_name: 'Veterani', winner_name: 'SINTAKSA' }] },
+  { year: 2018, entries: [{ category_name: 'Seniori', winner_name: 'M CAFFE PODSTRANA' }, { category_name: 'Veterani', winner_name: 'PODSTRANA ATT SUZUKI' }] },
+  { year: 2017, entries: [{ category_name: 'Seniori', winner_name: 'MADUNIĆ BUS' }] },
+  { year: 2016, entries: [{ category_name: 'Seniori', winner_name: 'HERCEGOVAC VISOKO POTKROVLJE' }] },
+  { year: 2015, entries: [{ category_name: 'Seniori', winner_name: 'MADUNIĆ BUS' }] },
+  { year: 2014, entries: [{ category_name: 'Seniori', winner_name: 'GENOA HNS' }] },
+  { year: 2013, entries: [{ category_name: 'Seniori', winner_name: 'KONOBA ARGOLA' }] },
+  { year: 2012, entries: [{ category_name: 'Seniori', winner_name: 'VISOKO POTKROVLJE HERCEGOVAC' }] },
+  { year: 2011, entries: [{ category_name: 'Seniori', winner_name: 'ZLATKO CELENT' }] },
+  { year: 2010, entries: [{ category_name: 'Seniori', winner_name: 'SVETI JOSIP' }] },
+  { year: 2009, entries: [{ category_name: 'Seniori', winner_name: 'KONOBA DALMATINO' }] },
+  { year: 2008, entries: [{ category_name: 'Seniori', winner_name: 'PRAKTIKA' }] },
+  { year: 2007, entries: [{ category_name: 'Seniori', winner_name: 'GUJ SLIVNO' }] },
+];
+
+type YearBlock = {
+  year: number;
+  entries: { category_name: string; winner_name: string; team_id?: number | null }[];
+  fromDb: boolean;
+};
+
+const WinnerTile = ({
+  label, name, teamId, year, accent, accentBg, accentBorder, clickable,
+}: {
+  label: string; name: string; teamId?: number | null; year: number;
+  accent: string; accentBg: string; accentBorder: string; clickable: boolean;
+}) => {
+  const navigate = useNavigate();
   return (
-    <div ref={ref} className="reveal">
-      {children}
+    <div className="text-center flex flex-col items-center">
+      <div className="flex items-center gap-1.5 mb-3">
+        <Trophy className="w-4 h-4" style={{ color: accent }} />
+        <span className="text-sm font-bold" style={{ color: accent }}>{label}</span>
+      </div>
+      <div
+        className="w-full rounded-2xl p-5 border-2 flex flex-col items-center gap-2"
+        style={{ background: accentBg, borderColor: accentBorder }}
+      >
+        <span className="text-3xl">🏆</span>
+        <span
+          className={`font-black text-slate-800 text-sm sm:text-base leading-tight text-center ${
+            clickable && teamId ? 'cursor-pointer hover:text-[rgb(80,140,160)] underline underline-offset-2 transition-colors' : ''
+          }`}
+          onClick={() => clickable && teamId && navigate(`/teams/${teamId}?year=${year}`)}
+        >
+          {name}
+        </span>
+      </div>
     </div>
   );
 };
 
-const editionOf = (year: number) =>
-  year <= 2019 ? year - 2006 : year - 2007;
-
-type WinnerRow = {
-  year: number;
-  senior: string;
-  veteran?: string | null;
-  junior?: string | null;
+const AWARD_CONFIG: Record<string, { label: string; Icon: React.ElementType; color: string; bg: string }> = {
+  best_scorer:     { label: 'Najbolji strijelac', Icon: Target, color: '#92400e', bg: 'rgba(234,179,8,0.10)' },
+  best_player:     { label: 'Najbolji igrač',    Icon: Star,   color: '#92400e', bg: 'rgba(234,179,8,0.10)' },
+  best_goalkeeper: { label: 'Najbolji golman',   Icon: Shield, color: '#3730a3', bg: 'rgba(99,102,241,0.08)' },
 };
-
-const winners: WinnerRow[] = [
-  { year: 2025, senior: 'NOVI IZBOR SPLIT WH', veteran: 'PODSTRANA', junior: 'KAVANA EMANUEL' },
-  { year: 2024, senior: 'BILI 9 PRISKA MED',   veteran: 'PODSTRANA' },
-  { year: 2023, senior: 'CESTOGRADNJA',         veteran: 'CB LEONARDA' },
-  { year: 2022, senior: 'INEL',                 veteran: 'CB LEONARDA' },
-  { year: 2021, senior: 'INEL',                 veteran: 'PODSTRANA' },
-  { year: 2019, senior: 'CB FARAON',            veteran: 'SINTAKSA' },
-  { year: 2018, senior: 'M CAFFE PODSTRANA',    veteran: 'PODSTRANA ATT SUZUKI' },
-  { year: 2017, senior: 'MADUNIĆ BUS' },
-  { year: 2016, senior: 'HERCEGOVAC VISOKO POTKROVLJE' },
-  { year: 2015, senior: 'MADUNIĆ BUS' },
-  { year: 2014, senior: 'GENOA HNS' },
-  { year: 2013, senior: 'KONOBA ARGOLA' },
-  { year: 2012, senior: 'VISOKO POTKROVLJE HERCEGOVAC' },
-  { year: 2011, senior: 'ZLATKO CELENT' },
-  { year: 2010, senior: 'SVETI JOSIP' },
-  { year: 2009, senior: 'KONOBA DALMATINO' },
-  { year: 2008, senior: 'PRAKTIKA' },
-  { year: 2007, senior: 'GUJ SLIVNO' },
-];
-
-// Single winner tile
-const WinnerTile = ({
-  label,
-  name,
-  accent,
-  accentBg,
-  accentBorder,
-}: {
-  label: string;
-  name: string;
-  accent: string;
-  accentBg: string;
-  accentBorder: string;
-}) => (
-  <div className="text-center flex flex-col items-center">
-    {/* Label */}
-    <div className="flex items-center gap-1.5 mb-3">
-      <Trophy className="w-4 h-4" style={{ color: accent }} />
-      <span className="text-sm font-bold" style={{ color: accent }}>{label}</span>
-    </div>
-    {/* Card */}
-    <div
-      className="w-full rounded-2xl p-5 border-2 flex flex-col items-center gap-2"
-      style={{ background: accentBg, borderColor: accentBorder }}
-    >
-      <span className="text-3xl">🏆</span>
-      <span className="font-black text-slate-800 text-sm sm:text-base leading-tight text-center">
-        {name}
-      </span>
-    </div>
-  </div>
-);
 
 const PastWinners = () => {
   const headerRef = useScrollReveal<HTMLDivElement>();
+  const navigate = useNavigate();
+  const championsRef = React.useRef<HTMLDivElement>(null);
+  const awardsRef = React.useRef<HTMLDivElement>(null);
+
+  const scrollTo = (ref: React.RefObject<HTMLDivElement>) => {
+    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const { data: dbData = [] } = useQuery({
+    queryKey: ['hallOfFame'],
+    queryFn: () => apiClient.get(api.public.getHallOfFame()),
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const { data: awardsData = [] } = useQuery({
+    queryKey: ['seasonAwards'],
+    queryFn: () => apiClient.get(api.public.getSeasonAwards()),
+    staleTime: 10 * 60 * 1000,
+  });
+
+  // Merge: DB data (2025+) on top, hardcoded below, sorted newest first
+  const dbYears = new Set((dbData as any[]).map((b: any) => b.year));
+  const allBlocks: YearBlock[] = [
+    ...(dbData as any[]).map((b: any) => ({
+      year: b.year,
+      entries: b.entries,
+      fromDb: true,
+    })),
+    ...HARDCODED.filter(h => !dbYears.has(h.year)).map(h => ({
+      ...h,
+      fromDb: false,
+    })),
+  ].sort((a, b) => b.year - a.year);
 
   return (
     <div className="min-h-screen bg-background">
@@ -99,7 +140,6 @@ const PastWinners = () => {
 
       <div className="container mx-auto px-4 py-10 max-w-4xl">
 
-        {/* Page header */}
         <div ref={headerRef} className="reveal text-center mb-12">
           <div
             className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 shadow-lg"
@@ -108,26 +148,41 @@ const PastWinners = () => {
             <Trophy className="w-8 h-8" style={{ color: ORANGE }} />
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Hall of Fame</h1>
-          <p className="text-slate-500">Prvaci Malonogometnog turnira Podstrana kroz sve godine</p>
+          <p className="text-slate-500 mb-6">Prvaci Malonogometnog turnira Podstrana kroz sve godine</p>
+
+          {/* Jump buttons */}
+          <div className="flex justify-center gap-3 flex-wrap">
+            <button
+              onClick={() => scrollTo(championsRef)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all hover:shadow-md"
+              style={{ background: 'rgba(245,138,102,0.10)', borderColor: 'rgba(245,138,102,0.35)', color: '#c2410c' }}
+            >
+              <Trophy className="w-4 h-4" />
+              Prvaci
+            </button>
+            <button
+              onClick={() => scrollTo(awardsRef)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all hover:shadow-md"
+              style={{ background: 'rgba(234,179,8,0.10)', borderColor: 'rgba(234,179,8,0.35)', color: '#92400e' }}
+            >
+              <Star className="w-4 h-4" />
+              Nagrađeni pojedinci
+            </button>
+          </div>
         </div>
 
-        {/* Year cards */}
-        <div className="space-y-5">
-          {winners.map((row) => {
-            const edition = editionOf(row.year);
-            const hasVet  = !!row.veteran;
-            const hasJun  = !!row.junior;
-            const cols    = hasJun ? 3 : hasVet ? 2 : 1;
+        <div ref={championsRef} className="space-y-5">
+          {allBlocks.map((block) => {
+            const edition = editionOf(block.year);
+            const cols = block.entries.length;
 
             return (
-              <RevealCard key={row.year}>
+              <RevealCard key={block.year}>
                 <div className="rounded-2xl overflow-hidden border-2 border-slate-200 shadow-sm bg-white">
-
-                  {/* Year header */}
                   <div className="bg-slate-800 px-5 py-4 flex items-center justify-between">
                     <div className="flex items-baseline gap-3">
                       <span className="text-white font-black text-3xl sm:text-4xl tracking-tight">
-                        {row.year}
+                        {block.year}
                       </span>
                       <span
                         className="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
@@ -139,42 +194,138 @@ const PastWinners = () => {
                     <Trophy className="w-6 h-6 text-white/20" />
                   </div>
 
-                  {/* Winners grid */}
                   <div className={`p-5 grid gap-4 ${
-                    cols === 3 ? 'sm:grid-cols-3' :
-                    cols === 2 ? 'sm:grid-cols-2' :
-                    'max-w-sm mx-auto'
+                    cols >= 3 ? 'sm:grid-cols-3' : cols === 2 ? 'sm:grid-cols-2' : 'max-w-sm mx-auto'
                   }`}>
-                    <WinnerTile
-                      label="Seniori prvak"
-                      name={row.senior}
-                      accent={TEAL}
-                      accentBg={TEAL_BG}
-                      accentBorder={TEAL_BORDER}
-                    />
-                    {hasVet && (
-                      <WinnerTile
-                        label="Veterani prvak"
-                        name={row.veteran!}
-                        accent={GREEN}
-                        accentBg={GREEN_BG}
-                        accentBorder={GREEN_BORDER}
-                      />
-                    )}
-                    {hasJun && (
-                      <WinnerTile
-                        label="Juniori prvak"
-                        name={row.junior!}
-                        accent={ORANGE}
-                        accentBg={ORANGE_BG}
-                        accentBorder={ORANGE_BORDER}
-                      />
-                    )}
+                    {block.entries.map((entry, i) => {
+                      const accent = CATEGORY_ACCENTS[i % CATEGORY_ACCENTS.length];
+                      return (
+                        <WinnerTile
+                          key={entry.category_name}
+                          label={`${entry.category_name} prvak`}
+                          name={entry.winner_name}
+                          teamId={(entry as any).team_id}
+                          year={block.year}
+                          accent={accent.color}
+                          accentBg={accent.bg}
+                          accentBorder={accent.border}
+                          clickable={block.fromDb}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               </RevealCard>
             );
           })}
+        </div>
+
+        {/* ── Nagrađeni pojedinci ── */}
+        <div ref={awardsRef} className="mt-14 scroll-mt-20">
+          {/* Section header */}
+          <div className="text-center mb-8">
+            <div
+              className="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center mb-3 shadow-lg"
+              style={{ background: 'rgba(234,179,8,0.12)', border: '2px solid rgba(234,179,8,0.3)' }}
+            >
+              <Star className="w-7 h-7" style={{ color: '#d97706' }} />
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">Nagrađeni pojedinci</h2>
+            <p className="text-slate-400 text-sm">Evidencija individualnih nagrada vodi se od 2025. godine</p>
+          </div>
+
+          {(awardsData as any[]).length === 0 ? (
+            <div className="text-center py-10 text-slate-400 text-sm">
+              Još nema dodijeljenih individualnih nagrada.
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {(awardsData as any[]).map((yearBlock: any) => {
+                // Group by category
+                const byCategory: Record<number, { category_name: string; awards: any[] }> = {};
+                for (const award of yearBlock.awards) {
+                  if (!byCategory[award.category_id]) {
+                    byCategory[award.category_id] = { category_name: award.category_name, awards: [] };
+                  }
+                  byCategory[award.category_id].awards.push(award);
+                }
+                const categories = Object.values(byCategory);
+                const edition = editionOf(yearBlock.year);
+
+                return (
+                  <RevealCard key={yearBlock.year}>
+                    <div className="rounded-2xl overflow-hidden border-2 border-slate-200 shadow-sm bg-white">
+                      {/* Year header */}
+                      <div className="bg-slate-800 px-5 py-4 flex items-center justify-between">
+                        <div className="flex items-baseline gap-3">
+                          <span className="text-white font-black text-3xl sm:text-4xl tracking-tight">
+                            {yearBlock.year}
+                          </span>
+                          <span
+                            className="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
+                            style={{ background: 'rgba(234,179,8,0.15)', color: '#d97706', border: '1px solid rgba(234,179,8,0.3)' }}
+                          >
+                            {edition}. izdanje
+                          </span>
+                        </div>
+                        <Star className="w-6 h-6 text-white/20" />
+                      </div>
+
+                      {/* Awards by category */}
+                      <div className={`p-5 grid gap-4 ${categories.length >= 3 ? 'sm:grid-cols-3' : categories.length === 2 ? 'sm:grid-cols-2' : 'max-w-sm mx-auto'}`}>
+                        {categories.map((cat, catIdx) => {
+                          const accent = CATEGORY_ACCENTS[catIdx % CATEGORY_ACCENTS.length];
+                          return (
+                            <div key={cat.category_name} className="flex flex-col">
+                              {/* Category label */}
+                              <div className="flex items-center gap-1.5 mb-2.5">
+                                <Trophy className="w-3.5 h-3.5" style={{ color: accent.color }} />
+                                <span className="text-xs font-bold uppercase tracking-wide" style={{ color: accent.color }}>
+                                  {cat.category_name}
+                                </span>
+                              </div>
+                              {/* Awards */}
+                              <div
+                                className="rounded-2xl p-4 border-2 space-y-2.5 flex-1"
+                                style={{ background: accent.bg, borderColor: accent.border }}
+                              >
+                                {cat.awards.map((award: any) => {
+                                  const cfg = AWARD_CONFIG[award.award_type];
+                                  if (!cfg) return null;
+                                  const { Icon } = cfg;
+                                  return (
+                                    <div key={award.award_type} className="flex items-start gap-2">
+                                      <div
+                                        className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                                        style={{ background: cfg.bg }}
+                                      >
+                                        <Icon className="w-3.5 h-3.5" style={{ color: cfg.color }} />
+                                      </div>
+                                      <div className="min-w-0">
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide leading-none mb-0.5">
+                                          {cfg.label}
+                                        </p>
+                                        <p
+                                          className="text-sm font-black text-slate-800 leading-tight cursor-pointer hover:underline"
+                                          onClick={() => navigate(`/players/${award.player_id}`)}
+                                        >
+                                          {award.player_name}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </RevealCard>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Footer */}

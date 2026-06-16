@@ -106,6 +106,8 @@ const MatchDetailPage = () => {
             duration={matchDuration}
             homeTeamName={matchDetails.home_team_name}
             awayTeamName={matchDetails.away_team_name}
+            homeTeamId={matchDetails.home_team_id}
+            awayTeamId={matchDetails.away_team_id}
           />
 
           {(homeTeamPlayers.length > 0 || awayTeamPlayers.length > 0) && (
@@ -113,6 +115,7 @@ const MatchDetailPage = () => {
               {homeTeamPlayers.length > 0 && (
                 <TeamSquad
                   teamName={matchDetails.home_team_name}
+                  teamId={matchDetails.home_team_id}
                   players={homeTeamPlayers}
                   teamColor="blue"
                   getPlayerEvents={getPlayerEventsForMatch}
@@ -121,6 +124,7 @@ const MatchDetailPage = () => {
               {awayTeamPlayers.length > 0 && (
                 <TeamSquad
                   teamName={matchDetails.away_team_name}
+                  teamId={matchDetails.away_team_id}
                   players={awayTeamPlayers}
                   teamColor="red"
                   getPlayerEvents={getPlayerEventsForMatch}

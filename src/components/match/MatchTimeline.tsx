@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Target, Square } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface TimelineEvent {
   id: string | number;
@@ -7,9 +8,11 @@ interface TimelineEvent {
   type: 'goal' | 'card';
   player_name: string;
   team_name: string;
+  team_id?: number | null;
   card_type?: string | number;
   scoreAfter?: string;
   is_own_goal?: boolean;
+  player_id?: number | null;
 }
 
 interface MatchTimelineProps {
@@ -17,6 +20,8 @@ interface MatchTimelineProps {
   duration?: number;
   homeTeamName?: string;
   awayTeamName?: string;
+  homeTeamId?: number | null;
+  awayTeamId?: number | null;
 }
 
 const MatchTimeline: React.FC<MatchTimelineProps> = ({
@@ -24,7 +29,10 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
   duration = 40,
   homeTeamName,
   awayTeamName,
+  homeTeamId,
+  awayTeamId,
 }) => {
+  const navigate = useNavigate();
   const [activeEvents, setActiveEvents] = useState<TimelineEvent[]>([]);
 
   if (!timeline || timeline.length === 0) return null;
@@ -74,6 +82,18 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
 
   const clearActive = () => setActiveEvents([]);
 
+  const handlePlayerClick = (e: React.MouseEvent, playerId: number | null | undefined) => {
+    if (!playerId) return;
+    e.stopPropagation();
+    navigate(`/players/${playerId}`);
+  };
+
+  const handleTeamClick = (e: React.MouseEvent, teamId: number | null | undefined) => {
+    if (!teamId) return;
+    e.stopPropagation();
+    navigate(`/teams/${teamId}`);
+  };
+
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 sm:px-6 py-5 sm:py-6">
       <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-5 text-center">
@@ -113,6 +133,7 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
           <div className="rounded-xl border border-slate-100 bg-slate-50 divide-y divide-slate-100 overflow-hidden">
             {activeEvents.map((event, i) => {
               const Icon = event.type === 'goal' ? Target : Square;
+              const eventTeamId = event.team_id ?? (event.team_name === homeTeam ? homeTeamId : awayTeamId);
               return (
                 <div key={i} className="px-4 py-2.5 flex items-center gap-3">
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${getIconBg(event)}`}>
@@ -120,9 +141,28 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-slate-800">
-                      {event.minute}' — {event.is_own_goal ? `${event.player_name} (autogol)` : event.player_name}
+                      {event.minute}' —{' '}
+                      {event.player_id && !event.is_own_goal ? (
+                        <span
+                          className="cursor-pointer hover:underline hover:text-[rgb(130,187,202)] transition-colors"
+                          onClick={(e) => handlePlayerClick(e, event.player_id)}
+                        >
+                          {event.player_name}
+                        </span>
+                      ) : (
+                        <span>{event.is_own_goal ? `${event.player_name} (autogol)` : event.player_name}</span>
+                      )}
                     </p>
-                    <p className="text-[10px] text-slate-400 truncate">{event.team_name}</p>
+                    {eventTeamId ? (
+                      <p
+                        className="text-[10px] text-slate-400 truncate cursor-pointer hover:text-[rgb(130,187,202)] hover:underline transition-colors"
+                        onClick={(e) => handleTeamClick(e, eventTeamId)}
+                      >
+                        {event.team_name}
+                      </p>
+                    ) : (
+                      <p className="text-[10px] text-slate-400 truncate">{event.team_name}</p>
+                    )}
                   </div>
                   <div className="shrink-0">
                     {event.type === 'goal' && (event as any).scoreAfter && (
@@ -151,15 +191,17 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
       {/* Team header labels */}
       <div className="flex items-center gap-2 mb-3">
         <div
-          className="flex-1 text-right text-[11px] font-bold uppercase tracking-wider truncate"
+          className={`flex-1 text-right text-[11px] font-bold uppercase tracking-wider truncate ${homeTeamId ? 'cursor-pointer hover:underline' : ''}`}
           style={{ color: 'rgb(60,120,140)' }}
+          onClick={(e) => handleTeamClick(e, homeTeamId)}
         >
           {homeTeam}
         </div>
         <div className="w-10 shrink-0" />
         <div
-          className="flex-1 text-left text-[11px] font-bold uppercase tracking-wider truncate"
+          className={`flex-1 text-left text-[11px] font-bold uppercase tracking-wider truncate ${awayTeamId ? 'cursor-pointer hover:underline' : ''}`}
           style={{ color: 'rgb(20,40,80)' }}
+          onClick={(e) => handleTeamClick(e, awayTeamId)}
         >
           {awayTeam}
         </div>
@@ -174,11 +216,12 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
           const isGoal = event.type === 'goal';
           const Icon = isGoal ? Target : Square;
           const isActive = activeEvents.some(e => e === event || (e.minute === event.minute && e.player_name === event.player_name));
+          const canClickPlayer = !!event.player_id && !event.is_own_goal;
 
           return (
             <div
               key={`evt-${index}`}
-              className={`flex items-center gap-2 rounded-lg px-2 py-1.5 cursor-pointer transition-colors ${
+              className={`flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${
                 isActive ? 'bg-slate-100' : 'hover:bg-slate-50'
               }`}
               onMouseEnter={() => setActiveEvents([event])}
@@ -196,7 +239,10 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                         {(event as any).scoreAfter}
                       </span>
                     )}
-                    <span className="text-xs sm:text-sm font-semibold text-slate-800 text-right leading-tight">
+                    <span
+                      className={`text-xs sm:text-sm font-semibold text-slate-800 text-right leading-tight ${canClickPlayer ? 'cursor-pointer hover:text-[rgb(130,187,202)] hover:underline' : ''}`}
+                      onClick={(e) => canClickPlayer && handlePlayerClick(e, event.player_id)}
+                    >
                       {event.is_own_goal ? `${event.player_name} (ag)` : event.player_name}
                     </span>
                   </>
@@ -217,7 +263,10 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
               <div className="flex-1 flex justify-start items-center gap-1.5">
                 {!isHome && (
                   <>
-                    <span className="text-xs sm:text-sm font-semibold text-slate-800 text-left leading-tight">
+                    <span
+                      className={`text-xs sm:text-sm font-semibold text-slate-800 text-left leading-tight ${canClickPlayer ? 'cursor-pointer hover:text-[rgb(130,187,202)] hover:underline' : ''}`}
+                      onClick={(e) => canClickPlayer && handlePlayerClick(e, event.player_id)}
+                    >
                       {event.is_own_goal ? `${event.player_name} (ag)` : event.player_name}
                     </span>
                     {isGoal && (event as any).scoreAfter && (

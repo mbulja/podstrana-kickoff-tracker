@@ -1,12 +1,18 @@
 import React from 'react';
 import Navigation from '../components/Navigation';
 import { Facebook, Instagram, Calendar } from 'lucide-react';
+import { useTournamentSeason } from '@/context/TournamentSeasonContext';
 
 const TOURNAMENT_START_YEAR = 2008;
+const DEFAULT_ABOUT_IMAGE = '/lovable-uploads/eea95a25-25c9-4d18-aa94-6f63cfea39d7.png';
 
 const AboutUs = () => {
   const currentYear = new Date().getFullYear();
   const yearsActive = currentYear - TOURNAMENT_START_YEAR + 1;
+
+  const { tournaments } = useTournamentSeason();
+  const activeTournament = tournaments.find(t => t.status === 'active') ?? tournaments[0];
+  const aboutImage = activeTournament?.about_image_url || DEFAULT_ABOUT_IMAGE;
 
   return (
     <div className="min-h-screen bg-white">
@@ -52,7 +58,7 @@ const AboutUs = () => {
           <div className="relative">
             <div className="absolute -inset-4 rounded-3xl opacity-20" style={{ background: 'linear-gradient(135deg, rgb(130,187,202), rgb(245,138,102))' }} />
             <img
-              src="/lovable-uploads/eea95a25-25c9-4d18-aa94-6f63cfea39d7.png"
+              src={aboutImage}
               alt="Podstrana logo"
               className="relative rounded-2xl shadow-xl w-full"
             />

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Navigation from '../components/Navigation';
+import SeasonSelector from '../components/SeasonSelector';
 import { Calendar, Clock, Trophy, Zap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, apiClient } from '../lib/api';
@@ -213,8 +214,8 @@ const Matches = () => {
       <div className="container mx-auto px-4 py-10">
         {/* Header */}
         <div className="text-center mb-8 sm:mb-10">
-          <h1 className="text-2xl sm:text-4xl font-bold text-gray-800 mb-2">Utakmice turnira</h1>
-          <p className="text-gray-500">Sezona {selectedYear}</p>
+          <h1 className="text-2xl sm:text-4xl font-bold text-gray-800 mb-3">Utakmice turnira</h1>
+          <SeasonSelector />
         </div>
 
         {/* Category tabs */}

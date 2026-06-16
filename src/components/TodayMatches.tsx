@@ -182,6 +182,14 @@ const TodayMatches = () => {
     const isLive = match.status === 'uživo' || match.status === 'live';
     const isFinished = match.status === 'odigrano' || match.status === 'finished';
     const showScore = isLive || isFinished;
+    const homeTeamId = match.team_ids?.[0] ?? null;
+    const awayTeamId = match.team_ids?.[1] ?? null;
+
+    const handleTeamClick = (e: React.MouseEvent, teamId: number | null) => {
+      if (!teamId) return;
+      e.stopPropagation();
+      navigate(`/teams/${teamId}`);
+    };
 
     return (
       <div
@@ -220,21 +228,33 @@ const TodayMatches = () => {
         <div className="bg-white px-4 sm:px-5 py-4 sm:py-5">
           {showScore ? (
             <div className="flex items-center gap-2">
-              <p className="flex-1 text-right font-semibold text-slate-800 text-sm leading-tight line-clamp-2">{homeTeam}</p>
+              <p
+                className={`flex-1 text-right font-semibold text-slate-800 text-sm leading-tight line-clamp-2 ${homeTeamId ? 'hover:text-[rgb(130,187,202)] hover:underline cursor-pointer transition-colors' : ''}`}
+                onClick={(e) => handleTeamClick(e, homeTeamId)}
+              >{homeTeam}</p>
               <div className="shrink-0 flex items-baseline gap-1.5 px-3 py-1 rounded-xl bg-slate-900">
                 <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{homeScore}</span>
                 <span className="text-slate-400 font-light text-lg">–</span>
                 <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{awayScore}</span>
               </div>
-              <p className="flex-1 text-left font-semibold text-slate-800 text-sm leading-tight line-clamp-2">{awayTeam}</p>
+              <p
+                className={`flex-1 text-left font-semibold text-slate-800 text-sm leading-tight line-clamp-2 ${awayTeamId ? 'hover:text-[rgb(130,187,202)] hover:underline cursor-pointer transition-colors' : ''}`}
+                onClick={(e) => handleTeamClick(e, awayTeamId)}
+              >{awayTeam}</p>
             </div>
           ) : (
             <div className="flex items-center gap-3">
-              <p className="flex-1 text-right font-semibold text-slate-800 text-sm leading-tight">{homeTeam}</p>
+              <p
+                className={`flex-1 text-right font-semibold text-slate-800 text-sm leading-tight ${homeTeamId ? 'hover:text-[rgb(130,187,202)] hover:underline cursor-pointer transition-colors' : ''}`}
+                onClick={(e) => handleTeamClick(e, homeTeamId)}
+              >{homeTeam}</p>
               <div className="shrink-0 px-3 py-1 rounded-lg border border-slate-200 text-slate-400 text-xs font-bold tracking-widest">
                 VS
               </div>
-              <p className="flex-1 text-left font-semibold text-slate-800 text-sm leading-tight">{awayTeam}</p>
+              <p
+                className={`flex-1 text-left font-semibold text-slate-800 text-sm leading-tight ${awayTeamId ? 'hover:text-[rgb(130,187,202)] hover:underline cursor-pointer transition-colors' : ''}`}
+                onClick={(e) => handleTeamClick(e, awayTeamId)}
+              >{awayTeam}</p>
             </div>
           )}
 

@@ -40,6 +40,7 @@ export const api = {
       return `${FINAL_API_BASE_URL}/api/public/teams`;
     },
     getPlayersByTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/players/${teamId}`,
+    getPlayerCareer: (playerId: number) => `${FINAL_API_BASE_URL}/api/public/players/${playerId}/career`,
     getMatches: (date?: string, status?: string) => {
       let url = `${FINAL_API_BASE_URL}/api/public/matches`;
       const params = new URLSearchParams();
@@ -63,6 +64,9 @@ export const api = {
     },
     getTeamById: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}`,
     getTeamStatistics: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/statistics`,
+    getTeamSeasons: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/seasons`,
+    getTeamChampionships: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/championships`,
+    searchTeamsGlobal: (query: string) => `${FINAL_API_BASE_URL}/api/public/teams/search-global?q=${encodeURIComponent(query)}`,
     getPlayedMatchesForTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/played-matches`,
     getNextMatchForTeam: (teamId: number) => `${FINAL_API_BASE_URL}/api/public/teams/${teamId}/next-match`,
     getNews: (year?: number | null) => year ? `${FINAL_API_BASE_URL}/api/public/news?year=${year}` : `${FINAL_API_BASE_URL}/api/public/news`,
@@ -71,7 +75,15 @@ export const api = {
     getServerTime: () => `${FINAL_API_BASE_URL}/api/public/server-time`,
     getSponsors: (year?: number | null) => year ? `${FINAL_API_BASE_URL}/api/public/sponsors?year=${year}` : `${FINAL_API_BASE_URL}/api/public/sponsors`,
     getTournaments: () => `${FINAL_API_BASE_URL}/api/public/tournaments`,
-    getBracketSlots: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/public/bracket-slots?year=${year}&category_id=${categoryId}`
+    getBracketSlots: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/public/bracket-slots?year=${year}&category_id=${categoryId}`,
+    getHallOfFame: () => `${FINAL_API_BASE_URL}/api/public/hall-of-fame`,
+    getSeasonAwards: () => `${FINAL_API_BASE_URL}/api/public/awards`,
+    getPlayersBySeason: (year: number, categoryId?: number) =>
+      categoryId
+        ? `${FINAL_API_BASE_URL}/api/public/players/by-season?year=${year}&category_id=${categoryId}`
+        : `${FINAL_API_BASE_URL}/api/public/players/by-season?year=${year}`,
+    searchPlayersGlobal: (query: string) =>
+      `${FINAL_API_BASE_URL}/api/public/players/search-global?q=${encodeURIComponent(query)}`,
   },
   
   // Admin endpoints - Fixed to match your actual backend routes
@@ -146,7 +158,19 @@ export const api = {
     syncBracket: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/sync?year=${year}&category_id=${categoryId}`,
     assignTeamToSlot: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/assign-team`,
     toggleByeCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/toggle-bye`,
-    slotWalkover: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/slot-walkover`
+    slotWalkover: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/slot-walkover`,
+    getTopScorersByCategory: (categoryId: number, year: number) => `${FINAL_API_BASE_URL}/api/admin/scorer-tiebreaks?category_id=${categoryId}&year=${year}`,
+    updateScorerTiebreaks: () => `${FINAL_API_BASE_URL}/api/admin/scorer-tiebreaks`,
+    getAwards: (year: number, categoryId?: number) => categoryId
+      ? `${FINAL_API_BASE_URL}/api/admin/awards?year=${year}&category_id=${categoryId}`
+      : `${FINAL_API_BASE_URL}/api/admin/awards?year=${year}`,
+    setAward: () => `${FINAL_API_BASE_URL}/api/admin/awards`,
+    getPlayersByCategory: (categoryId: number, year: number) => `${FINAL_API_BASE_URL}/api/admin/players-by-category?category_id=${categoryId}&year=${year}`,
+    getHallOfFameAdmin: (year?: number) => year
+      ? `${FINAL_API_BASE_URL}/api/admin/hall-of-fame?year=${year}`
+      : `${FINAL_API_BASE_URL}/api/admin/hall-of-fame`,
+    upsertHallOfFame: () => `${FINAL_API_BASE_URL}/api/admin/hall-of-fame`,
+    deleteHallOfFame: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/hall-of-fame/${year}/${categoryId}`
   }
 };
 
@@ -166,30 +190,36 @@ export const apiClient = {
   post: async (url: string, data: any) => {
     console.log('API POST:', url, data);
     const token = localStorage.getItem('adminToken');
-    
+
     // Handle FormData differently
     if (data instanceof FormData) {
       const headers: any = {};
       if (token) headers['Authorization'] = `Bearer ${token}`;
-      
+
       const response = await fetch(url, {
         method: 'POST',
         headers,
         body: data
       });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || `HTTP error! status: ${response.status}`);
+      }
       return response.json();
     } else {
       // Handle regular JSON data
       const headers: any = { 'Content-Type': 'application/json' };
       if (token) headers['Authorization'] = `Bearer ${token}`;
-      
+
       const response = await fetch(url, {
         method: 'POST',
         headers,
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || `HTTP error! status: ${response.status}`);
+      }
       return response.json();
     }
   },

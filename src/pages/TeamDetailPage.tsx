@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import Navigation from '../components/Navigation';
 import { ArrowLeft, Users, MapPin, Calendar, Shield, Trophy, Clock, ChevronRight } from 'lucide-react';
@@ -60,50 +60,85 @@ const getImageUrl = (teamPhoto: string) => {
 const formatDate = (dateStr: string): string | null => {
   if (!dateStr) return null;
   const d = new Date(dateStr);
-  if (isNaN(d.getTime()) || d.getFullYear() < 2005) return null;
+  if (isNaN(d.getTime()) || d.getFullYear() < 1920) return null;
   return `${d.getDate().toString().padStart(2, '0')}.${(d.getMonth() + 1).toString().padStart(2, '0')}.${d.getFullYear()}`;
 };
 
 const TeamDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const teamId = parseInt(id || '0');
   const { selectedYear } = useTournamentSeason();
-  const yearParam = selectedYear ? `?year=${selectedYear}` : '';
+
+  // ?year= from URL (e.g. coming from Hall of Fame link) overrides the global season
+  const urlYear = searchParams.get('year') ? parseInt(searchParams.get('year')!) : null;
+
+  // Local year state — initialized from urlYear ?? selectedYear, overridden by season chips
+  const [teamYear, setTeamYear] = React.useState<number>(urlYear ?? selectedYear);
+  const [yearInitialized, setYearInitialized] = React.useState(false);
+
+  const { data: teamSeasons = [] } = useQuery({
+    queryKey: ['teamSeasons', teamId],
+    queryFn: () => apiClient.get(api.public.getTeamSeasons(teamId)),
+    enabled: !!teamId,
+    staleTime: 10 * 60 * 1000,
+  });
+
+  // On first load: use urlYear if valid, else prefer selectedYear if available, else most recent
+  React.useEffect(() => {
+    if (yearInitialized || (teamSeasons as any[]).length === 0) return;
+    const years = (teamSeasons as any[]).map((s: any) => s.year);
+    if (urlYear && years.includes(urlYear)) {
+      setTeamYear(urlYear);
+    } else {
+      setTeamYear(years.includes(selectedYear) ? selectedYear : years[0]);
+    }
+    setYearInitialized(true);
+  }, [teamSeasons, yearInitialized, selectedYear, urlYear]);
+
+  const yearParam = teamYear ? `?year=${teamYear}` : '';
 
   const { data: team, isLoading: teamLoading } = useQuery({
-    queryKey: ['team', teamId, selectedYear],
+    queryKey: ['team', teamId, teamYear],
     queryFn: () => apiClient.get(api.public.getTeamById(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: teamStats, isLoading: statsLoading } = useQuery({
-    queryKey: ['teamStats', teamId, selectedYear],
+    queryKey: ['teamStats', teamId, teamYear],
     queryFn: () => apiClient.get(api.public.getTeamStatistics(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: players = [], isLoading: playersLoading } = useQuery({
-    queryKey: ['players', teamId, selectedYear],
+    queryKey: ['players', teamId, teamYear],
     queryFn: () => apiClient.get(api.public.getPlayersByTeam(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: playedMatches = [], isLoading: matchesLoading } = useQuery({
-    queryKey: ['playedMatches', teamId, selectedYear],
+    queryKey: ['playedMatches', teamId, teamYear],
     queryFn: () => apiClient.get(api.public.getPlayedMatchesForTeam(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 3 * 60 * 1000,
   });
 
   const { data: nextMatch } = useQuery({
-    queryKey: ['nextMatch', teamId, selectedYear],
+    queryKey: ['nextMatch', teamId, teamYear],
     queryFn: () => apiClient.get(api.public.getNextMatchForTeam(teamId) + yearParam),
     enabled: !!teamId,
     staleTime: 2 * 60 * 1000,
+  });
+
+  const { data: championships = [] } = useQuery({
+    queryKey: ['teamChampionships', teamId],
+    queryFn: () => apiClient.get(api.public.getTeamChampionships(teamId)),
+    enabled: !!teamId,
+    staleTime: 60 * 60 * 1000,
   });
 
   const filteredPlayers = (players as any[]).filter((p: any) => p.first_name !== 'Autogol');
@@ -203,9 +238,52 @@ const TeamDetailPage = () => {
 
             {/* Stats */}
             <div className="p-6 sm:p-8 flex flex-col justify-center">
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 leading-tight mb-6 break-words">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 leading-tight mb-2 break-words">
                 {team.team_name}
               </h1>
+
+              {/* Championship badges */}
+              {(championships as any[]).length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {(championships as any[]).map((ch: any, i: number) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border"
+                      style={{
+                        background: 'rgba(234,179,8,0.12)',
+                        color: '#92400e',
+                        borderColor: 'rgba(234,179,8,0.45)',
+                      }}
+                    >
+                      <Trophy className="w-3.5 h-3.5 text-yellow-500 shrink-0" />
+                      {ch.category_name} prvak · {ch.year}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Season chips */}
+              {(teamSeasons as any[]).length > 1 && (
+                <div className="flex flex-wrap gap-1.5 mb-5">
+                  {(teamSeasons as any[]).map((s: any) => (
+                    <button
+                      key={s.year}
+                      onClick={() => setTeamYear(s.year)}
+                      className="px-3 py-1 rounded-full text-xs font-bold border transition-colors"
+                      style={
+                        teamYear === s.year
+                          ? { background: TEAL, color: '#fff', borderColor: TEAL }
+                          : { background: '#fff', color: '#475569', borderColor: '#e2e8f0' }
+                      }
+                    >
+                      {s.year}
+                      {s.team_name !== team.team_name && (
+                        <span className="ml-1 opacity-70 font-normal">{s.team_name}</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {statsLoading ? (
                 <div className="space-y-3 animate-pulse">
@@ -421,7 +499,8 @@ const TeamDetailPage = () => {
                 {filteredPlayers.map((player: any, idx: number) => (
                   <div
                     key={player.player_id}
-                    className="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-100 hover:border-slate-200 transition-colors bg-white"
+                    className="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-100 hover:border-slate-200 transition-colors bg-white cursor-pointer group"
+                    onClick={() => navigate(`/players/${player.player_id}`)}
                   >
                     <div
                       className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black shrink-0"
@@ -430,13 +509,15 @@ const TeamDetailPage = () => {
                       {idx + 1}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold text-slate-800 text-sm leading-tight truncate">
+                      <p className="font-semibold text-slate-800 text-sm leading-tight truncate group-hover:text-[rgb(80,140,160)] transition-colors">
                         {player.first_name} {player.last_name}
                       </p>
-                      <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
-                        <Calendar className="w-3 h-3" />
-                        {formatDate(player.birth_date)}
-                      </p>
+                      {formatDate(player.birth_date) && (
+                        <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                          <Calendar className="w-3 h-3" />
+                          {formatDate(player.birth_date)}
+                        </p>
+                      )}
                     </div>
                   </div>
                 ))}

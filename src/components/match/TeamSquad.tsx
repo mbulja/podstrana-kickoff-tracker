@@ -1,15 +1,18 @@
 
 import React from 'react';
 import { Users, Target, Square } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface TeamSquadProps {
   teamName: string;
+  teamId?: number | null;
   players: any[];
   teamColor: 'blue' | 'red';
   getPlayerEvents: (playerName: string) => { goals: any[]; cards: any[] };
 }
 
-const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, players, teamColor, getPlayerEvents }) => {
+const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, teamId, players, teamColor, getPlayerEvents }) => {
+  const navigate = useNavigate();
   const isHome = teamColor === 'blue';
 
   const accentColor = isHome ? 'rgb(130,187,202)' : 'rgb(20,40,80)';
@@ -35,7 +38,11 @@ const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, players, teamColor, get
         >
           <Users className="w-3.5 h-3.5 text-white" />
         </div>
-        <span className="font-bold text-sm truncate" style={{ color: accentText }}>
+        <span
+          className={`font-bold text-sm truncate ${teamId ? 'cursor-pointer hover:underline' : ''}`}
+          style={{ color: accentText }}
+          onClick={() => teamId && navigate(`/teams/${teamId}`)}
+        >
           {teamName}
         </span>
         <span
@@ -57,8 +64,9 @@ const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, players, teamColor, get
             return (
               <div
                 key={player.player_id}
-                className="flex justify-between items-center px-3 py-2 rounded-lg"
+                className="flex justify-between items-center px-3 py-2 rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
                 style={{ background: rowBg, border: `1px solid ${rowBorder}` }}
+                onClick={() => navigate(`/players/${player.player_id}`)}
               >
                 <span className="text-xs sm:text-sm font-medium text-slate-700 truncate pr-2">
                   {playerName}

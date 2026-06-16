@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, User, ChevronRight, Newspaper, Instagram, Trophy, Target, Users } from 'lucide-react';
 import Navigation from '@/components/Navigation';
+import SeasonSelector from '@/components/SeasonSelector';
 import { api, apiClient, getNewsImageUrl } from '@/lib/api';
 import { useTournamentSeason } from '@/context/TournamentSeasonContext';
 
@@ -40,8 +41,8 @@ const NewsPage = () => {
         {/* Header */}
         <div className="text-center mb-10">
           <Newspaper className="w-10 h-10 mx-auto text-blue-600 mb-3" />
-          <h1 className="text-2xl sm:text-4xl font-bold text-gray-800 mb-2">Vijesti turnira</h1>
-          <p className="text-gray-500">Sve novosti s terena i oko turnira</p>
+          <h1 className="text-2xl sm:text-4xl font-bold text-gray-800 mb-3">Vijesti turnira</h1>
+          <SeasonSelector />
         </div>
 
         {isLoading ? (

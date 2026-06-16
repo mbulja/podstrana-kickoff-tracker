@@ -26,10 +26,15 @@ import AdminLiveMatch from "./pages/admin/AdminLiveMatch";
 import AdminEditMatch from "./pages/admin/AdminEditMatch";
 import AdminBracket from "./pages/admin/AdminBracket";
 import AdminSeasons from "./pages/admin/AdminSeasons";
+import Players from "./pages/Players";
+import AdminTopScorers from "./pages/admin/AdminTopScorers";
+import AdminAwards from "./pages/admin/AdminAwards";
+import AdminHallOfFame from "./pages/admin/AdminHallOfFame";
 import NewsDetailPage from "./pages/NewsDetailPage";
 import NewsPage from "./pages/NewsPage";
 import MatchDetailPage from "./pages/MatchDetailPage";
 import TeamDetailPage from "./pages/TeamDetailPage";
+import PlayerDetailPage from "./pages/PlayerDetailPage";
 import { TournamentSeasonProvider } from './context/TournamentSeasonContext';
 import { useKeepAlive } from './hooks/useKeepAlive';
 
@@ -60,6 +65,8 @@ function App() {
             <Route path="/news/:id" element={<NewsDetailPage />} />
             <Route path="/matches/:id" element={<MatchDetailPage />} />
             <Route path="/teams/:id" element={<TeamDetailPage />} />
+            <Route path="/players" element={<Players />} />
+            <Route path="/players/:id" element={<PlayerDetailPage />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/matches" element={<AdminMatches />} />
@@ -71,6 +78,9 @@ function App() {
             <Route path="/admin/news" element={<AdminNews />} />
             <Route path="/admin/bracket" element={<AdminBracket />} />
             <Route path="/admin/seasons" element={<AdminSeasons />} />
+            <Route path="/admin/scorer-tiebreaks" element={<AdminTopScorers />} />
+            <Route path="/admin/awards" element={<AdminAwards />} />
+            <Route path="/admin/hall-of-fame" element={<AdminHallOfFame />} />
             <Route path="/admin/match/:id/live" element={<AdminLiveMatch />} />
             <Route path="/admin/match/:id/edit" element={<AdminEditMatch />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
