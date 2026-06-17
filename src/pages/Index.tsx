@@ -22,6 +22,8 @@ const Index = () => {
     tournaments[0]?.year ??
     selectedYear;
 
+  const yearsActive = new Date().getFullYear() - 2008 + 1;
+
   // Scroll reveal refs
   const newsRef    = useScrollReveal<HTMLElement>();
   const matchesRef = useScrollReveal<HTMLElement>();
@@ -124,7 +126,7 @@ const Index = () => {
 
             {/* SEO description */}
             <p className="hero-enter hero-enter-3 text-white/60 text-xs sm:text-sm max-w-xs sm:max-w-md leading-relaxed mb-6 sm:mb-8">
-              Malonogometni turnir Podstrana — pratite utakmice, strijelce i rezultate svih kategorija uživo. Više od 15 godina tradicije.
+              Malonogometni turnir Podstrana — pratite utakmice, strijelce i rezultate svih kategorija uživo. {yearsActive} godina tradicije.
             </p>
 
             {/* Stat chips */}
