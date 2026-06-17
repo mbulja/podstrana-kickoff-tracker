@@ -98,7 +98,7 @@ const NewsCarousel = () => {
         return (
           <div
             key={getNewsId(item) ?? i}
-            className="absolute inset-0"
+            className="absolute inset-0 bg-gray-900"
             style={{
               opacity: isActive ? 1 : 0,
               pointerEvents: isActive ? 'auto' : 'none',
@@ -128,7 +128,7 @@ const NewsCarousel = () => {
             <div
               className="absolute inset-0"
               style={{
-                background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 45%, transparent 100%)',
+                background: 'linear-gradient(to top, rgba(0,0,0,0.90) 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.25) 100%)',
               }}
             />
 
