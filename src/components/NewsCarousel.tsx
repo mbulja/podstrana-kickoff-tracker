@@ -119,7 +119,7 @@ const NewsCarousel = () => {
               <img
                 src={getNewsImageUrl(item.image)}
                 alt={item.title}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
                 onError={(e) => { e.currentTarget.src = FALLBACK_IMG; }}
               />
             </div>
