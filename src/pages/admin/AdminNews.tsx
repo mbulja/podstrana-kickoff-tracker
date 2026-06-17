@@ -26,19 +26,21 @@ interface NewsItem {
   image?: string;
 }
 
+const emptyForm = { title: '', content: '', description: '', author: '', image: '' };
+
 const AdminNews = () => {
   const { activeYear, setActiveYear, tournaments } = useAdminSeason();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
-  const [newNews, setNewNews] = useState({
-    title: '',
-    content: '',
-    description: '',
-    author: '',
-    image: ''
-  });
+  const [newNews, setNewNews] = useState(emptyForm);
+  const [editForm, setEditForm] = useState(emptyForm);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-news'] });
+    queryClient.invalidateQueries({ queryKey: ['news'] });
+  };
 
   const yearParam = activeYear ? `?year=${activeYear}` : '';
   const { data: newsItems = [], isLoading } = useQuery({
@@ -47,84 +49,66 @@ const AdminNews = () => {
   });
 
   const addNewsMutation = useMutation({
-    mutationFn: async (newsData: any) => {
-      console.log('=== SENDING NEWS DATA TO BACKEND ===');
-      console.log('News data:', newsData);
-      console.log('=== END NEWS DATA ===');
-      
-      const response = await apiClient.post(api.admin.addNews(), newsData);
-      
-      console.log('=== BACKEND RESPONSE ===');
-      console.log('Response:', response);
-      console.log('=== END RESPONSE ===');
-      
-      return response;
-    },
-    onSuccess: (response) => {
-      console.log('News added successfully:', response);
-      queryClient.invalidateQueries({ queryKey: ['admin-news'] });
-      queryClient.invalidateQueries({ queryKey: ['news'] });
+    mutationFn: (data: any) => apiClient.post(api.admin.addNews(), data),
+    onSuccess: () => {
+      invalidate();
       setIsAddDialogOpen(false);
-      setNewNews({ title: '', content: '', description: '', author: '', image: '' });
-      toast({ title: 'News added successfully!' });
+      setNewNews(emptyForm);
+      toast({ title: 'Vijest dodana.' });
     },
-    onError: (error) => {
-      console.error('Error adding news:', error);
-      toast({ title: 'Error adding news', variant: 'destructive' });
-    }
+    onError: () => toast({ title: 'Greška pri dodavanju vijesti.', variant: 'destructive' }),
+  });
+
+  const updateNewsMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: any }) =>
+      apiClient.put(api.admin.updateNews(id), data),
+    onSuccess: () => {
+      invalidate();
+      setEditingNews(null);
+      toast({ title: 'Vijest ažurirana.' });
+    },
+    onError: () => toast({ title: 'Greška pri ažuriranju vijesti.', variant: 'destructive' }),
   });
 
   const deleteNewsMutation = useMutation({
     mutationFn: (newsId: number) => apiClient.delete(api.admin.deleteNews(newsId)),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-news'] });
-      queryClient.invalidateQueries({ queryKey: ['news'] });
-      toast({ title: 'News deleted successfully!' });
-    },
-    onError: (error) => {
-      console.error('Error deleting news:', error);
-      toast({ title: 'Error deleting news', variant: 'destructive' });
-    }
+    onSuccess: () => { invalidate(); toast({ title: 'Vijest obrisana.' }); },
+    onError: () => toast({ title: 'Greška pri brisanju vijesti.', variant: 'destructive' }),
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    console.log('=== FORM SUBMISSION DATA ===');
-    console.log('Form state before submission:', newNews);
-    console.log('Author value specifically:', newNews.author);
-    console.log('Image path:', newNews.image);
-    console.log('=== END FORM DATA ===');
-    
     if (!newNews.title || !newNews.content || !newNews.author) {
-      toast({ title: 'Please fill in all required fields', variant: 'destructive' });
+      toast({ title: 'Naslov, sadržaj i autor su obavezni.', variant: 'destructive' });
       return;
     }
-
-    const newsData = {
-      title: newNews.title,
-      content: newNews.content,
-      description: newNews.description,
-      author: newNews.author,
-      image: newNews.image,
-      year: activeYear,
-    };
-
-    addNewsMutation.mutate(newsData);
+    addNewsMutation.mutate({ ...newNews, year: activeYear });
   };
 
-  const handleImageUploaded = (imagePath: string) => {
-    setNewNews(prev => ({ ...prev, image: imagePath }));
+  const handleEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingNews) return;
+    if (!editForm.title || !editForm.content || !editForm.author) {
+      toast({ title: 'Naslov, sadržaj i autor su obavezni.', variant: 'destructive' });
+      return;
+    }
+    updateNewsMutation.mutate({ id: editingNews.id, data: editForm });
   };
 
-  // Croatian date formatting function
+  const openEdit = (news: NewsItem) => {
+    setEditForm({
+      title: news.title || '',
+      content: news.content || '',
+      description: news.description || '',
+      author: news.author || '',
+      image: news.image || '',
+    });
+    setEditingNews(news);
+  };
+
   const formatCroatianDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('hr-HR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
+    return date.toLocaleDateString('hr-HR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   };
 
   return (
@@ -134,90 +118,94 @@ const AdminNews = () => {
         <AdminSeasonBanner activeYear={activeYear} tournaments={tournaments} onYearChange={setActiveYear} />
         <div className="container mx-auto px-4 py-8">
           {isLoading ? (
-            <div className="text-center">Loading news...</div>
+            <div className="text-center">Učitavanje...</div>
           ) : (
             <>
               <div className="flex justify-between items-center mb-8">
-                <h1 className="text-3xl font-bold text-gray-900">News Management</h1>
+                <h1 className="text-3xl font-bold text-gray-900">Upravljanje vijestima</h1>
                 <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                   <DialogTrigger asChild>
                     <Button>
                       <Plus className="w-4 h-4 mr-2" />
-                      Add News
+                      Dodaj vijest
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
+                  <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
                     <DialogHeader>
-                      <DialogTitle>Add New News Item</DialogTitle>
+                      <DialogTitle>Nova vijest</DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleAdd} className="space-y-4 overflow-y-auto pr-1 flex-1">
                       <div>
-                        <Label htmlFor="title">Title *</Label>
-                        <Input
-                          id="title"
-                          value={newNews.title}
-                          onChange={(e) => {
-                            console.log('Title changed to:', e.target.value);
-                            setNewNews(prev => ({ ...prev, title: e.target.value }));
-                          }}
-                          placeholder="Enter news title"
-                          required
-                        />
+                        <Label>Naslov *</Label>
+                        <Input value={newNews.title} onChange={(e) => setNewNews(p => ({ ...p, title: e.target.value }))} placeholder="Naslov vijesti" required />
                       </div>
                       <div>
-                        <Label htmlFor="author">Author *</Label>
-                        <Input
-                          id="author"
-                          value={newNews.author}
-                          onChange={(e) => {
-                            console.log('Author changed to:', e.target.value);
-                            setNewNews(prev => ({ ...prev, author: e.target.value }));
-                          }}
-                          placeholder="Enter author name"
-                          required
-                        />
+                        <Label>Autor *</Label>
+                        <Input value={newNews.author} onChange={(e) => setNewNews(p => ({ ...p, author: e.target.value }))} placeholder="Ime autora" required />
                       </div>
                       <div>
-                        <Label htmlFor="content">Content *</Label>
-                        <Textarea
-                          id="content"
-                          value={newNews.content}
-                          onChange={(e) => setNewNews(prev => ({ ...prev, content: e.target.value }))}
-                          placeholder="Enter news content"
-                          rows={4}
-                          required
-                        />
+                        <Label>Sadržaj *</Label>
+                        <Textarea value={newNews.content} onChange={(e) => setNewNews(p => ({ ...p, content: e.target.value }))} placeholder="Tekst vijesti" rows={4} required />
                       </div>
                       <div>
-                        <Label htmlFor="description">Additional Description</Label>
-                        <Textarea
-                          id="description"
-                          value={newNews.description}
-                          onChange={(e) => setNewNews(prev => ({ ...prev, description: e.target.value }))}
-                          placeholder="Enter additional details (optional)"
-                          rows={2}
-                        />
+                        <Label>Kratki opis (neobavezno)</Label>
+                        <Textarea value={newNews.description} onChange={(e) => setNewNews(p => ({ ...p, description: e.target.value }))} placeholder="Kratki sažetak" rows={2} />
                       </div>
-
                       <ImageUpload
-                        label="Upload News Image"
+                        label="Slika vijesti (16:9 landscape format preporučeno)"
                         folder="news-images"
                         currentImage={newNews.image}
-                        onImageUploaded={handleImageUploaded}
+                        onImageUploaded={(url) => setNewNews(p => ({ ...p, image: url }))}
                       />
-
-                      <div className="flex justify-end space-x-2">
-                        <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-                          Cancel
-                        </Button>
+                      <div className="flex justify-end gap-2 pt-2">
+                        <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>Odustani</Button>
                         <Button type="submit" disabled={addNewsMutation.isPending}>
-                          {addNewsMutation.isPending ? 'Adding...' : 'Add News'}
+                          {addNewsMutation.isPending ? 'Sprema...' : 'Dodaj vijest'}
                         </Button>
                       </div>
                     </form>
                   </DialogContent>
                 </Dialog>
               </div>
+
+              {/* Edit dialog */}
+              <Dialog open={!!editingNews} onOpenChange={(open) => { if (!open) setEditingNews(null); }}>
+                <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
+                  <DialogHeader>
+                    <DialogTitle>Uredi vijest</DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleEdit} className="space-y-4 overflow-y-auto pr-1 flex-1">
+                    <div>
+                      <Label>Naslov *</Label>
+                      <Input value={editForm.title} onChange={(e) => setEditForm(p => ({ ...p, title: e.target.value }))} placeholder="Naslov vijesti" required />
+                    </div>
+                    <div>
+                      <Label>Autor *</Label>
+                      <Input value={editForm.author} onChange={(e) => setEditForm(p => ({ ...p, author: e.target.value }))} placeholder="Ime autora" required />
+                    </div>
+                    <div>
+                      <Label>Sadržaj *</Label>
+                      <Textarea value={editForm.content} onChange={(e) => setEditForm(p => ({ ...p, content: e.target.value }))} placeholder="Tekst vijesti" rows={4} required />
+                    </div>
+                    <div>
+                      <Label>Kratki opis (neobavezno)</Label>
+                      <Textarea value={editForm.description} onChange={(e) => setEditForm(p => ({ ...p, description: e.target.value }))} placeholder="Kratki sažetak" rows={2} />
+                    </div>
+                    <ImageUpload
+                      label="Slika vijesti (16:9 landscape format preporučeno)"
+                      folder="news-images"
+                      currentImage={editForm.image}
+                      onImageUploaded={(url) => setEditForm(p => ({ ...p, image: url }))}
+                    />
+                    <div className="flex justify-end gap-2 pt-2">
+                      <Button type="button" variant="outline" onClick={() => setEditingNews(null)}>Odustani</Button>
+                      <Button type="submit" disabled={updateNewsMutation.isPending}>
+                        {updateNewsMutation.isPending ? 'Sprema...' : 'Spremi promjene'}
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
 
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {newsItems.map((news: NewsItem) => (
@@ -227,14 +215,7 @@ const AdminNews = () => {
                         src={getNewsImageUrl(news.image || '')}
                         alt={news.title}
                         className="w-full h-full object-cover"
-                        onLoad={() => {
-                          console.log('✅ Admin News - Image loaded successfully:', news.image);
-                        }}
-                        onError={(e) => {
-                          console.error('❌ Admin News - Image failed to load:', news.image);
-                          console.error('🔗 Admin News - Attempted URL:', e.currentTarget.src);
-                          e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop';
-                        }}
+                        onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop'; }}
                       />
                     </div>
                     <CardHeader>
@@ -252,12 +233,10 @@ const AdminNews = () => {
                     </CardHeader>
                     <CardContent>
                       <p className="text-gray-600 mb-4 line-clamp-3">{news.content}</p>
-                      {news.description && (
-                        <p className="text-sm text-gray-500 mb-4 line-clamp-2">
-                          <strong>Additional details:</strong> {news.description}
-                        </p>
-                      )}
-                      <div className="flex justify-end space-x-2">
+                      <div className="flex justify-end gap-2">
+                        <Button variant="outline" size="sm" onClick={() => openEdit(news)}>
+                          <Edit className="w-4 h-4" />
+                        </Button>
                         <Button
                           variant="destructive"
                           size="sm"
@@ -274,11 +253,11 @@ const AdminNews = () => {
 
               {newsItems.length === 0 && (
                 <div className="text-center py-12">
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No news items found</h3>
-                  <p className="text-gray-600 mb-4">Start by adding your first news item.</p>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Nema vijesti</h3>
+                  <p className="text-gray-600 mb-4">Kliknite "Dodaj vijest" za početak.</p>
                   <Button onClick={() => setIsAddDialogOpen(true)}>
                     <Plus className="w-4 h-4 mr-2" />
-                    Add First News
+                    Dodaj prvu vijest
                   </Button>
                 </div>
               )}
@@ -291,4 +270,3 @@ const AdminNews = () => {
 };
 
 export default AdminNews;
-
