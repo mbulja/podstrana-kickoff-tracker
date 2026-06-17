@@ -87,8 +87,8 @@ const NewsCarousel = () => {
 
   return (
     <div
-      className="relative w-full overflow-hidden rounded-xl shadow-2xl"
-      style={{ height: 'clamp(260px, 45vw, 520px)' }}
+      className="relative w-full overflow-hidden sm:rounded-xl sm:shadow-2xl"
+      style={{ height: 'clamp(320px, 50vh, 520px)' }}
       onMouseEnter={() => { pausedRef.current = true; }}
       onMouseLeave={() => { pausedRef.current = false; }}
     >

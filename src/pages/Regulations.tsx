@@ -2,9 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Navigation from '../components/Navigation';
 import { api, apiClient } from '@/lib/api';
-import { FileText, Trophy } from 'lucide-react';
-
-const TEAL = 'rgb(130,187,202)';
+import { FileText } from 'lucide-react';
 
 const CATEGORIES = [
   { id: 'seniori', label: 'Seniori', field: 'reg_seniori' as const },
@@ -68,18 +66,17 @@ const Regulations = () => {
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         {/* Category tabs */}
         <div className="flex justify-center mb-10">
-          <div className="bg-white border-2 border-slate-200 p-1 rounded-xl flex gap-1 shadow-sm">
+          <div className="inline-flex rounded-xl p-1 gap-1" style={{ backgroundColor: 'rgb(240,245,250)' }}>
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200"
+                className="px-8 py-3 rounded-lg text-sm font-semibold transition-all"
                 style={activeCategory === cat.id
-                  ? { background: TEAL, color: '#fff', boxShadow: '0 2px 8px rgba(130,187,202,0.4)' }
-                  : { color: '#64748b' }
+                  ? { backgroundColor: 'rgb(20,40,80)', color: 'white', boxShadow: '0 2px 8px rgba(20,40,80,0.3)' }
+                  : { color: 'rgb(80,100,120)' }
                 }
               >
-                <Trophy className="w-4 h-4" />
                 {cat.label}
               </button>
             ))}
