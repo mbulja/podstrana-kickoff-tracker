@@ -8,6 +8,8 @@ import { useCategories } from '@/hooks/useCategories';
 import { useTournamentSeason } from '@/context/TournamentSeasonContext';
 import { useNavigate } from 'react-router-dom';
 
+const TEAL = 'rgb(130,187,202)';
+
 const Matches = () => {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<string>('');
@@ -220,21 +222,24 @@ const Matches = () => {
 
         {/* Category tabs */}
         <div className="flex justify-center mb-8 sm:mb-10">
-          <div className="bg-gray-100 p-1 rounded-xl flex flex-wrap justify-center gap-1">
-            {(categories as any[]).map((cat: any) => (
-              <button
-                key={cat.category_id}
-                onClick={() => setActiveCategory(cat.category_id.toString())}
-                className={`flex items-center gap-1.5 px-3 sm:px-6 py-2 sm:py-2.5 rounded-lg font-medium text-sm transition-all ${
-                  activeCategory === cat.category_id.toString()
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-gray-500 hover:text-gray-800'
-                }`}
-              >
-                <Trophy className="w-3.5 h-3.5" />
-                {cat.name}
-              </button>
-            ))}
+          <div className="bg-white border-2 border-slate-200 p-1 rounded-xl flex gap-1 shadow-sm">
+            {(categories as any[]).map((cat: any) => {
+              const isActive = activeCategory === cat.category_id.toString();
+              return (
+                <button
+                  key={cat.category_id}
+                  onClick={() => setActiveCategory(cat.category_id.toString())}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200"
+                  style={isActive
+                    ? { background: TEAL, color: '#fff', boxShadow: '0 2px 8px rgba(130,187,202,0.4)' }
+                    : { color: '#64748b' }
+                  }
+                >
+                  <Trophy className="w-4 h-4" />
+                  {cat.name}
+                </button>
+              );
+            })}
           </div>
         </div>
 

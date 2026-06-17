@@ -217,7 +217,7 @@ const Index = () => {
             </h2>
             <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto rounded-full shadow-sm" />
           </div>
-          <div className="bg-white rounded-3xl shadow-2xl p-4 sm:p-8 border border-gray-100">
+          <div className="-mx-4 sm:mx-0 sm:bg-white sm:rounded-3xl sm:shadow-2xl sm:p-8 sm:border sm:border-gray-100">
             <NewsCarousel />
           </div>
         </div>

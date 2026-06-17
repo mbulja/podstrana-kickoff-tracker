@@ -371,7 +371,7 @@ const TodayMatches = () => {
       {todayMatches.length === 0 && yesterdayMatches.length === 0 && (
         <div className="text-center py-12 text-gray-500">
           <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="text-lg">Nema zakazanih utakmica za danas ili jučer</p>
+          <p className="text-lg">Nema nedavnih utakmica</p>
         </div>
       )}
 
