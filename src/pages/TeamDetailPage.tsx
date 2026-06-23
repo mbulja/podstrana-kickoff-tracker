@@ -60,7 +60,7 @@ const getImageUrl = (teamPhoto: string) => {
 const formatDate = (dateStr: string): string | null => {
   if (!dateStr) return null;
   const d = new Date(dateStr);
-  if (isNaN(d.getTime()) || d.getFullYear() < 1920) return null;
+  if (isNaN(d.getTime()) || d.getTime() <= 0) return null;
   return `${d.getDate().toString().padStart(2, '0')}.${(d.getMonth() + 1).toString().padStart(2, '0')}.${d.getFullYear()}`;
 };
 

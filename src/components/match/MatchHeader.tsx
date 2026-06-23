@@ -11,13 +11,13 @@ const formatCroatianDate = (dateString: string) => {
   if (!dateString) return '';
   try {
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString;
+    if (isNaN(date.getTime()) || date.getTime() <= 0) return '';
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
   } catch {
-    return dateString;
+    return '';
   }
 };
 
@@ -63,13 +63,13 @@ const MatchHeader: React.FC<MatchHeaderProps> = ({ matchDetails }) => {
           {!isLive && !isFinished && (
             <span className="text-white/60 text-xs capitalize">{matchDetails.status}</span>
           )}
-          {matchDetails.match_time && (
+          {matchDetails.match_time && matchDetails.match_time.slice(0, 5) !== '00:00' && (
             <span className="flex items-center gap-1 text-white/60 text-xs">
               <Clock className="w-3 h-3" />
               {matchDetails.match_time.slice(0, 5)}
             </span>
           )}
-          {matchDetails.match_date && (
+          {matchDetails.match_date && formatCroatianDate(matchDetails.match_date) && (
             <span className="flex items-center gap-1 text-white/60 text-xs">
               <Calendar className="w-3 h-3" />
               {formatCroatianDate(matchDetails.match_date)}

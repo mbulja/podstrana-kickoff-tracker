@@ -292,10 +292,12 @@ const TodayMatches = () => {
 
         {/* ── Footer ── */}
         <div className="bg-slate-50 border-t border-slate-100 px-4 sm:px-5 py-2.5 flex justify-between items-center">
-          <span className="flex items-center gap-1 text-xs text-slate-400">
-            <Calendar className="w-3.5 h-3.5" />
-            {new Date(match.match_date).toLocaleDateString('hr-HR')}
-          </span>
+          {match.match_date && new Date(match.match_date).getTime() > 0 ? (
+            <span className="flex items-center gap-1 text-xs text-slate-400">
+              <Calendar className="w-3.5 h-3.5" />
+              {new Date(match.match_date).toLocaleDateString('hr-HR')}
+            </span>
+          ) : <span />}
           {match.round_name && (
             <span
               className="text-[11px] font-semibold px-2 py-0.5 rounded-full"

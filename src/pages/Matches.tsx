@@ -40,14 +40,18 @@ const Matches = () => {
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return null;
-    return new Date(dateString).toLocaleDateString('hr-HR', {
+    const d = new Date(dateString);
+    if (isNaN(d.getTime()) || d.getTime() <= 0) return null;
+    return d.toLocaleDateString('hr-HR', {
       weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
     });
   };
 
   const formatTime = (timeString: string | null) => {
     if (!timeString) return null;
-    return timeString.slice(0, 5);
+    const t = timeString.slice(0, 5);
+    if (t === '00:00') return null;
+    return t;
   };
 
   // Flatten all matches from all rounds, keep round name
@@ -115,11 +119,11 @@ const Matches = () => {
           </div>
         </div>
 
-        {match.match_date && (
+        {formatDate(match.match_date) && (
           <div className="px-4 pb-3 flex items-center gap-1.5 text-xs text-gray-400">
             <Calendar className="w-3 h-3" />
             {formatDate(match.match_date)}
-            {match.match_time && <><span>·</span><Clock className="w-3 h-3" />{formatTime(match.match_time)}</>}
+            {formatTime(match.match_time) && <><span>·</span><Clock className="w-3 h-3" />{formatTime(match.match_time)}</>}
           </div>
         )}
       </div>
