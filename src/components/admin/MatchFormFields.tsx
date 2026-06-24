@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import SearchableSelect from './SearchableSelect';
 import { apiClient, api } from '@/lib/api';
 import { MatchFormData } from '@/types/match';
 import { useCategories } from '@/hooks/useCategories';
@@ -79,47 +80,39 @@ const MatchFormFields = ({ register, setValue, watch, year }: MatchFormFieldsPro
       {/* Domaći tim */}
       <div>
         <Label>Domaći tim</Label>
-        <Select
-          onValueChange={(value) => setValue('team1_id', parseInt(value))}
+        <SearchableSelect
+          items={teams as any[]}
+          getId={(t) => t.team_id}
+          getLabel={(t) => t.team_name}
+          value={watch('team1_id')}
+          onSelect={(id) => setValue('team1_id', id)}
           disabled={!selectedCategoryId}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={
-              !selectedCategoryId ? 'Prvo odaberi kategoriju' :
-              teams.length === 0 ? 'Nema ekipa za ovu sezonu' : 'Odaberi domaći tim'
-            } />
-          </SelectTrigger>
-          <SelectContent>
-            {(teams as any[]).map((t: any) => (
-              <SelectItem key={t.team_id} value={t.team_id.toString()}>
-                {t.team_name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          placeholder={
+            !selectedCategoryId ? 'Prvo odaberi kategoriju' :
+            teams.length === 0 ? 'Nema ekipa za ovu sezonu' : 'Odaberi domaći tim'
+          }
+          searchPlaceholder="Pretraži ekipe..."
+          emptyText="Nema ekipa."
+        />
       </div>
 
       {/* Gostujući tim */}
       <div>
         <Label>Gostujući tim</Label>
-        <Select
-          onValueChange={(value) => setValue('team2_id', parseInt(value))}
+        <SearchableSelect
+          items={teams as any[]}
+          getId={(t) => t.team_id}
+          getLabel={(t) => t.team_name}
+          value={watch('team2_id')}
+          onSelect={(id) => setValue('team2_id', id)}
           disabled={!selectedCategoryId}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={
-              !selectedCategoryId ? 'Prvo odaberi kategoriju' :
-              teams.length === 0 ? 'Nema ekipa za ovu sezonu' : 'Odaberi gostujući tim'
-            } />
-          </SelectTrigger>
-          <SelectContent>
-            {(teams as any[]).map((t: any) => (
-              <SelectItem key={t.team_id} value={t.team_id.toString()}>
-                {t.team_name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          placeholder={
+            !selectedCategoryId ? 'Prvo odaberi kategoriju' :
+            teams.length === 0 ? 'Nema ekipa za ovu sezonu' : 'Odaberi gostujući tim'
+          }
+          searchPlaceholder="Pretraži ekipe..."
+          emptyText="Nema ekipa."
+        />
       </div>
 
       {/* Datum i termin — opcionalni */}

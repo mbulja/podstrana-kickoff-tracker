@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import SearchableSelect from '@/components/admin/SearchableSelect';
 import { Trophy, RefreshCw, Settings, Zap, Info } from 'lucide-react';
 import ConnectorSVG from '@/components/bracket/ConnectorSVG';
 import { computePrelimDisplayOrder, findLinkingPrelimMatch } from '@/components/bracket/prelimLinking';
@@ -702,21 +703,17 @@ const AdminBracket = () => {
                                 {/* Assign match dropdown (round 1, or pure direct-entry cells right after pretkolo) */}
                                 {showMatchAssignUI && (
                                   <div className="border-t border-dashed p-2 bg-gray-50">
-                                    <Select
-                                      onValueChange={v => setAssignments(prev => ({ ...prev, [slotA?.slot_id]: parseInt(v) }))}
-                                      value={pendingMatchAssignment?.toString() ?? ''}
-                                    >
-                                      <SelectTrigger className="h-7 text-xs">
-                                        <SelectValue placeholder="Dodijeli utakmicu..." />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {(unassignedMatches as any[]).map((m: any) => (
-                                          <SelectItem key={m.match_id} value={m.match_id.toString()}>
-                                            {formatMatchOption(m)}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
+                                    <SearchableSelect
+                                      items={unassignedMatches as any[]}
+                                      getId={(m: any) => m.match_id}
+                                      getLabel={(m: any) => formatMatchOption(m)}
+                                      value={pendingMatchAssignment}
+                                      onSelect={(id) => setAssignments(prev => ({ ...prev, [slotA?.slot_id]: id }))}
+                                      placeholder="Dodijeli utakmicu..."
+                                      searchPlaceholder="Pretraži utakmice..."
+                                      emptyText="Nema dostupnih utakmica."
+                                      triggerClassName="h-7 text-xs px-2"
+                                    />
                                     {pendingMatchAssignment && (
                                       <Button size="sm" className="w-full h-6 text-xs mt-1"
                                         style={{ backgroundColor: scheme.accent }}
