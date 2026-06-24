@@ -1,5 +1,6 @@
 import React from 'react';
 import { Trophy } from 'lucide-react';
+import ConnectorSVG from './ConnectorSVG';
 
 interface BracketSlot {
   slot_id: number;
@@ -59,60 +60,6 @@ const roundName = (round: number, total: number, firstRoundIsExtra: boolean) => 
   if (fromEnd === 2) return 'Četvrtfinale';
   if (fromEnd === 3) return 'Osmina finala';
   return `${Math.pow(2, fromEnd + 1)}. finala`;
-};
-
-// SVG connector drawn between two rounds
-const ConnectorSVG: React.FC<{
-  fromCount: number;
-  nextCount: number;
-  matchHeight: number;
-  colHeight: number;
-  accent: string;
-}> = ({ fromCount, nextCount, matchHeight, colHeight, accent }) => {
-  const W = 30;
-
-  // Preliminary → main: each cell connects 1:1 (straight lines)
-  if (nextCount > fromCount) {
-    return (
-      <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
-        {Array.from({ length: fromCount }, (_, mi) => {
-          const y = matchHeight * (mi + 0.5);
-          return <line key={mi} x1={0} y1={y} x2={W} y2={y} stroke={accent} strokeWidth={1.5} />;
-        })}
-      </svg>
-    );
-  }
-
-  // Normal bracket: pairs merge into next round cells
-  const pairCount = Math.floor(fromCount / 2);
-
-  return (
-    <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
-      {Array.from({ length: pairCount }, (_, k) => {
-        const topY    = matchHeight * (2 * k + 0.5);
-        const bottomY = matchHeight * (2 * k + 1.5);
-        const midY    = matchHeight * (2 * k + 1);
-        return (
-          <g key={k}>
-            {/* Top arm: right then down to midpoint */}
-            <path d={`M 0,${topY} H ${W / 2} V ${midY}`} stroke={accent} strokeWidth={1.5} fill="none" strokeLinecap="round" />
-            {/* Bottom arm: right then up to midpoint */}
-            <path d={`M 0,${bottomY} H ${W / 2} V ${midY}`} stroke={accent} strokeWidth={1.5} fill="none" strokeLinecap="round" />
-            {/* Output: midpoint to right edge */}
-            <line x1={W / 2} y1={midY} x2={W} y2={midY} stroke={accent} strokeWidth={1.5} strokeLinecap="round" />
-          </g>
-        );
-      })}
-      {/* Handle odd cell if fromCount is odd (shouldn't happen in valid brackets) */}
-      {fromCount % 2 === 1 && (
-        <line
-          x1={0} y1={matchHeight * (fromCount - 0.5)}
-          x2={W} y2={matchHeight * (fromCount - 0.5)}
-          stroke={accent} strokeWidth={1.5}
-        />
-      )}
-    </svg>
-  );
 };
 
 const MatchCard: React.FC<{
@@ -306,7 +253,6 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                   <ConnectorSVG
                     fromCount={matchCount}
                     nextCount={nextRound.matches.length}
-                    matchHeight={matchHeight}
                     colHeight={colHeight}
                     accent={scheme.accent}
                   />

@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Trophy, RefreshCw, Settings, Zap, Info } from 'lucide-react';
+import ConnectorSVG from '@/components/bracket/ConnectorSVG';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,44 +50,6 @@ function getStage(fromEnd: number, isPrelim: boolean) {
   if (fromEnd === 3) return STAGE.osmina;
   return STAGE.early;
 }
-
-// SVG connector between rounds (same logic as public view)
-const ConnectorSVG: React.FC<{
-  fromCount: number;
-  nextCount: number;
-  matchHeight: number;
-  colHeight: number;
-  accent: string;
-}> = ({ fromCount, nextCount, matchHeight, colHeight, accent }) => {
-  const W = 28;
-  if (nextCount > fromCount) {
-    return (
-      <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
-        {Array.from({ length: fromCount }, (_, mi) => (
-          <line key={mi} x1={0} y1={matchHeight * (mi + 0.5)} x2={W} y2={matchHeight * (mi + 0.5)}
-            stroke={accent} strokeWidth={1.5} />
-        ))}
-      </svg>
-    );
-  }
-  const pairCount = Math.floor(fromCount / 2);
-  return (
-    <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
-      {Array.from({ length: pairCount }, (_, k) => {
-        const topY    = matchHeight * (2 * k + 0.5);
-        const bottomY = matchHeight * (2 * k + 1.5);
-        const midY    = matchHeight * (2 * k + 1);
-        return (
-          <g key={k}>
-            <path d={`M 0,${topY} H ${W/2} V ${midY}`}    stroke={accent} strokeWidth={1.5} fill="none" strokeLinecap="round" />
-            <path d={`M 0,${bottomY} H ${W/2} V ${midY}`} stroke={accent} strokeWidth={1.5} fill="none" strokeLinecap="round" />
-            <line x1={W/2} y1={midY} x2={W} y2={midY}     stroke={accent} strokeWidth={1.5} strokeLinecap="round" />
-          </g>
-        );
-      })}
-    </svg>
-  );
-};
 
 interface BracketSlot {
   slot_id: number;
@@ -466,6 +429,12 @@ const AdminBracket = () => {
                   totalRounds > 1 &&
                   bracketData.rounds[0].matches.length < (bracketData.rounds[1]?.matches.length ?? 0);
                 const isPrelim = isFirstRound && firstRoundIsExtra;
+                // Round right after the preliminary round: some cells receive a
+                // prelim winner directly (slot A), the other slot waits for a
+                // manually-assigned team; cells beyond prelimMatchesCount are
+                // pure direct-entry (no prelim feed at all).
+                const isExpansionRound = round.round_number === 2 && firstRoundIsExtra;
+                const prelimMatchesCount = firstRoundIsExtra ? bracketData.rounds[0].matches.length : 0;
                 const fromEnd = totalRounds - round.round_number;
                 const scheme = getStage(fromEnd, isPrelim);
 
@@ -499,8 +468,11 @@ const AdminBracket = () => {
                           const isLive = slotA?.match_status === 'uživo';
                           const isDone = slotA?.match_status === 'odigrano';
                           const canToggleBye = isFirstRound && !isAssigned && !slotA?.team_id;
+                          const isPrelimFedCell = isExpansionRound && slotA.position <= prelimMatchesCount;
+                          const showMatchAssignUI = (isFirstRound || (isExpansionRound && !isPrelimFedCell)) && !isAssigned && !isByeCell;
                           const pendingMatchAssignment = assignments[slotA?.slot_id];
                           const pendingByeAssignment = byeAssignments[slotA?.slot_id];
+                          const pendingWaitingAssignment = byeAssignments[slotB?.slot_id];
 
                           return (
                             <div
@@ -583,7 +555,7 @@ const AdminBracket = () => {
                                       <span className={`text-sm truncate ${
                                         slotA?.team_name ? (slotA?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
                                       }`}>
-                                        {slotA?.team_name ?? 'TBD'}
+                                        {slotA?.team_name ?? (isPrelimFedCell ? `⏳ Čeka pobjednika pretkola #${slotA.position}` : 'TBD')}
                                       </span>
                                       {(isLive || isDone) && slotA?.slot_score !== null && slotA?.slot_score !== undefined && (
                                         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -616,8 +588,8 @@ const AdminBracket = () => {
                                   </>
                                 )}
 
-                                {/* Assign match dropdown (round 1 only, unassigned normal cells) */}
-                                {isFirstRound && !isAssigned && !isByeCell && (
+                                {/* Assign match dropdown (round 1, or pure direct-entry cells right after pretkolo) */}
+                                {showMatchAssignUI && (
                                   <div className="border-t border-dashed p-2 bg-gray-50">
                                     <Select
                                       onValueChange={v => setAssignments(prev => ({ ...prev, [slotA?.slot_id]: parseInt(v) }))}
@@ -659,7 +631,7 @@ const AdminBracket = () => {
                                         🏳 Predaja (W/O)
                                       </button>
                                     )}
-                                    {(() => {
+                                    {isFirstRound && (() => {
                                       const byesFull = expectedByes !== null && byeCellCount >= expectedByes;
                                       return (
                                         <button
@@ -729,6 +701,35 @@ const AdminBracket = () => {
                                   </div>
                                 )}
 
+                                {/* Assign waiting team — cell fed by a pretkolo winner (slot A is auto-filled later, slot B waits) */}
+                                {isPrelimFedCell && !slotB?.team_id && (
+                                  <div className="border-t border-dashed p-2 bg-orange-50">
+                                    <Select
+                                      onValueChange={v => setByeAssignments(prev => ({ ...prev, [slotB?.slot_id]: parseInt(v) }))}
+                                      value={pendingWaitingAssignment?.toString() ?? ''}
+                                    >
+                                      <SelectTrigger className="h-7 text-xs border-orange-200">
+                                        <SelectValue placeholder="Odaberi ekipu koja čeka..." />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {(allTeams as any[]).map((t: any) => (
+                                          <SelectItem key={t.team_id} value={t.team_id.toString()}>
+                                            {t.team_name}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    {pendingWaitingAssignment && (
+                                      <Button size="sm"
+                                        className="w-full h-6 text-xs mt-1 bg-orange-500 hover:bg-orange-600"
+                                        onClick={() => handleByeAssign(slotB?.slot_id)}
+                                        disabled={assignByeTeamMutation.isPending}>
+                                        Potvrdi — čeka pobjednika pretkola
+                                      </Button>
+                                    )}
+                                  </div>
+                                )}
+
                                 {/* Winner trophy on finale */}
                                 {isLastRound && isDone && (slotA?.slot_winner || slotB?.slot_winner) && (
                                   <div className="bg-gradient-to-r from-yellow-400 to-amber-400 text-white text-xs font-bold px-3 py-1.5 text-center">
@@ -749,7 +750,6 @@ const AdminBracket = () => {
                         <ConnectorSVG
                           fromCount={matchCount}
                           nextCount={nextRound.matches.length}
-                          matchHeight={cellHeight}
                           colHeight={totalHeight}
                           accent={scheme.accent}
                         />
