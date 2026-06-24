@@ -67,8 +67,10 @@ const MatchCard: React.FC<{
   isLast: boolean;
   accentColor: string;
   onClick?: (matchId: number) => void;
-}> = ({ match, isLast, accentColor, onClick }) => {
+  prelimMatchesCount: number;
+}> = ({ match, isLast, accentColor, onClick, prelimMatchesCount }) => {
   const { slot_a, slot_b } = match;
+  const isPrelimFed = prelimMatchesCount > 0 && slot_a.position <= prelimMatchesCount;
   const isLive = slot_a?.match_status === 'uživo';
   const isDone = slot_a?.match_status === 'odigrano';
   const isBye = slot_b?.slot_status === 'bye' || slot_b?.slot_status === 'bye_done';
@@ -119,7 +121,9 @@ const MatchCard: React.FC<{
         </div>
       )}
       {!slot_a?.match_id && (
-        <div className="bg-gray-50 text-gray-400 text-xs px-3 py-1">Čeka se pobjednika</div>
+        <div className="bg-gray-50 text-gray-400 text-xs px-3 py-1">
+          {isPrelimFed && !slot_a?.team_name ? `⏳ Čeka pobjednika pretkola #${slot_a.position}` : 'Čeka se pobjednika'}
+        </div>
       )}
 
       {/* Team A */}
@@ -205,6 +209,8 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
         {rounds.map((round, roundIdx) => {
           const isLast = round.round_number === totalRounds;
           const isPrelim = round.round_number === 1 && firstRoundIsExtra;
+          const isExpansionRound = round.round_number === 2 && firstRoundIsExtra;
+          const expansionPrelimCount = isExpansionRound ? rounds[0].matches.length : 0;
           const fromEnd = totalRounds - round.round_number;
           const matchCount = round.matches.length;
           const matchHeight = colHeight / matchCount;
@@ -240,6 +246,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                         isLast={isLast}
                         accentColor={scheme.accent}
                         onClick={onMatchClick}
+                        prelimMatchesCount={expansionPrelimCount}
                       />
                     </div>
                   ))}
