@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Trophy, RefreshCw, Settings, Zap, Info } from 'lucide-react';
 import ConnectorSVG from '@/components/bracket/ConnectorSVG';
+import { computePrelimDisplayOrder, findLinkingPrelimMatch } from '@/components/bracket/prelimLinking';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,6 +60,7 @@ interface BracketSlot {
   team_name: string | null;
   match_id: number | null;
   slot_status: string;
+  links_to_slot_id: number | null;
   match_status: string | null;
   current_minute: number | null;
   match_date: string | null;
@@ -114,6 +116,7 @@ const AdminBracket = () => {
   const [showSetup, setShowSetup] = useState(false);
   const [assignments, setAssignments] = useState<Record<number, number>>({});
   const [byeAssignments, setByeAssignments] = useState<Record<number, number>>({});
+  const [linkAssignments, setLinkAssignments] = useState<Record<number, number>>({});
   const [walkoverDialog, setWalkoverDialog] = useState<{ slotIdA: number; teams: { id: number; name: string }[] } | null>(null);
   const [walkoverLoser, setWalkoverLoser] = useState<string>('');
   // How many bye cells the bracket requires (null = unknown / perfect bracket)
@@ -168,6 +171,27 @@ const AdminBracket = () => {
   // Anchor height to the densest round — avoids tiny cells when round 1 is a small preliminary
   const maxMatchCount = Math.max(...(bracketData?.rounds?.map(r => r.matches.length) ?? [1]));
   const totalHeight = maxMatchCount * ROW_HEIGHT;
+
+  // Preliminary round exists when round 1 has fewer cells than round 2 — which prelim
+  // cell feeds which round-2 cell is an explicit admin choice (linkPrelimCell), not a
+  // fixed rule, so reorder both rounds for display: linked pairs first (lined up
+  // row-for-row), then unlinked cells after.
+  const firstRoundIsExtra = totalRounds > 1 && (bracketData?.rounds[0]?.matches.length ?? 0) < (bracketData?.rounds[1]?.matches.length ?? 0);
+  const prelimMatches = firstRoundIsExtra ? bracketData!.rounds[0].matches : [];
+  const mainMatches = firstRoundIsExtra ? bracketData!.rounds[1].matches : [];
+  const { prelimOrder, mainOrder, linkedCount } = firstRoundIsExtra
+    ? computePrelimDisplayOrder(prelimMatches, mainMatches)
+    : { prelimOrder: [], mainOrder: [], linkedCount: 0 };
+  const displayRounds: BracketRound[] = (bracketData?.rounds ?? []).map((round, idx) => {
+    if (!firstRoundIsExtra) return round;
+    if (idx === 0) return { ...round, matches: prelimOrder };
+    if (idx === 1) return { ...round, matches: mainOrder };
+    return round;
+  });
+  const linkedTargetSlotIds = new Set(prelimMatches.map(m => m.slot_a.links_to_slot_id).filter((id): id is number => !!id));
+  const availableLinkTargets = mainMatches.filter(
+    m => !m.slot_a.team_id && !m.slot_a.match_id && !linkedTargetSlotIds.has(m.slot_a.slot_id)
+  );
 
   const createStructureMutation = useMutation({
     mutationFn: () => apiClient.post(api.admin.createBracketStructure(), {
@@ -250,6 +274,27 @@ const AdminBracket = () => {
     onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
   });
 
+  const linkPrelimMutation = useMutation({
+    mutationFn: ({ prelimSlotId, targetSlotId }: { prelimSlotId: number; targetSlotId: number }) =>
+      apiClient.post(api.admin.linkPrelimCell(), { prelim_slot_id: prelimSlotId, target_slot_id: targetSlotId }),
+    onSuccess: (_, { prelimSlotId }) => {
+      toast({ title: 'Pretkolo povezano s ćelijom prvog kola.' });
+      setLinkAssignments(prev => { const n = { ...prev }; delete n[prelimSlotId]; return n; });
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
+  const unlinkPrelimMutation = useMutation({
+    mutationFn: (prelimSlotId: number) =>
+      apiClient.post(api.admin.unlinkPrelimCell(), { prelim_slot_id: prelimSlotId }),
+    onSuccess: () => {
+      toast({ title: 'Veza uklonjena.' });
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
   const handleAssign = (slotId: number) => {
     const matchId = assignments[slotId];
     if (!matchId) return;
@@ -260,6 +305,12 @@ const AdminBracket = () => {
     const teamId = byeAssignments[slotId];
     if (!teamId) return;
     assignByeTeamMutation.mutate({ slotId, teamId });
+  };
+
+  const handleLink = (prelimSlotId: number) => {
+    const targetSlotId = linkAssignments[prelimSlotId];
+    if (!targetSlotId) return;
+    linkPrelimMutation.mutate({ prelimSlotId, targetSlotId });
   };
 
   const formatMatchOption = (m: any) => {
@@ -319,6 +370,28 @@ const AdminBracket = () => {
             {hasBracket && expectedByes === 0 && (
               <p className="text-green-600 text-sm mt-1 font-medium">✓ Savršen kostur — nema bye mjesta</p>
             )}
+
+            {/* Prelim link progress tracker */}
+            {hasBracket && firstRoundIsExtra && (
+              <div className={`mt-2 inline-flex items-center gap-3 px-4 py-2 rounded-lg text-sm font-medium border ${
+                linkedCount === prelimMatches.length
+                  ? 'bg-green-50 border-green-200 text-green-700'
+                  : 'bg-orange-50 border-orange-200 text-orange-700'
+              }`}>
+                <span>
+                  {linkedCount === prelimMatches.length ? '✓ Povezano pretkolo: ' : '🔗 Povezano pretkolo: '}
+                  <strong>{linkedCount} / {prelimMatches.length}</strong>
+                </span>
+                <span className="flex gap-1">
+                  {Array.from({ length: prelimMatches.length }, (_, i) => (
+                    <span key={i} className={`w-2.5 h-2.5 rounded-full ${i < linkedCount ? 'bg-orange-400' : 'bg-gray-200'}`} />
+                  ))}
+                </span>
+                {linkedCount === prelimMatches.length
+                  ? <span className="text-green-600">— sve povezano!</span>
+                  : <span className="text-orange-500">— još {prelimMatches.length - linkedCount} preostaje</span>}
+              </div>
+            )}
           </div>
           <div className="flex gap-2 flex-wrap justify-end">
             <Button variant="outline" size="sm" onClick={() => refetch()}>
@@ -345,7 +418,7 @@ const AdminBracket = () => {
           {(categories as any[]).map((cat: any) => (
             <button
               key={cat.category_id}
-              onClick={() => { setActiveCategory(cat.category_id); setAssignments({}); setByeAssignments({}); }}
+              onClick={() => { setActiveCategory(cat.category_id); setAssignments({}); setByeAssignments({}); setLinkAssignments({}); }}
               className={`px-5 py-2 rounded-md text-sm font-medium transition-all ${
                 activeCategory === cat.category_id
                   ? 'bg-white text-blue-700 shadow'
@@ -422,19 +495,14 @@ const AdminBracket = () => {
         ) : (
           <div className="overflow-x-auto pb-4">
             <div className="flex min-w-max items-start px-2 pt-2">
-              {bracketData?.rounds.map((round, roundIdx) => {
+              {displayRounds.map((round, roundIdx) => {
                 const isFirstRound = round.round_number === 1;
                 const isLastRound = round.round_number === totalRounds;
-                const firstRoundIsExtra =
-                  totalRounds > 1 &&
-                  bracketData.rounds[0].matches.length < (bracketData.rounds[1]?.matches.length ?? 0);
                 const isPrelim = isFirstRound && firstRoundIsExtra;
-                // Round right after the preliminary round: some cells receive a
-                // prelim winner directly (slot A), the other slot waits for a
-                // manually-assigned team; cells beyond prelimMatchesCount are
-                // pure direct-entry (no prelim feed at all).
+                // Round right after the preliminary round: cells the admin has linked
+                // to a prelim cell wait for that prelim's winner; the rest are pure
+                // direct-entry cells (no prelim feed at all).
                 const isExpansionRound = round.round_number === 2 && firstRoundIsExtra;
-                const prelimMatchesCount = firstRoundIsExtra ? bracketData.rounds[0].matches.length : 0;
                 const fromEnd = totalRounds - round.round_number;
                 const scheme = getStage(fromEnd, isPrelim);
 
@@ -446,7 +514,7 @@ const AdminBracket = () => {
                 // instead of being stretched to fill the shared totalHeight.
                 const ownColumnHeight = isPrelim ? matchCount * ROW_HEIGHT : totalHeight;
                 const cellHeight = isPrelim ? ROW_HEIGHT : totalHeight / matchCount;
-                const nextRound = bracketData.rounds[roundIdx + 1];
+                const nextRound = displayRounds[roundIdx + 1];
 
                 return (
                   <React.Fragment key={round.round_number}>
@@ -474,11 +542,18 @@ const AdminBracket = () => {
                           const isLive = slotA?.match_status === 'uživo';
                           const isDone = slotA?.match_status === 'odigrano';
                           const canToggleBye = isFirstRound && !isAssigned && !slotA?.team_id;
-                          const isPrelimFedCell = isExpansionRound && slotA.position <= prelimMatchesCount;
-                          const showMatchAssignUI = (isFirstRound || (isExpansionRound && !isPrelimFedCell)) && !isAssigned && !isByeCell;
+                          // Round-2 cell that some prelim cell has been explicitly linked to (admin choice).
+                          const linkingPrelimMatch = isExpansionRound ? findLinkingPrelimMatch(prelimMatches, slotA.slot_id) : undefined;
+                          const isLinkTarget = !!linkingPrelimMatch;
+                          // Prelim cell's own chosen target (if already linked).
+                          const linkedTargetMatch = isPrelim
+                            ? mainMatches.find(m => m.slot_a.slot_id === slotA.links_to_slot_id)
+                            : undefined;
+                          const showMatchAssignUI = (isFirstRound || (isExpansionRound && !isLinkTarget)) && !isAssigned && !isByeCell;
                           const pendingMatchAssignment = assignments[slotA?.slot_id];
                           const pendingByeAssignment = byeAssignments[slotA?.slot_id];
                           const pendingWaitingAssignment = byeAssignments[slotB?.slot_id];
+                          const pendingLinkAssignment = linkAssignments[slotA?.slot_id];
 
                           return (
                             <div
@@ -561,7 +636,7 @@ const AdminBracket = () => {
                                       <span className={`text-sm truncate ${
                                         slotA?.team_name ? (slotA?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
                                       }`}>
-                                        {slotA?.team_name ?? (isPrelimFedCell ? `⏳ Čeka pobjednika pretkola #${slotA.position}` : 'TBD')}
+                                        {slotA?.team_name ?? (linkingPrelimMatch ? `⏳ Čeka pobjednika pretkola #${linkingPrelimMatch.cell_number}` : 'TBD')}
                                       </span>
                                       {(isLive || isDone) && slotA?.slot_score !== null && slotA?.slot_score !== undefined && (
                                         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -707,8 +782,8 @@ const AdminBracket = () => {
                                   </div>
                                 )}
 
-                                {/* Assign waiting team — cell fed by a pretkolo winner (slot A is auto-filled later, slot B waits) */}
-                                {isPrelimFedCell && !slotB?.team_id && (
+                                {/* Assign waiting team — cell some prelim cell has been linked to (slot A is auto-filled later, slot B waits) */}
+                                {isLinkTarget && !slotB?.team_id && (
                                   <div className="border-t border-dashed p-2 bg-orange-50">
                                     <Select
                                       onValueChange={v => setByeAssignments(prev => ({ ...prev, [slotB?.slot_id]: parseInt(v) }))}
@@ -732,6 +807,50 @@ const AdminBracket = () => {
                                         disabled={assignByeTeamMutation.isPending}>
                                         Potvrdi — čeka pobjednika pretkola
                                       </Button>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Link prelim cell to a chosen round-2 cell (admin choice, drawn via the row-aligned connector) */}
+                                {isPrelim && (
+                                  <div className="border-t border-dashed p-2 bg-orange-50">
+                                    {linkedTargetMatch ? (
+                                      <div className="flex items-center justify-between text-xs">
+                                        <span className="text-orange-700 font-semibold">→ Ćelija #{linkedTargetMatch.cell_number} prvog kola</span>
+                                        <button
+                                          className="text-orange-500 hover:text-red-500 underline shrink-0 ml-2"
+                                          onClick={() => unlinkPrelimMutation.mutate(slotA.slot_id)}
+                                          disabled={unlinkPrelimMutation.isPending}
+                                        >
+                                          Ukloni vezu
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <>
+                                        <Select
+                                          onValueChange={v => setLinkAssignments(prev => ({ ...prev, [slotA?.slot_id]: parseInt(v) }))}
+                                          value={pendingLinkAssignment?.toString() ?? ''}
+                                        >
+                                          <SelectTrigger className="h-7 text-xs border-orange-200">
+                                            <SelectValue placeholder="Poveži s ćelijom prvog kola..." />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                            {availableLinkTargets.map(m => (
+                                              <SelectItem key={m.slot_a.slot_id} value={m.slot_a.slot_id.toString()}>
+                                                Ćelija #{m.cell_number}
+                                              </SelectItem>
+                                            ))}
+                                          </SelectContent>
+                                        </Select>
+                                        {pendingLinkAssignment && (
+                                          <Button size="sm"
+                                            className="w-full h-6 text-xs mt-1 bg-orange-500 hover:bg-orange-600"
+                                            onClick={() => handleLink(slotA.slot_id)}
+                                            disabled={linkPrelimMutation.isPending}>
+                                            Potvrdi vezu
+                                          </Button>
+                                        )}
+                                      </>
                                     )}
                                   </div>
                                 )}

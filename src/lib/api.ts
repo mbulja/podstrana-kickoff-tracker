@@ -159,6 +159,8 @@ export const api = {
     assignTeamToSlot: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/assign-team`,
     toggleByeCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/toggle-bye`,
     slotWalkover: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/slot-walkover`,
+    linkPrelimCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/link-prelim`,
+    unlinkPrelimCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/unlink-prelim`,
     getTopScorersByCategory: (categoryId: number, year: number) => `${FINAL_API_BASE_URL}/api/admin/scorer-tiebreaks?category_id=${categoryId}&year=${year}`,
     updateScorerTiebreaks: () => `${FINAL_API_BASE_URL}/api/admin/scorer-tiebreaks`,
     getAwards: (year: number, categoryId?: number) => categoryId

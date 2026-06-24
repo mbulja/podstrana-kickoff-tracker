@@ -1,6 +1,7 @@
 import React from 'react';
 import { Trophy } from 'lucide-react';
 import ConnectorSVG from './ConnectorSVG';
+import { computePrelimDisplayOrder, findLinkingPrelimMatch } from './prelimLinking';
 
 interface BracketSlot {
   slot_id: number;
@@ -10,6 +11,7 @@ interface BracketSlot {
   team_name: string | null;
   match_id: number | null;
   slot_status: string;
+  links_to_slot_id?: number | null;
   match_status: string | null;
   current_minute: number | null;
   slot_score: number | null;
@@ -67,10 +69,9 @@ const MatchCard: React.FC<{
   isLast: boolean;
   accentColor: string;
   onClick?: (matchId: number) => void;
-  prelimMatchesCount: number;
-}> = ({ match, isLast, accentColor, onClick, prelimMatchesCount }) => {
+  linkingPrelimMatch?: BracketMatch;
+}> = ({ match, isLast, accentColor, onClick, linkingPrelimMatch }) => {
   const { slot_a, slot_b } = match;
-  const isPrelimFed = prelimMatchesCount > 0 && slot_a.position <= prelimMatchesCount;
   const isLive = slot_a?.match_status === 'uživo';
   const isDone = slot_a?.match_status === 'odigrano';
   const isBye = slot_b?.slot_status === 'bye' || slot_b?.slot_status === 'bye_done';
@@ -122,7 +123,7 @@ const MatchCard: React.FC<{
       )}
       {!slot_a?.match_id && (
         <div className="bg-gray-50 text-gray-400 text-xs px-3 py-1">
-          {isPrelimFed && !slot_a?.team_name ? `⏳ Čeka pobjednika pretkola #${slot_a.position}` : 'Čeka se pobjednika'}
+          {linkingPrelimMatch && !slot_a?.team_name ? `⏳ Čeka pobjednika pretkola #${linkingPrelimMatch.cell_number}` : 'Čeka se pobjednika'}
         </div>
       )}
 
@@ -203,14 +204,28 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
   const maxMatchCount = Math.max(...rounds.map(r => r.matches.length));
   const colHeight = maxMatchCount * ROW_HEIGHT;
 
+  // Which prelim cell feeds which main-bracket cell is an explicit admin choice
+  // (linkPrelimCell), not implied by row index — reorder both rounds for display
+  // so linked pairs line up row-for-row, with unlinked cells trailing after.
+  const prelimMatches = firstRoundIsExtra ? rounds[0].matches : [];
+  const mainMatches = firstRoundIsExtra ? rounds[1].matches : [];
+  const { prelimOrder, mainOrder } = firstRoundIsExtra
+    ? computePrelimDisplayOrder(prelimMatches, mainMatches)
+    : { prelimOrder: [], mainOrder: [] };
+  const displayRounds: BracketRound[] = rounds.map((round, idx) => {
+    if (!firstRoundIsExtra) return round;
+    if (idx === 0) return { ...round, matches: prelimOrder };
+    if (idx === 1) return { ...round, matches: mainOrder };
+    return round;
+  });
+
   return (
     <div className="overflow-x-auto pb-6">
       <div className="flex min-w-max items-start px-2 pt-2">
-        {rounds.map((round, roundIdx) => {
+        {displayRounds.map((round, roundIdx) => {
           const isLast = round.round_number === totalRounds;
           const isPrelim = round.round_number === 1 && firstRoundIsExtra;
           const isExpansionRound = round.round_number === 2 && firstRoundIsExtra;
-          const expansionPrelimCount = isExpansionRound ? rounds[0].matches.length : 0;
           const fromEnd = totalRounds - round.round_number;
           const matchCount = round.matches.length;
           // The pretkolo column has fewer cells than the main-bracket round — give
@@ -221,7 +236,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
           const matchHeight = isPrelim ? ROW_HEIGHT : colHeight / matchCount;
           const scheme = getStage(fromEnd, isPrelim);
 
-          const nextRound = rounds[roundIdx + 1];
+          const nextRound = displayRounds[roundIdx + 1];
 
           return (
             <React.Fragment key={round.round_number}>
@@ -251,7 +266,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                         isLast={isLast}
                         accentColor={scheme.accent}
                         onClick={onMatchClick}
-                        prelimMatchesCount={expansionPrelimCount}
+                        linkingPrelimMatch={isExpansionRound ? findLinkingPrelimMatch(prelimMatches, match.slot_a.slot_id) : undefined}
                       />
                     </div>
                   ))}
