@@ -12,14 +12,19 @@ const ConnectorSVG: React.FC<ConnectorSVGProps> = ({ fromCount, nextCount, colHe
   const W = 28;
   const fromMatchHeight = colHeight / fromCount;
 
-  // Preliminary -> main bracket expansion: a straight 1:1 line per cell would
-  // have to cross many unrelated cells in between (source column is much
-  // sparser than the destination), which reads as a tangle of crossing
-  // diagonals. The "Čeka pobjednika pretkola #N" label on the destination
-  // slot already states the exact match-up unambiguously, so skip drawing
-  // lines for this transition entirely.
+  // Preliminary -> main bracket expansion: the caller sizes this column's
+  // colHeight to fromCount * ROW_HEIGHT (its own natural height, not the
+  // page's shared height), so each row here lines up exactly with the same
+  // row in the next column — a plain 1:1 horizontal line per cell.
   if (nextCount > fromCount) {
-    return null;
+    return (
+      <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
+        {Array.from({ length: fromCount }, (_, mi) => {
+          const y = fromMatchHeight * (mi + 0.5);
+          return <line key={mi} x1={0} y1={y} x2={W} y2={y} stroke={accent} strokeWidth={1.5} />;
+        })}
+      </svg>
+    );
   }
 
   // Normal bracket: pairs merge into next round cells

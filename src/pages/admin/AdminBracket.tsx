@@ -439,7 +439,13 @@ const AdminBracket = () => {
                 const scheme = getStage(fromEnd, isPrelim);
 
                 const matchCount = round.matches.length;
-                const cellHeight = totalHeight / matchCount;
+                // The pretkolo column is shorter than the shared totalHeight (it
+                // has fewer cells than the main-bracket round) — give it its own
+                // natural height and keep ROW_HEIGHT per cell so its rows line up
+                // exactly with the same row index in the next (main bracket) column,
+                // instead of being stretched to fill the shared totalHeight.
+                const ownColumnHeight = isPrelim ? matchCount * ROW_HEIGHT : totalHeight;
+                const cellHeight = isPrelim ? ROW_HEIGHT : totalHeight / matchCount;
                 const nextRound = bracketData.rounds[roundIdx + 1];
 
                 return (
@@ -457,7 +463,7 @@ const AdminBracket = () => {
                       {/* Cells column with subtle background tint */}
                       <div
                         className="flex flex-col w-full rounded-lg overflow-hidden"
-                        style={{ height: `${totalHeight}px`, backgroundColor: scheme.colBg }}
+                        style={{ height: `${ownColumnHeight}px`, backgroundColor: scheme.colBg }}
                       >
                         {round.matches.map((match) => {
                           const slotA = match.slot_a;
@@ -750,7 +756,7 @@ const AdminBracket = () => {
                         <ConnectorSVG
                           fromCount={matchCount}
                           nextCount={nextRound.matches.length}
-                          colHeight={totalHeight}
+                          colHeight={ownColumnHeight}
                           accent={scheme.accent}
                         />
                       </div>

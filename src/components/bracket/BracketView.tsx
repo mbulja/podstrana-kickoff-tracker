@@ -213,7 +213,12 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
           const expansionPrelimCount = isExpansionRound ? rounds[0].matches.length : 0;
           const fromEnd = totalRounds - round.round_number;
           const matchCount = round.matches.length;
-          const matchHeight = colHeight / matchCount;
+          // The pretkolo column has fewer cells than the main-bracket round — give
+          // it its own natural height (ROW_HEIGHT per cell) instead of stretching
+          // it to the shared colHeight, so its rows align with the same row index
+          // in the main-bracket column right next to it.
+          const ownColHeight = isPrelim ? matchCount * ROW_HEIGHT : colHeight;
+          const matchHeight = isPrelim ? ROW_HEIGHT : colHeight / matchCount;
           const scheme = getStage(fromEnd, isPrelim);
 
           const nextRound = rounds[roundIdx + 1];
@@ -233,7 +238,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                 {/* Cards column with subtle background tint */}
                 <div
                   className="flex flex-col rounded-lg overflow-hidden"
-                  style={{ height: `${colHeight}px`, backgroundColor: scheme.colBg }}
+                  style={{ height: `${ownColHeight}px`, backgroundColor: scheme.colBg }}
                 >
                   {round.matches.map((match) => (
                     <div
@@ -260,7 +265,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                   <ConnectorSVG
                     fromCount={matchCount}
                     nextCount={nextRound.matches.length}
-                    colHeight={colHeight}
+                    colHeight={ownColHeight}
                     accent={scheme.accent}
                   />
                 </div>
