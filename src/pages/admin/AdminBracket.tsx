@@ -575,8 +575,13 @@ const AdminBracket = () => {
                             <div
                               key={match.cell_number}
                               style={{ height: `${cellHeight}px` }}
-                              className="flex items-center px-1 py-4"
+                              className="flex flex-col justify-center px-1 py-1"
                             >
+                              {/* Phase label — repeated per cell so it stays visible while scrolling a tall column */}
+                              <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-300 pl-8 mb-0.5">
+                                {roundLabel(round.round_number, totalRounds, firstRoundIsExtra)}
+                              </div>
+                              <div className="flex items-center">
                               {/* Cell number badge */}
                               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mr-1 ${
                                 isByeDone ? 'bg-amber-400 text-white' :
@@ -904,6 +909,7 @@ const AdminBracket = () => {
                                     🏆 {slotA?.slot_winner ? slotA?.team_name : slotB?.team_name}
                                   </div>
                                 )}
+                              </div>
                               </div>
                             </div>
                           );

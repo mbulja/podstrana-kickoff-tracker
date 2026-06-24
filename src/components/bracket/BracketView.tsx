@@ -259,9 +259,13 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                   {round.matches.map((match) => (
                     <div
                       key={match.cell_number}
-                      className="flex items-center justify-center px-1 py-4"
+                      className="flex flex-col items-center justify-center px-1 py-1"
                       style={{ height: `${matchHeight}px` }}
                     >
+                      {/* Phase label — repeated per cell so it stays visible while scrolling a tall column */}
+                      <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-300 mb-1">
+                        {roundName(round.round_number, totalRounds, firstRoundIsExtra)}
+                      </div>
                       <MatchCard
                         match={match}
                         isLast={isLast}

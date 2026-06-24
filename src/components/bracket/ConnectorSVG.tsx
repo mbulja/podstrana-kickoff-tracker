@@ -33,7 +33,16 @@ const ConnectorSVG: React.FC<ConnectorSVGProps> = ({ fromCount, nextCount, colHe
           if (targetIdx == null || targetIdx < 0) return null;
           const y1 = fromMatchHeight * (mi + 0.5);
           const y2 = fromMatchHeight * (targetIdx + 0.5);
-          return <line key={mi} x1={0} y1={y1} x2={W} y2={y2} stroke={accent} strokeWidth={1.5} />;
+          // Right-angle elbow (horizontal-vertical-horizontal), same convention as the
+          // standard merge below — a straight diagonal is hard to trace visually when
+          // rows aren't aligned (e.g. two prelim winners meeting, or a distant target).
+          if (y1 === y2) {
+            return <line key={mi} x1={0} y1={y1} x2={W} y2={y2} stroke={accent} strokeWidth={1.5} />;
+          }
+          return (
+            <path key={mi} d={`M 0,${y1} H ${W / 2} V ${y2} H ${W}`}
+              stroke={accent} strokeWidth={1.5} fill="none" strokeLinecap="round" />
+          );
         })}
       </svg>
     );
