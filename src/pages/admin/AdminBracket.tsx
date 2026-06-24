@@ -168,20 +168,24 @@ const AdminBracket = () => {
     m => m.slot_b?.slot_status === 'bye' || m.slot_b?.slot_status === 'bye_done'
   ).length ?? 0;
 
-  // Anchor height to the densest round — avoids tiny cells when round 1 is a small preliminary
-  const maxMatchCount = Math.max(...(bracketData?.rounds?.map(r => r.matches.length) ?? [1]));
-  const totalHeight = maxMatchCount * ROW_HEIGHT;
-
   // Preliminary round exists when round 1 has fewer cells than round 2 — which prelim
   // cell feeds which round-2 cell is an explicit admin choice (linkPrelimCell), not a
   // fixed rule, so reorder both rounds for display: linked pairs first (lined up
-  // row-for-row), then unlinked cells after.
+  // with their actual source row(s)), then unlinked cells after.
   const firstRoundIsExtra = totalRounds > 1 && (bracketData?.rounds[0]?.matches.length ?? 0) < (bracketData?.rounds[1]?.matches.length ?? 0);
   const prelimMatches = firstRoundIsExtra ? bracketData!.rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? bracketData!.rounds[1].matches : [];
-  const { prelimOrder, mainOrder, linkedCount, targetRowIndices } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, linkedCount, mainRowSpans, mainRowCenters, targetRowCenters } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], linkedCount: 0, targetRowIndices: [] as number[] };
+    : { prelimOrder: [], mainOrder: [], linkedCount: 0, mainRowSpans: [] as number[], mainRowCenters: [] as number[], targetRowCenters: [] as number[] };
+
+  // Anchor height to the densest round — avoids tiny cells when round 1 is a small
+  // preliminary. A two-prelim-merge cell in round 2 spans 2 row-height units, so its
+  // round's true height is the sum of mainRowSpans, not just its cell count.
+  const mainRowUnitTotal = mainRowSpans.reduce((s, x) => s + x, 0);
+  const maxMatchCount = Math.max(...(bracketData?.rounds?.map(r => r.matches.length) ?? [1]), mainRowUnitTotal);
+  const totalHeight = maxMatchCount * ROW_HEIGHT;
+
   const displayRounds: BracketRound[] = (bracketData?.rounds ?? []).map((round, idx) => {
     if (!firstRoundIsExtra) return round;
     if (idx === 0) return { ...round, matches: prelimOrder };
@@ -516,13 +520,17 @@ const AdminBracket = () => {
                 const scheme = getStage(fromEnd, isPrelim);
 
                 const matchCount = round.matches.length;
-                // The pretkolo column is shorter than the shared totalHeight (it
-                // has fewer cells than the main-bracket round) — give it its own
-                // natural height and keep ROW_HEIGHT per cell so its rows line up
-                // exactly with the same row index in the next (main bracket) column,
-                // instead of being stretched to fill the shared totalHeight.
-                const ownColumnHeight = isPrelim ? matchCount * ROW_HEIGHT : totalHeight;
-                const cellHeight = isPrelim ? ROW_HEIGHT : totalHeight / matchCount;
+                // The pretkolo column is shorter than the shared totalHeight (it has
+                // fewer cells than the main-bracket round) — give it its own natural
+                // height (ROW_HEIGHT per cell). The main-bracket round right after it
+                // may contain two-prelim-merge cells spanning 2 row-height units, so
+                // its own natural height comes from mainRowUnitTotal, not cell count.
+                const ownColumnHeight = isPrelim
+                  ? matchCount * ROW_HEIGHT
+                  : isExpansionRound
+                  ? mainRowUnitTotal * ROW_HEIGHT
+                  : totalHeight;
+                const uniformCellHeight = isPrelim ? ROW_HEIGHT : totalHeight / matchCount;
                 const nextRound = displayRounds[roundIdx + 1];
 
                 return (
@@ -542,7 +550,8 @@ const AdminBracket = () => {
                         className="flex flex-col w-full rounded-lg overflow-hidden"
                         style={{ height: `${ownColumnHeight}px`, backgroundColor: scheme.colBg }}
                       >
-                        {round.matches.map((match) => {
+                        {round.matches.map((match, matchIdx) => {
+                          const cellHeight = isExpansionRound ? mainRowSpans[matchIdx] * ROW_HEIGHT : uniformCellHeight;
                           const slotA = match.slot_a;
                           const slotB = match.slot_b;
                           const isAssigned = !!slotA?.match_id;
@@ -926,7 +935,9 @@ const AdminBracket = () => {
                           nextCount={nextRound.matches.length}
                           colHeight={ownColumnHeight}
                           accent={scheme.accent}
-                          targetRowIndices={isPrelim ? targetRowIndices : undefined}
+                          rowHeightPx={ROW_HEIGHT}
+                          fromRowCenters={isExpansionRound ? mainRowCenters : undefined}
+                          targetRowCenters={isPrelim ? targetRowCenters : undefined}
                         />
                       </div>
                     )}

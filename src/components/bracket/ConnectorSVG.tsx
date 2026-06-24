@@ -1,41 +1,46 @@
 import React from 'react';
 
 interface ConnectorSVGProps {
+  /** Number of source cells — drives standard merge pairing (floor(fromCount/2) pairs). */
   fromCount: number;
+  /** Number of target cells — decides expansion (1:1/2:1) vs. standard merge (2:1) branch. */
   nextCount: number;
+  /** Total SVG height in px — must equal the source column's full rendered height. */
   colHeight: number;
   accent: string;
+  /** Pixel height of one row-height unit (the same constant used to size every cell). */
+  rowHeightPx: number;
+  /** Y-center (row-height units) of each source row. Defaults to uniform i + 0.5 — pass this when the source column has non-uniform row spans (e.g. it contains a two-prelim-merge cell). */
+  fromRowCenters?: number[];
   /**
-   * For the 1:1 expansion case (nextCount > fromCount): maps each source row i
-   * to the destination row it connects to. Defaults to i -> i. Two different
-   * source rows may map to the SAME destination row (two prelim winners meeting
-   * in one main-bracket cell) — both lines simply converge there.
+   * Expansion case only (nextCount > fromCount): the destination Y-center
+   * (row-height units) each source row connects to. Two different source
+   * rows may share the same value (two prelim winners meeting in one
+   * main-bracket cell) — both lines simply converge there.
    */
-  targetRowIndices?: number[];
+  targetRowCenters?: number[];
 }
 
 // SVG connector drawn between two rounds.
-const ConnectorSVG: React.FC<ConnectorSVGProps> = ({ fromCount, nextCount, colHeight, accent, targetRowIndices }) => {
+const ConnectorSVG: React.FC<ConnectorSVGProps> = ({
+  fromCount, nextCount, colHeight, accent, rowHeightPx, fromRowCenters, targetRowCenters,
+}) => {
   const W = 28;
-  const fromMatchHeight = colHeight / fromCount;
+  const centers = fromRowCenters ?? Array.from({ length: fromCount }, (_, i) => i + 0.5);
 
-  // Preliminary -> main bracket expansion: the caller sizes both this column
-  // and the next one with the SAME per-row height (ROW_HEIGHT), just a
-  // different total row count, so fromMatchHeight is also the next column's
-  // true row height — reused for y2 instead of re-deriving it from colHeight
-  // (which here is THIS column's own — shorter — height, not the next one's).
+  // Preliminary -> main bracket expansion: each source row connects to an
+  // explicit target Y-center (usually its own row, but two prelim winners
+  // meeting share the same target). Right-angle elbow when rows don't align —
+  // a straight diagonal is hard to trace visually.
   if (nextCount > fromCount) {
-    const lineCount = targetRowIndices ? targetRowIndices.length : fromCount;
+    const lineCount = targetRowCenters ? targetRowCenters.length : fromCount;
     return (
       <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
         {Array.from({ length: lineCount }, (_, mi) => {
-          const targetIdx = targetRowIndices ? targetRowIndices[mi] : mi;
-          if (targetIdx == null || targetIdx < 0) return null;
-          const y1 = fromMatchHeight * (mi + 0.5);
-          const y2 = fromMatchHeight * (targetIdx + 0.5);
-          // Right-angle elbow (horizontal-vertical-horizontal), same convention as the
-          // standard merge below — a straight diagonal is hard to trace visually when
-          // rows aren't aligned (e.g. two prelim winners meeting, or a distant target).
+          const targetCenter = targetRowCenters ? targetRowCenters[mi] : centers[mi];
+          if (targetCenter == null) return null;
+          const y1 = rowHeightPx * centers[mi];
+          const y2 = rowHeightPx * targetCenter;
           if (y1 === y2) {
             return <line key={mi} x1={0} y1={y1} x2={W} y2={y2} stroke={accent} strokeWidth={1.5} />;
           }
@@ -48,15 +53,17 @@ const ConnectorSVG: React.FC<ConnectorSVGProps> = ({ fromCount, nextCount, colHe
     );
   }
 
-  // Normal bracket: pairs merge into next round cells
+  // Standard bracket: pairs of source rows merge into one target row, centered
+  // at the midpoint of their actual Y-centers (not assumed uniform spacing —
+  // a source row may itself be a wider two-prelim-merge row).
   const pairCount = Math.floor(fromCount / 2);
 
   return (
     <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
       {Array.from({ length: pairCount }, (_, k) => {
-        const topY    = fromMatchHeight * (2 * k + 0.5);
-        const bottomY = fromMatchHeight * (2 * k + 1.5);
-        const midY    = fromMatchHeight * (2 * k + 1);
+        const topY    = rowHeightPx * centers[2 * k];
+        const bottomY = rowHeightPx * centers[2 * k + 1];
+        const midY    = (topY + bottomY) / 2;
         return (
           <g key={k}>
             <path d={`M 0,${topY} H ${W / 2} V ${midY}`} stroke={accent} strokeWidth={1.5} fill="none" strokeLinecap="round" />
@@ -67,8 +74,8 @@ const ConnectorSVG: React.FC<ConnectorSVGProps> = ({ fromCount, nextCount, colHe
       })}
       {fromCount % 2 === 1 && (
         <line
-          x1={0} y1={fromMatchHeight * (fromCount - 0.5)}
-          x2={W} y2={fromMatchHeight * (fromCount - 0.5)}
+          x1={0} y1={rowHeightPx * centers[fromCount - 1]}
+          x2={W} y2={rowHeightPx * centers[fromCount - 1]}
           stroke={accent} strokeWidth={1.5}
         />
       )}

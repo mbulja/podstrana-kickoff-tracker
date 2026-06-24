@@ -16,8 +16,14 @@ export interface PrelimDisplayOrder<TMatch> {
   /** Main-bracket-round matches, in display order: link targets first, then pure direct-entry cells. A cell appears once even if two different prelim cells link into it (two prelim winners meeting). */
   mainOrder: TMatch[];
   linkedCount: number;
-  /** For each row in prelimOrder (only the first `linkedCount` rows are linked), the row index it connects to in mainOrder. */
-  targetRowIndices: number[];
+  /** Row-height-unit Y-center of every prelim row (uniform, i + 0.5). */
+  prelimRowCenters: number[];
+  /** Row-height-unit Y-center of every row in mainOrder — a two-prelim-merge cell sits centered between its two source rows, so this is NOT uniform. */
+  mainRowCenters: number[];
+  /** Row-height-unit SPAN of every row in mainOrder: 1 normally, 2 when two prelim winners meet there (so it visually occupies the space of both source rows). */
+  mainRowSpans: number[];
+  /** For each of the first `linkedCount` rows of prelimOrder: the mainRowCenters value it connects to. */
+  targetRowCenters: number[];
 }
 
 function findBySlotId<TMatch extends LinkableMatch>(matches: TMatch[], slotId: number): TMatch | undefined {
@@ -26,14 +32,17 @@ function findBySlotId<TMatch extends LinkableMatch>(matches: TMatch[], slotId: n
 
 /**
  * Reorders a (prelim round, main-bracket round) pair so that admin-linked cells
- * line up row-for-row in display order, instead of relying on raw position —
- * which prelim cell feeds which main-bracket cell (and which of its two slots)
- * is an explicit admin choice (see linkPrelimCell), not implied by row index.
+ * line up with each other in display order, and computes each row's vertical
+ * position in row-height units — which prelim cell feeds which main-bracket
+ * cell (and which of its two slots) is an explicit admin choice (see
+ * linkPrelimCell), not implied by row index.
  *
  * A main-bracket cell can be linked from TWO different prelim cells at once
- * (one per slot) when two prelim winners are meant to meet each other directly,
- * with nobody waiting for them — that cell is de-duplicated to a single row,
- * fed by both prelim rows (see targetRowIndices).
+ * (one per slot) when two prelim winners are meant to meet each other
+ * directly, with nobody waiting — that cell is de-duplicated to a single row
+ * that spans 2 row-height units, centered between its two source rows
+ * (matching the standard bracket merge convention), instead of sitting level
+ * with just one of them.
  */
 export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
   prelimMatches: TMatch[],
@@ -52,24 +61,52 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
 
   const linkedPrelimSlotIds = new Set(linkedPairs.map(p => p.prelimMatch.slot_a.slot_id));
 
-  // De-duplicate target cells (two prelim links may point at the same cell's two slots).
-  const seenCellNumbers = new Set<number>();
+  // De-duplicate target cells (two prelim links may point at the same cell's
+  // two slots), counting how many prelim rows feed each — 1 or 2.
   const dedupedTargets: TMatch[] = [];
+  const sourceCountByCellNumber = new Map<number, number>();
   for (const pair of linkedPairs) {
-    if (seenCellNumbers.has(pair.targetMatch.cell_number)) continue;
-    seenCellNumbers.add(pair.targetMatch.cell_number);
-    dedupedTargets.push(pair.targetMatch);
+    const cn = pair.targetMatch.cell_number;
+    if (!sourceCountByCellNumber.has(cn)) {
+      sourceCountByCellNumber.set(cn, 0);
+      dedupedTargets.push(pair.targetMatch);
+    }
+    sourceCountByCellNumber.set(cn, sourceCountByCellNumber.get(cn)! + 1);
   }
 
-  const targetRowIndices = linkedPairs.map(
-    pair => dedupedTargets.findIndex(m => m.cell_number === pair.targetMatch.cell_number)
-  );
+  const pureDirect = mainMatches.filter(m => !sourceCountByCellNumber.has(m.cell_number));
+  const mainOrder = [...dedupedTargets, ...pureDirect];
+  const mainRowSpans = mainOrder.map(m => sourceCountByCellNumber.get(m.cell_number) ?? 1);
+
+  // Cumulative layout: each row's center sits halfway through its own span,
+  // right after all preceding rows' spans — a 2-span row therefore centers
+  // exactly between where its two 1-unit source rows would be.
+  let cumulative = 0;
+  const mainRowCenters: number[] = [];
+  const centerByCellNumber = new Map<number, number>();
+  for (let i = 0; i < mainOrder.length; i++) {
+    const span = mainRowSpans[i];
+    const center = cumulative + span / 2;
+    mainRowCenters.push(center);
+    centerByCellNumber.set(mainOrder[i].cell_number, center);
+    cumulative += span;
+  }
+
+  const prelimOrder = [
+    ...linkedPairs.map(p => p.prelimMatch),
+    ...prelimMatches.filter(m => !linkedPrelimSlotIds.has(m.slot_a.slot_id)),
+  ];
+  const prelimRowCenters = prelimOrder.map((_, i) => i + 0.5);
+  const targetRowCenters = linkedPairs.map(pair => centerByCellNumber.get(pair.targetMatch.cell_number)!);
 
   return {
-    prelimOrder: [...linkedPairs.map(p => p.prelimMatch), ...prelimMatches.filter(m => !linkedPrelimSlotIds.has(m.slot_a.slot_id))],
-    mainOrder: [...dedupedTargets, ...mainMatches.filter(m => !seenCellNumbers.has(m.cell_number))],
+    prelimOrder,
+    mainOrder,
     linkedCount: linkedPairs.length,
-    targetRowIndices,
+    prelimRowCenters,
+    mainRowCenters,
+    mainRowSpans,
+    targetRowCenters,
   };
 }
 

@@ -202,17 +202,21 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
   const totalRounds = rounds.length;
   const firstRoundIsExtra = rounds.length > 1 && rounds[0].matches.length < rounds[1].matches.length;
   const ROW_HEIGHT = 150;
-  const maxMatchCount = Math.max(...rounds.map(r => r.matches.length));
-  const colHeight = maxMatchCount * ROW_HEIGHT;
 
   // Which prelim cell feeds which main-bracket cell is an explicit admin choice
-  // (linkPrelimCell), not implied by row index — reorder both rounds for display
-  // so linked pairs line up row-for-row, with unlinked cells trailing after.
+  // (linkPrelimCell), not implied by row index — reorder both rounds for display.
+  // A cell fed by two different prelim winners spans 2 row-height units, centered
+  // between its two source rows (mainRowCenters/mainRowSpans below).
   const prelimMatches = firstRoundIsExtra ? rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? rounds[1].matches : [];
-  const { prelimOrder, mainOrder, targetRowIndices } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, mainRowSpans, mainRowCenters, targetRowCenters } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], targetRowIndices: [] as number[] };
+    : { prelimOrder: [], mainOrder: [], mainRowSpans: [] as number[], mainRowCenters: [] as number[], targetRowCenters: [] as number[] };
+
+  const mainRowUnitTotal = mainRowSpans.reduce((s, x) => s + x, 0);
+  const maxMatchCount = Math.max(...rounds.map(r => r.matches.length), mainRowUnitTotal);
+  const colHeight = maxMatchCount * ROW_HEIGHT;
+
   const displayRounds: BracketRound[] = rounds.map((round, idx) => {
     if (!firstRoundIsExtra) return round;
     if (idx === 0) return { ...round, matches: prelimOrder };
@@ -233,8 +237,12 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
           // it its own natural height (ROW_HEIGHT per cell) instead of stretching
           // it to the shared colHeight, so its rows align with the same row index
           // in the main-bracket column right next to it.
-          const ownColHeight = isPrelim ? matchCount * ROW_HEIGHT : colHeight;
-          const matchHeight = isPrelim ? ROW_HEIGHT : colHeight / matchCount;
+          const ownColHeight = isPrelim
+            ? matchCount * ROW_HEIGHT
+            : isExpansionRound
+            ? mainRowUnitTotal * ROW_HEIGHT
+            : colHeight;
+          const uniformMatchHeight = isPrelim ? ROW_HEIGHT : colHeight / matchCount;
           const scheme = getStage(fromEnd, isPrelim);
 
           const nextRound = displayRounds[roundIdx + 1];
@@ -256,11 +264,11 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                   className="flex flex-col rounded-lg overflow-hidden"
                   style={{ height: `${ownColHeight}px`, backgroundColor: scheme.colBg }}
                 >
-                  {round.matches.map((match) => (
+                  {round.matches.map((match, matchIdx) => (
                     <div
                       key={match.cell_number}
                       className="flex flex-col items-center justify-center px-1 py-1"
-                      style={{ height: `${matchHeight}px` }}
+                      style={{ height: `${isExpansionRound ? mainRowSpans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
                       {/* Phase label — repeated per cell so it stays visible while scrolling a tall column */}
                       <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-300 mb-1">
@@ -288,7 +296,9 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                     nextCount={nextRound.matches.length}
                     colHeight={ownColHeight}
                     accent={scheme.accent}
-                    targetRowIndices={isPrelim ? targetRowIndices : undefined}
+                    rowHeightPx={ROW_HEIGHT}
+                    fromRowCenters={isExpansionRound ? mainRowCenters : undefined}
+                    targetRowCenters={isPrelim ? targetRowCenters : undefined}
                   />
                 </div>
               )}
