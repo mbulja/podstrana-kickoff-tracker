@@ -69,8 +69,9 @@ const MatchCard: React.FC<{
   isLast: boolean;
   accentColor: string;
   onClick?: (matchId: number) => void;
-  linkingPrelimMatch?: BracketMatch;
-}> = ({ match, isLast, accentColor, onClick, linkingPrelimMatch }) => {
+  linkingPrelimMatchA?: BracketMatch;
+  linkingPrelimMatchB?: BracketMatch;
+}> = ({ match, isLast, accentColor, onClick, linkingPrelimMatchA, linkingPrelimMatchB }) => {
   const { slot_a, slot_b } = match;
   const isLive = slot_a?.match_status === 'uživo';
   const isDone = slot_a?.match_status === 'odigrano';
@@ -123,7 +124,7 @@ const MatchCard: React.FC<{
       )}
       {!slot_a?.match_id && (
         <div className="bg-gray-50 text-gray-400 text-xs px-3 py-1">
-          {linkingPrelimMatch && !slot_a?.team_name ? `⏳ Čeka pobjednika pretkola #${linkingPrelimMatch.cell_number}` : 'Čeka se pobjednika'}
+          {(linkingPrelimMatchA || linkingPrelimMatchB) ? 'Čeka pobjednika/e pretkola' : 'Čeka se pobjednika'}
         </div>
       )}
 
@@ -137,7 +138,7 @@ const MatchCard: React.FC<{
             !slot_a?.team_name ? 'text-gray-400 italic' :
             slot_a?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800'
           }`}>
-            {slot_a?.team_name ?? 'TBD'}
+            {slot_a?.team_name ?? (linkingPrelimMatchA ? `⏳ Pretkolo #${linkingPrelimMatchA.cell_number}` : 'TBD')}
           </span>
         </div>
         {hasScore && slot_a?.slot_score !== null && slot_a?.slot_score !== undefined && (
@@ -162,7 +163,7 @@ const MatchCard: React.FC<{
             !slot_b?.team_name ? 'text-gray-400 italic' :
             slot_b?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800'
           }`}>
-            {slot_b?.team_name ?? 'TBD'}
+            {slot_b?.team_name ?? (linkingPrelimMatchB ? `⏳ Pretkolo #${linkingPrelimMatchB.cell_number}` : 'TBD')}
           </span>
         </div>
         {hasScore && slot_b?.slot_score !== null && slot_b?.slot_score !== undefined && (
@@ -209,9 +210,9 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
   // so linked pairs line up row-for-row, with unlinked cells trailing after.
   const prelimMatches = firstRoundIsExtra ? rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? rounds[1].matches : [];
-  const { prelimOrder, mainOrder } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, targetRowIndices } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [] };
+    : { prelimOrder: [], mainOrder: [], targetRowIndices: [] as number[] };
   const displayRounds: BracketRound[] = rounds.map((round, idx) => {
     if (!firstRoundIsExtra) return round;
     if (idx === 0) return { ...round, matches: prelimOrder };
@@ -266,7 +267,8 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                         isLast={isLast}
                         accentColor={scheme.accent}
                         onClick={onMatchClick}
-                        linkingPrelimMatch={isExpansionRound ? findLinkingPrelimMatch(prelimMatches, match.slot_a.slot_id) : undefined}
+                        linkingPrelimMatchA={isExpansionRound ? findLinkingPrelimMatch(prelimMatches, match.slot_a.slot_id) : undefined}
+                        linkingPrelimMatchB={isExpansionRound && match.slot_b ? findLinkingPrelimMatch(prelimMatches, match.slot_b.slot_id) : undefined}
                       />
                     </div>
                   ))}
@@ -282,6 +284,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                     nextCount={nextRound.matches.length}
                     colHeight={ownColHeight}
                     accent={scheme.accent}
+                    targetRowIndices={isPrelim ? targetRowIndices : undefined}
                   />
                 </div>
               )}

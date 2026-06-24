@@ -179,19 +179,28 @@ const AdminBracket = () => {
   const firstRoundIsExtra = totalRounds > 1 && (bracketData?.rounds[0]?.matches.length ?? 0) < (bracketData?.rounds[1]?.matches.length ?? 0);
   const prelimMatches = firstRoundIsExtra ? bracketData!.rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? bracketData!.rounds[1].matches : [];
-  const { prelimOrder, mainOrder, linkedCount } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, linkedCount, targetRowIndices } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], linkedCount: 0 };
+    : { prelimOrder: [], mainOrder: [], linkedCount: 0, targetRowIndices: [] as number[] };
   const displayRounds: BracketRound[] = (bracketData?.rounds ?? []).map((round, idx) => {
     if (!firstRoundIsExtra) return round;
     if (idx === 0) return { ...round, matches: prelimOrder };
     if (idx === 1) return { ...round, matches: mainOrder };
     return round;
   });
+  // Each prelim cell links to a SPECIFIC slot (A or B) of a target cell — two
+  // different prelim cells may each link to a different slot of the SAME
+  // target cell, meaning their winners meet directly with nobody waiting.
   const linkedTargetSlotIds = new Set(prelimMatches.map(m => m.slot_a.links_to_slot_id).filter((id): id is number => !!id));
-  const availableLinkTargets = mainMatches.filter(
-    m => !m.slot_a.team_id && !m.slot_a.match_id && !linkedTargetSlotIds.has(m.slot_a.slot_id)
-  );
+  const availableLinkTargets: { slotId: number; cellNumber: number; isSecondPrelim: boolean }[] = [];
+  for (const m of mainMatches) {
+    if (!m.slot_a.team_id && !m.slot_a.match_id && !linkedTargetSlotIds.has(m.slot_a.slot_id)) {
+      availableLinkTargets.push({ slotId: m.slot_a.slot_id, cellNumber: m.cell_number, isSecondPrelim: !!m.slot_b && linkedTargetSlotIds.has(m.slot_b.slot_id) });
+    }
+    if (m.slot_b && !m.slot_b.team_id && !m.slot_b.match_id && !linkedTargetSlotIds.has(m.slot_b.slot_id)) {
+      availableLinkTargets.push({ slotId: m.slot_b.slot_id, cellNumber: m.cell_number, isSecondPrelim: linkedTargetSlotIds.has(m.slot_a.slot_id) });
+    }
+  }
 
   const createStructureMutation = useMutation({
     mutationFn: () => apiClient.post(api.admin.createBracketStructure(), {
@@ -542,17 +551,24 @@ const AdminBracket = () => {
                           const isLive = slotA?.match_status === 'uživo';
                           const isDone = slotA?.match_status === 'odigrano';
                           const canToggleBye = isFirstRound && !isAssigned && !slotA?.team_id;
-                          // Round-2 cell that some prelim cell has been explicitly linked to (admin choice).
-                          const linkingPrelimMatch = isExpansionRound ? findLinkingPrelimMatch(prelimMatches, slotA.slot_id) : undefined;
-                          const isLinkTarget = !!linkingPrelimMatch;
-                          // Prelim cell's own chosen target (if already linked).
+                          // Round-2 slots: each may independently be linked from a different prelim cell
+                          // (two prelim winners can be made to meet directly, one per slot).
+                          const linkingPrelimMatchA = isExpansionRound ? findLinkingPrelimMatch(prelimMatches, slotA.slot_id) : undefined;
+                          const linkingPrelimMatchB = isExpansionRound && slotB ? findLinkingPrelimMatch(prelimMatches, slotB.slot_id) : undefined;
+                          const isLinkTarget = !!linkingPrelimMatchA || !!linkingPrelimMatchB;
+                          // Prelim cell's own chosen target (if already linked) — could be either slot of the target cell.
                           const linkedTargetMatch = isPrelim
-                            ? mainMatches.find(m => m.slot_a.slot_id === slotA.links_to_slot_id)
+                            ? mainMatches.find(m => m.slot_a.slot_id === slotA.links_to_slot_id || m.slot_b?.slot_id === slotA.links_to_slot_id)
                             : undefined;
                           const showMatchAssignUI = (isFirstRound || (isExpansionRound && !isLinkTarget)) && !isAssigned && !isByeCell;
                           const pendingMatchAssignment = assignments[slotA?.slot_id];
                           const pendingByeAssignment = byeAssignments[slotA?.slot_id];
-                          const pendingWaitingAssignment = byeAssignments[slotB?.slot_id];
+                          // The "open" slot of a link-target cell needs a directly-assigned waiting
+                          // team — that's whichever slot ISN'T itself a prelim link target.
+                          const needsWaitingTeamA = isExpansionRound && !linkingPrelimMatchA && isLinkTarget && !slotA?.team_id;
+                          const needsWaitingTeamB = isExpansionRound && !linkingPrelimMatchB && isLinkTarget && !slotB?.team_id;
+                          const pendingWaitingAssignmentA = byeAssignments[slotA?.slot_id];
+                          const pendingWaitingAssignmentB = byeAssignments[slotB?.slot_id];
                           const pendingLinkAssignment = linkAssignments[slotA?.slot_id];
 
                           return (
@@ -636,7 +652,7 @@ const AdminBracket = () => {
                                       <span className={`text-sm truncate ${
                                         slotA?.team_name ? (slotA?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
                                       }`}>
-                                        {slotA?.team_name ?? (linkingPrelimMatch ? `⏳ Čeka pobjednika pretkola #${linkingPrelimMatch.cell_number}` : 'TBD')}
+                                        {slotA?.team_name ?? (linkingPrelimMatchA ? `⏳ Čeka pobjednika pretkola #${linkingPrelimMatchA.cell_number}` : 'TBD')}
                                       </span>
                                       {(isLive || isDone) && slotA?.slot_score !== null && slotA?.slot_score !== undefined && (
                                         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -653,7 +669,7 @@ const AdminBracket = () => {
                                       <span className={`text-sm truncate ${
                                         slotB?.team_name ? (slotB?.slot_winner ? 'font-bold text-green-700' : 'font-medium text-gray-800') : 'text-gray-400 italic'
                                       }`}>
-                                        {slotB?.team_name ?? 'TBD'}
+                                        {slotB?.team_name ?? (linkingPrelimMatchB ? `⏳ Čeka pobjednika pretkola #${linkingPrelimMatchB.cell_number}` : 'TBD')}
                                       </span>
                                       {(isLive || isDone) && slotB?.slot_score !== null && slotB?.slot_score !== undefined && (
                                         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -782,12 +798,12 @@ const AdminBracket = () => {
                                   </div>
                                 )}
 
-                                {/* Assign waiting team — cell some prelim cell has been linked to (slot A is auto-filled later, slot B waits) */}
-                                {isLinkTarget && !slotB?.team_id && (
+                                {/* Assign waiting team on whichever slot is NOT itself a prelim link target */}
+                                {needsWaitingTeamA && (
                                   <div className="border-t border-dashed p-2 bg-orange-50">
                                     <Select
-                                      onValueChange={v => setByeAssignments(prev => ({ ...prev, [slotB?.slot_id]: parseInt(v) }))}
-                                      value={pendingWaitingAssignment?.toString() ?? ''}
+                                      onValueChange={v => setByeAssignments(prev => ({ ...prev, [slotA?.slot_id]: parseInt(v) }))}
+                                      value={pendingWaitingAssignmentA?.toString() ?? ''}
                                     >
                                       <SelectTrigger className="h-7 text-xs border-orange-200">
                                         <SelectValue placeholder="Odaberi ekipu koja čeka..." />
@@ -800,7 +816,34 @@ const AdminBracket = () => {
                                         ))}
                                       </SelectContent>
                                     </Select>
-                                    {pendingWaitingAssignment && (
+                                    {pendingWaitingAssignmentA && (
+                                      <Button size="sm"
+                                        className="w-full h-6 text-xs mt-1 bg-orange-500 hover:bg-orange-600"
+                                        onClick={() => handleByeAssign(slotA?.slot_id)}
+                                        disabled={assignByeTeamMutation.isPending}>
+                                        Potvrdi — čeka pobjednika pretkola
+                                      </Button>
+                                    )}
+                                  </div>
+                                )}
+                                {needsWaitingTeamB && (
+                                  <div className="border-t border-dashed p-2 bg-orange-50">
+                                    <Select
+                                      onValueChange={v => setByeAssignments(prev => ({ ...prev, [slotB?.slot_id]: parseInt(v) }))}
+                                      value={pendingWaitingAssignmentB?.toString() ?? ''}
+                                    >
+                                      <SelectTrigger className="h-7 text-xs border-orange-200">
+                                        <SelectValue placeholder="Odaberi ekipu koja čeka..." />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {(allTeams as any[]).map((t: any) => (
+                                          <SelectItem key={t.team_id} value={t.team_id.toString()}>
+                                            {t.team_name}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    {pendingWaitingAssignmentB && (
                                       <Button size="sm"
                                         className="w-full h-6 text-xs mt-1 bg-orange-500 hover:bg-orange-600"
                                         onClick={() => handleByeAssign(slotB?.slot_id)}
@@ -835,9 +878,9 @@ const AdminBracket = () => {
                                             <SelectValue placeholder="Poveži s ćelijom prvog kola..." />
                                           </SelectTrigger>
                                           <SelectContent>
-                                            {availableLinkTargets.map(m => (
-                                              <SelectItem key={m.slot_a.slot_id} value={m.slot_a.slot_id.toString()}>
-                                                Ćelija #{m.cell_number}
+                                            {availableLinkTargets.map(t => (
+                                              <SelectItem key={t.slotId} value={t.slotId.toString()}>
+                                                Ćelija #{t.cellNumber}{t.isSecondPrelim ? ' — sastaju se dva pobjednika pretkola' : ''}
                                               </SelectItem>
                                             ))}
                                           </SelectContent>
@@ -877,6 +920,7 @@ const AdminBracket = () => {
                           nextCount={nextRound.matches.length}
                           colHeight={ownColumnHeight}
                           accent={scheme.accent}
+                          targetRowIndices={isPrelim ? targetRowIndices : undefined}
                         />
                       </div>
                     )}

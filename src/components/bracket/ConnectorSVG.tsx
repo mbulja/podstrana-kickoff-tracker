@@ -5,23 +5,35 @@ interface ConnectorSVGProps {
   nextCount: number;
   colHeight: number;
   accent: string;
+  /**
+   * For the 1:1 expansion case (nextCount > fromCount): maps each source row i
+   * to the destination row it connects to. Defaults to i -> i. Two different
+   * source rows may map to the SAME destination row (two prelim winners meeting
+   * in one main-bracket cell) — both lines simply converge there.
+   */
+  targetRowIndices?: number[];
 }
 
 // SVG connector drawn between two rounds.
-const ConnectorSVG: React.FC<ConnectorSVGProps> = ({ fromCount, nextCount, colHeight, accent }) => {
+const ConnectorSVG: React.FC<ConnectorSVGProps> = ({ fromCount, nextCount, colHeight, accent, targetRowIndices }) => {
   const W = 28;
   const fromMatchHeight = colHeight / fromCount;
 
-  // Preliminary -> main bracket expansion: the caller sizes this column's
-  // colHeight to fromCount * ROW_HEIGHT (its own natural height, not the
-  // page's shared height), so each row here lines up exactly with the same
-  // row in the next column — a plain 1:1 horizontal line per cell.
+  // Preliminary -> main bracket expansion: the caller sizes both this column
+  // and the next one with the SAME per-row height (ROW_HEIGHT), just a
+  // different total row count, so fromMatchHeight is also the next column's
+  // true row height — reused for y2 instead of re-deriving it from colHeight
+  // (which here is THIS column's own — shorter — height, not the next one's).
   if (nextCount > fromCount) {
+    const lineCount = targetRowIndices ? targetRowIndices.length : fromCount;
     return (
       <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
-        {Array.from({ length: fromCount }, (_, mi) => {
-          const y = fromMatchHeight * (mi + 0.5);
-          return <line key={mi} x1={0} y1={y} x2={W} y2={y} stroke={accent} strokeWidth={1.5} />;
+        {Array.from({ length: lineCount }, (_, mi) => {
+          const targetIdx = targetRowIndices ? targetRowIndices[mi] : mi;
+          if (targetIdx == null || targetIdx < 0) return null;
+          const y1 = fromMatchHeight * (mi + 0.5);
+          const y2 = fromMatchHeight * (targetIdx + 0.5);
+          return <line key={mi} x1={0} y1={y1} x2={W} y2={y2} stroke={accent} strokeWidth={1.5} />;
         })}
       </svg>
     );
