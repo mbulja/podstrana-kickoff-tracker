@@ -816,6 +816,9 @@ const AdminBracket = () => {
                                 {/* Assign waiting team on whichever slot is NOT itself a prelim link target */}
                                 {needsWaitingTeamA && (
                                   <div className="border-t border-dashed p-2 bg-orange-50">
+                                    {!isLinkTarget && (
+                                      <p className="text-[10px] font-semibold text-orange-600 uppercase tracking-wide mb-1">Ekipa 1 (gornje mjesto)</p>
+                                    )}
                                     <Select
                                       onValueChange={v => setByeAssignments(prev => ({ ...prev, [slotA?.slot_id]: parseInt(v) }))}
                                       value={pendingWaitingAssignmentA?.toString() ?? ''}
@@ -843,6 +846,9 @@ const AdminBracket = () => {
                                 )}
                                 {needsWaitingTeamB && (
                                   <div className="border-t border-dashed p-2 bg-orange-50">
+                                    {!isLinkTarget && (
+                                      <p className="text-[10px] font-semibold text-orange-600 uppercase tracking-wide mb-1">Ekipa 2 (donje mjesto)</p>
+                                    )}
                                     <Select
                                       onValueChange={v => setByeAssignments(prev => ({ ...prev, [slotB?.slot_id]: parseInt(v) }))}
                                       value={pendingWaitingAssignmentB?.toString() ?? ''}
