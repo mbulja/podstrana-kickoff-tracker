@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
@@ -14,8 +14,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import SearchableSelect from '@/components/admin/SearchableSelect';
 import { Trophy, RefreshCw, Settings, Zap, Info } from 'lucide-react';
-import ConnectorSVG from '@/components/bracket/ConnectorSVG';
-import { computePrelimDisplayOrder, findLinkingPrelimMatch, propagateRoundLayouts } from '@/components/bracket/prelimLinking';
+import ConnectorOverlay from '@/components/bracket/ConnectorOverlay';
+import { computePrelimDisplayOrder, findLinkingPrelimMatch, propagateRoundLayouts, computeBracketConnections } from '@/components/bracket/prelimLinking';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -123,6 +123,15 @@ const AdminBracket = () => {
   const [walkoverLoser, setWalkoverLoser] = useState<string>('');
   // How many bye cells the bracket requires (null = unknown / perfect bracket)
   const [expectedByes, setExpectedByes] = useState<number | null>(null);
+  // Connector lines are drawn by measuring each card's actual rendered position
+  // (ConnectorOverlay) rather than computed coordinates — robust regardless of
+  // any row-height/centering subtlety.
+  const bracketContainerRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const setCardRef = (slotId: number) => (el: HTMLDivElement | null) => {
+    if (el) cardRefs.current.set(slotId, el);
+    else cardRefs.current.delete(slotId);
+  };
 
   useEffect(() => {
     if (!localStorage.getItem('adminAuth')) navigate('/admin/login');
@@ -177,9 +186,9 @@ const AdminBracket = () => {
   const firstRoundIsExtra = totalRounds > 1 && (bracketData?.rounds[0]?.matches.length ?? 0) < (bracketData?.rounds[1]?.matches.length ?? 0);
   const prelimMatches = firstRoundIsExtra ? bracketData!.rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? bracketData!.rounds[1].matches : [];
-  const { prelimOrder, mainOrder, linkedCount, mainRowSpans, mainRowCenters, targetRowCenters, mainPairIndices } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, linkedCount, mainRowSpans, mainRowCenters, mainPairIndices } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], linkedCount: 0, mainRowSpans: [] as number[], mainRowCenters: [] as number[], targetRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
+    : { prelimOrder: [], mainOrder: [], linkedCount: 0, mainRowSpans: [] as number[], mainRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
 
   // Anchor height to the densest round — avoids tiny cells when round 1 is a small
   // preliminary. A two-prelim-merge cell in round 2 spans 2 row-height units, so its
@@ -205,6 +214,11 @@ const AdminBracket = () => {
     if (idx === 1) return { ...round, matches: mainOrder };
     return round;
   });
+  const connectorLinks = computeBracketConnections(displayRounds, firstRoundIsExtra);
+  const colorForRound = (roundNumber: number) => {
+    const isPrelimSrc = roundNumber === 1 && firstRoundIsExtra;
+    return getStage(totalRounds - roundNumber, isPrelimSrc).accent;
+  };
   // Each prelim cell links to a SPECIFIC slot (A or B) of a target cell — two
   // different prelim cells may each link to a different slot of the SAME
   // target cell, meaning their winners meet directly with nobody waiting.
@@ -520,7 +534,14 @@ const AdminBracket = () => {
           </Card>
         ) : (
           <div className="overflow-x-auto pb-4">
-            <div className="flex min-w-max items-start px-2 pt-2">
+            <div className="relative flex min-w-max items-start px-2 pt-2" ref={bracketContainerRef}>
+              <ConnectorOverlay
+                containerRef={bracketContainerRef}
+                cardRefs={cardRefs}
+                links={connectorLinks}
+                colorForRound={colorForRound}
+                measureKey={bracketData}
+              />
               {displayRounds.map((round, roundIdx) => {
                 const isFirstRound = round.round_number === 1;
                 const isLastRound = round.round_number === totalRounds;
@@ -547,7 +568,6 @@ const AdminBracket = () => {
                   ? mainRowUnitTotal * ROW_HEIGHT
                   : totalHeight;
                 const uniformCellHeight = isPrelim ? ROW_HEIGHT : totalHeight / matchCount;
-                const nextRound = displayRounds[roundIdx + 1];
 
                 return (
                   <React.Fragment key={round.round_number}>
@@ -625,6 +645,7 @@ const AdminBracket = () => {
 
                               {/* Match card */}
                               <div
+                                ref={setCardRef(slotA.slot_id)}
                                 className={`flex-1 mb-3 rounded-xl overflow-hidden shadow-sm ${
                                   isLive    ? 'shadow-red-100 shadow-md ring-2 ring-red-400' :
                                   isDone    ? 'ring-1 ring-green-200' :
@@ -946,23 +967,6 @@ const AdminBracket = () => {
                         })}
                       </div>
                     </div>
-
-                    {/* SVG connector to next round */}
-                    {nextRound && (
-                      <div className="flex flex-col">
-                        <div style={{ height: `${HEADER_H}px`, flexShrink: 0 }} />
-                        <ConnectorSVG
-                          fromCount={matchCount}
-                          nextCount={nextRound.matches.length}
-                          colHeight={ownColumnHeight}
-                          accent={scheme.accent}
-                          rowHeightPx={ROW_HEIGHT}
-                          fromRowCenters={cascadeLayout ? cascadeLayout.centers : undefined}
-                          targetRowCenters={isPrelim ? targetRowCenters : undefined}
-                          pairIndices={isExpansionRound ? mainPairIndices : undefined}
-                        />
-                      </div>
-                    )}
                   </React.Fragment>
                 );
               })}

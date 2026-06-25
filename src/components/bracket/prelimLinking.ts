@@ -22,14 +22,12 @@ export interface PrelimDisplayOrder<TMatch> {
   mainRowCenters: number[];
   /** Row-height-unit SPAN of every row in mainOrder: 1 normally, 2 when two prelim winners meet there (so it visually occupies the space of both source rows). */
   mainRowSpans: number[];
-  /** For each of the first `linkedCount` rows of prelimOrder: the mainRowCenters value it connects to. */
-  targetRowCenters: number[];
   /**
    * mainOrder has been reordered for display, but the backend still advances
    * winners by actual position (ceil(position/2) pairs into the next round) —
    * these are the TRUE pairs, as (renderIndex, renderIndex) into mainOrder, in
-   * the next round's position order. Pass to ConnectorSVG's pairIndices so the
-   * merge connector links the cells that actually merge, not adjacent rows.
+   * the next round's position order. Used by propagateRoundLayouts to derive
+   * later rounds' row spans/centers from round-1-main's (possibly irregular) ones.
    */
   mainPairIndices: [number, number][];
 }
@@ -91,12 +89,9 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
   // exactly between where its two 1-unit source rows would be.
   let cumulative = 0;
   const mainRowCenters: number[] = [];
-  const centerByCellNumber = new Map<number, number>();
   for (let i = 0; i < mainOrder.length; i++) {
     const span = mainRowSpans[i];
-    const center = cumulative + span / 2;
-    mainRowCenters.push(center);
-    centerByCellNumber.set(mainOrder[i].cell_number, center);
+    mainRowCenters.push(cumulative + span / 2);
     cumulative += span;
   }
 
@@ -105,7 +100,6 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     ...prelimMatches.filter(m => !linkedPrelimSlotIds.has(m.slot_a.slot_id)),
   ];
   const prelimRowCenters = prelimOrder.map((_, i) => i + 0.5);
-  const targetRowCenters = linkedPairs.map(pair => centerByCellNumber.get(pair.targetMatch.cell_number)!);
   const mainPairIndices = computeStandardPairIndices(mainOrder);
 
   return {
@@ -115,7 +109,6 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     prelimRowCenters,
     mainRowCenters,
     mainRowSpans,
-    targetRowCenters,
     mainPairIndices,
   };
 }
@@ -149,6 +142,57 @@ export function findLinkingPrelimMatch<TMatch extends LinkableMatch>(
   targetSlotId: number
 ): TMatch | undefined {
   return prelimMatches.find(m => m.slot_a.links_to_slot_id === targetSlotId);
+}
+
+export interface ConnectorLink {
+  sourceSlotId: number;
+  targetSlotId: number;
+  /** round_number the source slot belongs to — for the caller to pick a per-round accent color. */
+  fromRoundNumber: number;
+}
+
+/**
+ * Computes every individual connector line needed across the whole bracket,
+ * as (sourceSlotId -> targetSlotId) pairs — keyed by slot_id rather than
+ * render position, so the caller can resolve each endpoint by MEASURING the
+ * actual rendered card (getBoundingClientRect) instead of computing where it
+ * "should" be. This guarantees lines hit the real card regardless of any
+ * subtlety in row-height/centering CSS math.
+ *
+ * `rounds` should be in DISPLAY order (post `computePrelimDisplayOrder`
+ * reordering) — display order doesn't matter for this function (it reads
+ * only `position`/`links_to_slot_id`, which are display-order-independent),
+ * but the caller already has that array handy.
+ */
+export function computeBracketConnections<TMatch extends LinkableMatch>(
+  rounds: { round_number: number; matches: TMatch[] }[],
+  firstRoundIsExtra: boolean
+): ConnectorLink[] {
+  const links: ConnectorLink[] = [];
+
+  for (let i = 0; i < rounds.length - 1; i++) {
+    const fromRound = rounds[i];
+    const toRound = rounds[i + 1];
+    const isExpansion = firstRoundIsExtra && fromRound.round_number === 1;
+
+    if (isExpansion) {
+      // Preliminary -> main bracket: explicit admin-configured link per cell.
+      for (const m of fromRound.matches) {
+        const targetSlotId = m.slot_a.links_to_slot_id;
+        if (targetSlotId) links.push({ sourceSlotId: m.slot_a.slot_id, targetSlotId, fromRoundNumber: fromRound.round_number });
+      }
+    } else {
+      // Standard merge: backend pairs cells by ceil(position/2).
+      const targetByGroup = new Map<number, TMatch>();
+      for (const m of toRound.matches) targetByGroup.set(m.slot_a.position, m);
+      for (const m of fromRound.matches) {
+        const target = targetByGroup.get(Math.ceil(m.slot_a.position / 2));
+        if (target) links.push({ sourceSlotId: m.slot_a.slot_id, targetSlotId: target.slot_a.slot_id, fromRoundNumber: fromRound.round_number });
+      }
+    }
+  }
+
+  return links;
 }
 
 export interface RoundLayout {

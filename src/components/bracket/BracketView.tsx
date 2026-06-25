@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Trophy } from 'lucide-react';
-import ConnectorSVG from './ConnectorSVG';
-import { computePrelimDisplayOrder, findLinkingPrelimMatch, propagateRoundLayouts } from './prelimLinking';
+import ConnectorOverlay from './ConnectorOverlay';
+import { computePrelimDisplayOrder, findLinkingPrelimMatch, propagateRoundLayouts, computeBracketConnections } from './prelimLinking';
 
 interface BracketSlot {
   slot_id: number;
@@ -189,6 +189,9 @@ const MatchCard: React.FC<{
 };
 
 const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+
   if (!rounds || rounds.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -209,9 +212,9 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
   // between its two source rows (mainRowCenters/mainRowSpans below).
   const prelimMatches = firstRoundIsExtra ? rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? rounds[1].matches : [];
-  const { prelimOrder, mainOrder, mainRowSpans, mainRowCenters, targetRowCenters, mainPairIndices } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, mainRowSpans, mainRowCenters, mainPairIndices } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], mainRowSpans: [] as number[], mainRowCenters: [] as number[], targetRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
+    : { prelimOrder: [], mainOrder: [], mainRowSpans: [] as number[], mainRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
 
   const mainRowUnitTotal = mainRowSpans.reduce((s, x) => s + x, 0);
   const maxMatchCount = Math.max(...rounds.map(r => r.matches.length), mainRowUnitTotal);
@@ -233,9 +236,29 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
     return round;
   });
 
+  // Connector lines are drawn by measuring each card's actual rendered
+  // position (ConnectorOverlay) rather than computed coordinates — robust
+  // regardless of any row-height/centering subtlety.
+  const links = computeBracketConnections(displayRounds, firstRoundIsExtra);
+  const colorForRound = (roundNumber: number) => {
+    const isPrelimSrc = roundNumber === 1 && firstRoundIsExtra;
+    return getStage(totalRounds - roundNumber, isPrelimSrc).accent;
+  };
+  const setCardRef = (slotId: number) => (el: HTMLDivElement | null) => {
+    if (el) cardRefs.current.set(slotId, el);
+    else cardRefs.current.delete(slotId);
+  };
+
   return (
     <div className="overflow-x-auto pb-6">
-      <div className="flex min-w-max items-start px-2 pt-2">
+      <div className="relative flex min-w-max items-start px-2 pt-2" ref={containerRef}>
+        <ConnectorOverlay
+          containerRef={containerRef}
+          cardRefs={cardRefs}
+          links={links}
+          colorForRound={colorForRound}
+          measureKey={rounds}
+        />
         {displayRounds.map((round, roundIdx) => {
           const isLast = round.round_number === totalRounds;
           const isPrelim = round.round_number === 1 && firstRoundIsExtra;
@@ -258,8 +281,6 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
             : colHeight;
           const uniformMatchHeight = isPrelim ? ROW_HEIGHT : colHeight / matchCount;
           const scheme = getStage(fromEnd, isPrelim);
-
-          const nextRound = displayRounds[roundIdx + 1];
 
           return (
             <React.Fragment key={round.round_number}>
@@ -289,35 +310,20 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                       <div className="absolute top-1 left-1 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
                         {roundName(round.round_number, totalRounds, firstRoundIsExtra)}
                       </div>
-                      <MatchCard
-                        match={match}
-                        isLast={isLast}
-                        accentColor={scheme.accent}
-                        onClick={onMatchClick}
-                        linkingPrelimMatchA={isExpansionRound ? findLinkingPrelimMatch(prelimMatches, match.slot_a.slot_id) : undefined}
-                        linkingPrelimMatchB={isExpansionRound && match.slot_b ? findLinkingPrelimMatch(prelimMatches, match.slot_b.slot_id) : undefined}
-                      />
+                      <div ref={setCardRef(match.slot_a.slot_id)}>
+                        <MatchCard
+                          match={match}
+                          isLast={isLast}
+                          accentColor={scheme.accent}
+                          onClick={onMatchClick}
+                          linkingPrelimMatchA={isExpansionRound ? findLinkingPrelimMatch(prelimMatches, match.slot_a.slot_id) : undefined}
+                          linkingPrelimMatchB={isExpansionRound && match.slot_b ? findLinkingPrelimMatch(prelimMatches, match.slot_b.slot_id) : undefined}
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
-
-              {/* SVG connector to next round — spacer matches header badge height */}
-              {nextRound && (
-                <div className="flex flex-col">
-                  <div style={{ height: '40px', flexShrink: 0 }} />
-                  <ConnectorSVG
-                    fromCount={matchCount}
-                    nextCount={nextRound.matches.length}
-                    colHeight={ownColHeight}
-                    accent={scheme.accent}
-                    rowHeightPx={ROW_HEIGHT}
-                    fromRowCenters={cascadeLayout ? cascadeLayout.centers : undefined}
-                    targetRowCenters={isPrelim ? targetRowCenters : undefined}
-                    pairIndices={isExpansionRound ? mainPairIndices : undefined}
-                  />
-                </div>
-              )}
             </React.Fragment>
           );
         })}
