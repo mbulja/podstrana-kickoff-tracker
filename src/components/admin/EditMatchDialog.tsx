@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -21,6 +22,9 @@ interface Match {
   referee?: string;
   referee_2?: string;
   teams?: string[];
+  team_ids?: number[];
+  leader_names?: (string | null)[];
+  leader_included?: boolean[];
   status?: string;
 }
 
@@ -33,6 +37,8 @@ interface EditMatchDialogProps {
 const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose }) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  // teamId -> is the team's voditelj present for this specific match
+  const [leaderIncluded, setLeaderIncluded] = useState<Record<number, boolean>>({});
 
   const { register, handleSubmit, reset, setValue } = useForm({
     defaultValues: {
@@ -61,6 +67,11 @@ const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose 
         referee: match.referee ?? '',
         referee_2: match.referee_2 ?? '',
       });
+      const initialLeaderIncluded: Record<number, boolean> = {};
+      match.team_ids?.forEach((teamId, i) => {
+        initialLeaderIncluded[teamId] = match.leader_included?.[i] ?? true;
+      });
+      setLeaderIncluded(initialLeaderIncluded);
     }
   }, [match, reset]);
 
@@ -75,6 +86,10 @@ const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose 
   });
 
   const onSubmit = (data: any) => {
+    const leaders = (match?.team_ids ?? [])
+      .filter((_, i) => !!match?.leader_names?.[i])
+      .map(teamId => ({ team_id: teamId, included: leaderIncluded[teamId] ?? true }));
+
     updateMutation.mutate({
       match_date: data.match_date || null,
       match_time: data.match_time || null,
@@ -82,6 +97,7 @@ const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose 
       duration: data.duration ? parseInt(data.duration) : null,
       referee: data.referee || null,
       referee_2: data.referee_2 || null,
+      leaders,
     });
   };
 
@@ -141,6 +157,28 @@ const EditMatchDialog: React.FC<EditMatchDialogProps> = ({ match, open, onClose 
               <Input {...register('referee_2')} placeholder="npr. Pero Perić" />
             </div>
           </div>
+
+          {(match.team_ids ?? []).some((_, i) => !!match.leader_names?.[i]) && (
+            <div className="space-y-2 rounded-lg border border-gray-200 p-3">
+              <Label className="text-xs text-gray-500">Voditelj prisutan na utakmici</Label>
+              {match.team_ids!.map((teamId, i) => {
+                const leaderName = match.leader_names?.[i];
+                if (!leaderName) return null;
+                return (
+                  <div key={teamId} className="flex items-center gap-2">
+                    <Checkbox
+                      id={`leader-${teamId}`}
+                      checked={leaderIncluded[teamId] ?? true}
+                      onCheckedChange={(checked) => setLeaderIncluded(prev => ({ ...prev, [teamId]: !!checked }))}
+                    />
+                    <Label htmlFor={`leader-${teamId}`} className="text-sm font-normal cursor-pointer">
+                      {match.teams?.[i] ?? 'Ekipa'} — {leaderName}
+                    </Label>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Odustani</Button>
