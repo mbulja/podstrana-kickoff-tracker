@@ -61,7 +61,7 @@ const roundName = (round: number, total: number, firstRoundIsExtra: boolean) => 
   if (fromEnd === 1) return 'Polufinale';
   if (fromEnd === 2) return 'Četvrtfinale';
   if (fromEnd === 3) return 'Osmina finala';
-  return `${Math.pow(2, fromEnd + 1)}. finala`;
+  return `${Math.pow(2, fromEnd)}. finala`;
 };
 
 const MatchCard: React.FC<{
