@@ -604,13 +604,14 @@ const AdminBracket = () => {
                             <div
                               key={match.cell_number}
                               style={{ height: `${cellHeight}px` }}
-                              className="flex flex-col justify-center px-1 py-1"
+                              className="relative px-1"
                             >
-                              {/* Phase label — repeated per cell so it stays visible while scrolling a tall column */}
-                              <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-300 pl-8 mb-0.5">
+                              {/* Phase label — absolutely positioned so it doesn't shift the row below
+                                  out of vertical center (the connector lines target the exact box center) */}
+                              <div className="absolute top-1 left-9 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
                                 {roundLabel(round.round_number, totalRounds, firstRoundIsExtra)}
                               </div>
-                              <div className="flex items-center">
+                              <div className="absolute inset-0 flex items-center px-1">
                               {/* Cell number badge */}
                               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mr-1 ${
                                 isByeDone ? 'bg-amber-400 text-white' :
