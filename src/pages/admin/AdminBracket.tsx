@@ -29,8 +29,9 @@ import {
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://turnir-backend.onrender.com';
 
-// Height of one cell at maximum density (admin cells need room for dropdown + bye button)
-const ROW_HEIGHT = 260;
+// Height of one cell at maximum density (admin cells need room for up to three
+// stacked controls: whole-match picker, and a per-team dropdown for each slot)
+const ROW_HEIGHT = 340;
 // Fixed header row height so SVG connector spacer can match exactly
 const HEADER_H = 40;
 
@@ -610,7 +611,7 @@ const AdminBracket = () => {
 
                               {/* Match card */}
                               <div
-                                className={`flex-1 rounded-xl overflow-hidden shadow-sm ${
+                                className={`flex-1 mb-3 rounded-xl overflow-hidden shadow-sm ${
                                   isLive    ? 'shadow-red-100 shadow-md ring-2 ring-red-400' :
                                   isDone    ? 'ring-1 ring-green-200' :
                                   isByeCell ? 'ring-1 ring-amber-300' :
