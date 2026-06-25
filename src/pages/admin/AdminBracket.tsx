@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import SearchableSelect from '@/components/admin/SearchableSelect';
 import { Trophy, RefreshCw, Settings, Zap, Info } from 'lucide-react';
 import ConnectorSVG from '@/components/bracket/ConnectorSVG';
-import { computePrelimDisplayOrder, findLinkingPrelimMatch } from '@/components/bracket/prelimLinking';
+import { computePrelimDisplayOrder, findLinkingPrelimMatch, propagateRoundLayouts } from '@/components/bracket/prelimLinking';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -187,6 +187,17 @@ const AdminBracket = () => {
   const mainRowUnitTotal = mainRowSpans.reduce((s, x) => s + x, 0);
   const maxMatchCount = Math.max(...(bracketData?.rounds?.map(r => r.matches.length) ?? [1]), mainRowUnitTotal);
   const totalHeight = maxMatchCount * ROW_HEIGHT;
+
+  // A two-prelim-merge cell makes round-2 taller than a uniform layout would —
+  // every round AFTER it must inherit that extra height too (its merge cell is
+  // taller, centered between its real children), or connector lines miss their
+  // target once rounds downstream render at a uniform height that no longer
+  // matches where round-2's rows actually ended up. Propagate round-2's real
+  // spans/centers through every later round via the same backend pairing.
+  const roundMatchCounts = firstRoundIsExtra ? bracketData!.rounds.slice(1).map(r => r.matches.length) : [];
+  const roundLayouts = firstRoundIsExtra
+    ? propagateRoundLayouts(mainRowSpans, mainRowCenters, roundMatchCounts, mainPairIndices)
+    : [];
 
   const displayRounds: BracketRound[] = (bracketData?.rounds ?? []).map((round, idx) => {
     if (!firstRoundIsExtra) return round;
@@ -518,18 +529,21 @@ const AdminBracket = () => {
                 // to a prelim cell wait for that prelim's winner; the rest are pure
                 // direct-entry cells (no prelim feed at all).
                 const isExpansionRound = round.round_number === 2 && firstRoundIsExtra;
+                // Round-2 and every round after it inherit round-2's real layout
+                // (propagateRoundLayouts) once a two-prelim-merge cell exists anywhere
+                // below them — their cells are no longer uniformly spaced.
+                const isCascadeRound = firstRoundIsExtra && round.round_number >= 2;
+                const cascadeLayout = isCascadeRound ? roundLayouts[round.round_number - 2] : undefined;
                 const fromEnd = totalRounds - round.round_number;
                 const scheme = getStage(fromEnd, isPrelim);
 
                 const matchCount = round.matches.length;
                 // The pretkolo column is shorter than the shared totalHeight (it has
                 // fewer cells than the main-bracket round) — give it its own natural
-                // height (ROW_HEIGHT per cell). The main-bracket round right after it
-                // may contain two-prelim-merge cells spanning 2 row-height units, so
-                // its own natural height comes from mainRowUnitTotal, not cell count.
+                // height (ROW_HEIGHT per cell).
                 const ownColumnHeight = isPrelim
                   ? matchCount * ROW_HEIGHT
-                  : isExpansionRound
+                  : isCascadeRound
                   ? mainRowUnitTotal * ROW_HEIGHT
                   : totalHeight;
                 const uniformCellHeight = isPrelim ? ROW_HEIGHT : totalHeight / matchCount;
@@ -553,7 +567,7 @@ const AdminBracket = () => {
                         style={{ height: `${ownColumnHeight}px`, backgroundColor: scheme.colBg }}
                       >
                         {round.matches.map((match, matchIdx) => {
-                          const cellHeight = isExpansionRound ? mainRowSpans[matchIdx] * ROW_HEIGHT : uniformCellHeight;
+                          const cellHeight = cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformCellHeight;
                           const slotA = match.slot_a;
                           const slotB = match.slot_b;
                           const isAssigned = !!slotA?.match_id;
@@ -944,7 +958,7 @@ const AdminBracket = () => {
                           colHeight={ownColumnHeight}
                           accent={scheme.accent}
                           rowHeightPx={ROW_HEIGHT}
-                          fromRowCenters={isExpansionRound ? mainRowCenters : undefined}
+                          fromRowCenters={cascadeLayout ? cascadeLayout.centers : undefined}
                           targetRowCenters={isPrelim ? targetRowCenters : undefined}
                           pairIndices={isExpansionRound ? mainPairIndices : undefined}
                         />

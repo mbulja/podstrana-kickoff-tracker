@@ -150,3 +150,48 @@ export function findLinkingPrelimMatch<TMatch extends LinkableMatch>(
 ): TMatch | undefined {
   return prelimMatches.find(m => m.slot_a.links_to_slot_id === targetSlotId);
 }
+
+export interface RoundLayout {
+  /** Row-height-unit span of each cell in this round (1 normally, >1 once a two-prelim-merge cell anywhere below it makes this branch of the tree taller). */
+  spans: number[];
+  /** Row-height-unit Y-center of each cell in this round. */
+  centers: number[];
+}
+
+/**
+ * Propagates round-1-main's (possibly irregular) spans/centers forward
+ * through every later round, using the SAME pairing the backend uses to
+ * advance winners. A two-prelim-merge cell in round 1 is taller than its
+ * siblings — every ancestor merge above it must inherit that extra height
+ * (and stay centered between its actual children), all the way to the final,
+ * otherwise later rounds render at a uniform height that no longer matches
+ * where their true source rows ended up, and connector lines miss.
+ *
+ * roundMatchCounts = matches.length for round-1-main and every round after it,
+ * in order (e.g. [16, 8, 4, 2, 1]). mainPairIndices applies ONLY to the first
+ * propagation step (round-1-main -> the round right after it), since
+ * round-1-main is the only one of these whose render order was reordered for
+ * prelim-link display — every later round already sits in natural position
+ * order, so plain consecutive pairing is correct for the rest.
+ */
+export function propagateRoundLayouts(
+  mainRowSpans: number[],
+  mainRowCenters: number[],
+  roundMatchCounts: number[],
+  mainPairIndices: [number, number][]
+): RoundLayout[] {
+  const layouts: RoundLayout[] = [{ spans: mainRowSpans, centers: mainRowCenters }];
+  for (let r = 1; r < roundMatchCounts.length; r++) {
+    const prev = layouts[r - 1];
+    const count = roundMatchCounts[r];
+    const spans: number[] = [];
+    const centers: number[] = [];
+    for (let i = 0; i < count; i++) {
+      const [a, b] = r === 1 ? mainPairIndices[i] : [2 * i, 2 * i + 1];
+      spans.push(prev.spans[a] + prev.spans[b]);
+      centers.push((prev.centers[a] + prev.centers[b]) / 2);
+    }
+    layouts.push({ spans, centers });
+  }
+  return layouts;
+}

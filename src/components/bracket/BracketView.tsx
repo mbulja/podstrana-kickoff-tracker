@@ -1,7 +1,7 @@
 import React from 'react';
 import { Trophy } from 'lucide-react';
 import ConnectorSVG from './ConnectorSVG';
-import { computePrelimDisplayOrder, findLinkingPrelimMatch } from './prelimLinking';
+import { computePrelimDisplayOrder, findLinkingPrelimMatch, propagateRoundLayouts } from './prelimLinking';
 
 interface BracketSlot {
   slot_id: number;
@@ -217,6 +217,15 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
   const maxMatchCount = Math.max(...rounds.map(r => r.matches.length), mainRowUnitTotal);
   const colHeight = maxMatchCount * ROW_HEIGHT;
 
+  // A two-prelim-merge cell makes round-2 taller than a uniform layout would —
+  // every round after it must inherit that extra height too, or connector
+  // lines miss once later rounds render at a uniform height that no longer
+  // matches where round-2's rows actually ended up.
+  const roundMatchCounts = firstRoundIsExtra ? rounds.slice(1).map(r => r.matches.length) : [];
+  const roundLayouts = firstRoundIsExtra
+    ? propagateRoundLayouts(mainRowSpans, mainRowCenters, roundMatchCounts, mainPairIndices)
+    : [];
+
   const displayRounds: BracketRound[] = rounds.map((round, idx) => {
     if (!firstRoundIsExtra) return round;
     if (idx === 0) return { ...round, matches: prelimOrder };
@@ -231,6 +240,11 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
           const isLast = round.round_number === totalRounds;
           const isPrelim = round.round_number === 1 && firstRoundIsExtra;
           const isExpansionRound = round.round_number === 2 && firstRoundIsExtra;
+          // Round-2 and every round after it inherit round-2's real layout
+          // (propagateRoundLayouts) once a two-prelim-merge cell exists anywhere
+          // below them — their cells are no longer uniformly spaced.
+          const isCascadeRound = firstRoundIsExtra && round.round_number >= 2;
+          const cascadeLayout = isCascadeRound ? roundLayouts[round.round_number - 2] : undefined;
           const fromEnd = totalRounds - round.round_number;
           const matchCount = round.matches.length;
           // The pretkolo column has fewer cells than the main-bracket round — give
@@ -239,7 +253,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
           // in the main-bracket column right next to it.
           const ownColHeight = isPrelim
             ? matchCount * ROW_HEIGHT
-            : isExpansionRound
+            : isCascadeRound
             ? mainRowUnitTotal * ROW_HEIGHT
             : colHeight;
           const uniformMatchHeight = isPrelim ? ROW_HEIGHT : colHeight / matchCount;
@@ -268,7 +282,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                     <div
                       key={match.cell_number}
                       className="flex flex-col items-center justify-center px-1 py-1"
-                      style={{ height: `${isExpansionRound ? mainRowSpans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
+                      style={{ height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
                       {/* Phase label — repeated per cell so it stays visible while scrolling a tall column */}
                       <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-300 mb-1">
@@ -297,7 +311,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                     colHeight={ownColHeight}
                     accent={scheme.accent}
                     rowHeightPx={ROW_HEIGHT}
-                    fromRowCenters={isExpansionRound ? mainRowCenters : undefined}
+                    fromRowCenters={cascadeLayout ? cascadeLayout.centers : undefined}
                     targetRowCenters={isPrelim ? targetRowCenters : undefined}
                     pairIndices={isExpansionRound ? mainPairIndices : undefined}
                   />
