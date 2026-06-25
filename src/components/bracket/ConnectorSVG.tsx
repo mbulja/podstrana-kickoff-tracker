@@ -19,11 +19,19 @@ interface ConnectorSVGProps {
    * main-bracket cell) — both lines simply converge there.
    */
   targetRowCenters?: number[];
+  /**
+   * Standard merge case only (nextCount <= fromCount): explicit
+   * [sourceIndexA, sourceIndexB] pairs (into fromRowCenters/centers), in
+   * target order. Defaults to consecutive (0,1), (2,3)... — pass this when
+   * the source column's rows have been reordered for display and no longer
+   * sit in the position order the backend actually pairs by.
+   */
+  pairIndices?: [number, number][];
 }
 
 // SVG connector drawn between two rounds.
 const ConnectorSVG: React.FC<ConnectorSVGProps> = ({
-  fromCount, nextCount, colHeight, accent, rowHeightPx, fromRowCenters, targetRowCenters,
+  fromCount, nextCount, colHeight, accent, rowHeightPx, fromRowCenters, targetRowCenters, pairIndices,
 }) => {
   const W = 28;
   const centers = fromRowCenters ?? Array.from({ length: fromCount }, (_, i) => i + 0.5);
@@ -55,14 +63,16 @@ const ConnectorSVG: React.FC<ConnectorSVGProps> = ({
 
   // Standard bracket: pairs of source rows merge into one target row, centered
   // at the midpoint of their actual Y-centers (not assumed uniform spacing —
-  // a source row may itself be a wider two-prelim-merge row).
-  const pairCount = Math.floor(fromCount / 2);
+  // a source row may itself be a wider two-prelim-merge row). Pairs come from
+  // pairIndices when the source column was reordered for display; otherwise
+  // they're simply consecutive (0,1), (2,3)...
+  const pairs = pairIndices ?? Array.from({ length: Math.floor(fromCount / 2) }, (_, k) => [2 * k, 2 * k + 1] as [number, number]);
 
   return (
     <svg width={W} height={colHeight} style={{ display: 'block', flexShrink: 0 }}>
-      {Array.from({ length: pairCount }, (_, k) => {
-        const topY    = rowHeightPx * centers[2 * k];
-        const bottomY = rowHeightPx * centers[2 * k + 1];
+      {pairs.map(([a, b], k) => {
+        const topY    = rowHeightPx * centers[a];
+        const bottomY = rowHeightPx * centers[b];
         const midY    = (topY + bottomY) / 2;
         return (
           <g key={k}>
@@ -72,7 +82,7 @@ const ConnectorSVG: React.FC<ConnectorSVGProps> = ({
           </g>
         );
       })}
-      {fromCount % 2 === 1 && (
+      {!pairIndices && fromCount % 2 === 1 && (
         <line
           x1={0} y1={rowHeightPx * centers[fromCount - 1]}
           x2={W} y2={rowHeightPx * centers[fromCount - 1]}

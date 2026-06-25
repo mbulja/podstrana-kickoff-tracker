@@ -24,6 +24,14 @@ export interface PrelimDisplayOrder<TMatch> {
   mainRowSpans: number[];
   /** For each of the first `linkedCount` rows of prelimOrder: the mainRowCenters value it connects to. */
   targetRowCenters: number[];
+  /**
+   * mainOrder has been reordered for display, but the backend still advances
+   * winners by actual position (ceil(position/2) pairs into the next round) —
+   * these are the TRUE pairs, as (renderIndex, renderIndex) into mainOrder, in
+   * the next round's position order. Pass to ConnectorSVG's pairIndices so the
+   * merge connector links the cells that actually merge, not adjacent rows.
+   */
+  mainPairIndices: [number, number][];
 }
 
 function findBySlotId<TMatch extends LinkableMatch>(matches: TMatch[], slotId: number): TMatch | undefined {
@@ -98,6 +106,7 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
   ];
   const prelimRowCenters = prelimOrder.map((_, i) => i + 0.5);
   const targetRowCenters = linkedPairs.map(pair => centerByCellNumber.get(pair.targetMatch.cell_number)!);
+  const mainPairIndices = computeStandardPairIndices(mainOrder);
 
   return {
     prelimOrder,
@@ -107,7 +116,31 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     mainRowCenters,
     mainRowSpans,
     targetRowCenters,
+    mainPairIndices,
   };
+}
+
+/**
+ * Groups cells (in their CURRENT render order) by the same pairing the backend
+ * uses to advance winners (ceil(position/2)) — needed once a round's cells no
+ * longer sit in position order (e.g. reordered for prelim-link display), since
+ * "next round's cell k merges render-adjacent rows 2k/2k+1" stops holding.
+ * Returns one [renderIndexA, renderIndexB] pair per next-round cell, ordered
+ * by the next round's position (i.e. by ascending ceil(position/2)).
+ */
+export function computeStandardPairIndices<TMatch extends LinkableMatch>(matches: TMatch[]): [number, number][] {
+  const byGroup = new Map<number, number[]>();
+  matches.forEach((m, idx) => {
+    const groupKey = Math.ceil(m.slot_a.position / 2);
+    if (!byGroup.has(groupKey)) byGroup.set(groupKey, []);
+    byGroup.get(groupKey)!.push(idx);
+  });
+  return [...byGroup.keys()]
+    .sort((a, b) => a - b)
+    .map(key => {
+      const idxs = byGroup.get(key)!.sort((a, b) => a - b);
+      return [idxs[0], idxs[1]] as [number, number];
+    });
 }
 
 /** Finds the prelim match (if any) whose winner is linked into the given slot (slot A or slot B of a main-bracket cell). */

@@ -177,9 +177,9 @@ const AdminBracket = () => {
   const firstRoundIsExtra = totalRounds > 1 && (bracketData?.rounds[0]?.matches.length ?? 0) < (bracketData?.rounds[1]?.matches.length ?? 0);
   const prelimMatches = firstRoundIsExtra ? bracketData!.rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? bracketData!.rounds[1].matches : [];
-  const { prelimOrder, mainOrder, linkedCount, mainRowSpans, mainRowCenters, targetRowCenters } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, linkedCount, mainRowSpans, mainRowCenters, targetRowCenters, mainPairIndices } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], linkedCount: 0, mainRowSpans: [] as number[], mainRowCenters: [] as number[], targetRowCenters: [] as number[] };
+    : { prelimOrder: [], mainOrder: [], linkedCount: 0, mainRowSpans: [] as number[], mainRowCenters: [] as number[], targetRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
 
   // Anchor height to the densest round — avoids tiny cells when round 1 is a small
   // preliminary. A two-prelim-merge cell in round 2 spans 2 row-height units, so its
@@ -946,6 +946,7 @@ const AdminBracket = () => {
                           rowHeightPx={ROW_HEIGHT}
                           fromRowCenters={isExpansionRound ? mainRowCenters : undefined}
                           targetRowCenters={isPrelim ? targetRowCenters : undefined}
+                          pairIndices={isExpansionRound ? mainPairIndices : undefined}
                         />
                       </div>
                     )}

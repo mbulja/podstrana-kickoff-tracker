@@ -209,9 +209,9 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
   // between its two source rows (mainRowCenters/mainRowSpans below).
   const prelimMatches = firstRoundIsExtra ? rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? rounds[1].matches : [];
-  const { prelimOrder, mainOrder, mainRowSpans, mainRowCenters, targetRowCenters } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, mainRowSpans, mainRowCenters, targetRowCenters, mainPairIndices } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], mainRowSpans: [] as number[], mainRowCenters: [] as number[], targetRowCenters: [] as number[] };
+    : { prelimOrder: [], mainOrder: [], mainRowSpans: [] as number[], mainRowCenters: [] as number[], targetRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
 
   const mainRowUnitTotal = mainRowSpans.reduce((s, x) => s + x, 0);
   const maxMatchCount = Math.max(...rounds.map(r => r.matches.length), mainRowUnitTotal);
@@ -299,6 +299,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                     rowHeightPx={ROW_HEIGHT}
                     fromRowCenters={isExpansionRound ? mainRowCenters : undefined}
                     targetRowCenters={isPrelim ? targetRowCenters : undefined}
+                    pairIndices={isExpansionRound ? mainPairIndices : undefined}
                   />
                 </div>
               )}
