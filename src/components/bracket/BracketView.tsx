@@ -281,24 +281,22 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                   {round.matches.map((match, matchIdx) => (
                     <div
                       key={match.cell_number}
-                      className="relative px-1"
+                      className="relative flex flex-col items-center justify-center px-1"
                       style={{ height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
-                      {/* Phase label — absolutely positioned so it doesn't shift the card out of
-                          vertical center (the connector lines target the exact box center) */}
+                      {/* Phase label — absolutely positioned (out of flow) so it doesn't shift the
+                          card out of vertical center (the connector lines target the exact box center) */}
                       <div className="absolute top-1 left-1 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
                         {roundName(round.round_number, totalRounds, firstRoundIsExtra)}
                       </div>
-                      <div className="absolute inset-0 flex items-center justify-center px-1">
-                        <MatchCard
-                          match={match}
-                          isLast={isLast}
-                          accentColor={scheme.accent}
-                          onClick={onMatchClick}
-                          linkingPrelimMatchA={isExpansionRound ? findLinkingPrelimMatch(prelimMatches, match.slot_a.slot_id) : undefined}
-                          linkingPrelimMatchB={isExpansionRound && match.slot_b ? findLinkingPrelimMatch(prelimMatches, match.slot_b.slot_id) : undefined}
-                        />
-                      </div>
+                      <MatchCard
+                        match={match}
+                        isLast={isLast}
+                        accentColor={scheme.accent}
+                        onClick={onMatchClick}
+                        linkingPrelimMatchA={isExpansionRound ? findLinkingPrelimMatch(prelimMatches, match.slot_a.slot_id) : undefined}
+                        linkingPrelimMatchB={isExpansionRound && match.slot_b ? findLinkingPrelimMatch(prelimMatches, match.slot_b.slot_id) : undefined}
+                      />
                     </div>
                   ))}
                 </div>

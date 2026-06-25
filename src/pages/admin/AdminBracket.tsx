@@ -604,14 +604,13 @@ const AdminBracket = () => {
                             <div
                               key={match.cell_number}
                               style={{ height: `${cellHeight}px` }}
-                              className="relative px-1"
+                              className="relative flex items-center px-1"
                             >
-                              {/* Phase label — absolutely positioned so it doesn't shift the row below
-                                  out of vertical center (the connector lines target the exact box center) */}
+                              {/* Phase label — absolutely positioned (out of flow) so it doesn't shift the
+                                  row below out of vertical center (the connector lines target the exact box center) */}
                               <div className="absolute top-1 left-9 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
                                 {roundLabel(round.round_number, totalRounds, firstRoundIsExtra)}
                               </div>
-                              <div className="absolute inset-0 flex items-center px-1">
                               {/* Cell number badge */}
                               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mr-1 ${
                                 isByeDone ? 'bg-amber-400 text-white' :
@@ -941,7 +940,6 @@ const AdminBracket = () => {
                                     🏆 {slotA?.slot_winner ? slotA?.team_name : slotB?.team_name}
                                   </div>
                                 )}
-                              </div>
                               </div>
                             </div>
                           );
