@@ -570,13 +570,17 @@ const AdminBracket = () => {
                           const linkedTargetMatch = isPrelim
                             ? mainMatches.find(m => m.slot_a.slot_id === slotA.links_to_slot_id || m.slot_b?.slot_id === slotA.links_to_slot_id)
                             : undefined;
-                          const showMatchAssignUI = (isFirstRound || (isExpansionRound && !isLinkTarget)) && !isAssigned && !isByeCell;
+                          // Whole-match picker: only while NEITHER slot has been individually
+                          // seeded yet — once one side is set directly, finish the cell the same way.
+                          const showMatchAssignUI = (isFirstRound || (isExpansionRound && !isLinkTarget))
+                            && !isAssigned && !isByeCell && !slotA?.team_id && !slotB?.team_id;
                           const pendingMatchAssignment = assignments[slotA?.slot_id];
                           const pendingByeAssignment = byeAssignments[slotA?.slot_id];
-                          // The "open" slot of a link-target cell needs a directly-assigned waiting
-                          // team — that's whichever slot ISN'T itself a prelim link target.
-                          const needsWaitingTeamA = isExpansionRound && !linkingPrelimMatchA && isLinkTarget && !slotA?.team_id;
-                          const needsWaitingTeamB = isExpansionRound && !linkingPrelimMatchB && isLinkTarget && !slotB?.team_id;
+                          // Any round-2 slot that isn't itself a prelim link target can be seeded
+                          // directly with a single team — whether it's waiting for a linked prelim's
+                          // winner, or simply being filled in one side at a time on a pure direct-entry cell.
+                          const needsWaitingTeamA = isExpansionRound && !linkingPrelimMatchA && !isAssigned && !slotA?.team_id;
+                          const needsWaitingTeamB = isExpansionRound && !linkingPrelimMatchB && !isAssigned && !slotB?.team_id;
                           const pendingWaitingAssignmentA = byeAssignments[slotA?.slot_id];
                           const pendingWaitingAssignmentB = byeAssignments[slotB?.slot_id];
                           const pendingLinkAssignment = linkAssignments[slotA?.slot_id];
@@ -817,7 +821,7 @@ const AdminBracket = () => {
                                       value={pendingWaitingAssignmentA?.toString() ?? ''}
                                     >
                                       <SelectTrigger className="h-7 text-xs border-orange-200">
-                                        <SelectValue placeholder="Odaberi ekipu koja čeka..." />
+                                        <SelectValue placeholder={isLinkTarget ? 'Odaberi ekipu koja čeka...' : 'Odaberi ekipu...'} />
                                       </SelectTrigger>
                                       <SelectContent>
                                         {(allTeams as any[]).map((t: any) => (
@@ -832,7 +836,7 @@ const AdminBracket = () => {
                                         className="w-full h-6 text-xs mt-1 bg-orange-500 hover:bg-orange-600"
                                         onClick={() => handleByeAssign(slotA?.slot_id)}
                                         disabled={assignByeTeamMutation.isPending}>
-                                        Potvrdi — čeka pobjednika pretkola
+                                        {isLinkTarget ? 'Potvrdi — čeka pobjednika pretkola' : 'Potvrdi ekipu'}
                                       </Button>
                                     )}
                                   </div>
@@ -844,7 +848,7 @@ const AdminBracket = () => {
                                       value={pendingWaitingAssignmentB?.toString() ?? ''}
                                     >
                                       <SelectTrigger className="h-7 text-xs border-orange-200">
-                                        <SelectValue placeholder="Odaberi ekipu koja čeka..." />
+                                        <SelectValue placeholder={isLinkTarget ? 'Odaberi ekipu koja čeka...' : 'Odaberi ekipu...'} />
                                       </SelectTrigger>
                                       <SelectContent>
                                         {(allTeams as any[]).map((t: any) => (
@@ -859,7 +863,7 @@ const AdminBracket = () => {
                                         className="w-full h-6 text-xs mt-1 bg-orange-500 hover:bg-orange-600"
                                         onClick={() => handleByeAssign(slotB?.slot_id)}
                                         disabled={assignByeTeamMutation.isPending}>
-                                        Potvrdi — čeka pobjednika pretkola
+                                        {isLinkTarget ? 'Potvrdi — čeka pobjednika pretkola' : 'Potvrdi ekipu'}
                                       </Button>
                                     )}
                                   </div>
