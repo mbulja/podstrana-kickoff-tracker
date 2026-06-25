@@ -128,9 +128,15 @@ const AdminBracket = () => {
   // any row-height/centering subtlety.
   const bracketContainerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
-  const setCardRef = (slotId: number) => (el: HTMLDivElement | null) => {
-    if (el) cardRefs.current.set(slotId, el);
-    else cardRefs.current.delete(slotId);
+  // A connector may target either slot of a cell (e.g. two prelim winners
+  // meeting, one linked to slot A, one to slot B) — register the SAME card
+  // element under every slot_id it represents, so either lookup resolves it.
+  const setCardRef = (...slotIds: (number | undefined)[]) => (el: HTMLDivElement | null) => {
+    for (const slotId of slotIds) {
+      if (slotId == null) continue;
+      if (el) cardRefs.current.set(slotId, el);
+      else cardRefs.current.delete(slotId);
+    }
   };
 
   useEffect(() => {
@@ -645,7 +651,7 @@ const AdminBracket = () => {
 
                               {/* Match card */}
                               <div
-                                ref={setCardRef(slotA.slot_id)}
+                                ref={setCardRef(slotA.slot_id, slotB?.slot_id)}
                                 className={`flex-1 mb-3 rounded-xl overflow-hidden shadow-sm ${
                                   isLive    ? 'shadow-red-100 shadow-md ring-2 ring-red-400' :
                                   isDone    ? 'ring-1 ring-green-200' :

@@ -244,9 +244,15 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
     const isPrelimSrc = roundNumber === 1 && firstRoundIsExtra;
     return getStage(totalRounds - roundNumber, isPrelimSrc).accent;
   };
-  const setCardRef = (slotId: number) => (el: HTMLDivElement | null) => {
-    if (el) cardRefs.current.set(slotId, el);
-    else cardRefs.current.delete(slotId);
+  // A connector may target either slot of a cell (e.g. two prelim winners
+  // meeting, one linked to slot A, one to slot B) — register the SAME card
+  // element under every slot_id it represents, so either lookup resolves it.
+  const setCardRef = (...slotIds: (number | undefined)[]) => (el: HTMLDivElement | null) => {
+    for (const slotId of slotIds) {
+      if (slotId == null) continue;
+      if (el) cardRefs.current.set(slotId, el);
+      else cardRefs.current.delete(slotId);
+    }
   };
 
   return (
@@ -310,7 +316,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                       <div className="absolute top-1 left-1 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
                         {roundName(round.round_number, totalRounds, firstRoundIsExtra)}
                       </div>
-                      <div ref={setCardRef(match.slot_a.slot_id)}>
+                      <div ref={setCardRef(match.slot_a.slot_id, match.slot_b?.slot_id)}>
                         <MatchCard
                           match={match}
                           isLast={isLast}
