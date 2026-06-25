@@ -29,13 +29,15 @@ const AdminTeams = () => {
     team_name: '',
     category_id: '1',
     year: activeYear ?? new Date().getFullYear(),
-    team_photo: ''
+    team_photo: '',
+    team_leader_name: ''
   });
   const [editTeam, setEditTeam] = useState({
     team_name: '',
     category_id: '1',
     year: activeYear ?? new Date().getFullYear(),
-    team_photo: ''
+    team_photo: '',
+    team_leader_name: ''
   });
   const [showEnrollDialog, setShowEnrollDialog] = useState(false);
   const [selectedForEnroll, setSelectedForEnroll] = useState<Set<number>>(new Set());
@@ -103,7 +105,8 @@ const AdminTeams = () => {
         team_name: '',
         category_id: '1',
         year: new Date().getFullYear(),
-        team_photo: ''
+        team_photo: '',
+        team_leader_name: ''
       });
     },
     onError: (error) => {
@@ -198,7 +201,8 @@ const AdminTeams = () => {
       team_name: newTeam.team_name,
       category_id: parseInt(newTeam.category_id),
       year: newTeam.year,
-      team_photo: newTeam.team_photo
+      team_photo: newTeam.team_photo,
+      team_leader_name: newTeam.team_leader_name || null
     });
   };
 
@@ -212,7 +216,8 @@ const AdminTeams = () => {
           team_name: editTeam.team_name,
           category_id: parseInt(editTeam.category_id),
           year: editTeam.year,
-          team_photo: editTeam.team_photo
+          team_photo: editTeam.team_photo,
+          team_leader_name: editTeam.team_leader_name || null
         }
       });
     }
@@ -230,7 +235,8 @@ const AdminTeams = () => {
       team_name: team.team_name,
       category_id: team.category_id.toString(),
       year: team.year,
-      team_photo: team.team_photo || ''
+      team_photo: team.team_photo || '',
+      team_leader_name: team.team_leader_name || ''
     });
   };
 
@@ -240,7 +246,8 @@ const AdminTeams = () => {
       team_name: '',
       category_id: '1',
       year: new Date().getFullYear(),
-      team_photo: ''
+      team_photo: '',
+      team_leader_name: ''
     });
   };
 
@@ -412,7 +419,17 @@ const AdminTeams = () => {
                     folder="team-photos"
                     onImageUploaded={(imagePath) => setNewTeam(prev => ({ ...prev, team_photo: imagePath }))}
                   />
-                  
+
+                  <div className="space-y-2">
+                    <Label htmlFor="new_team_leader">Voditelj <span className="text-gray-400 text-xs">(opcionalno, samo za ovu sezonu)</span></Label>
+                    <Input
+                      id="new_team_leader"
+                      placeholder="Ime i prezime"
+                      value={newTeam.team_leader_name}
+                      onChange={(e) => setNewTeam(prev => ({ ...prev, team_leader_name: e.target.value }))}
+                    />
+                  </div>
+
                   <div className="flex gap-2">
                     <Button type="submit" disabled={addTeamMutation.isPending}>
                       {addTeamMutation.isPending ? 'Adding...' : 'Add Team'}
@@ -498,7 +515,17 @@ const AdminTeams = () => {
                           currentImage={editTeam.team_photo}
                           onImageUploaded={(imagePath) => setEditTeam(prev => ({ ...prev, team_photo: imagePath }))}
                         />
-                        
+
+                        <div className="space-y-2">
+                          <Label htmlFor="edit_team_leader">Voditelj <span className="text-gray-400 text-xs">(opcionalno, samo za sezonu {team.year})</span></Label>
+                          <Input
+                            id="edit_team_leader"
+                            placeholder="Ime i prezime"
+                            value={editTeam.team_leader_name}
+                            onChange={(e) => setEditTeam(prev => ({ ...prev, team_leader_name: e.target.value }))}
+                          />
+                        </div>
+
                         <div className="flex gap-2">
                           <Button type="submit" size="sm" disabled={updateTeamMutation.isPending}>
                             <Save className="w-4 h-4 mr-2" />
@@ -516,6 +543,9 @@ const AdminTeams = () => {
                           Category: {categories.find((c: any) => c.category_id === team.category_id)?.name}
                         </p>
                         <p className="text-sm text-gray-600">Year: {team.year}</p>
+                        {team.team_leader_name && (
+                          <p className="text-sm text-gray-600">Voditelj: {team.team_leader_name}</p>
+                        )}
                         {team.team_photo && (
                           <img 
                             src={getImageUrl(team.team_photo)} 

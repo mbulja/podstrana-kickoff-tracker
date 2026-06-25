@@ -9,9 +9,10 @@ interface TeamSquadProps {
   players: any[];
   teamColor: 'blue' | 'red';
   getPlayerEvents: (playerName: string) => { goals: any[]; cards: any[] };
+  teamLeader?: string | null;
 }
 
-const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, teamId, players, teamColor, getPlayerEvents }) => {
+const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, teamId, players, teamColor, getPlayerEvents, teamLeader }) => {
   const navigate = useNavigate();
   const isHome = teamColor === 'blue';
 
@@ -105,6 +106,15 @@ const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, teamId, players, teamCo
           })
         ) : (
           <p className="text-xs text-slate-400 text-center py-2">Nema upisanih igrača</p>
+        )}
+        {teamLeader && (
+          <div
+            className="flex items-center gap-2 px-3 py-2 mt-1 rounded-lg"
+            style={{ borderTop: `1px solid ${accentBorder}` }}
+          >
+            <span className="text-xs text-slate-400">Voditelj:</span>
+            <span className="text-xs sm:text-sm font-medium text-slate-700">{teamLeader}</span>
+          </div>
         )}
       </div>
     </div>

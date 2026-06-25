@@ -119,6 +119,7 @@ const MatchDetailPage = () => {
                   players={homeTeamPlayers}
                   teamColor="blue"
                   getPlayerEvents={getPlayerEventsForMatch}
+                  teamLeader={matchDetails.home_team_leader}
                 />
               )}
               {awayTeamPlayers.length > 0 && (
@@ -128,6 +129,7 @@ const MatchDetailPage = () => {
                   players={awayTeamPlayers}
                   teamColor="red"
                   getPlayerEvents={getPlayerEventsForMatch}
+                  teamLeader={matchDetails.away_team_leader}
                 />
               )}
             </div>

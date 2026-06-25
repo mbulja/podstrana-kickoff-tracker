@@ -242,6 +242,13 @@ const TeamDetailPage = () => {
                 {team.team_name}
               </h1>
 
+              {team.team_leader_name && (
+                <p className="text-sm text-slate-500 mb-3 flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 shrink-0" />
+                  Voditelj: <span className="font-semibold text-slate-700">{team.team_leader_name}</span>
+                </p>
+              )}
+
               {/* Championship badges */}
               {(championships as any[]).length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-4">
