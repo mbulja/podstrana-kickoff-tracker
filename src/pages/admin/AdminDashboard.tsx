@@ -154,7 +154,9 @@ const AdminDashboard = () => {
                       <div key={match.match_id} className="flex justify-between items-center p-2 bg-blue-50 rounded">
                         <div>
                           <div className="text-sm font-medium">{match.teams?.join(' vs ')}</div>
-                          <div className="text-xs text-gray-500">{match.match_time}</div>
+                          {match.match_time && match.match_time.slice(0, 5) !== '00:00' && (
+                            <div className="text-xs text-gray-500">{match.match_time.slice(0, 5)}</div>
+                          )}
                         </div>
                         <Button 
                           size="sm" 

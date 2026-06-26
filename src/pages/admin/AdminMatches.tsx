@@ -145,7 +145,9 @@ const AdminMatches = () => {
                       {match.teams?.join(' vs ') || 'Teams TBD'}
                     </CardTitle>
                     <p className="text-gray-600">
-                      {match.round_name} • {new Date(match.match_date).toLocaleDateString()} • {match.match_time}
+                      {match.round_name}
+                      {match.match_date && new Date(match.match_date).getTime() > 0 && ` • ${new Date(match.match_date).toLocaleDateString()}`}
+                      {match.match_time && match.match_time.slice(0, 5) !== '00:00' && ` • ${match.match_time.slice(0, 5)}`}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

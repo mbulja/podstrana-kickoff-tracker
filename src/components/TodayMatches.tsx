@@ -215,10 +215,10 @@ const TodayMatches = () => {
             {isFinished && (
               <span className="text-white/70 text-[11px] font-semibold">ZAVRŠENO</span>
             )}
-            {!isLive && !isFinished && (
+            {!isLive && !isFinished && match.match_time && match.match_time.slice(0, 5) !== '00:00' && (
               <span className="flex items-center gap-1 text-white/70 text-[11px] font-medium">
                 <Clock className="w-3 h-3" />
-                {match.match_time || '—'}
+                {match.match_time.slice(0, 5)}
               </span>
             )}
           </div>

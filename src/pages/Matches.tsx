@@ -155,11 +155,11 @@ const Matches = () => {
 
       {/* Date footer */}
       <div className="px-4 pb-3 flex items-center gap-1.5 text-xs text-gray-400">
-        {match.match_date ? (
+        {formatDate(match.match_date) ? (
           <>
             <Calendar className="w-3 h-3" />
             {formatDate(match.match_date)}
-            {match.match_time && <><span>·</span><Clock className="w-3 h-3" />{formatTime(match.match_time)}</>}
+            {formatTime(match.match_time) && <><span>·</span><Clock className="w-3 h-3" />{formatTime(match.match_time)}</>}
           </>
         ) : (
           <span className="italic">Datum nije određen</span>

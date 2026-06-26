@@ -411,10 +411,10 @@ const AdminLiveMatch = () => {
               <Badge className={isLive ? 'bg-red-500 animate-pulse' : 'bg-gray-500'}>
                 {isLive ? 'LIVE' : (match?.status ?? '—')}
               </Badge>
-              {match?.match_date && (
+              {match?.match_date && new Date(match.match_date).getTime() > 0 && (
                 <span className="text-gray-500 text-sm">
                   {new Date(match.match_date).toLocaleDateString('hr-HR')}
-                  {match.match_time ? ` • ${match.match_time.slice(0, 5)}` : ''}
+                  {match.match_time && match.match_time.slice(0, 5) !== '00:00' ? ` • ${match.match_time.slice(0, 5)}` : ''}
                 </span>
               )}
               {(match?.penalty_home != null || match?.penalty_away != null) && (

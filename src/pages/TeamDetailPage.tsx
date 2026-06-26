@@ -376,7 +376,7 @@ const TeamDetailPage = () => {
                         {formatDate((nextMatch as any).match_date)}
                       </span>
                     )}
-                    {(nextMatch as any).match_time && (
+                    {(nextMatch as any).match_time && (nextMatch as any).match_time.slice(0, 5) !== '00:00' && (
                       <span className="flex items-center gap-1.5">
                         <Clock className="w-4 h-4" />
                         {(nextMatch as any).match_time.slice(0, 5)}
