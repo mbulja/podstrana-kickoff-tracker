@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import SearchableSelect from '@/components/admin/SearchableSelect';
 import { Badge } from '@/components/ui/badge';
 import { 
   AlertDialog,
@@ -577,21 +578,16 @@ const AdminLiveMatch = () => {
                 {goalForm.goal_type === 'regular' ? (
                   <div className="space-y-2">
                     <Label>Player</Label>
-                    <Select 
-                      value={goalForm.player_id} 
-                      onValueChange={(value) => setGoalForm(prev => ({ ...prev, player_id: value }))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select player" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {matchPlayers?.map((player: any) => (
-                          <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                            {formatPlayerOptionLabel(player)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <SearchableSelect
+                      items={matchPlayers ?? []}
+                      value={goalForm.player_id ? parseInt(goalForm.player_id) : null}
+                      onSelect={(id) => setGoalForm(prev => ({ ...prev, player_id: id.toString() }))}
+                      getId={(player: any) => player.player_id}
+                      getLabel={formatPlayerOptionLabel}
+                      placeholder="Select player"
+                      searchPlaceholder="Pretraži igrače..."
+                      emptyText="Nema igrača."
+                    />
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -646,21 +642,16 @@ const AdminLiveMatch = () => {
               <form onSubmit={handleAddCard} className="space-y-4">
                 <div className="space-y-2">
                   <Label>Player</Label>
-                  <Select 
-                    value={cardForm.player_id} 
-                    onValueChange={(value) => setCardForm(prev => ({ ...prev, player_id: value }))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select player" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {matchPlayers?.map((player: any) => (
-                        <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                          {formatPlayerOptionLabel(player)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <SearchableSelect
+                    items={matchPlayers ?? []}
+                    value={cardForm.player_id ? parseInt(cardForm.player_id) : null}
+                    onSelect={(id) => setCardForm(prev => ({ ...prev, player_id: id.toString() }))}
+                    getId={(player: any) => player.player_id}
+                    getLabel={formatPlayerOptionLabel}
+                    placeholder="Select player"
+                    searchPlaceholder="Pretraži igrače..."
+                    emptyText="Nema igrača."
+                  />
                 </div>
 
                 <div className="space-y-2">

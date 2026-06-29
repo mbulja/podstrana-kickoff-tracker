@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import SearchableSelect from '@/components/admin/SearchableSelect';
 import { Plus, User, Trash2, Pencil } from 'lucide-react';
 import { api, apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -159,14 +160,16 @@ const AdminPlayers = () => {
 
           <div className="space-y-2">
             <Label>Tim</Label>
-            <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-              <SelectTrigger><SelectValue placeholder="Odaberi tim" /></SelectTrigger>
-              <SelectContent>
-                {teams?.map((team: any) => (
-                  <SelectItem key={team.team_id} value={team.team_id.toString()}>{team.team_name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <SearchableSelect
+              items={teams ?? []}
+              value={selectedTeam ? parseInt(selectedTeam) : null}
+              onSelect={(id) => setSelectedTeam(id.toString())}
+              getId={(team: any) => team.team_id}
+              getLabel={(team: any) => team.team_name}
+              placeholder="Odaberi tim"
+              searchPlaceholder="Pretraži timove..."
+              emptyText="Nema timova."
+            />
           </div>
         </div>
 
