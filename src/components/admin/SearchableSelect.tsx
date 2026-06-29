@@ -26,7 +26,9 @@ function SearchableSelect<T>({
   searchPlaceholder = 'Pretraži...', emptyText = 'Nema rezultata.', disabled, className, triggerClassName,
 }: SearchableSelectProps<T>) {
   const [open, setOpen] = useState(false);
-  const selected = items.find(item => getId(item) === value);
+  // Compare as strings -- some IDs come back from the API as bigint strings
+  // rather than numbers, which would otherwise make a numeric === always fail.
+  const selected = items.find(item => String(getId(item)) === String(value));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -57,7 +59,7 @@ function SearchableSelect<T>({
                     value={`${getLabel(item)} ${id}`}
                     onSelect={() => { onSelect(id); setOpen(false); }}
                   >
-                    <Check className={cn('mr-2 h-4 w-4', id === value ? 'opacity-100' : 'opacity-0')} />
+                    <Check className={cn('mr-2 h-4 w-4', String(id) === String(value) ? 'opacity-100' : 'opacity-0')} />
                     <span className="truncate">{getLabel(item)}</span>
                   </CommandItem>
                 );
