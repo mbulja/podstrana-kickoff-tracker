@@ -423,9 +423,12 @@ const TeamDetailPage = () => {
               sortedMatches.map((match: any, idx: number) => {
                 const isWin = match.result_status === 'win';
                 const isLoss = match.result_status === 'loss';
-                const resultColor = isWin ? 'rgb(94,175,120)' : isLoss ? 'rgb(245,138,102)' : '#94a3b8';
+                const isDraw = match.result_status === 'draw';
+                const resultColor = isWin ? 'rgb(94,175,120)' : isLoss ? 'rgb(245,138,102)' : isDraw ? 'rgb(148,163,184)' : '#94a3b8';
                 const resultBg = isWin ? 'rgba(94,175,120,0.1)' : isLoss ? 'rgba(245,138,102,0.1)' : 'rgba(148,163,184,0.1)';
-                const resultLabel = isWin ? 'P' : isLoss ? 'I' : '?';
+                const resultLabel = isWin ? 'P' : isLoss ? 'I' : isDraw ? 'N' : '?';
+                const hasPenalties = match.team_penalty_score !== null && match.team_penalty_score !== undefined
+                  && match.opponent_penalty_score !== null && match.opponent_penalty_score !== undefined;
 
                 return (
                   <RevealCard key={match.match_id} delay={idx * 40}>
@@ -444,9 +447,16 @@ const TeamDetailPage = () => {
                       {/* Score */}
                       <div className="shrink-0 text-center min-w-[52px]">
                         {match.team_score !== null && match.opponent_score !== null ? (
-                          <span className="text-base font-black text-slate-800">
-                            {match.team_score}:{match.opponent_score}
-                          </span>
+                          <>
+                            <span className="text-base font-black text-slate-800">
+                              {match.team_score}:{match.opponent_score}
+                            </span>
+                            {hasPenalties && (
+                              <div className="text-[10px] text-slate-400 font-semibold">
+                                pen. {match.team_penalty_score}:{match.opponent_penalty_score}
+                              </div>
+                            )}
+                          </>
                         ) : (
                           <span className="text-sm text-slate-400">— : —</span>
                         )}

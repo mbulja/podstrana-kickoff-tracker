@@ -335,9 +335,12 @@ const PlayerDetailPage = () => {
                     {yearMatches.map((match: any) => {
                       const isWin = match.result_status === 'win';
                       const isLoss = match.result_status === 'loss';
+                      const isDraw = match.result_status === 'draw';
                       const resultColor = isWin ? 'rgb(94,175,120)' : isLoss ? ORANGE : '#94a3b8';
                       const resultBg = isWin ? 'rgba(94,175,120,0.1)' : isLoss ? ORANGE_BG : 'rgba(148,163,184,0.1)';
-                      const resultLabel = isWin ? 'P' : isLoss ? 'I' : '?';
+                      const resultLabel = isWin ? 'P' : isLoss ? 'I' : isDraw ? 'N' : '?';
+                      const hasPenalties = match.our_penalty_score !== null && match.our_penalty_score !== undefined
+                        && match.opponent_penalty_score !== null && match.opponent_penalty_score !== undefined;
 
                       return (
                         <div
@@ -353,9 +356,16 @@ const PlayerDetailPage = () => {
                           </div>
                           <div className="shrink-0 text-center min-w-[52px]">
                             {match.our_score !== null && match.opponent_score !== null ? (
-                              <span className="text-base font-black text-slate-800">
-                                {match.our_score}:{match.opponent_score}
-                              </span>
+                              <>
+                                <span className="text-base font-black text-slate-800">
+                                  {match.our_score}:{match.opponent_score}
+                                </span>
+                                {hasPenalties && (
+                                  <div className="text-[10px] text-slate-400 font-semibold">
+                                    pen. {match.our_penalty_score}:{match.opponent_penalty_score}
+                                  </div>
+                                )}
+                              </>
                             ) : (
                               <span className="text-sm text-slate-400">— : —</span>
                             )}
