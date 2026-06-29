@@ -61,7 +61,7 @@ const Navigation = () => {
         <div className="flex items-center py-2 gap-1">
           <Link to="/" className="flex items-center mr-5">
             <img
-              src={currentTournamentLogo ?? "/lovable-uploads/52f8444b-f3a9-4503-ad72-53415ca41647.png"}
+              src={currentTournamentLogo ?? "/favicon-podstrana.png"}
               alt={`Podstrana ${selectedYear ?? ''} Logo`}
               className="h-10 w-auto object-contain max-w-[100px]"
             />
