@@ -97,8 +97,12 @@ function getBracketPreview(n: number) {
     : { type: 'byes' as const, mainSize: np2, byes, prelimMatches: 0 };
 }
 
-const roundLabel = (round: number, total: number, firstIsExtra: boolean) => {
-  if (round === 1 && firstIsExtra) return 'Preliminarna';
+const roundLabel = (round: number, total: number, firstIsExtra: boolean, categoryName?: string) => {
+  if (round === 1 && firstIsExtra) {
+    if (categoryName === 'Seniori') return 'PRVO KOLO';
+    if (categoryName === 'Mladi') return 'Pretkolo';
+    return 'Preliminarna';
+  }
   const fromEnd = total - round;
   if (fromEnd === 0) return 'Finale';
   if (fromEnd === 1) return 'Polufinale';
@@ -114,6 +118,7 @@ const AdminBracket = () => {
   const { activeYear, setActiveYear, tournaments } = useAdminSeason();
   const { data: categories = [] } = useCategories();
   const [activeCategory, setActiveCategory] = useState<number>(1);
+  const activeCategoryName = (categories as any[]).find((c: any) => c.category_id === activeCategory)?.name;
   const [teamCount, setTeamCount] = useState<string>('');
   const [showSetup, setShowSetup] = useState(false);
   const [assignments, setAssignments] = useState<Record<number, number>>({});
@@ -583,7 +588,7 @@ const AdminBracket = () => {
                       <div style={{ height: `${HEADER_H}px` }} className="flex items-center justify-center w-full px-2">
                         <div className={`px-3 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${scheme.header}`}>
                           {isLastRound && <Trophy className="w-3 h-3 inline mr-1" />}
-                          {roundLabel(round.round_number, totalRounds, firstRoundIsExtra)}
+                          {roundLabel(round.round_number, totalRounds, firstRoundIsExtra, activeCategoryName)}
                         </div>
                       </div>
 
@@ -635,7 +640,7 @@ const AdminBracket = () => {
                               {/* Phase label — absolutely positioned (out of flow) so it doesn't shift the
                                   row below out of vertical center (the connector lines target the exact box center) */}
                               <div className="absolute top-1 left-9 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
-                                {roundLabel(round.round_number, totalRounds, firstRoundIsExtra)}
+                                {roundLabel(round.round_number, totalRounds, firstRoundIsExtra, activeCategoryName)}
                               </div>
                               {/* Cell number badge */}
                               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mr-1 ${

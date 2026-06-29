@@ -33,6 +33,7 @@ interface BracketRound {
 interface BracketViewProps {
   rounds: BracketRound[];
   onMatchClick?: (matchId: number) => void;
+  categoryName?: string;
 }
 
 // Color per round stage. fromEnd = distance from the final (0 = finale, 1 = semi, ...)
@@ -54,8 +55,12 @@ function getStage(fromEnd: number, isPrelim: boolean) {
   return STAGE.early;
 }
 
-const roundName = (round: number, total: number, firstRoundIsExtra: boolean) => {
-  if (round === 1 && firstRoundIsExtra) return 'Preliminarna';
+const roundName = (round: number, total: number, firstRoundIsExtra: boolean, categoryName?: string) => {
+  if (round === 1 && firstRoundIsExtra) {
+    if (categoryName === 'Seniori') return 'PRVO KOLO';
+    if (categoryName === 'Mladi') return 'Pretkolo';
+    return 'Preliminarna';
+  }
   const fromEnd = total - round;
   if (fromEnd === 0) return 'Finale';
   if (fromEnd === 1) return 'Polufinale';
@@ -188,7 +193,7 @@ const MatchCard: React.FC<{
   );
 };
 
-const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
+const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categoryName }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
@@ -296,7 +301,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                 <div style={{ height: '40px' }} className="flex items-center justify-center">
                   <div className={`px-4 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${scheme.header}`}>
                     {isLast && <Trophy className="w-3 h-3 inline mr-1" />}
-                    {roundName(round.round_number, totalRounds, firstRoundIsExtra)}
+                    {roundName(round.round_number, totalRounds, firstRoundIsExtra, categoryName)}
                   </div>
                 </div>
 
@@ -311,10 +316,12 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick }) => {
                       className="relative flex flex-col items-center justify-center px-1"
                       style={{ height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
-                      {/* Phase label — absolutely positioned (out of flow) so it doesn't shift the
-                          card out of vertical center (the connector lines target the exact box center) */}
-                      <div className="absolute top-1 left-1 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
-                        {roundName(round.round_number, totalRounds, firstRoundIsExtra)}
+                      {/* Phase label — sits above the card in normal flow so it never gets
+                          covered by a taller card (e.g. a finished match's score header).
+                          Connector lines measure the card wrapper's own DOM position, so this
+                          doesn't need to be absolutely positioned to keep them aligned. */}
+                      <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400 text-center">
+                        {roundName(round.round_number, totalRounds, firstRoundIsExtra, categoryName)}
                       </div>
                       <div ref={setCardRef(match.slot_a.slot_id, match.slot_b?.slot_id)}>
                         <MatchCard
