@@ -22,7 +22,7 @@ const NewsCarousel = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  const items = newsItems as any[];
+  const items = (newsItems as any[]).filter(item => item.show_in_slideshow !== false);
 
   const formatDate = (dateString: string) => {
     if (!dateString) return '';

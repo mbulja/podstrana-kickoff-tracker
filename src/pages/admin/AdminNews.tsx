@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Trash2, Edit, Plus, Calendar, User } from 'lucide-react';
 import { api, apiClient, getNewsImageUrl } from '@/lib/api';
 import AdminNavigation from '@/components/admin/AdminNavigation';
@@ -24,9 +25,10 @@ interface NewsItem {
   author: string;
   date: string;
   image?: string;
+  show_in_slideshow?: boolean;
 }
 
-const emptyForm = { title: '', content: '', description: '', author: '', image: '' };
+const emptyForm = { title: '', content: '', description: '', author: '', image: '', show_in_slideshow: true };
 
 const AdminNews = () => {
   const { activeYear, setActiveYear, tournaments } = useAdminSeason();
@@ -102,6 +104,7 @@ const AdminNews = () => {
       description: news.description || '',
       author: news.author || '',
       image: news.image || '',
+      show_in_slideshow: news.show_in_slideshow !== false,
     });
     setEditingNews(news);
   };
@@ -157,6 +160,16 @@ const AdminNews = () => {
                         currentImage={newNews.image}
                         onImageUploaded={(url) => setNewNews(p => ({ ...p, image: url }))}
                       />
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id="new-news-slideshow"
+                          checked={newNews.show_in_slideshow}
+                          onCheckedChange={(checked) => setNewNews(p => ({ ...p, show_in_slideshow: !!checked }))}
+                        />
+                        <Label htmlFor="new-news-slideshow" className="font-normal cursor-pointer">
+                          Prikaži u slideshowu na početnoj stranici
+                        </Label>
+                      </div>
                       <div className="flex justify-end gap-2 pt-2">
                         <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>Odustani</Button>
                         <Button type="submit" disabled={addNewsMutation.isPending}>
@@ -197,6 +210,16 @@ const AdminNews = () => {
                       currentImage={editForm.image}
                       onImageUploaded={(url) => setEditForm(p => ({ ...p, image: url }))}
                     />
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id="edit-news-slideshow"
+                        checked={editForm.show_in_slideshow}
+                        onCheckedChange={(checked) => setEditForm(p => ({ ...p, show_in_slideshow: !!checked }))}
+                      />
+                      <Label htmlFor="edit-news-slideshow" className="font-normal cursor-pointer">
+                        Prikaži u slideshowu na početnoj stranici
+                      </Label>
+                    </div>
                     <div className="flex justify-end gap-2 pt-2">
                       <Button type="button" variant="outline" onClick={() => setEditingNews(null)}>Odustani</Button>
                       <Button type="submit" disabled={updateNewsMutation.isPending}>
@@ -219,7 +242,14 @@ const AdminNews = () => {
                       />
                     </div>
                     <CardHeader>
-                      <CardTitle className="text-lg">{news.title}</CardTitle>
+                      <div className="flex items-start justify-between gap-2">
+                        <CardTitle className="text-lg">{news.title}</CardTitle>
+                        {news.show_in_slideshow !== false ? (
+                          <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-700 whitespace-nowrap">U slideshowu</span>
+                        ) : (
+                          <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 whitespace-nowrap">Nije u slideshowu</span>
+                        )}
+                      </div>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
                         <div className="flex items-center gap-1">
                           <User className="w-4 h-4" />
