@@ -8,7 +8,7 @@ interface TeamSquadProps {
   teamId?: number | null;
   players: any[];
   teamColor: 'blue' | 'red';
-  getPlayerEvents: (playerName: string) => { goals: any[]; cards: any[] };
+  getPlayerEvents: (playerId: number) => { goals: any[]; cards: any[] };
   teamLeader?: string | null;
 }
 
@@ -59,7 +59,7 @@ const TeamSquad: React.FC<TeamSquadProps> = ({ teamName, teamId, players, teamCo
         {players.length > 0 ? (
           players.map((player: any) => {
             const playerName = `${player.first_name} ${player.last_name}`;
-            const events = getPlayerEvents(playerName);
+            const events = getPlayerEvents(player.player_id);
             const hasEvents = events.goals.length > 0 || events.cards.length > 0;
 
             return (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AdminNavigation from '@/components/admin/AdminNavigation';
@@ -118,6 +118,32 @@ const AdminLiveMatch = () => {
     { team_id: matchDetails.home_team_id, team_name: matchDetails.home_team_name || matchDetails.teams?.[0] || 'Domaćin' },
     { team_id: matchDetails.away_team_id, team_name: matchDetails.away_team_name || matchDetails.teams?.[1] || 'Gost' },
   ] : [];
+
+  // Players who share first+last name with someone else in the lineup -- show their
+  // birth date in the dropdown so the admin can tell them apart when scoring/carding.
+  const duplicateNamePlayerIds = useMemo(() => {
+    const counts = new Map<string, number>();
+    (matchPlayers as any[]).forEach((p: any) => {
+      const key = `${p.first_name} ${p.last_name}`.trim().toLowerCase();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    });
+    const ids = new Set<number>();
+    (matchPlayers as any[]).forEach((p: any) => {
+      const key = `${p.first_name} ${p.last_name}`.trim().toLowerCase();
+      if ((counts.get(key) ?? 0) > 1) ids.add(p.player_id);
+    });
+    return ids;
+  }, [matchPlayers]);
+
+  const formatPlayerOptionLabel = (player: any) => {
+    const base = `${player.first_name} ${player.last_name}`;
+    const team = player.team_name ? ` (${player.team_name})` : '';
+    if (duplicateNamePlayerIds.has(player.player_id) && player.birth_date) {
+      const dob = new Date(player.birth_date).toLocaleDateString('hr-HR');
+      return `${base} — r. ${dob}${team}`;
+    }
+    return `${base}${team}`;
+  };
 
   // Add penalty scores mutation
   const addPenaltyMutation = useMutation({
@@ -561,8 +587,7 @@ const AdminLiveMatch = () => {
                       <SelectContent>
                         {matchPlayers?.map((player: any) => (
                           <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                            {player.first_name} {player.last_name}
-                            {player.team_name ? ` (${player.team_name})` : ''}
+                            {formatPlayerOptionLabel(player)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -631,17 +656,16 @@ const AdminLiveMatch = () => {
                     <SelectContent>
                       {matchPlayers?.map((player: any) => (
                         <SelectItem key={player.player_id} value={player.player_id.toString()}>
-                          {player.first_name} {player.last_name}
-                          {player.team_name ? ` (${player.team_name})` : ''}
+                          {formatPlayerOptionLabel(player)}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label>Card Type</Label>
-                  <Select 
+                  <Select
                     value={cardForm.card_type_id} 
                     onValueChange={(value) => setCardForm(prev => ({ ...prev, card_type_id: value }))}
                   >

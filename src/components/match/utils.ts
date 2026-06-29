@@ -47,19 +47,17 @@ export const createTimeline = (matchDetails: any) => {
   });
 };
 
-export const getPlayerEvents = (matchDetails: any, playerName: string) => {
+export const getPlayerEvents = (matchDetails: any, playerId: number) => {
   if (!matchDetails) return { goals: [], cards: [] };
-  
-  const goals = matchDetails.goals?.filter((goal: any) => {
-    const goalPlayerName = goal.player_name || `${goal.first_name} ${goal.last_name}`;
-    return goalPlayerName === playerName;
-  }) || [];
-  
-  const cards = matchDetails.cards?.filter((card: any) => {
-    const cardPlayerName = card.player_name || `${card.first_name} ${card.last_name}`;
-    return cardPlayerName === playerName;
-  }) || [];
-  
+
+  const goals = matchDetails.goals?.filter((goal: any) =>
+    !goal.is_own_goal && Number(goal.player_id) === Number(playerId)
+  ) || [];
+
+  const cards = matchDetails.cards?.filter((card: any) =>
+    Number(card.player_id) === Number(playerId)
+  ) || [];
+
   return { goals, cards };
 };
 

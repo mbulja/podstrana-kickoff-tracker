@@ -50,7 +50,7 @@ const MatchDetailPage = () => {
   });
 
   const matchDuration = matchDetails?.duration || 30;
-  const getPlayerEventsForMatch = (playerName: string) => getPlayerEvents(matchDetails, playerName);
+  const getPlayerEventsForMatch = (playerId: number) => getPlayerEvents(matchDetails, playerId);
 
   if (isLoading) {
     return (
