@@ -1,5 +1,6 @@
 export interface LinkableSlot {
   slot_id: number;
+  round_number: number;
   position: number;
   links_to_slot_id?: number | null;
 }
@@ -63,30 +64,23 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     if (targetMatch) linkedPairs.push({ prelimMatch, targetMatch });
   }
 
-  // Sort by the TARGET cell's round-2 position (not the prelim's own position) so
-  // that natural next-round pairs (e.g. positions 11 and 12) remain visually
-  // adjacent in mainOrder — otherwise a newly-added prelim at a high prelim
-  // position forces its target to the bottom of the list, far from its pairing
-  // partner, and cascade heights for later rounds become wildly wrong.
-  linkedPairs.sort((a, b) => a.targetMatch.slot_a.position - b.targetMatch.slot_a.position);
-
   const linkedPrelimSlotIds = new Set(linkedPairs.map(p => p.prelimMatch.slot_a.slot_id));
 
-  // De-duplicate target cells (two prelim links may point at the same cell's
-  // two slots), counting how many prelim rows feed each — 1 or 2.
-  const dedupedTargets: TMatch[] = [];
+  // Count how many prelim links each main-bracket cell receives (1 normally, 2 for
+  // a two-prelim-merge cell where two prelim winners meet each other directly).
   const sourceCountByCellNumber = new Map<number, number>();
   for (const pair of linkedPairs) {
     const cn = pair.targetMatch.cell_number;
-    if (!sourceCountByCellNumber.has(cn)) {
-      sourceCountByCellNumber.set(cn, 0);
-      dedupedTargets.push(pair.targetMatch);
-    }
-    sourceCountByCellNumber.set(cn, sourceCountByCellNumber.get(cn)! + 1);
+    sourceCountByCellNumber.set(cn, (sourceCountByCellNumber.get(cn) ?? 0) + 1);
   }
 
-  const pureDirect = mainMatches.filter(m => !sourceCountByCellNumber.has(m.cell_number));
-  const mainOrder = [...dedupedTargets, ...pureDirect];
+  // Sort ALL main-bracket cells by their round-2 position so that natural
+  // next-round pairs (e.g. positions 11 and 12 → same osmina group) are always
+  // ADJACENT in render order.  Placing linked cells first and direct cells last
+  // broke adjacency whenever a newly-added prelim happened to target a cell at a
+  // position far from its cascade partner, causing osmina finala spans to cover
+  // 4 cells instead of 2.
+  const mainOrder = [...mainMatches].sort((a, b) => a.slot_a.position - b.slot_a.position);
   const mainRowSpans = mainOrder.map(m => sourceCountByCellNumber.get(m.cell_number) ?? 1);
 
   // Cumulative layout: each row's center sits halfway through its own span,
@@ -100,10 +94,33 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     cumulative += span;
   }
 
-  const prelimOrder = [
-    ...linkedPairs.map(p => p.prelimMatch),
-    ...prelimMatches.filter(m => !linkedPrelimSlotIds.has(m.slot_a.slot_id)),
-  ];
+  // Build prelim column order to match main column: for each main-bracket cell
+  // (in position order), place its linked prelim(s) at the corresponding visual
+  // row.  Direct cells have no prelim at their row — the prelim column ends up
+  // shorter than the main column by the number of direct-entry cells, which is
+  // the expected look (direct team has no prelim bracket on its left).
+  const prelimsByTargetCell = new Map<number, TMatch[]>();
+  for (const pair of linkedPairs) {
+    const cn = pair.targetMatch.cell_number;
+    if (!prelimsByTargetCell.has(cn)) prelimsByTargetCell.set(cn, []);
+    prelimsByTargetCell.get(cn)!.push(pair.prelimMatch);
+  }
+
+  const prelimOrder: TMatch[] = [];
+  for (const mainCell of mainOrder) {
+    const prelims = prelimsByTargetCell.get(mainCell.cell_number);
+    if (prelims) {
+      // For two-prelim merge cells, sort the two prelims by prelim position for
+      // a stable ordering.
+      prelims.sort((a, b) => a.slot_a.position - b.slot_a.position);
+      prelimOrder.push(...prelims);
+    }
+  }
+  // Unlinked prelims (none in a fully-linked bracket) go at the bottom.
+  for (const m of prelimMatches) {
+    if (!linkedPrelimSlotIds.has(m.slot_a.slot_id)) prelimOrder.push(m);
+  }
+
   const prelimRowCenters = prelimOrder.map((_, i) => i + 0.5);
   const mainPairIndices = computeStandardPairIndices(mainOrder);
 
