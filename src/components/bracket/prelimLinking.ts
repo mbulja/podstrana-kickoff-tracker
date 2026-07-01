@@ -87,13 +87,18 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     mainOrder.map((m, i) => [m.cell_number, mainRowCenters[i]])
   );
   const _prelimSeenPerCell = new Map<number, number>();
-  const prelimRowCenters = prelimOrder.map(prelim => {
+  let _unlinkedSeq = linkedPairs.length; // unlinked prelims stack after all linked ones
+  const prelimRowCenters = prelimOrder.map((prelim, i) => {
     const targetSlotId = prelim.slot_a.links_to_slot_id;
-    if (!targetSlotId) return 0;
+    if (!targetSlotId) {
+      // Unlinked prelim: place at a sequential natural position so it remains
+      // visible and the admin can still see and interact with it.
+      return _unlinkedSeq++ + 0.5;
+    }
     const target = findBySlotId(mainMatches, targetSlotId);
-    if (!target) return 0;
+    if (!target) return i + 0.5; // fallback: natural order
     const cn = target.cell_number;
-    const c = mainCenterByCell.get(cn) ?? 0;
+    const c = mainCenterByCell.get(cn) ?? i + 0.5;
     const total = sourceCountByCellNumber.get(cn) ?? 1;
     const seen = _prelimSeenPerCell.get(cn) ?? 0;
     _prelimSeenPerCell.set(cn, seen + 1);
