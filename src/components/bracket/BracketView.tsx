@@ -322,10 +322,12 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
                         ? { position: 'absolute', top: `${(prelimRowCenters[matchIdx] ?? matchIdx + 0.5 - 0.5) * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px`, width: '100%' }
                         : { height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
-                      {/* Phase label — hidden for prelim cells (the column header already
-                          says "PRVO KOLO") to avoid cluttering the small 150px cells. */}
+                      {/* Phase label — absolutely positioned so it sits above the card
+                          without pushing the card down from the flex-center midpoint.
+                          Keeping the card at exact cell-center ensures connectors from
+                          the prelim column (no label there) arrive at the same Y. */}
                       {!isPrelim && (
-                        <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400 text-center">
+                        <div className="absolute top-1 left-0 right-0 text-[10px] font-semibold uppercase tracking-wide text-gray-400 text-center pointer-events-none">
                           {roundName(round.round_number, totalRounds, firstRoundIsExtra, categoryName)}
                         </div>
                       )}
