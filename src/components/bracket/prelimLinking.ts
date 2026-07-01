@@ -121,7 +121,27 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     if (!linkedPrelimSlotIds.has(m.slot_a.slot_id)) prelimOrder.push(m);
   }
 
-  const prelimRowCenters = prelimOrder.map((_, i) => i + 0.5);
+  // Each prelim cell should sit at the SAME vertical center as its target
+  // main-bracket cell (in row-height units from the top of the column).  For
+  // a two-prelim-merge main cell (span=2), split its two prelims at ±0.5 from
+  // the merged center so each occupies one of the two source rows.
+  // Unlinked prelims (none in a fully-linked bracket) stack below.
+  const mainCenterByCell = new Map<number, number>(
+    mainOrder.map((m, i) => [m.cell_number, mainRowCenters[i]])
+  );
+  const prelimRowCenters: number[] = [];
+  for (const mainCell of mainOrder) {
+    const prelims = prelimsByTargetCell.get(mainCell.cell_number);
+    if (!prelims) continue;
+    const c = mainCenterByCell.get(mainCell.cell_number)!;
+    if (prelims.length === 1) {
+      prelimRowCenters.push(c);
+    } else {
+      // two-prelim merge: main span=2, center between rows — split them
+      prelimRowCenters.push(c - 0.5);
+      prelimRowCenters.push(c + 0.5);
+    }
+  }
   const mainPairIndices = computeStandardPairIndices(mainOrder);
 
   return {

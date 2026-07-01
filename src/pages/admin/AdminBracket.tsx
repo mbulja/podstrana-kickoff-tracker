@@ -197,9 +197,9 @@ const AdminBracket = () => {
   const firstRoundIsExtra = totalRounds > 1 && (bracketData?.rounds[0]?.matches.length ?? 0) < (bracketData?.rounds[1]?.matches.length ?? 0);
   const prelimMatches = firstRoundIsExtra ? bracketData!.rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? bracketData!.rounds[1].matches : [];
-  const { prelimOrder, mainOrder, linkedCount, mainRowSpans, mainRowCenters, mainPairIndices } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, linkedCount, mainRowSpans, mainRowCenters, prelimRowCenters, mainPairIndices } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], linkedCount: 0, mainRowSpans: [] as number[], mainRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
+    : { prelimOrder: [], mainOrder: [], linkedCount: 0, mainRowSpans: [] as number[], mainRowCenters: [] as number[], prelimRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
 
   // Anchor height to the densest round — avoids tiny cells when round 1 is a small
   // preliminary. A two-prelim-merge cell in round 2 spans 2 row-height units, so its
@@ -574,7 +574,7 @@ const AdminBracket = () => {
                 // fewer cells than the main-bracket round) — give it its own natural
                 // height (ROW_HEIGHT per cell).
                 const ownColumnHeight = isPrelim
-                  ? matchCount * ROW_HEIGHT
+                  ? mainRowUnitTotal * ROW_HEIGHT
                   : isCascadeRound
                   ? mainRowUnitTotal * ROW_HEIGHT
                   : totalHeight;
@@ -594,11 +594,13 @@ const AdminBracket = () => {
 
                       {/* Cells column with subtle background tint */}
                       <div
-                        className="flex flex-col w-full rounded-lg overflow-hidden"
+                        className={`${isPrelim ? 'relative' : 'flex flex-col'} w-full rounded-lg overflow-hidden`}
                         style={{ height: `${ownColumnHeight}px`, backgroundColor: scheme.colBg }}
                       >
                         {round.matches.map((match, matchIdx) => {
-                          const cellHeight = cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformCellHeight;
+                          const cellHeight = isPrelim
+                            ? ROW_HEIGHT
+                            : cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformCellHeight;
                           const slotA = match.slot_a;
                           const slotB = match.slot_b;
                           const isAssigned = !!slotA?.match_id;
@@ -634,7 +636,14 @@ const AdminBracket = () => {
                           return (
                             <div
                               key={match.cell_number}
-                              style={{ height: `${cellHeight}px` }}
+                              style={isPrelim
+                                ? {
+                                    position: 'absolute',
+                                    top: `${(prelimRowCenters[matchIdx] - 0.5) * ROW_HEIGHT}px`,
+                                    height: `${cellHeight}px`,
+                                    width: '100%',
+                                  }
+                                : { height: `${cellHeight}px` }}
                               className="relative flex items-center px-1"
                             >
                               {/* Phase label — absolutely positioned (out of flow) so it doesn't shift the
