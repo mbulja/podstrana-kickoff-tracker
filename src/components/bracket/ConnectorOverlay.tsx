@@ -43,7 +43,8 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
         const x1 = sRect.right - containerRect.left;
         const y1 = sRect.top - containerRect.top + sRect.height / 2;
         const x2 = tRect.left - containerRect.left;
-        const y2 = tRect.top - containerRect.top + tRect.height / 2;
+        const yFrac = link.targetYFraction ?? 0.5;
+        const y2 = tRect.top - containerRect.top + tRect.height * yFrac;
         const midX = (x1 + x2) / 2;
 
         // Each source draws its own L-path to midX then continues to the target.
