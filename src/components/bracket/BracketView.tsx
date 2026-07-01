@@ -322,13 +322,13 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
                         ? { position: 'absolute', top: `${(prelimRowCenters[matchIdx] ?? matchIdx + 0.5 - 0.5) * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px`, width: '100%' }
                         : { height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
-                      {/* Phase label — sits above the card in normal flow so it never gets
-                          covered by a taller card (e.g. a finished match's score header).
-                          Connector lines measure the card wrapper's own DOM position, so this
-                          doesn't need to be absolutely positioned to keep them aligned. */}
-                      <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400 text-center">
-                        {roundName(round.round_number, totalRounds, firstRoundIsExtra, categoryName)}
-                      </div>
+                      {/* Phase label — hidden for prelim cells (the column header already
+                          says "PRVO KOLO") to avoid cluttering the small 150px cells. */}
+                      {!isPrelim && (
+                        <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400 text-center">
+                          {roundName(round.round_number, totalRounds, firstRoundIsExtra, categoryName)}
+                        </div>
+                      )}
                       <div ref={setCardRef(match.slot_a.slot_id, match.slot_b?.slot_id)}>
                         <MatchCard
                           match={match}
