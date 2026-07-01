@@ -595,7 +595,7 @@ const AdminBracket = () => {
                 // fewer cells than the main-bracket round) — give it its own natural
                 // height (ROW_HEIGHT per cell).
                 const ownColumnHeight = isPrelim
-                  ? Math.max(matchCount, mainRowUnitTotal) * ROW_HEIGHT
+                  ? Math.max(matchCount, mainRowUnitTotal + 1) * ROW_HEIGHT
                   : isCascadeRound
                   ? mainRowUnitTotal * ROW_HEIGHT
                   : totalHeight;

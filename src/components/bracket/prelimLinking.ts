@@ -54,7 +54,12 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
   //   2. Linking a prelim to a cell NEVER moves that cell visually — only the
   //      prelim cell moves (via absolute Y positioning in the prelim column).
   const mainOrder = [...mainMatches].sort((a, b) => a.slot_a.position - b.slot_a.position);
-  const mainRowSpans = mainOrder.map(m => sourceCountByCellNumber.get(m.cell_number) ?? 1);
+  // All main-bracket cells keep span=1 regardless of how many prelims feed them.
+  // Two-prelim merge cells would get span=2 which makes them visually the same
+  // height as the prelim column's top cell — instead we give them span=1 and
+  // position the two prelims at ±1 (above and below the cell), so the merge
+  // card appears neatly BETWEEN the two prelim cards.
+  const mainRowSpans = mainOrder.map(() => 1);
 
   let cumulative = 0;
   const mainRowCenters: number[] = [];
@@ -94,8 +99,10 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     const total = sourceCountByCellNumber.get(cn) ?? 1;
     const seen = _prelimSeenPerCell.get(cn) ?? 0;
     _prelimSeenPerCell.set(cn, seen + 1);
-    // Single-link: center aligns with target. Two-prelim merge: split ±0.5.
-    return total === 1 ? c : seen === 0 ? c - 0.5 : c + 0.5;
+    // Single-link: center aligns with target (horizontal connector).
+    // Two-prelim merge: offset by ±1 so the two prelim cards sit in the rows
+    // immediately above and below the (span=1) merge card — equidistant from it.
+    return total === 1 ? c : seen === 0 ? c - 1 : c + 1;
   });
   const mainPairIndices = computeStandardPairIndices(mainOrder);
 

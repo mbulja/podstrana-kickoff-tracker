@@ -290,7 +290,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
           // deepest possible target — use the larger of matchCount and
           // mainRowUnitTotal to stay robust during loading (when one is 0).
           const ownColHeight = isPrelim
-            ? Math.max(matchCount, mainRowUnitTotal) * ROW_HEIGHT
+            ? Math.max(matchCount, mainRowUnitTotal + 1) * ROW_HEIGHT
             : isCascadeRound
             ? mainRowUnitTotal * ROW_HEIGHT
             : colHeight;
