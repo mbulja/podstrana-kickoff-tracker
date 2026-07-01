@@ -291,6 +291,27 @@ const AdminBracket = () => {
     onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
   });
 
+  const clearMatchMutation = useMutation({
+    mutationFn: (slotId: number) =>
+      apiClient.post(api.admin.clearMatchFromCell(), { slot_id: slotId }),
+    onSuccess: () => {
+      toast({ title: 'Utakmica uklonjena — možeš dodijeliti novu' });
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+      queryClient.invalidateQueries({ queryKey: ['unassigned-matches'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
+  const clearTeamMutation = useMutation({
+    mutationFn: (slotId: number) =>
+      apiClient.post(api.admin.clearTeamFromSlot(), { slot_id: slotId }),
+    onSuccess: () => {
+      toast({ title: 'Ekipa uklonjena — možeš dodijeliti novu' });
+      queryClient.invalidateQueries({ queryKey: ['bracket-slots-admin'] });
+    },
+    onError: (e: any) => toast({ title: 'Greška', description: e.message, variant: 'destructive' }),
+  });
+
   const toggleByeMutation = useMutation({
     mutationFn: (slotIdA: number) =>
       apiClient.post(api.admin.toggleByeCell(), { slot_id_a: slotIdA }),
@@ -688,8 +709,15 @@ const AdminBracket = () => {
                                   <div className="bg-green-500 text-white text-xs px-3 py-1">✓ Završeno</div>
                                 )}
                                 {isAssigned && !isLive && !isDone && !isByeCell && (
-                                  <div className="text-xs px-3 py-1" style={{ color: scheme.accent, backgroundColor: `${scheme.accent}18` }}>
-                                    Zakazano{slotA?.match_date ? ` · ${new Date(slotA.match_date).toLocaleDateString('hr-HR')}` : ''}
+                                  <div className="text-xs px-3 py-1 flex items-center justify-between" style={{ color: scheme.accent, backgroundColor: `${scheme.accent}18` }}>
+                                    <span>Zakazano{slotA?.match_date ? ` · ${new Date(slotA.match_date).toLocaleDateString('hr-HR')}` : ''}</span>
+                                    <button
+                                      className="ml-2 underline opacity-70 hover:opacity-100 text-red-500"
+                                      onClick={() => clearMatchMutation.mutate(slotA?.slot_id)}
+                                      disabled={clearMatchMutation.isPending}
+                                    >
+                                      Promijeni utakmicu
+                                    </button>
                                   </div>
                                 )}
                                 {isByeCell && (
@@ -724,6 +752,10 @@ const AdminBracket = () => {
                                       }`}>
                                         {slotA?.team_name ?? (linkingPrelimMatchA ? `⏳ Čeka pobjednika pretkola #${linkingPrelimMatchA.cell_number}` : 'TBD')}
                                       </span>
+                                      {slotA?.team_id && !isAssigned && !isLive && !isDone && (
+                                        <button className="text-[10px] text-red-400 hover:text-red-600 ml-1 shrink-0"
+                                          onClick={() => clearTeamMutation.mutate(slotA.slot_id)}>×</button>
+                                      )}
                                       {(isLive || isDone) && slotA?.slot_score !== null && slotA?.slot_score !== undefined && (
                                         <div className="flex items-center gap-1 shrink-0 ml-2">
                                           <span className={`text-lg font-black tabular-nums ${slotA?.slot_winner ? 'text-green-600' : 'text-gray-600'}`}>
@@ -741,6 +773,10 @@ const AdminBracket = () => {
                                       }`}>
                                         {slotB?.team_name ?? (linkingPrelimMatchB ? `⏳ Čeka pobjednika pretkola #${linkingPrelimMatchB.cell_number}` : 'TBD')}
                                       </span>
+                                      {slotB?.team_id && !isAssigned && !isLive && !isDone && (
+                                        <button className="text-[10px] text-red-400 hover:text-red-600 ml-1 shrink-0"
+                                          onClick={() => clearTeamMutation.mutate(slotB!.slot_id)}>×</button>
+                                      )}
                                       {(isLive || isDone) && slotB?.slot_score !== null && slotB?.slot_score !== undefined && (
                                         <div className="flex items-center gap-1 shrink-0 ml-2">
                                           <span className={`text-lg font-black tabular-nums ${slotB?.slot_winner ? 'text-green-600' : 'text-gray-600'}`}>

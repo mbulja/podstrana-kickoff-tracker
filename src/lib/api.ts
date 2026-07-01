@@ -157,6 +157,8 @@ export const api = {
     getUnassignedMatches: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/unassigned-matches?year=${year}&category_id=${categoryId}`,
     syncBracket: (year: number, categoryId: number) => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/sync?year=${year}&category_id=${categoryId}`,
     assignTeamToSlot: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/assign-team`,
+    clearMatchFromCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/clear-match`,
+    clearTeamFromSlot: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/clear-team`,
     toggleByeCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/toggle-bye`,
     slotWalkover: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/slot-walkover`,
     linkPrelimCell: () => `${FINAL_API_BASE_URL}/api/admin/bracket-slots/link-prelim`,
