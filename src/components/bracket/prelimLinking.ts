@@ -38,11 +38,11 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     if (targetMatch) linkedPairs.push({ prelimMatch, targetMatch });
   }
 
-  // Sort by the TARGET cell's round-2 position so that natural next-round pairs
-  // (e.g. positions 11 and 12 → same osmina group) are always adjacent in
-  // mainOrder.  Sorting by prelim position instead caused a newly-added prelim
-  // at a high position to push its target far from its cascade partner.
-  linkedPairs.sort((a, b) => a.targetMatch.slot_a.position - b.targetMatch.slot_a.position);
+  // Sort by prelim position so that prelim[i] aligns with mainOrder[i] in the
+  // flex column (same visual row).  The target cell's bracket position is
+  // preserved — a newly-added prelim at the highest position (e.g. 15) ends up
+  // last in both lists so its target stays at the same render index as before.
+  linkedPairs.sort((a, b) => a.prelimMatch.slot_a.position - b.prelimMatch.slot_a.position);
 
   const linkedPrelimSlotIds = new Set(linkedPairs.map(p => p.prelimMatch.slot_a.slot_id));
 

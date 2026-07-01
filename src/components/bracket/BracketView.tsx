@@ -217,9 +217,9 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
   // between its two source rows (mainRowCenters/mainRowSpans below).
   const prelimMatches = firstRoundIsExtra ? rounds[0].matches : [];
   const mainMatches = firstRoundIsExtra ? rounds[1].matches : [];
-  const { prelimOrder, mainOrder, mainRowSpans, mainRowCenters, mainPairIndices } = firstRoundIsExtra
+  const { prelimOrder, mainOrder, mainRowSpans, mainRowCenters, prelimRowCenters, mainPairIndices } = firstRoundIsExtra
     ? computePrelimDisplayOrder(prelimMatches, mainMatches)
-    : { prelimOrder: [], mainOrder: [], mainRowSpans: [] as number[], mainRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
+    : { prelimOrder: [], mainOrder: [], mainRowSpans: [] as number[], mainRowCenters: [] as number[], prelimRowCenters: [] as number[], mainPairIndices: [] as [number, number][] };
 
   const mainRowUnitTotal = mainRowSpans.reduce((s, x) => s + x, 0);
   const maxMatchCount = Math.max(...rounds.map(r => r.matches.length), mainRowUnitTotal);
@@ -285,8 +285,12 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
           // it its own natural height (ROW_HEIGHT per cell) instead of stretching
           // it to the shared colHeight, so its rows align with the same row index
           // in the main-bracket column right next to it.
+          // Prelim column uses absolute positioning so each prelim cell sits at
+          // the same Y as its target in the main column.  Height must cover the
+          // deepest possible target — use the larger of matchCount and
+          // mainRowUnitTotal to stay robust during loading (when one is 0).
           const ownColHeight = isPrelim
-            ? matchCount * ROW_HEIGHT
+            ? Math.max(matchCount, mainRowUnitTotal) * ROW_HEIGHT
             : isCascadeRound
             ? mainRowUnitTotal * ROW_HEIGHT
             : colHeight;
@@ -307,14 +311,16 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
 
                 {/* Cards column with subtle background tint */}
                 <div
-                  className="flex flex-col rounded-lg overflow-hidden"
+                  className={isPrelim ? 'relative rounded-lg' : 'flex flex-col rounded-lg overflow-hidden'}
                   style={{ height: `${ownColHeight}px`, backgroundColor: scheme.colBg }}
                 >
                   {round.matches.map((match, matchIdx) => (
                     <div
                       key={match.cell_number}
                       className="relative flex flex-col items-center justify-center px-1"
-                      style={{ height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
+                      style={isPrelim
+                        ? { position: 'absolute', top: `${(prelimRowCenters[matchIdx] ?? matchIdx + 0.5 - 0.5) * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px`, width: '100%' }
+                        : { height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
                       {/* Phase label — sits above the card in normal flow so it never gets
                           covered by a taller card (e.g. a finished match's score header).
