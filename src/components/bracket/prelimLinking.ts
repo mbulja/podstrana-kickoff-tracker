@@ -63,7 +63,12 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     if (targetMatch) linkedPairs.push({ prelimMatch, targetMatch });
   }
 
-  linkedPairs.sort((a, b) => a.prelimMatch.slot_a.position - b.prelimMatch.slot_a.position);
+  // Sort by the TARGET cell's round-2 position (not the prelim's own position) so
+  // that natural next-round pairs (e.g. positions 11 and 12) remain visually
+  // adjacent in mainOrder — otherwise a newly-added prelim at a high prelim
+  // position forces its target to the bottom of the list, far from its pairing
+  // partner, and cascade heights for later rounds become wildly wrong.
+  linkedPairs.sort((a, b) => a.targetMatch.slot_a.position - b.targetMatch.slot_a.position);
 
   const linkedPrelimSlotIds = new Set(linkedPairs.map(p => p.prelimMatch.slot_a.slot_id));
 
