@@ -79,7 +79,27 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
   // prelimRowCenters[i] = mainRowCenters[i] so prelim[i] visually aligns with
   // mainOrder[i] (its linked target).  For a two-prelim merge cell the two
   // prelims sit at the merged center ±0.5.
-  const prelimRowCenters = prelimOrder.map((_, i) => mainRowCenters[i] ?? i + 0.5);
+  // For each prelim, look up its TARGET cell's Y-center in the main column
+  // directly (not by index assumption).  This correctly positions a newly-added
+  // prelim that sits at the end of prelimOrder but whose target sits earlier in
+  // mainOrder (e.g. before pureDirect cells).
+  const mainCenterByCell = new Map<number, number>(
+    mainOrder.map((m, i) => [m.cell_number, mainRowCenters[i]])
+  );
+  const _prelimSeenPerCell = new Map<number, number>();
+  const prelimRowCenters = prelimOrder.map(prelim => {
+    const targetSlotId = prelim.slot_a.links_to_slot_id;
+    if (!targetSlotId) return 0;
+    const target = findBySlotId(mainMatches, targetSlotId);
+    if (!target) return 0;
+    const cn = target.cell_number;
+    const c = mainCenterByCell.get(cn) ?? 0;
+    const total = sourceCountByCellNumber.get(cn) ?? 1;
+    const seen = _prelimSeenPerCell.get(cn) ?? 0;
+    _prelimSeenPerCell.set(cn, seen + 1);
+    // Single-link: center aligns with target. Two-prelim merge: split ±0.5.
+    return total === 1 ? c : seen === 0 ? c - 0.5 : c + 0.5;
+  });
   const mainPairIndices = computeStandardPairIndices(mainOrder);
 
   return {
