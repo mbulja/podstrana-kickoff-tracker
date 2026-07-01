@@ -32,11 +32,10 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
       if (!container || !refs) return;
       const containerRect = container.getBoundingClientRect();
 
-      // Group links by target so two sources sharing a target are drawn as a
-      // proper bracket (shared vertical bar at midX) rather than two separate
-      // step-paths that visually overlap without a clean merge point.
+      // Group links by target so paired sources are drawn as a proper
+      // tournament bracket (short stub → vertical bar → long horizontal to
+      // target) instead of two separate L-shaped steps.
       const byTarget = new Map<number, { sourceSlotId: number; x1: number; y1: number; fromRoundNumber: number }[]>();
-      let x2common = 0, y2common = 0;
 
       for (const link of links) {
         const sourceEl = refs.get(link.sourceSlotId);
@@ -52,45 +51,50 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
 
         if (!byTarget.has(link.targetSlotId)) byTarget.set(link.targetSlotId, []);
         byTarget.get(link.targetSlotId)!.push({ sourceSlotId: link.sourceSlotId, x1, y1, fromRoundNumber: link.fromRoundNumber });
-        // Store last measured target coords (same target → same x2/y2)
-        x2common = x2; y2common = y2;
+        // Stash x2/y2 on the entry (same target → same values)
+        (byTarget.get(link.targetSlotId) as any)._x2 = x2;
+        (byTarget.get(link.targetSlotId) as any)._y2 = y2;
       }
 
       const next: PathInfo[] = [];
       for (const [targetSlotId, sources] of byTarget) {
-        const targetEl = refs.get(targetSlotId);
-        if (!targetEl) continue;
-        const tRect = targetEl.getBoundingClientRect();
-        const x2 = tRect.left - containerRect.left;
-        const y2 = tRect.top - containerRect.top + tRect.height / 2;
+        const x2: number = (sources as any)._x2;
+        const y2: number = (sources as any)._y2;
         const color = colorForRound(sources[0].fromRoundNumber);
 
-        if (sources.length === 1) {
-          // Single source: standard step path
-          const { x1, y1, sourceSlotId } = sources[0];
-          const midX = (x1 + x2) / 2;
-          const d = Math.abs(y1 - y2) < 1 ? `M ${x1},${y1} H ${x2}` : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
-          next.push({ key: `${sourceSlotId}-${targetSlotId}`, d, color });
-        } else {
-          // Two sources sharing a target: draw as a bracket ]
-          // Each source: horizontal to midX.
-          // Shared: vertical bar from top source to bottom source at midX.
-          // Single horizontal from midpoint of vertical bar to target.
-          const sorted = [...sources].sort((a, b) => a.y1 - b.y1);
-          const midX = (sorted[0].x1 + x2) / 2;
-          const yTop = sorted[0].y1;
-          const yBot = sorted[sorted.length - 1].y1;
-          const yMid = (yTop + yBot) / 2;
+        // Classic bracket: vertical bar placed just right of the source cards
+        // (not at midX), followed by one long horizontal to the target.
+        // This gives the clean  ─┐  look rather than the S/Z step shape.
+        const sorted = [...sources].sort((a, b) => a.y1 - b.y1);
+        const xBar = sorted[0].x1 + 10;   // small stub, bar close to source
+        const yTop = sorted[0].y1;
+        const yBot = sorted[sorted.length - 1].y1;
+        const yMid = (yTop + yBot) / 2;
 
-          for (const s of sorted) {
-            // Horizontal from source right side to midX
-            next.push({ key: `${s.sourceSlotId}-${targetSlotId}-h`, d: `M ${s.x1},${s.y1} H ${midX}`, color });
-          }
-          // Vertical bar connecting all sources at midX
-          next.push({ key: `${targetSlotId}-vbar`, d: `M ${midX},${yTop} V ${yBot}`, color });
-          // Horizontal from midpoint of vertical bar to target
-          const d = Math.abs(yMid - y2) < 1 ? `M ${midX},${yMid} H ${x2}` : `M ${midX},${yMid} H ${(midX + x2) / 2} V ${y2} H ${x2}`;
-          next.push({ key: `${targetSlotId}-to-target`, d, color });
+        // Horizontal stub from each source to the bar
+        for (const s of sorted) {
+          next.push({ key: `${s.sourceSlotId}-${targetSlotId}-stub`,
+            d: `M ${s.x1},${s.y1} H ${xBar}`, color });
+        }
+
+        if (sources.length > 1) {
+          // Vertical bar connecting all sources
+          next.push({ key: `${targetSlotId}-vbar`,
+            d: `M ${xBar},${yTop} V ${yBot}`, color });
+        }
+
+        // Long horizontal from bar midpoint to target
+        // If the target is at a different Y (shouldn't happen in a clean
+        // cascade but possible with absolute-positioned prelims), add a
+        // small step close to the target rather than at the midpoint.
+        const barMidY = sources.length > 1 ? yMid : sorted[0].y1;
+        if (Math.abs(barMidY - y2) < 1) {
+          next.push({ key: `${targetSlotId}-to-target`,
+            d: `M ${xBar},${barMidY} H ${x2}`, color });
+        } else {
+          const cornerX = x2 - 10;  // step close to the target, not mid-gap
+          next.push({ key: `${targetSlotId}-to-target`,
+            d: `M ${xBar},${barMidY} H ${cornerX} V ${y2} H ${x2}`, color });
         }
       }
       setPaths(next);
