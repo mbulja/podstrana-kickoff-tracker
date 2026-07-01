@@ -169,7 +169,13 @@ export function propagateRoundLayouts(
     const centers: number[] = [];
     for (let i = 0; i < count; i++) {
       const [a, b] = r === 1 ? mainPairIndices[i] : [2 * i, 2 * i + 1];
-      spans.push(prev.spans[a] + prev.spans[b]);
+      // Use geometric span: from the top of cell A to the bottom of cell B.
+      // For adjacent cells this equals spans[a]+spans[b] as before, but for
+      // non-adjacent pairs (e.g. a seeded team far from its cascade partner)
+      // the bracket line must cover the full range between them.
+      const top    = prev.centers[a] - prev.spans[a] / 2;
+      const bottom = prev.centers[b] + prev.spans[b] / 2;
+      spans.push(bottom - top);
       centers.push((prev.centers[a] + prev.centers[b]) / 2);
     }
     layouts.push({ spans, centers });
