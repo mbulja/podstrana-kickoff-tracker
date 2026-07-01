@@ -103,7 +103,7 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     // Two-prelim merge: offset ±1 so the two prelim cards sit one full
     // ROW_HEIGHT above/below the 16-finala cell, giving the classic bracket
     // look (top prelim + vertical bar + bottom prelim → single line to target).
-    return total === 1 ? c : seen === 0 ? c - 1 : c + 1;
+    return total === 1 ? c : seen === 0 ? c - 0.5 : c + 0.5;
   });
   const mainPairIndices = computeStandardPairIndices(mainOrder);
 

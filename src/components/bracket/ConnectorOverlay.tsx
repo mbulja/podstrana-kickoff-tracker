@@ -69,8 +69,11 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
         // it curves gently without any right-angle corner.
         // Other rounds: classic H-V-H step bracket so adjacent pairs form
         // the clean ] shape (same as osmina, četvrt, polu, finale).
+        // Single prelim → 16.finala: direct line to target centre.
+        // When y1 = y2 (correctly aligned prelim) it is a perfect horizontal.
+        // A direct line (no midX corner) never creates crossing with other lines.
         const d = isFromPrelim
-          ? `M ${x1},${y1} H ${x2}`
+          ? `M ${x1},${y1} L ${x2},${y2}`
           : Math.abs(y1 - y2) < 1
             ? `M ${x1},${y1} H ${x2}`
             : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
