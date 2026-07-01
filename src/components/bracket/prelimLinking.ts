@@ -137,14 +137,12 @@ export interface ConnectorLink {
   targetSlotId: number;
   fromRoundNumber: number;
   /**
-   * Fraction of the target card's height at which the line should arrive.
-   * 0.5 = centre (default for all normal connectors).
-   * 0.25 = top quarter — used when a prelim links to slot_a of a two-prelim
-   *         merge cell so the line arrives at the upper half, producing a
-   *         straight horizontal from the prelim card.
-   * 0.75 = bottom quarter — same for slot_b of a merge cell.
+   * When set, links sharing the same mergeGroupId should be drawn as a single
+   * bracket (short stubs → shared vertical bar → one horizontal to target)
+   * rather than as independent step-paths.  Used for two-prelim merge cells
+   * where two prelims feed into the same main-bracket cell.
    */
-  targetYFraction?: number;
+  mergeGroupId?: number;
 }
 
 export function computeBracketConnections<TMatch extends LinkableMatch>(
@@ -170,13 +168,12 @@ export function computeBracketConnections<TMatch extends LinkableMatch>(
         const targetSlotId = m.slot_a.links_to_slot_id;
         if (!targetSlotId) continue;
         const tc = toRound.matches.find(c => c.slot_a.slot_id === targetSlotId || c.slot_b?.slot_id === targetSlotId);
-        // For merge cells: arrive at top quarter (slot_a) or bottom quarter (slot_b)
-        // so the line is horizontal from the prelim card to its half of the merge card.
-        let targetYFraction = 0.5;
-        if (tc && (mergeCount.get(tc.cell_number) ?? 1) > 1) {
-          targetYFraction = tc.slot_a.slot_id === targetSlotId ? 0.25 : 0.75;
-        }
-        links.push({ sourceSlotId: m.slot_a.slot_id, targetSlotId, fromRoundNumber: fromRound.round_number, targetYFraction });
+        // For two-prelim merge cells, group both links so ConnectorOverlay
+        // can draw them as one shared bracket (stubs + vertical bar + single line).
+        const mergeGroupId = tc && (mergeCount.get(tc.cell_number) ?? 1) > 1
+          ? tc.cell_number
+          : undefined;
+        links.push({ sourceSlotId: m.slot_a.slot_id, targetSlotId, fromRoundNumber: fromRound.round_number, mergeGroupId });
       }
     } else {
       const targetByGroup = new Map<number, TMatch>();

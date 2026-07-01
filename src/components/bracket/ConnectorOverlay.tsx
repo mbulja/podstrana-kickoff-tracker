@@ -32,29 +32,89 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
       if (!container || !refs) return;
       const containerRect = container.getBoundingClientRect();
 
-      const next: PathInfo[] = [];
+      // Separate merge-grouped links from individual ones.
+      const mergeGroups = new Map<number, typeof links>();
+      const singleLinks: typeof links = [];
       for (const link of links) {
+        if (link.mergeGroupId !== undefined) {
+          if (!mergeGroups.has(link.mergeGroupId)) mergeGroups.set(link.mergeGroupId, []);
+          mergeGroups.get(link.mergeGroupId)!.push(link);
+        } else {
+          singleLinks.push(link);
+        }
+      }
+
+      const next: PathInfo[] = [];
+
+      // ── Single links: standard step path ──────────────────────────────────
+      for (const link of singleLinks) {
         const sourceEl = refs.get(link.sourceSlotId);
         const targetEl = refs.get(link.targetSlotId);
         if (!sourceEl || !targetEl) continue;
-
         const sRect = sourceEl.getBoundingClientRect();
         const tRect = targetEl.getBoundingClientRect();
         const x1 = sRect.right - containerRect.left;
         const y1 = sRect.top - containerRect.top + sRect.height / 2;
         const x2 = tRect.left - containerRect.left;
-        const yFrac = link.targetYFraction ?? 0.5;
-        const y2 = tRect.top - containerRect.top + tRect.height * yFrac;
+        const y2 = tRect.top - containerRect.top + tRect.height / 2;
         const midX = (x1 + x2) / 2;
-
-        // Each source draws its own L-path to midX then continues to the target.
-        // When two sources share a target their paths are mirror images that
-        // overlap at midX → they form a clean bracket shape automatically.
         const d = Math.abs(y1 - y2) < 1
           ? `M ${x1},${y1} H ${x2}`
           : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
         next.push({ key: `${link.sourceSlotId}-${link.targetSlotId}`, d, color: colorForRound(link.fromRoundNumber) });
       }
+
+      // ── Merge groups: proper bracket shape ────────────────────────────────
+      // Each group: short stubs from each source → shared vertical bar →
+      // one horizontal line from bar midpoint to the target's centre.
+      for (const [groupId, groupLinks] of mergeGroups) {
+        // Resolve geometry for each source
+        const sources: { x1: number; y1: number }[] = [];
+        let x2 = 0, y2 = 0, color = '';
+        for (const link of groupLinks) {
+          const sourceEl = refs.get(link.sourceSlotId);
+          const targetEl = refs.get(link.targetSlotId);
+          if (!sourceEl || !targetEl) continue;
+          const sRect = sourceEl.getBoundingClientRect();
+          const tRect = targetEl.getBoundingClientRect();
+          sources.push({
+            x1: sRect.right - containerRect.left,
+            y1: sRect.top - containerRect.top + sRect.height / 2,
+          });
+          x2 = tRect.left - containerRect.left;
+          y2 = tRect.top - containerRect.top + tRect.height / 2;
+          color = colorForRound(link.fromRoundNumber);
+        }
+        if (sources.length < 2) {
+          // Fallback to single-link if only one source measured
+          for (const s of sources) {
+            const midX = (s.x1 + x2) / 2;
+            const d = Math.abs(s.y1 - y2) < 1 ? `M ${s.x1},${s.y1} H ${x2}` : `M ${s.x1},${s.y1} H ${midX} V ${y2} H ${x2}`;
+            next.push({ key: `merge-${groupId}-fallback`, d, color });
+          }
+          continue;
+        }
+
+        const sorted = sources.sort((a, b) => a.y1 - b.y1);
+        // Bar at midX between source column and target column
+        const xBar = (sorted[0].x1 + x2) / 2;
+        const yTop = sorted[0].y1;
+        const yBot = sorted[sorted.length - 1].y1;
+        const yMid = (yTop + yBot) / 2;
+
+        // Stubs from each source to the bar
+        for (const s of sorted) {
+          next.push({ key: `merge-${groupId}-stub-${s.y1}`, d: `M ${s.x1},${s.y1} H ${xBar}`, color });
+        }
+        // Vertical bar connecting all sources
+        next.push({ key: `merge-${groupId}-vbar`, d: `M ${xBar},${yTop} V ${yBot}`, color });
+        // Single line from bar midpoint to target centre
+        const d = Math.abs(yMid - y2) < 1
+          ? `M ${xBar},${yMid} H ${x2}`
+          : `M ${xBar},${yMid} H ${(xBar + x2) / 2} V ${y2} H ${x2}`;
+        next.push({ key: `merge-${groupId}-to-target`, d, color });
+      }
+
       setPaths(next);
     };
 
