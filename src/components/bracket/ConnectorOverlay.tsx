@@ -69,12 +69,13 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
         // it curves gently without any right-angle corner.
         // Other rounds: classic H-V-H step bracket so adjacent pairs form
         // the clean ] shape (same as osmina, četvrt, polu, finale).
-        // Single prelim → 16.finala: right-angle step connector (horizontal →
-        // vertical adjustment at midX → horizontal to target).  When y1 = y2
-        // (prelim correctly aligned with target) the vertical segment is zero
-        // length and the path is a pure horizontal.
+        // Single prelim → 16.finala: step connector with the corner placed
+        // just 8px from the source edge instead of at midX.  This prevents all
+        // 15 connectors from sharing the same vertical-segment X (midX) which
+        // was the root of the "long confusing line" crossing effect.
+        // Shape: 8px stub right → vertical to target Y → long horizontal.
         const d = isFromPrelim
-          ? `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`
+          ? `M ${x1},${y1} H ${x1 + 8} V ${y2} H ${x2}`
           : Math.abs(y1 - y2) < 1
             ? `M ${x1},${y1} H ${x2}`
             : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
