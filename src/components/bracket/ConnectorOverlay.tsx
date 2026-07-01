@@ -57,10 +57,19 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
         const y1 = sRect.top - containerRect.top + sRect.height / 2;
         const x2 = tRect.left - containerRect.left;
         const y2 = tRect.top - containerRect.top + tRect.height / 2;
+        // Pure horizontal from source right edge to target left edge.
+        // Prelim cards are absolutely positioned so y1 ≈ y2 already; a step
+        // path (H midX V y2 H x2) would make all 15 prelim connectors converge
+        // at the same midX and cross each other, creating visual clutter.
         const midX = (x1 + x2) / 2;
-        const d = Math.abs(y1 - y2) < 1
+        // For non-prelim rounds the standard step formula is kept so adjacent
+        // pairs still form the clean bracket shape.
+        const isFromPrelim = link.fromRoundNumber === 1;
+        const d = isFromPrelim
           ? `M ${x1},${y1} H ${x2}`
-          : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
+          : Math.abs(y1 - y2) < 1
+            ? `M ${x1},${y1} H ${x2}`
+            : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
         next.push({ key: `${link.sourceSlotId}-${link.targetSlotId}`, d, color: colorForRound(link.fromRoundNumber) });
       }
 
