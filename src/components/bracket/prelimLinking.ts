@@ -38,30 +38,22 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     if (targetMatch) linkedPairs.push({ prelimMatch, targetMatch });
   }
 
-  // Sort by prelim position so that prelim[i] aligns with mainOrder[i] in the
-  // flex column (same visual row).  The target cell's bracket position is
-  // preserved — a newly-added prelim at the highest position (e.g. 15) ends up
-  // last in both lists so its target stays at the same render index as before.
-  linkedPairs.sort((a, b) => a.prelimMatch.slot_a.position - b.prelimMatch.slot_a.position);
-
   const linkedPrelimSlotIds = new Set(linkedPairs.map(p => p.prelimMatch.slot_a.slot_id));
 
-  const dedupedTargets: TMatch[] = [];
+  // How many prelim links each main-bracket cell receives.
   const sourceCountByCellNumber = new Map<number, number>();
   for (const pair of linkedPairs) {
     const cn = pair.targetMatch.cell_number;
-    if (!sourceCountByCellNumber.has(cn)) {
-      sourceCountByCellNumber.set(cn, 0);
-      dedupedTargets.push(pair.targetMatch);
-    }
-    sourceCountByCellNumber.set(cn, sourceCountByCellNumber.get(cn)! + 1);
+    sourceCountByCellNumber.set(cn, (sourceCountByCellNumber.get(cn) ?? 0) + 1);
   }
 
-  const pureDirect = mainMatches.filter(m => !sourceCountByCellNumber.has(m.cell_number));
-  // Linked cells first (each aligned row-for-row with its prelim), direct cells
-  // last.  This keeps prelim[i] ↔ mainOrder[i] for i < linkedCount so the two
-  // columns stay at the same height with uniform flex spacing.
-  const mainOrder = [...dedupedTargets, ...pureDirect];
+  // ALWAYS keep main-bracket cells in natural database-position order.
+  // This means:
+  //   1. Adjacent round-2 pairs (positions 11+12, 13+14 …) always stay adjacent
+  //      → cascade bracket lines always span exactly 2 cells, never 4+.
+  //   2. Linking a prelim to a cell NEVER moves that cell visually — only the
+  //      prelim cell moves (via absolute Y positioning in the prelim column).
+  const mainOrder = [...mainMatches].sort((a, b) => a.slot_a.position - b.slot_a.position);
   const mainRowSpans = mainOrder.map(m => sourceCountByCellNumber.get(m.cell_number) ?? 1);
 
   let cumulative = 0;
