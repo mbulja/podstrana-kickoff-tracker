@@ -70,7 +70,7 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
         // Other rounds: classic H-V-H step bracket so adjacent pairs form
         // the clean ] shape (same as osmina, četvrt, polu, finale).
         const d = isFromPrelim
-          ? `M ${x1},${y1} C ${midX},${y1} ${midX},${y2} ${x2},${y2}`
+          ? `M ${x1},${y1} H ${x2}`
           : Math.abs(y1 - y2) < 1
             ? `M ${x1},${y1} H ${x2}`
             : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
