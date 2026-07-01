@@ -32,11 +32,7 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
       if (!container || !refs) return;
       const containerRect = container.getBoundingClientRect();
 
-      // Group links by target so paired sources are drawn as a proper
-      // tournament bracket (short stub → vertical bar → long horizontal to
-      // target) instead of two separate L-shaped steps.
-      const byTarget = new Map<number, { sourceSlotId: number; x1: number; y1: number; fromRoundNumber: number }[]>();
-
+      const next: PathInfo[] = [];
       for (const link of links) {
         const sourceEl = refs.get(link.sourceSlotId);
         const targetEl = refs.get(link.targetSlotId);
@@ -48,54 +44,15 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
         const y1 = sRect.top - containerRect.top + sRect.height / 2;
         const x2 = tRect.left - containerRect.left;
         const y2 = tRect.top - containerRect.top + tRect.height / 2;
+        const midX = (x1 + x2) / 2;
 
-        if (!byTarget.has(link.targetSlotId)) byTarget.set(link.targetSlotId, []);
-        byTarget.get(link.targetSlotId)!.push({ sourceSlotId: link.sourceSlotId, x1, y1, fromRoundNumber: link.fromRoundNumber });
-        // Stash x2/y2 on the entry (same target → same values)
-        (byTarget.get(link.targetSlotId) as any)._x2 = x2;
-        (byTarget.get(link.targetSlotId) as any)._y2 = y2;
-      }
-
-      const next: PathInfo[] = [];
-      for (const [targetSlotId, sources] of byTarget) {
-        const x2: number = (sources as any)._x2;
-        const y2: number = (sources as any)._y2;
-        const color = colorForRound(sources[0].fromRoundNumber);
-
-        // Classic bracket: vertical bar placed just right of the source cards
-        // (not at midX), followed by one long horizontal to the target.
-        // This gives the clean  ─┐  look rather than the S/Z step shape.
-        const sorted = [...sources].sort((a, b) => a.y1 - b.y1);
-        const xBar = sorted[0].x1 + 10;   // small stub, bar close to source
-        const yTop = sorted[0].y1;
-        const yBot = sorted[sorted.length - 1].y1;
-        const yMid = (yTop + yBot) / 2;
-
-        // Horizontal stub from each source to the bar
-        for (const s of sorted) {
-          next.push({ key: `${s.sourceSlotId}-${targetSlotId}-stub`,
-            d: `M ${s.x1},${s.y1} H ${xBar}`, color });
-        }
-
-        if (sources.length > 1) {
-          // Vertical bar connecting all sources
-          next.push({ key: `${targetSlotId}-vbar`,
-            d: `M ${xBar},${yTop} V ${yBot}`, color });
-        }
-
-        // Long horizontal from bar midpoint to target
-        // If the target is at a different Y (shouldn't happen in a clean
-        // cascade but possible with absolute-positioned prelims), add a
-        // small step close to the target rather than at the midpoint.
-        const barMidY = sources.length > 1 ? yMid : sorted[0].y1;
-        if (Math.abs(barMidY - y2) < 1) {
-          next.push({ key: `${targetSlotId}-to-target`,
-            d: `M ${xBar},${barMidY} H ${x2}`, color });
-        } else {
-          const cornerX = x2 - 10;  // step close to the target, not mid-gap
-          next.push({ key: `${targetSlotId}-to-target`,
-            d: `M ${xBar},${barMidY} H ${cornerX} V ${y2} H ${x2}`, color });
-        }
+        // Each source draws its own L-path to midX then continues to the target.
+        // When two sources share a target their paths are mirror images that
+        // overlap at midX → they form a clean bracket shape automatically.
+        const d = Math.abs(y1 - y2) < 1
+          ? `M ${x1},${y1} H ${x2}`
+          : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
+        next.push({ key: `${link.sourceSlotId}-${link.targetSlotId}`, d, color: colorForRound(link.fromRoundNumber) });
       }
       setPaths(next);
     };
