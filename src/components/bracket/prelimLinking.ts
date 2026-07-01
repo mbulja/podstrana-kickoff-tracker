@@ -99,10 +99,11 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
     const total = sourceCountByCellNumber.get(cn) ?? 1;
     const seen = _prelimSeenPerCell.get(cn) ?? 0;
     _prelimSeenPerCell.set(cn, seen + 1);
-    // Single-link: center aligns with target (horizontal connector).
-    // Two-prelim merge: offset by ±1 so the two prelim cards sit in the rows
-    // immediately above and below the (span=1) merge card — equidistant from it.
-    return total === 1 ? c : seen === 0 ? c - 1 : c + 1;
+    // Single-link: center aligns exactly with target → horizontal connector.
+    // Two-prelim merge: offset ±0.5 so the vertical bracket bar spans exactly
+    // one ROW_HEIGHT (same as osmina brackets) and the single midpoint line
+    // arrives at the merge cell's centre horizontally.
+    return total === 1 ? c : seen === 0 ? c - 0.5 : c + 0.5;
   });
   const mainPairIndices = computeStandardPairIndices(mainOrder);
 

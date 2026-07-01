@@ -63,12 +63,14 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
         // at the same midX and cross each other, creating visual clutter.
         const midX = (x1 + x2) / 2;
         const isFromPrelim = link.fromRoundNumber === 1;
-        // Prelim → 16.finala: cubic bezier, starts/ends horizontal, curves
-        // gently between any Y offset — no shared midX convergence point so
-        // 15 individual lines don't cross or bundle into a visual wall.
-        // Other rounds: classic step bracket so adjacent pairs form the clean ] shape.
+        // Prelim → 16.finala single link: cubic bezier that departs and
+        // arrives horizontally.  When y1 = y2 it is a pure horizontal;
+        // when there is a small residual offset (CSS sub-pixel, rounding)
+        // it curves gently without any right-angle corner.
+        // Other rounds: classic H-V-H step bracket so adjacent pairs form
+        // the clean ] shape (same as osmina, četvrt, polu, finale).
         const d = isFromPrelim
-          ? `M ${x1},${y1} C ${x1 + 30},${y1} ${x2 - 30},${y2} ${x2},${y2}`
+          ? `M ${x1},${y1} C ${midX},${y1} ${midX},${y2} ${x2},${y2}`
           : Math.abs(y1 - y2) < 1
             ? `M ${x1},${y1} H ${x2}`
             : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;

@@ -262,7 +262,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
 
   return (
     <div className="overflow-x-auto pb-6">
-      <div className="relative flex min-w-max items-start gap-6 px-2 pt-2" ref={containerRef}>
+      <div className="relative flex min-w-max items-start gap-8 px-2 pt-2" ref={containerRef}>
         <ConnectorOverlay
           containerRef={containerRef}
           cardRefs={cardRefs}
