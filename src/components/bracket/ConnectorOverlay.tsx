@@ -57,28 +57,22 @@ const ConnectorOverlay: React.FC<ConnectorOverlayProps> = ({ containerRef, cardR
         const y1 = sRect.top - containerRect.top + sRect.height / 2;
         const x2 = tRect.left - containerRect.left;
         const y2 = tRect.top - containerRect.top + tRect.height / 2;
-        // Pure horizontal from source right edge to target left edge.
-        // Prelim cards are absolutely positioned so y1 ≈ y2 already; a step
-        // path (H midX V y2 H x2) would make all 15 prelim connectors converge
-        // at the same midX and cross each other, creating visual clutter.
         const midX = (x1 + x2) / 2;
         const isFromPrelim = link.fromRoundNumber === 1;
-        // Prelim → 16.finala single link: cubic bezier that departs and
-        // arrives horizontally.  When y1 = y2 it is a pure horizontal;
-        // when there is a small residual offset (CSS sub-pixel, rounding)
-        // it curves gently without any right-angle corner.
-        // Other rounds: classic H-V-H step bracket so adjacent pairs form
-        // the clean ] shape (same as osmina, četvrt, polu, finale).
-        // Single prelim → 16.finala: step connector with the corner placed
-        // just 8px from the source edge instead of at midX.  This prevents all
-        // 15 connectors from sharing the same vertical-segment X (midX) which
-        // was the root of the "long confusing line" crossing effect.
-        // Shape: 8px stub right → vertical to target Y → long horizontal.
-        const d = isFromPrelim
-          ? `M ${x1},${y1} H ${x1 + 8} V ${y2} H ${x2}`
-          : Math.abs(y1 - y2) < 1
-            ? `M ${x1},${y1} H ${x2}`
-            : `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
+
+        let d: string;
+        if (isFromPrelim) {
+          // Single prelim → 16.finala: FORCE horizontal at the target's Y.
+          // Prelim cards are absolutely positioned to the same Y as their
+          // target, so y1 should equal y2.  Any sub-pixel DOM-measurement
+          // discrepancy would produce a visible diagonal or S-curve, so we
+          // simply use y2 for both endpoints — always a clean horizontal line.
+          d = `M ${x1},${y2} H ${x2}`;
+        } else if (Math.abs(y1 - y2) < 1) {
+          d = `M ${x1},${y1} H ${x2}`;
+        } else {
+          d = `M ${x1},${y1} H ${midX} V ${y2} H ${x2}`;
+        }
         next.push({ key: `${link.sourceSlotId}-${link.targetSlotId}`, d, color: colorForRound(link.fromRoundNumber) });
       }
 
