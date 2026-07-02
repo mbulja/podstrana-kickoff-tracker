@@ -319,7 +319,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
                       key={match.cell_number}
                       className="relative flex flex-col items-center justify-center px-1"
                       style={isPrelim
-                        ? { position: 'absolute', top: `${(prelimRowCenters[matchIdx] ?? matchIdx + 0.5 - 0.5) * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px`, width: '100%' }
+                        ? { position: 'absolute', top: `${((prelimRowCenters[matchIdx] ?? matchIdx + 0.5) - 0.5) * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px`, width: '100%' }
                         : { height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
                       {/* Phase label — absolutely positioned so it sits above the card

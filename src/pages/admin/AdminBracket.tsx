@@ -658,7 +658,7 @@ const AdminBracket = () => {
                             <div
                               key={match.cell_number}
                               style={isPrelim
-                                ? { position: 'absolute', top: `${(prelimRowCenters[matchIdx] ?? matchIdx + 0.5 - 0.5) * ROW_HEIGHT}px`, height: `${cellHeight}px`, width: '100%' }
+                                ? { position: 'absolute', top: `${((prelimRowCenters[matchIdx] ?? matchIdx + 0.5) - 0.5) * ROW_HEIGHT}px`, height: `${cellHeight}px`, width: '100%' }
                                 : { height: `${cellHeight}px` }}
                               className="relative flex items-center px-1"
                             >
