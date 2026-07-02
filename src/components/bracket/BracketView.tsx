@@ -317,7 +317,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
                   {round.matches.map((match, matchIdx) => (
                     <div
                       key={match.cell_number}
-                      className="relative flex flex-col items-center justify-center px-1"
+                      className={`relative flex flex-col items-center justify-center px-1 ${isPrelim ? 'py-3' : ''}`}
                       style={isPrelim
                         ? { position: 'absolute', top: `${((prelimRowCenters[matchIdx] ?? matchIdx + 0.5) - 0.5) * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px`, width: '100%' }
                         : { height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
