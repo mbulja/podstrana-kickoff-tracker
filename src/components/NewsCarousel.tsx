@@ -92,7 +92,7 @@ const NewsCarousel = () => {
       onMouseLeave={() => { pausedRef.current = false; }}
     >
       {/* ── SLIDES ── */}
-      {(newsItems as any[]).map((item, i) => {
+      {items.map((item, i) => {
         const isActive = i === current;
         return (
           <div
@@ -188,7 +188,7 @@ const NewsCarousel = () => {
 
         {/* Dot indicators */}
         <div className="flex items-center gap-1.5">
-          {(newsItems as any[]).map((_, i) => (
+          {items.map((_, i) => (
             <button
               key={i}
               onClick={() => goTo(i)}
