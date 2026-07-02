@@ -76,7 +76,8 @@ const MatchCard: React.FC<{
   onClick?: (matchId: number) => void;
   linkingPrelimMatchA?: BracketMatch;
   linkingPrelimMatchB?: BracketMatch;
-}> = ({ match, isLast, accentColor, onClick, linkingPrelimMatchA, linkingPrelimMatchB }) => {
+  roundLabel?: string;
+}> = ({ match, isLast, accentColor, onClick, linkingPrelimMatchA, linkingPrelimMatchB, roundLabel }) => {
   const { slot_a, slot_b } = match;
   const isLive = slot_a?.match_status === 'uživo';
   const isDone = slot_a?.match_status === 'odigrano';
@@ -113,6 +114,12 @@ const MatchCard: React.FC<{
       style={{ borderLeft: `3px solid ${isLive ? '#f87171' : isDone ? '#86efac' : accentColor}` }}
       onClick={() => clickable && onClick && slot_a?.match_id && onClick(slot_a.match_id)}
     >
+      {/* Round label — always at the top of the card so the phase name is clearly above the teams */}
+      {roundLabel && (
+        <div className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 text-center px-3 py-0.5 bg-gray-50 border-b border-gray-100">
+          {roundLabel}
+        </div>
+      )}
       {/* Status bar */}
       {isLive && (
         <div className="bg-red-500 text-white text-xs font-bold px-3 py-1 flex items-center gap-1.5">
@@ -322,15 +329,6 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
                         ? { position: 'absolute', top: `${((prelimRowCenters[matchIdx] ?? matchIdx + 0.5) - 0.5) * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px`, width: '100%' }
                         : { height: `${cascadeLayout ? cascadeLayout.spans[matchIdx] * ROW_HEIGHT : uniformMatchHeight}px` }}
                     >
-                      {/* Phase label — absolutely positioned so it sits above the card
-                          without pushing the card down from the flex-center midpoint.
-                          Keeping the card at exact cell-center ensures connectors from
-                          the prelim column (no label there) arrive at the same Y. */}
-                      {!isPrelim && (
-                        <div className="absolute top-1 left-0 right-0 text-[10px] font-semibold uppercase tracking-wide text-gray-400 text-center pointer-events-none">
-                          {roundName(round.round_number, totalRounds, firstRoundIsExtra, categoryName)}
-                        </div>
-                      )}
                       <div ref={setCardRef(match.slot_a.slot_id, match.slot_b?.slot_id)}>
                         <MatchCard
                           match={match}
@@ -339,6 +337,7 @@ const BracketView: React.FC<BracketViewProps> = ({ rounds, onMatchClick, categor
                           onClick={onMatchClick}
                           linkingPrelimMatchA={isExpansionRound ? findLinkingPrelimMatch(prelimMatches, match.slot_a.slot_id) : undefined}
                           linkingPrelimMatchB={isExpansionRound && match.slot_b ? findLinkingPrelimMatch(prelimMatches, match.slot_b.slot_id) : undefined}
+                          roundLabel={!isPrelim ? roundName(round.round_number, totalRounds, firstRoundIsExtra, categoryName) : undefined}
                         />
                       </div>
                     </div>
