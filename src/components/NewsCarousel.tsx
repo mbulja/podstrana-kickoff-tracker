@@ -49,7 +49,10 @@ const NewsCarousel = () => {
     return () => clearInterval(id);
   }, [items.length]);
 
-  // Progress bar — resets on every slide change
+  // Progress bar — resets on every slide change.
+  // items.length is included so the bar starts when data first arrives:
+  // on initial mount current=0 but the ref is null (still loading); once
+  // items load the length changes 0→N and this effect re-runs with a valid ref.
   useEffect(() => {
     const bar = progressBarRef.current;
     if (!bar) return;
@@ -60,7 +63,7 @@ const NewsCarousel = () => {
       if (progressBarRef.current) progressBarRef.current.style.width = `${pct}%`;
     }, 50);
     return () => clearInterval(id);
-  }, [current]);
+  }, [current, items.length]);
 
   if (isLoading) {
     return (
