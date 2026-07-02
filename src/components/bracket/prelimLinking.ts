@@ -54,12 +54,14 @@ export function computePrelimDisplayOrder<TMatch extends LinkableMatch>(
   //   2. Linking a prelim to a cell NEVER moves that cell visually — only the
   //      prelim cell moves (via absolute Y positioning in the prelim column).
   const mainOrder = [...mainMatches].sort((a, b) => a.slot_a.position - b.slot_a.position);
-  // All main-bracket cells keep span=1 regardless of how many prelims feed them.
-  // Two-prelim merge cells would get span=2 which makes them visually the same
-  // height as the prelim column's top cell — instead we give them span=1 and
-  // position the two prelims at ±1 (above and below the cell), so the merge
-  // card appears neatly BETWEEN the two prelim cards.
-  const mainRowSpans = mainOrder.map(() => 1);
+  // Merge cells (two prelims → one 16.finala cell) get span=2 so each pair of
+  // prelims occupies 2×ROW_HEIGHT of vertical space.  This prevents the vertical
+  // bars of adjacent merge groups from touching/overlapping (which made them look
+  // like one continuous line spanning all prelims).  Single-link cells stay span=1.
+  const mainRowSpans = mainOrder.map(m => {
+    const count = sourceCountByCellNumber.get(m.cell_number) ?? 0;
+    return count === 2 ? 2 : 1;
+  });
 
   let cumulative = 0;
   const mainRowCenters: number[] = [];
