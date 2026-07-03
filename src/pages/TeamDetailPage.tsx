@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Helmet } from 'react-helmet-async';
 import Navigation from '../components/Navigation';
 import { ArrowLeft, Users, MapPin, Calendar, Shield, Trophy, Clock, ChevronRight } from 'lucide-react';
 import { api, apiClient } from '../lib/api';
@@ -185,9 +186,17 @@ const TeamDetailPage = () => {
   }
 
   const photoUrl = !photoError && team.team_photo ? getImageUrl(team.team_photo) : null;
+  const siteBase = 'Malonogometni turnir Podstrana';
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{team.team_name} | {siteBase}</title>
+        <meta name="description" content={`Sve o ekipi ${team.team_name} na Malonogometnom turniru Podstrana — igrači, statistike, odigrane utakmice i raspored.`} />
+        <meta property="og:title" content={`${team.team_name} | ${siteBase}`} />
+        <meta property="og:description" content={`Pratite ekipu ${team.team_name} na turniru u Podstrani.`} />
+        <link rel="canonical" href={`https://malonogometniturnirpodstrana.hr/teams/${teamId}`} />
+      </Helmet>
       <Navigation />
 
       <div className="container mx-auto px-4 py-8 max-w-5xl">

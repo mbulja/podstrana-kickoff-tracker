@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import MatchHeader from '@/components/match/MatchHeader';
@@ -85,8 +86,17 @@ const MatchDetailPage = () => {
     );
   }
 
+  const title = matchDetails.home_team_name && matchDetails.away_team_name
+    ? `${matchDetails.home_team_name} vs ${matchDetails.away_team_name} | Malonogometni turnir Podstrana`
+    : 'Utakmica | Malonogometni turnir Podstrana';
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{title}</title>
+        <meta name="description" content={`Detalji utakmice ${matchDetails.home_team_name ?? ''} vs ${matchDetails.away_team_name ?? ''} na Malonogometnom turniru Podstrana.`} />
+        <meta property="og:title" content={title} />
+      </Helmet>
       <Navigation />
 
       <div className="container mx-auto px-4 py-8 max-w-5xl">

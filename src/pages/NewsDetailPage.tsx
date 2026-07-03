@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Calendar, User, Trophy, Target, Users, Instagram } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import { api, apiClient, getNewsImageUrl } from '@/lib/api';
@@ -67,8 +68,18 @@ const NewsDetailPage = () => {
     );
   }
 
+  const excerpt = (news.content ?? '').replace(/<[^>]*>/g, '').slice(0, 155);
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{news.title} | Malonogometni turnir Podstrana</title>
+        <meta name="description" content={excerpt} />
+        <meta property="og:title" content={news.title} />
+        <meta property="og:description" content={excerpt} />
+        {news.image && <meta property="og:image" content={getNewsImageUrl(news.image)} />}
+        <link rel="canonical" href={`https://malonogometniturnirpodstrana.hr/news/${id}`} />
+      </Helmet>
       <Navigation />
 
       <div className="container mx-auto px-4 py-8 max-w-3xl">

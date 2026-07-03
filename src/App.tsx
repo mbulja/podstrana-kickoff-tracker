@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
 import Index from "./pages/Index";
 import TopScorers from "./pages/TopScorers";
 import Teams from "./pages/Teams";
@@ -45,6 +46,7 @@ function App() {
   useKeepAlive();
 
   return (
+    <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <TournamentSeasonProvider>
       <TooltipProvider>
@@ -90,6 +92,7 @@ function App() {
       </TooltipProvider>
       </TournamentSeasonProvider>
     </QueryClientProvider>
+    </HelmetProvider>
   );
 }
 

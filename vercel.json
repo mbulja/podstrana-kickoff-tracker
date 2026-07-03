@@ -1,6 +1,18 @@
 
 {
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "malonogometniturnirpodstrana.hr" }],
+      "destination": "https://www.malonogometniturnirpodstrana.hr/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
