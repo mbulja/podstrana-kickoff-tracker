@@ -188,9 +188,20 @@ export function computeBracketConnections<TMatch extends LinkableMatch>(
     } else {
       const targetByGroup = new Map<number, TMatch>();
       for (const m of toRound.matches) targetByGroup.set(m.slot_a.position, m);
+      // Count how many cells share the same target — typically 2 (a pair).
+      // Pairs get the same mergeGroupId so ConnectorOverlay draws them as a clean
+      // bracket (two stubs + one vertical bar + single horizontal to target)
+      // instead of two overlapping step-paths.
+      const pairCountByTarget = new Map<number, number>();
       for (const m of fromRound.matches) {
         const target = targetByGroup.get(Math.ceil(m.slot_a.position / 2));
-        if (target) links.push({ sourceSlotId: m.slot_a.slot_id, targetSlotId: target.slot_a.slot_id, fromRoundNumber: fromRound.round_number });
+        if (target) pairCountByTarget.set(target.cell_number, (pairCountByTarget.get(target.cell_number) ?? 0) + 1);
+      }
+      for (const m of fromRound.matches) {
+        const target = targetByGroup.get(Math.ceil(m.slot_a.position / 2));
+        if (!target) continue;
+        const mergeGroupId = (pairCountByTarget.get(target.cell_number) ?? 1) > 1 ? target.cell_number : undefined;
+        links.push({ sourceSlotId: m.slot_a.slot_id, targetSlotId: target.slot_a.slot_id, fromRoundNumber: fromRound.round_number, mergeGroupId });
       }
     }
   }

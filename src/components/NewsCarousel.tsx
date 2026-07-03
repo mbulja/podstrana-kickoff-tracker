@@ -135,7 +135,7 @@ const NewsCarousel = () => {
             />
 
             {/* Content — bottom-left */}
-            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 md:p-10 z-10">
+            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 md:p-10 z-10 overflow-hidden" style={{ maxHeight: '100%' }}>
               {/* Category tag */}
               <div className="mb-3">
                 <span
@@ -162,7 +162,10 @@ const NewsCarousel = () => {
               </p>
 
               {/* Excerpt */}
-              <p className="text-white/80 text-xs sm:text-sm leading-relaxed mb-4 line-clamp-2 max-w-2xl hidden sm:block">
+              <p
+                className="text-white/80 text-xs sm:text-sm leading-relaxed mb-4 max-w-2xl hidden sm:block"
+                style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+              >
                 {item.content}
               </p>
 
