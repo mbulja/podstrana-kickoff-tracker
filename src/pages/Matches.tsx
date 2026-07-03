@@ -176,7 +176,6 @@ const Matches = () => {
       <div className="bg-red-500 px-4 py-1.5 flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-white animate-ping inline-block" />
         <span className="text-xs font-bold text-white">LIVE</span>
-        {match.current_minute && <span className="text-xs text-red-100 ml-auto">{match.current_minute}'</span>}
       </div>
 
       <div className="px-4 py-4">

@@ -125,7 +125,6 @@ const MatchCard: React.FC<{
         <div className="bg-red-500 text-white text-xs font-bold px-3 py-1 flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-white animate-ping inline-block" />
           LIVE
-          {slot_a?.current_minute != null && <span className="ml-auto">{slot_a.current_minute}′</span>}
         </div>
       )}
       {isDone && <div className="bg-green-500 text-white text-xs font-semibold px-3 py-1">✓ Završeno</div>}
