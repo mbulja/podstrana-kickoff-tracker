@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Users, Edit, Save, X, UserPlus, AlertTriangle } from 'lucide-react';
+import { Plus, Users, Edit, Save, X, UserPlus, AlertTriangle, Trash2 } from 'lucide-react';
 import { api, apiClient, getTeamImageUrl } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useCategories } from '@/hooks/useCategories';
@@ -515,6 +515,21 @@ const AdminTeams = () => {
                           currentImage={editTeam.team_photo}
                           onImageUploaded={(imagePath) => setEditTeam(prev => ({ ...prev, team_photo: imagePath }))}
                         />
+                        {editTeam.team_photo && editTeam.team_photo !== '' && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                            onClick={() => setEditTeam(prev => ({ ...prev, team_photo: '' }))}
+                          >
+                            <Trash2 className="w-3 h-3 mr-1" />
+                            Ukloni sliku
+                          </Button>
+                        )}
+                        {editTeam.team_photo === '' && (
+                          <p className="text-xs text-red-500">Slika će biti uklonjena pri spremanju.</p>
+                        )}
 
                         <div className="space-y-2">
                           <Label htmlFor="edit_team_leader">Voditelj <span className="text-gray-400 text-xs">(opcionalno, samo za sezonu {team.year})</span></Label>
