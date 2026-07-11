@@ -58,11 +58,20 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
     for (let i = 0; i <= index; i++) {
       if (sortedTimeline[i].type === 'goal') {
         const g = sortedTimeline[i];
-        const scoring = g.is_own_goal
-          ? allTeams.find(t => t !== g.team_name)
-          : g.team_name;
-        if (scoring === homeTeam) h++;
-        else if (scoring === awayTeam) a++;
+        // Use team_id for comparison — avoids name mismatch bugs (case, spacing, etc.)
+        const scoringId = g.is_own_goal
+          ? (g.team_id === homeTeamId ? awayTeamId : homeTeamId)
+          : g.team_id;
+        if (scoringId != null && scoringId === homeTeamId) h++;
+        else if (scoringId != null && scoringId === awayTeamId) a++;
+        else {
+          // Fallback: name comparison when team_id is missing
+          const scoringName = g.is_own_goal
+            ? allTeams.find(t => t !== g.team_name)
+            : g.team_name;
+          if (scoringName === homeTeam) h++;
+          else if (scoringName === awayTeam) a++;
+        }
       }
     }
     return { ...event, scoreAfter: `${h}:${a}` };
