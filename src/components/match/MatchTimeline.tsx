@@ -221,7 +221,11 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
       {/* Two-column event list */}
       <div className="space-y-1">
         {timelineWithScores.map((event, index) => {
-          const isHome = event.team_name === homeTeam;
+          // For own goals, team_name/team_id is the team that committed it;
+          // the goal benefits the opponent, so flip the side.
+          const isHome = event.is_own_goal
+            ? (homeTeamId != null ? event.team_id !== homeTeamId : event.team_name !== homeTeam)
+            : (homeTeamId != null ? event.team_id === homeTeamId : event.team_name === homeTeam);
           const isGoal = event.type === 'goal';
           const Icon = isGoal ? Target : Square;
           const isActive = activeEvents.some(e => e === event || (e.minute === event.minute && e.player_name === event.player_name));
