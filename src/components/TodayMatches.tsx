@@ -269,8 +269,13 @@ const TodayMatches = () => {
           {showScore && match.scorers && match.scorers.length > 0 && (() => {
             const homeId = match.team_ids?.[0];
             const awayId = match.team_ids?.[1];
-            const homeGoals = match.scorers.filter((s: any) => s.team_id === homeId);
-            const awayGoals = match.scorers.filter((s: any) => s.team_id === awayId);
+            // For own goals, team_id is the team that committed it — the goal benefits the opponent
+            const effectiveId = (s: any) =>
+              s.is_own_goal
+                ? (s.team_id === homeId ? awayId : homeId)
+                : s.team_id;
+            const homeGoals = match.scorers.filter((s: any) => effectiveId(s) === homeId);
+            const awayGoals = match.scorers.filter((s: any) => effectiveId(s) === awayId);
             if (!homeGoals.length && !awayGoals.length) return null;
             return (
               <div className="flex gap-2 mt-3 text-[11px] text-slate-500">
