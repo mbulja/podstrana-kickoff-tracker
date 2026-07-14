@@ -142,7 +142,13 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
           <div className="rounded-xl border border-slate-100 bg-slate-50 divide-y divide-slate-100 overflow-hidden">
             {activeEvents.map((event, i) => {
               const Icon = event.type === 'goal' ? Target : Square;
-              const eventTeamId = event.team_id ?? (event.team_name === homeTeam ? homeTeamId : awayTeamId);
+              // For own goals, show the benefiting team (opponent), not the one that committed it
+              const benefitingTeamId = event.is_own_goal
+                ? (event.team_id === homeTeamId ? awayTeamId : homeTeamId)
+                : (event.team_id ?? (event.team_name === homeTeam ? homeTeamId : awayTeamId));
+              const benefitingTeamName = event.is_own_goal
+                ? (event.team_name === homeTeam ? awayTeam : homeTeam)
+                : event.team_name;
               return (
                 <div key={i} className="px-4 py-2.5 flex items-center gap-3">
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${getIconBg(event)}`}>
@@ -162,15 +168,15 @@ const MatchTimeline: React.FC<MatchTimelineProps> = ({
                         <span>{event.is_own_goal ? `${event.player_name} (autogol)` : event.player_name}</span>
                       )}
                     </p>
-                    {eventTeamId ? (
+                    {benefitingTeamId ? (
                       <p
                         className="text-[10px] text-slate-400 truncate cursor-pointer hover:text-[rgb(130,187,202)] hover:underline transition-colors"
-                        onClick={(e) => handleTeamClick(e, eventTeamId)}
+                        onClick={(e) => handleTeamClick(e, benefitingTeamId)}
                       >
-                        {event.team_name}
+                        {benefitingTeamName}
                       </p>
                     ) : (
-                      <p className="text-[10px] text-slate-400 truncate">{event.team_name}</p>
+                      <p className="text-[10px] text-slate-400 truncate">{benefitingTeamName}</p>
                     )}
                   </div>
                   <div className="shrink-0">
