@@ -2,11 +2,10 @@
 
 Production web platform for a local futsal tournament in Podstrana, Croatia. Visitors follow live match results, the tournament bracket and player statistics, and the organizers run the whole event from an admin panel. The project was also my final thesis.
 
-**Live site:** [ZAMIJENI-LINKOM-NA-STRANICU](https://ZAMIJENI-LINKOM)
-**Backend repository:** [ZAMIJENI-LINKOM-NA-BACKEND-REPO](https://github.com/KORISNIK/BACKEND-REPO)
+**Live site:** https://www.malonogometniturnirpodstrana.hr/
+**Backend repository:** https://github.com/mbulja/turnir-backend
 
-![Home page](screenshots/home.png)
-![Admin panel](screenshots/admin.png)
+
 
 ## Features
 
