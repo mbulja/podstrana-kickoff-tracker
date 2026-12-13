@@ -1,73 +1,68 @@
-# Welcome to your Lovable project
+# Malonogometni turnir Podstrana
 
-## Project info
+Production web platform for a local futsal tournament in Podstrana, Croatia. Visitors follow live match results, the tournament bracket and player statistics, and the organizers run the whole event from an admin panel. The project was also my final thesis.
 
-**URL**: https://lovable.dev/projects/7bb30749-780e-4782-8d4b-be0625f9d860
+**Live site:** [ZAMIJENI-LINKOM-NA-STRANICU](https://ZAMIJENI-LINKOM)
+**Backend repository:** [ZAMIJENI-LINKOM-NA-BACKEND-REPO](https://github.com/KORISNIK/BACKEND-REPO)
 
-## How can I edit this code?
+![Home page](screenshots/home.png)
+![Admin panel](screenshots/admin.png)
 
-There are several ways of editing your application.
+## Features
 
-**Use Lovable**
+**Public site**
+- Live match results, updated in real time over Socket.IO
+- Tournament bracket
+- Team and player profiles
+- Top scorers table
+- News and sponsors
+- Hall of Fame of past winners
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/7bb30749-780e-4782-8d4b-be0625f9d860) and start prompting.
+**Admin panel**
+- Seasons, categories, teams and players
+- Match management with live score entry
+- Awards
+- Bracket where winners move to the next round automatically
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech stack
 
-**Use your preferred IDE**
+- React and TypeScript
+- Tailwind CSS and shadcn/ui
+- TanStack Query for data fetching
+- Socket.IO client for real-time updates
+- Deployed on Vercel, with a dynamic sitemap for SEO
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Getting started
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Requirements: Node.js [verzija, npr. 20+] and a running instance of the [backend](https://github.com/KORISNIK/BACKEND-REPO).
 
-Follow these steps:
+```bash
+git clone https://github.com/KORISNIK/FRONTEND-REPO.git
+cd FRONTEND-REPO
+npm install
+```
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Create a `.env` file in the project root:
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+```
+VITE_API_URL=http://localhost:[port]
+```
 
-# Step 3: Install the necessary dependencies.
-npm i
+Start the development server:
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Project structure
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```
+src/
+  components/   reusable UI components
+  pages/        public pages and admin panel
+  ...           [dopuni prema stvarnoj strukturi]
+```
 
-**Use GitHub Codespaces**
+## Author
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/7bb30749-780e-4782-8d4b-be0625f9d860) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Mate Buljan · [GitHub](https://github.com/KORISNIK) · [LinkedIn](https://linkedin.com/in/KORISNIK)
