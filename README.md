@@ -1,73 +1,75 @@
-# Welcome to your Lovable project
+# Podstrana Futsal Tournament: Frontend
 
-## Project info
+Official website of the **Podstrana Futsal Tournament** (Malonogometni turnir Podstrana): live results, team and player statistics, the tournament bracket and a full admin panel for running the event.
 
-**URL**: https://lovable.dev/projects/7bb30749-780e-4782-8d4b-be0625f9d860
+🌐 Live site: [malonogometniturnirpodstrana.hr](https://www.malonogometniturnirpodstrana.hr)
+🖥️ Backend repository: [turnir-backend](https://github.com/mbulja/turnir-backend)
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+### Public site
+- **Live matches**: today's matches and scores update in real time over Socket.IO
+- **Match details**: goals (including own goals), cards and line-ups
+- **Teams and players**: profiles with season history, statistics and career totals
+- **Tournament bracket**: a visual knockout bracket for each category
+- **Top scorers** table for each category
+- **News**, **sponsors**, **regulations** and **past winners** (Hall of Fame)
+- **Season selector** for browsing earlier tournament years
+- SEO: page meta tags (react-helmet-async) and a dynamic `sitemap.xml`
 
-**Use Lovable**
+### Admin panel (`/admin`)
+- JWT-based login
+- Management of seasons, categories, rounds, teams, players, matches, news and sponsors
+- **Live match console** for entering goals and cards during a match, pushed instantly to visitors
+- **Bracket editor**: link bracket cells to matches; winners advance automatically
+- Awards (best player, top scorer, best goalkeeper), Hall of Fame and manual top-scorer tiebreaks
+- Image uploads for team photos, news and sponsor logos
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/7bb30749-780e-4782-8d4b-be0625f9d860) and start prompting.
+## Tech stack
 
-Changes made via Lovable will be committed automatically to this repo.
+- **React 18** + **TypeScript**, built with **Vite**
+- **Tailwind CSS** + **shadcn/ui** (Radix UI)
+- **TanStack Query** for data fetching and caching
+- **React Router** for routing
+- **Socket.IO client** for live updates
+- **React Hook Form** + **Zod** for forms and validation
+- Deployed on **Vercel**
 
-**Use your preferred IDE**
+## Running locally
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+**Prerequisites:** Node.js 18+ and a running instance of the [backend](https://github.com/mbulja/turnir-backend).
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local` and set the backend URL:
+   ```
+   VITE_API_URL=http://localhost:5000
+   ```
+3. Start the dev server:
+   ```bash
+   npm run dev
+   ```
 
-Follow these steps:
+### Scripts
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## Project structure
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/7bb30749-780e-4782-8d4b-be0625f9d860) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+src/
+  pages/        public pages and admin/ pages
+  components/   UI components (bracket, match, admin, shadcn ui)
+  context/      React context providers
+  hooks/        custom hooks
+  lib/, utils/  API client and helpers
+  types/        TypeScript types
+api/sitemap.js  serverless function that generates sitemap.xml
+```
