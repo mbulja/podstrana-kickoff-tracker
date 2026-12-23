@@ -1,9 +1,9 @@
-# Podstrana Futsal Tournament: Frontend
+# Malonogometni turnir Podstrana
 
-Official website of the **Podstrana Futsal Tournament** (Malonogometni turnir Podstrana): live results, team and player statistics, the tournament bracket and a full admin panel for running the event.
+Production web platform for a local futsal tournament in Podstrana, Croatia. Visitors follow live match results, the tournament bracket and player statistics, and the organizers run the whole event from an admin panel. The project was also my final thesis.
 
-🌐 Live site: [malonogometniturnirpodstrana.hr](https://www.malonogometniturnirpodstrana.hr)
-🖥️ Backend repository: [turnir-backend](https://github.com/mbulja/turnir-backend)
+**Live site:** https://www.malonogometniturnirpodstrana.hr/
+**Backend repository:** https://github.com/mbulja/turnir-backend
 
 ## Features
 
@@ -35,22 +35,27 @@ Official website of the **Podstrana Futsal Tournament** (Malonogometni turnir Po
 - **React Hook Form** + **Zod** for forms and validation
 - Deployed on **Vercel**
 
-## Running locally
+## Getting started
 
-**Prerequisites:** Node.js 18+ and a running instance of the [backend](https://github.com/mbulja/turnir-backend).
+Requirements: Node.js 18+ and a running instance of the [backend](https://github.com/mbulja/turnir-backend).
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env.local` and set the backend URL:
-   ```
-   VITE_API_URL=http://localhost:5000
-   ```
-3. Start the dev server:
-   ```bash
-   npm run dev
-   ```
+```bash
+git clone https://github.com/mbulja/podstrana-kickoff-tracker.git
+cd podstrana-kickoff-tracker
+npm install
+```
+
+Create a `.env.local` file in the project root:
+
+```
+VITE_API_URL=http://localhost:5000
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
 
 ### Scripts
 
@@ -73,3 +78,7 @@ src/
   types/        TypeScript types
 api/sitemap.js  serverless function that generates sitemap.xml
 ```
+
+## Author
+
+Mate Buljan · [GitHub](https://github.com/mbulja)
